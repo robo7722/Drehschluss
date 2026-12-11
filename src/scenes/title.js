@@ -94,8 +94,8 @@ DS.TitleScene = new Phaser.Class({
       }, { color: DS.COL.lila });
     }
     if (DS.startHinweis) { DS.toast(this, DS.startHinweis, DS.COL.hblau); DS.startHinweis = null; }
-    var fb = this.add.graphics(); DS.rrect(fb, 2, 255, 132, 13, 0x0d0e18, 1); DS.rrect(fb, 444, 255, 34, 13, 0x0d0e18, 1);
-    DS.txt(this, 6, 258, 'v' + DS.VERSION + ' · Stufe 1: Imagefilm', { color: DS.COL.rand });
+    var fb = this.add.graphics(); DS.rrect(fb, 2, 255, 160, 13, 0x0d0e18, 1); DS.rrect(fb, 444, 255, 34, 13, 0x0d0e18, 1);
+    DS.txt(this, 6, 258, 'v' + DS.VERSION + ' · Stufe ' + ((DS.save.stufe || 0) + 1) + ': ' + DS.STUFEN[DS.save.stufe || 0].name, { color: DS.COL.rand });
     DS.txt(this, 474, 258, 'RONE', { align: 'right', color: DS.COL.rand });
   },
   weiter: function () {

@@ -5,12 +5,13 @@ var DS = window.DS || (window.DS = {});
 DS.SLOTS = 3;
 DS.slotKey = function (n) { return 'drehschluss.platz' + n; };
 DS.neueKarriere = function () {
-  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, tippGesehen: false, zeit: null, evVerlauf: [] };
+  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, tippGesehen: false, zeit: null, evVerlauf: [] };
 };
 DS.pruefeStand = function (d) {
   if (!d || d.v !== 1 || typeof d.geld !== 'number' || typeof d.ruf !== 'number') return null;
   var n = DS.neueKarriere();
   for (var k in n) if (d[k] === undefined) d[k] = n[k];
+  if (DS.stufeFuerRuf) d.stufe = Math.max(d.stufe || 0, DS.stufeFuerRuf(d.ruf));
   return d;
 };
 DS.ladePlatz = function (n) {
@@ -259,6 +260,30 @@ DS.toast = function (scene, str, color) {
   return t;
 };
 
+// ---------- Ruf-Fortschritt bis zur naechsten Stufe ----------
+DS.rufStand = function (ruf, stufe) {
+  var st = DS.STUFEN[stufe] || DS.STUFEN[0], nx = DS.STUFEN[stufe + 1];
+  if (!nx) return { frac: 1, text: 'Ruf ' + ruf, ziel: null, name: st.name };
+  return { frac: DS.clamp((ruf - st.ruf) / (nx.ruf - st.ruf), 0, 1), text: 'Ruf ' + ruf + '/' + nx.ruf, ziel: nx, name: st.name };
+};
+// klein: eine Zeile (Text + Balken); gross: Text darueber, Balken breit
+DS.rufBalken = function (scene, x, y, w, opt) {
+  opt = opt || {};
+  var s = DS.save, r = DS.rufStand(opt.ruf != null ? opt.ruf : s.ruf, opt.stufe != null ? opt.stufe : (s.stufe || 0));
+  var D = opt.depth || 0, teile = [];
+  if (opt.gross) {
+    teile.push(DS.txt(scene, x, y, r.ziel ? 'Ruf ' + (opt.ruf != null ? opt.ruf : s.ruf) + ' · nächste Stufe: ' + r.ziel.name + ' ab ' + r.ziel.ruf : 'Ruf ' + s.ruf + ' · höchste Stufe erreicht: ' + r.name, { color: DS.COL.gelb, depth: D }));
+    var b = DS.bar(scene, x, y + 11, w, 8, DS.COL.gelb); b.set(r.frac); b.g.setDepth(D); teile.push(b.g);
+    teile.bar = b;
+  } else {
+    var t = DS.txt(scene, x, y, r.text, { color: DS.COL.gelb, depth: D }); teile.push(t);
+    var bw = Math.max(20, w - Math.round(t.width) - 4);
+    var b2 = DS.bar(scene, x + w - bw, y + 1, bw, 7, DS.COL.gelb); b2.set(r.frac); b2.g.setDepth(D); teile.push(b2.g);
+    teile.bar = b2;
+  }
+  return teile;
+};
+
 // ---------- Szenenwechsel mit Blende ----------
 DS.einblenden = function (scene, musik) {
   scene.cameras.main.fadeIn(280, 13, 14, 24);
@@ -295,7 +320,7 @@ DS.crewWerte = function (plan) {
   for (var i = 0; i < DS.ROLLEN.length; i++) {
     var r = DS.ROLLEN[i].id, c = plan.crew[r] ? DS.crewById(r, plan.crew[r]) : null;
     if (!c) { w.voll = false; w.staerke[r] = 0; continue; }
-    w.gagen += c.gage; w.staerke[r] = c.staerke; w.laune += c.laune || 0;
+    w.gagen += Math.round(c.gage * (DS.hat && DS.hat('agentur') ? 0.9 : 1)); w.staerke[r] = c.staerke; w.laune += c.laune || 0;
     if (r === 'regie') { w.tempo = c.tempo || 1; w.qual = c.qual || 0; }
     if (c.eso) w.eso = true;
   }
@@ -311,9 +336,9 @@ DS.szeneTempo = function (sz, cw, stimm) {
 DS.umbauZeit = function (von, nach, cw) {
   if (von === nach) return 10;
   var basis = (von === 'aussen' || nach === 'aussen') ? 35 : 25;
-  return Math.round(basis * (1.3 - 0.1 * (cw.staerke.licht || 1)));
+  return Math.round(basis * (1.3 - 0.1 * (cw.staerke.licht || 1)) * (DS.hat('led') ? 0.85 : 1) * (DS.hat('sprinter') ? 0.9 : 1));
 };
-DS.aufbauZeit = function (cw) { return Math.round(DS.AUFBAU * (1.3 - 0.1 * (cw.staerke.licht || 1))); };
+DS.aufbauZeit = function (cw) { return Math.round(DS.AUFBAU * (1.3 - 0.1 * (cw.staerke.licht || 1)) * (DS.hat('led') ? 0.85 : 1)); };
 DS.szeneById = function (kunde, id) { for (var k = 0; k < kunde.szenen.length; k++) if (kunde.szenen[k].id === id) return kunde.szenen[k]; return null; };
 
 // Zeitplan ab einem Zeitpunkt durchrechnen (fuer Dispo-Planung und Live-Prognose)
@@ -338,8 +363,8 @@ DS.zeitplan = function (plan, kunde, cw, ab) {
     var umbau = DS.umbauZeit(zone, sz.zone, cw);
     var von = t + umbau, dauer = Math.round(sz.dauer / DS.szeneTempo(sz, cw, ab.stimm != null ? ab.stimm : 70)), bis = von + dauer;
     var wr = [];
-    if (sz.chef && bis > DS.CHEF_BIS) wr.push({ kurz: 'Chef ist weg', lang: 'Chef geht um 13:00, Szene endet erst ' + DS.uhr(bis) + '.' });
-    if (sz.kantine && (von < DS.KANTINE_VON || von > DS.KANTINE_BIS - 20)) wr.push({ kurz: 'Kantine leer', lang: 'Kantine ist nur 12:00–13:30 voll, Szene beginnt ' + DS.uhr(von) + ' (' + (von < DS.KANTINE_VON ? 'noch' : 'schon') + ' leer).' });
+    if (sz.chef && bis > DS.CHEF_BIS) wr.push({ kurz: 'Star ist weg', lang: kunde.chef + ' geht um 13:00, Szene endet erst ' + DS.uhr(bis) + '.' });
+    if (sz.kantine && (von < DS.KANTINE_VON || von > DS.KANTINE_BIS - 20)) wr.push({ kurz: DS.motivVon(kunde).voll + ' leer', lang: DS.motivVon(kunde).voll + ' ist nur 12:00–13:30 voll, Szene beginnt ' + DS.uhr(von) + ' (' + (von < DS.KANTINE_VON ? 'noch' : 'schon') + ' leer).' });
     if (sz.aussen && w && w.regen && bis > w.ab - 30) wr.push({ kurz: 'Regengefahr', lang: 'Regen ab ca. ' + DS.uhr(w.ab) + ' (' + w.chance + ' %), Außenszene endet ' + DS.uhr(bis) + '.' });
     if (!pause && bis - arbeitSeit > DS.PAUSE_NACH) wr.push({ kurz: 'Pause fehlt', lang: 'Über 6 Std. ohne Pause – Pause davor legen.' });
     if (bis > feierabend) wr.push({ kurz: 'Überstunden', lang: 'Endet nach Feierabend (' + DS.uhr(feierabend) + '): je halbe Std. 150 € und Laune.' });

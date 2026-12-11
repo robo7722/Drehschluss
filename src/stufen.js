@@ -1,0 +1,691 @@
+// Drehschluss – Karriere-Stufen: Motive (Drehorte), Kunden, Crew je Stufe und passende Ereignisse
+var DS = window.DS || (window.DS = {});
+
+// Ruf-Schwellen wachsen langsam an (30, 35, 40, 45, 50 Punkte Abstand)
+DS.STUFEN = [
+  { id: 'imagefilm', name: 'Imagefilm', ruf: 0, motiv: 'firma' },
+  { id: 'werbespot', name: 'Werbespot', ruf: 30, motiv: 'markt' },
+  { id: 'musikvideo', name: 'Musikvideo', ruf: 65, motiv: 'halle' },
+  { id: 'doku', name: 'Dokumentation', ruf: 105, motiv: 'hof' },
+  { id: 'serie', name: 'Serie/Tatort', ruf: 150, motiv: 'studio' },
+  { id: 'kino', name: 'Kinofilm', ruf: 200, motiv: 'backlot' }
+];
+DS.stufeIndex = function (id) { for (var i = 0; i < DS.STUFEN.length; i++) if (DS.STUFEN[i].id === id) return i; return 0; };
+DS.stufeFuerRuf = function (ruf) { var s = 0; for (var i = 0; i < DS.STUFEN.length; i++) if (ruf >= DS.STUFEN[i].ruf) s = i; return s; };
+DS.kundeStufe = function (k) { return DS.stufeIndex(k.stufe || 'imagefilm'); };
+DS.motivVon = function (k) { return DS.MOTIVE[DS.STUFEN[DS.kundeStufe(k)].motiv]; };
+DS.zonenName = function (k, z) { var m = DS.motivVon(k); return (m.zonen && m.zonen[z]) || DS.ZONES[z].name; };
+
+// ---------- Motive: gleiche Grundflaeche, andere Raeume, Moebel, Umgebung ----------
+// Raster: buero x0-3/y0-4, foyer x4-7/y0-4, kantine x0-3/y6-10, meeting x4-7/y6-10, aussen x8-11
+DS.MOTIVE = {
+  firma: {
+    chefKurz: 'Chef', ort: 'Firmenzentrale', zonen: null, voll: 'Kantine', vollGut: 'Kantine voll! Echte Stimmung.', vollSchlecht: 'Kantine leer. Statisten aus der Buchhaltung.',
+    darst: 'Protagonistin', looks: {},
+    moebel: [
+      ['tisch', 0, 0], ['stuhl', 0, 1], ['tisch', 2, 0], ['stuhl', 2, 1], ['tisch', 0, 3], ['drucker', 3, 0], ['pflanze', 3, 4], ['stuhl', 1, 3],
+      ['pflanze', 4, 0], ['tresen', 6, 1], ['sofa', 6, 3], ['wasser', 4, 4], ['pflanze', 7, 0],
+      ['theke', 0, 6], ['automat', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 8], ['ktisch', 0, 10],
+      ['ctisch', 5, 7], ['stuhl', 5, 6], ['stuhl', 6, 6], ['flip', 7, 6], ['tv', 4, 8], ['pflanze', 7, 10],
+      ['schild', 9, 1], ['van', 10, 6], ['baum', 11, 0], ['hecke', 9, 0], ['hecke', 10, 0], ['baum', 8, 9], ['bank', 11, 3], ['hecke', 11, 10]
+    ]
+  },
+  markt: {
+    chefKurz: 'Boss', ort: 'Supermarkt FrischFix', zonen: { buero: 'Regalgang', foyer: 'Eingang', kantine: 'Kassen', meeting: 'Lager', aussen: 'Parkplatz' },
+    voll: 'Kassen', vollGut: 'Mittagsandrang an der Kasse! Echte Kunden im Bild.', vollSchlecht: 'Leere Kassen. Die Azubis spielen Kundschaft.',
+    darst: 'Werbe-Model', looks: { chef: 'filiale', kunde: 'agentur', darst: 'darst' },
+    moebel: [
+      ['regal', 0, 0], ['regal', 1, 0], ['regal', 2, 0], ['kuehl', 3, 0], ['regal', 0, 3], ['wagen', 3, 3],
+      ['obst', 4, 0], ['obststand', 6, 1], ['wagen', 6, 3], ['wagen', 7, 3], ['aufsteller', 4, 4], ['pflanze', 7, 0],
+      ['kasse', 0, 6], ['regal', 3, 6], ['kasse', 0, 8], ['kasse', 0, 10], ['wagen', 3, 9],
+      ['palette', 5, 6], ['palette', 6, 6], ['kiste', 7, 6], ['palette', 4, 8], ['kuehl', 7, 10],
+      ['schild', 9, 1], ['van', 10, 6], ['baum', 11, 0], ['wagen', 9, 3], ['wagen', 10, 3], ['baum', 8, 9], ['hecke', 11, 10]
+    ]
+  },
+  halle: {
+    chefKurz: 'Star', ort: 'Club „Lagerhalle 7“', zonen: { buero: 'Bühne', foyer: 'Bar', kantine: 'Tanzflur', meeting: 'Backstage', aussen: 'Hinterhof' },
+    voll: 'Tanzflur', vollGut: 'Die Fans sind da! Die Tanzfläche kocht.', vollSchlecht: 'Leere Tanzfläche. Die Crew tanzt. Schlecht.',
+    darst: 'Tänzerin', looks: { chef: 'rocker', kunde: 'agentur', darst: 'popstar' },
+    moebel: [
+      ['buehne', 0, 0], ['box', 2, 0], ['box', 3, 0], ['mikro', 2, 2], ['box', 3, 3], ['lichtturm', 0, 3],
+      ['bar', 6, 1], ['stuhl', 6, 3], ['stuhl', 7, 3], ['neon', 4, 0], ['pflanze', 4, 4], ['kiste', 7, 0],
+      ['box', 0, 6], ['discokugel', 1, 8], ['box', 3, 6], ['lichtturm', 0, 10], ['lichtturm', 3, 10],
+      ['spiegel', 5, 6], ['spiegel', 6, 6], ['kiste', 7, 6], ['sofa', 4, 8], ['kiste', 7, 10],
+      ['schild', 9, 1], ['van', 10, 6], ['tonne', 9, 0], ['tonne', 10, 0], ['tonne', 11, 3], ['baum', 8, 9], ['kiste', 11, 10]
+    ]
+  },
+  hof: {
+    chefKurz: 'Bauer', ort: 'Sonnenhof (Bauernhof)', zonen: { buero: 'Stall', foyer: 'Hofladen', kantine: 'Küche', meeting: 'Werkstatt', aussen: 'Weide' },
+    voll: 'Küche', vollGut: 'Mittagessen mit der ganzen Familie! Echt und laut.', vollSchlecht: 'Leere Küche. Der Knecht isst allein. Traurig.',
+    darst: 'Jungbäuerin', looks: { chef: 'baeuerin', kunde: 'agentur', darst: 'ma2' },
+    moebel: [
+      ['kuh', 0, 0], ['kuh', 2, 0], ['heu', 3, 3], ['trog', 0, 3], ['heu', 3, 2],
+      ['obst', 4, 0], ['stand', 6, 1], ['kanne', 6, 3], ['kanne', 7, 3], ['obst', 7, 0], ['pflanze', 4, 4],
+      ['herd', 0, 6], ['regal', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 8], ['heu', 3, 10],
+      ['traktor', 6, 6], ['werkbank', 4, 8], ['kiste', 7, 10], ['kanne', 4, 10],
+      ['schild', 9, 1], ['van', 10, 6], ['baum', 11, 0], ['zaun', 9, 0], ['zaun', 10, 0], ['baum', 8, 9], ['heu', 11, 3], ['zaun', 11, 10]
+    ]
+  },
+  studio: {
+    chefKurz: 'Star', ort: 'Studio Babelsdorf, Halle 4', zonen: { buero: 'Revier', foyer: 'Verhör', kantine: 'Kantine', meeting: 'Maske', aussen: 'Straße' },
+    voll: 'Kantine', vollGut: 'Die Komparsen sind beim Essen. Volles Bild!', vollSchlecht: 'Kantine leer. Der Caterer spielt alle Gäste.',
+    darst: 'Kommissarin', looks: { chef: 'kommissar', kunde: 'agentur', darst: 'darst' },
+    moebel: [
+      ['tisch', 0, 0], ['stuhl', 0, 1], ['tisch', 2, 0], ['stuhl', 2, 1], ['pinnwand', 0, 3], ['regal', 3, 0], ['wasser', 3, 4],
+      ['verhoer', 6, 1], ['stuhl', 6, 3], ['kulisse', 4, 0], ['kulisse', 7, 0], ['lampe', 4, 4],
+      ['theke', 0, 6], ['automat', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 8], ['ktisch', 0, 10],
+      ['spiegel', 5, 6], ['spiegel', 6, 6], ['kleider', 7, 6], ['sofa', 4, 8], ['kleider', 7, 10],
+      ['absperr', 9, 1], ['van', 10, 6], ['baum', 11, 0], ['polizei', 9, 3], ['baum', 8, 9], ['absperr', 11, 10]
+    ]
+  },
+  backlot: {
+    chefKurz: 'Star', ort: 'Filmstudio-Gelände', zonen: { buero: 'Cockpit', foyer: 'Saloon', kantine: 'Zelt', meeting: 'Greenbox', aussen: 'Backlot' },
+    voll: 'Zelt', vollGut: '200 Komparsen beim Essen. Episch!', vollSchlecht: 'Leeres Zelt. Die Pappfiguren müssen ran.',
+    darst: 'Stuntdouble', looks: { chef: 'star', kunde: 'agentur', darst: 'darst' },
+    moebel: [
+      ['konsole', 0, 0], ['konsole', 2, 0], ['stuhl', 0, 1], ['stuhl', 2, 1], ['kapsel', 0, 3], ['kapsel', 3, 3],
+      ['bar', 6, 1], ['fass', 4, 0], ['fass', 7, 0], ['fass', 6, 3], ['kaktus', 4, 4],
+      ['theke', 0, 6], ['ktisch', 0, 8], ['ktisch', 2, 8], ['ktisch', 0, 10], ['automat', 3, 6],
+      ['greenscreen', 5, 6], ['kran', 7, 7], ['lampe', 4, 8], ['lampe', 7, 10],
+      ['wohnwagen', 9, 2], ['van', 10, 6], ['palme', 11, 0], ['palme', 8, 9], ['kaktus', 11, 10], ['fass', 9, 0]
+    ]
+  }
+};
+
+// ---------- Kunden der Stufen 2-6 ----------
+// chefGeht: warum die wichtigste Person um 13 Uhr wegmuss
+DS.KUNDEN = DS.KUNDEN.concat([
+  // --- Stufe 2: Werbespot im Supermarkt ---
+  { id: 'frischfix', stufe: 'werbespot', firma: 'FrischFix Supermärkte', logo: 'FRISCHFIX', farbe: 'g', titel: '„Frisch wie nie“', honorar: 7600,
+    chef: 'Filialleiterin Kern', chefGeht: 'muss zur Inventur', marketing: 'Agentur-Creative Leon',
+    brief: 'TV-Spot, 30 Sekunden. Die Agentur will „Emotion“. Die Filialleiterin will „mehr Bananen“. Beides gleichzeitig.',
+    szenen: [
+      { id: 's1', titel: 'Frau Kern präsentiert die Bananen', zone: 'foyer', dauer: 65, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Der perfekte Griff ins Regal', zone: 'buero', dauer: 80, skill: 'kamera' },
+      { id: 's3', titel: 'Packshot: die Gurke im Licht', zone: 'meeting', dauer: 70, skill: 'licht' },
+      { id: 's4', titel: 'Glückliche Kassenschlange', zone: 'kantine', dauer: 55, skill: 'licht', kantine: true },
+      { id: 's5', titel: 'Einkaufswagen im Sonnenuntergang', zone: 'aussen', dauer: 45, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'knusper', stufe: 'werbespot', firma: 'Knusper-Kalle Cornflakes', logo: 'KNUSPER', farbe: 'y', titel: '„Der Crunch des Jahrhunderts“', honorar: 8000,
+    chef: 'Gründer Kalle Knusper', chefGeht: 'muss zum Zahnarzt (Crunch-Schaden)', marketing: 'Agentur-Chefin Mona',
+    brief: 'Werbespot fürs Vorabendprogramm. Das Flake muss in Zeitlupe fallen. Und dabei „lächeln“, sagt die Agentur.',
+    szenen: [
+      { id: 's1', titel: 'Kalle beißt ins Flake', zone: 'foyer', dauer: 60, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Familie greift begeistert zu', zone: 'buero', dauer: 80, skill: 'licht' },
+      { id: 's3', titel: 'Flakes fallen in Zeitlupe', zone: 'meeting', dauer: 75, skill: 'kamera' },
+      { id: 's4', titel: 'Kinder jubeln an der Kasse', zone: 'kantine', dauer: 55, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Lieferwagen voller Crunch', zone: 'aussen', dauer: 45, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'blubb', stufe: 'werbespot', firma: 'Blubb Limonade', logo: 'BLUBB', farbe: 'lb', titel: '„Prickelt bis in die Zehen“', honorar: 8400,
+    chef: 'Marketingvorstand Sprudel', chefGeht: 'fliegt zur Limo-Messe', marketing: 'Influencerin Jessy',
+    brief: 'Spot für Social Media und Kino. Die Limo muss perlen, die Kundschaft muss strahlen, und Jessy muss dreimal ins Bild.',
+    szenen: [
+      { id: 's1', titel: 'Herr Sprudel öffnet die Flasche', zone: 'foyer', dauer: 60, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Kühlregal voller Glück', zone: 'buero', dauer: 75, skill: 'licht' },
+      { id: 's3', titel: 'Perlen in Makro', zone: 'meeting', dauer: 80, skill: 'kamera' },
+      { id: 's4', titel: 'Anstoßen an der Kasse', zone: 'kantine', dauer: 55, skill: 'licht', kantine: true },
+      { id: 's5', titel: 'Limo-Dusche auf dem Parkplatz', zone: 'aussen', dauer: 50, skill: 'kamera', aussen: true }
+    ] },
+  // --- Stufe 3: Musikvideo im Club ---
+  { id: 'blechwolf', stufe: 'musikvideo', firma: 'Band „Blechwolf“', logo: 'BLECHWOLF', farbe: 'r', titel: '„Metall im Herz“', honorar: 10800,
+    chef: 'Sänger Wolle', chefGeht: 'muss zum Radio-Interview', marketing: 'Bandmanager Ricky',
+    brief: 'Rock-Video. Viel Nebel, viel Haar, viel Lautstärke. Wolle will „wie 1987, aber in 4K“.',
+    szenen: [
+      { id: 's1', titel: 'Wolle singt den Refrain', zone: 'buero', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Gitarrensolo an der Bar', zone: 'foyer', dauer: 65, skill: 'licht' },
+      { id: 's3', titel: 'Backstage: Band beim Haarspray', zone: 'meeting', dauer: 60, skill: 'kamera' },
+      { id: 's4', titel: 'Fans im Moshpit', zone: 'kantine', dauer: 60, skill: 'kamera', kantine: true },
+      { id: 's5', titel: 'Wolf heult im Hinterhof', zone: 'aussen', dauer: 50, skill: 'licht', aussen: true }
+    ] },
+  { id: 'luna', stufe: 'musikvideo', firma: 'Luna Glitzer', logo: 'LUNA', farbe: 'pu', titel: '„Herzklopfen 3000“', honorar: 11400,
+    chef: 'Popstar Luna', chefGeht: 'muss zur Autogrammstunde', marketing: 'Plattenfirma-Frau Dörte',
+    brief: 'Pop-Video mit Choreografie. Luna will Glitzer. Die Plattenfirma will Glitzer, aber billiger.',
+    szenen: [
+      { id: 's1', titel: 'Luna auf der Bühne im Glitzerregen', zone: 'buero', dauer: 70, skill: 'licht', chef: true },
+      { id: 's2', titel: 'Flirt an der Bar', zone: 'foyer', dauer: 60, skill: 'kamera' },
+      { id: 's3', titel: 'Umziehen in 30 Sekunden', zone: 'meeting', dauer: 60, skill: 'ton' },
+      { id: 's4', titel: 'Tanz-Choreo mit allen', zone: 'kantine', dauer: 70, skill: 'kamera', kantine: true },
+      { id: 's5', titel: 'Luna im Regen (bestellt)', zone: 'aussen', dauer: 45, skill: 'licht', aussen: true }
+    ] },
+  { id: 'kartoffel', stufe: 'musikvideo', firma: 'MC Kartoffel', logo: 'KARTOFFEL', farbe: 'o', titel: '„Bratkartoffel-Flow“', honorar: 11000,
+    chef: 'MC Kartoffel', chefGeht: 'muss zur Kochshow', marketing: 'Label-Boss Big Knolle',
+    brief: 'Rap-Video. Goldketten aus Pommes, ein tiefergelegter Traktor und sehr viel Ketchup. Bitte nichts davon essen.',
+    szenen: [
+      { id: 's1', titel: 'MC Kartoffel rappt auf der Bühne', zone: 'buero', dauer: 65, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Champagner (Apfelschorle) an der Bar', zone: 'foyer', dauer: 60, skill: 'licht' },
+      { id: 's3', titel: 'Studio-Session im Backstage', zone: 'meeting', dauer: 65, skill: 'ton' },
+      { id: 's4', titel: 'Crowd geht ab', zone: 'kantine', dauer: 60, skill: 'kamera', kantine: true },
+      { id: 's5', titel: 'Tiefergelegter Traktor im Hof', zone: 'aussen', dauer: 55, skill: 'kamera', aussen: true }
+    ] },
+  // --- Stufe 4: Dokumentation auf dem Bauernhof ---
+  { id: 'sonnenhof', stufe: 'doku', firma: 'Doku „Ein Jahr unter Kühen“', logo: 'SONNENHOF', farbe: 'g', titel: '„Ein Jahr unter Kühen“', honorar: 13800,
+    chef: 'Bäuerin Hilde', chefGeht: 'muss melken', marketing: 'Redakteurin Frau Dr. Fernseh',
+    brief: 'Doku fürs Abendprogramm. Alles muss echt sein. Die Redaktion will trotzdem, dass die Kuh „mehr Emotion“ zeigt.',
+    szenen: [
+      { id: 's1', titel: 'Hilde erklärt ihr Leben', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Morgens im Stall', zone: 'buero', dauer: 75, skill: 'licht' },
+      { id: 's3', titel: 'Der Traktor will nicht', zone: 'meeting', dauer: 65, skill: 'ton' },
+      { id: 's4', titel: 'Mittagessen mit der Familie', zone: 'kantine', dauer: 60, skill: 'kamera', kantine: true },
+      { id: 's5', titel: 'Kühe auf der Weide', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'bienen', stufe: 'doku', firma: 'Doku „Die Bienenflüsterin“', logo: 'BIENEN', farbe: 'y', titel: '„Die Bienenflüsterin“', honorar: 14200,
+    chef: 'Imkerin Rosi', chefGeht: 'muss zum Schwarm', marketing: 'Redakteur Herr Quote',
+    brief: 'Naturdoku. Rosi redet mit Bienen. Die Bienen antworten nicht. Die Redaktion will trotzdem „einen Dialog“.',
+    szenen: [
+      { id: 's1', titel: 'Rosi im Hofladen', zone: 'foyer', dauer: 65, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Honig schleudern im Stall', zone: 'buero', dauer: 70, skill: 'kamera' },
+      { id: 's3', titel: 'Bienenkästen reparieren', zone: 'meeting', dauer: 65, skill: 'licht' },
+      { id: 's4', titel: 'Honigbrot für alle', zone: 'kantine', dauer: 55, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Bienenflug in Zeitlupe', zone: 'aussen', dauer: 65, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'kaese', stufe: 'doku', firma: 'Doku „Käse, Kühe, Kapitalismus“', logo: 'KÄSEREI', farbe: 'o', titel: '„Käse, Kühe, Kapitalismus“', honorar: 14600,
+    chef: 'Käsermeister Gottfried', chefGeht: 'muss den Käse wenden', marketing: 'Regisseurin der Redaktion',
+    brief: 'Kritische Doku über Hofkäse. Gottfried ist sehr kritisch. Gegenüber allen. Vor allem der Kamera.',
+    szenen: [
+      { id: 's1', titel: 'Gottfried redet Klartext', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Melken im Morgenlicht', zone: 'buero', dauer: 70, skill: 'licht' },
+      { id: 's3', titel: 'Käserei in der Werkstatt', zone: 'meeting', dauer: 70, skill: 'kamera' },
+      { id: 's4', titel: 'Käseplatte für die Familie', zone: 'kantine', dauer: 55, skill: 'licht', kantine: true },
+      { id: 's5', titel: 'Kühe gegen den Horizont', zone: 'aussen', dauer: 55, skill: 'kamera', aussen: true }
+    ] },
+  // --- Stufe 5: Serie im Studio ---
+  { id: 'tatort', stufe: 'serie', firma: 'Krimi „Tod im Mehrzweckraum“', logo: 'KRIMI', farbe: 'r', titel: '„Tod im Mehrzweckraum“', honorar: 17800,
+    chef: 'Star-Kommissar Bruno Kalk', chefGeht: 'muss in eine Talkshow', marketing: 'Senderchefin Frau Primetime',
+    brief: 'Sonntagskrimi, Folge 1.034. Der Täter war der Hausmeister. Das darf aber erst in Szene 5 klar werden.',
+    szenen: [
+      { id: 's1', titel: 'Verhör: „Wo waren Sie um 20 Uhr?“', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Fallbesprechung im Revier', zone: 'buero', dauer: 75, skill: 'licht' },
+      { id: 's3', titel: 'Maske: Leiche schminken', zone: 'meeting', dauer: 60, skill: 'licht' },
+      { id: 's4', titel: 'Zeugen in der Kantine', zone: 'kantine', dauer: 60, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Tatort mit Blaulicht', zone: 'aussen', dauer: 55, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'klinik', stufe: 'serie', firma: 'Serie „Die Klinik am Deich“', logo: 'KLINIK', farbe: 'lb', titel: '„Die Klinik am Deich“', honorar: 18300,
+    chef: 'Serienstar Dr. Schmalz', chefGeht: 'muss zum Fotoshooting', marketing: 'Produzentin Frau Quote',
+    brief: 'Arztserie, Staffel 14. Jeder liebt jeden, und alle sind auf einmal Zwillinge. Bitte nicht nachfragen.',
+    szenen: [
+      { id: 's1', titel: 'Dr. Schmalz gesteht seine Liebe', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Visite im Revier-Set (umgebaut)', zone: 'buero', dauer: 70, skill: 'licht' },
+      { id: 's3', titel: 'Schwester weint in der Maske', zone: 'meeting', dauer: 60, skill: 'kamera' },
+      { id: 's4', titel: 'Klatsch in der Klinik-Kantine', zone: 'kantine', dauer: 60, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Rettungswagen kommt an', zone: 'aussen', dauer: 55, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'wg', stufe: 'serie', firma: 'Sitcom „WG Wahnsinn“', logo: 'WG', farbe: 'pu', titel: '„WG Wahnsinn“', honorar: 18800,
+    chef: 'Comedian Tobi Tusch', chefGeht: 'muss zur Livesendung', marketing: 'Showrunnerin Kiki',
+    brief: 'Sitcom vor Publikum. Jede Pointe braucht Lacher. Die Lacher kommen vom Band. Das Band ist kaputt.',
+    szenen: [
+      { id: 's1', titel: 'Tobis großer Monolog', zone: 'foyer', dauer: 65, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Streit um den Kühlschrank', zone: 'buero', dauer: 70, skill: 'kamera' },
+      { id: 's3', titel: 'Verwechslung in der Maske', zone: 'meeting', dauer: 65, skill: 'licht' },
+      { id: 's4', titel: 'WG-Party mit Publikum', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Auszug auf der Straße', zone: 'aussen', dauer: 50, skill: 'kamera', aussen: true }
+    ] },
+  // --- Stufe 6: Kinofilm auf dem Studiogelaende ---
+  { id: 'sternen', stufe: 'kino', firma: 'Kino „Sternenstaub“', logo: 'STERNEN', farbe: 'b', titel: '„Sternenstaub“', honorar: 23500,
+    chef: 'Hollywood-Star Chad Brock', chefGeht: 'fliegt zurück nach L.A.', marketing: 'Produzent Mr. Money',
+    brief: 'Sci-Fi-Blockbuster. Budget: riesig. Zeitplan: lächerlich. Chad spielt einen Weltraumpiloten mit Höhenangst.',
+    szenen: [
+      { id: 's1', titel: 'Chad steuert das Raumschiff', zone: 'buero', dauer: 75, skill: 'licht', chef: true },
+      { id: 's2', titel: 'Duell im Saloon (Zeitreise)', zone: 'foyer', dauer: 70, skill: 'kamera' },
+      { id: 's3', titel: 'Alienangriff vor Green Screen', zone: 'meeting', dauer: 80, skill: 'licht' },
+      { id: 's4', titel: 'Massenszene im Zelt', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Explosion auf dem Backlot', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'western', stufe: 'kino', firma: 'Kino „Zwei Colts für Bottrop“', logo: 'WESTERN', farbe: 'o', titel: '„Zwei Colts für Bottrop“', honorar: 24500,
+    chef: 'Western-Legende Hank', chefGeht: 'muss zum Pferd (es vermisst ihn)', marketing: 'Produzentin Frau Prärie',
+    brief: 'Ein Ruhrpott-Western. Staub, Sporen, Currywurst. Hank reitet seit 40 Jahren. Er kann es immer noch nicht.',
+    szenen: [
+      { id: 's1', titel: 'Hank betritt den Saloon', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Traum im Raumschiff (fragt nicht)', zone: 'buero', dauer: 65, skill: 'licht' },
+      { id: 's3', titel: 'Pferdeflug vor Green Screen', zone: 'meeting', dauer: 75, skill: 'kamera' },
+      { id: 's4', titel: 'Saloonschlägerei im Zelt', zone: 'kantine', dauer: 65, skill: 'kamera', kantine: true },
+      { id: 's5', titel: 'Showdown zu High Noon', zone: 'aussen', dauer: 60, skill: 'licht', aussen: true }
+    ] },
+  { id: 'amour', stufe: 'kino', firma: 'Kino „Liebe in Zeitlupe“', logo: 'AMOUR', farbe: 'r', titel: '„Liebe in Zeitlupe“', honorar: 25500,
+    chef: 'Diva Celine Fontaine', chefGeht: 'muss zur Gala nach Cannes', marketing: 'Verleih-Chef Herr Kasse',
+    brief: 'Französisches Liebesdrama. Jeder Blick dauert drei Minuten. Celine dreht nur mit Licht von links. Und nur bei Vollmond.',
+    szenen: [
+      { id: 's1', titel: 'Celine schaut aus dem Fenster', zone: 'foyer', dauer: 75, skill: 'licht', chef: true },
+      { id: 's2', titel: 'Liebe im All (Traumsequenz)', zone: 'buero', dauer: 70, skill: 'kamera' },
+      { id: 's3', titel: 'Kuss vor dem Eiffelturm (grün)', zone: 'meeting', dauer: 70, skill: 'licht' },
+      { id: 's4', titel: 'Hochzeitsfeier im Zelt', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Abschied im Regen (Regenmaschine)', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
+    ] }
+]);
+
+// ---------- Crew: jede Stufe hat eigene Leute, dazu ein paar Veteranen ----------
+(function () {
+  var neu = {
+    regie: [
+      { id: 'greta', stufe: 0, name: 'Greta Blum', beruf: 'Regisseurin', staerke: 3, gage: 650, tempo: 1.0, eigen: 'Malt jede Einstellung vorher mit Buntstiften. Sehr schön. Sehr langsam.' },
+      { id: 'jonas', stufe: 1, name: 'Jonas Werbe', beruf: 'Werbe-Regisseur', staerke: 3, gage: 950, tempo: 1.05, eigen: 'Hat 400 Spots gedreht. Alle mit Joghurt.' },
+      { id: 'carla', stufe: 1, name: 'Carla Pixel', beruf: 'Regisseurin', staerke: 5, gage: 1700, tempo: 1.15, ruf: 45, eigen: 'Gewann einen Preis für einen Spot über Zahnseide. Erwähnt es oft.' },
+      { id: 'dj', stufe: 2, name: 'DJ Schnitt', beruf: 'Video-Regisseur', staerke: 3, gage: 1200, tempo: 1.1, laune: 4, eigen: 'Schneidet schon beim Drehen im Kopf. Im Takt. Stimmung +4.' },
+      { id: 'vera', stufe: 2, name: 'Vera Neon', beruf: 'Regisseurin', staerke: 5, gage: 2100, tempo: 1.15, ruf: 85, eigen: 'Will alles in Pink. Auch den Ton.' },
+      { id: 'hans', stufe: 3, name: 'Hans Wahrheit', beruf: 'Doku-Filmer', staerke: 4, gage: 1500, tempo: 0.95, qual: 1, eigen: 'Wartet stundenlang auf den echten Moment. Er kommt immer. Irgendwann.' },
+      { id: 'ines', stufe: 3, name: 'Ines Leise', beruf: 'Regisseurin', staerke: 3, gage: 1100, tempo: 1.05, eigen: 'Flüstert alle Anweisungen. Die Kühe hören besser zu als die Crew.' },
+      { id: 'rolf', stufe: 4, name: 'Rolf Routine', beruf: 'Serien-Regie', staerke: 4, gage: 2000, tempo: 1.2, eigen: 'Hat 900 Folgen gedreht. Kennt jeden Fehler. Auch deine.' },
+      { id: 'nina', stufe: 4, name: 'Nina Spannung', beruf: 'Krimi-Regie', staerke: 5, gage: 2800, tempo: 1.15, ruf: 165, eigen: 'Lässt jede Szene im Dunkeln enden. Auch die Mittagspause.' },
+      { id: 'otto', stufe: 5, name: 'Otto Epos', beruf: 'Kino-Regisseur', staerke: 5, gage: 3800, tempo: 1.15, qual: 1, laune: -5, ruf: 215, eigen: 'Will 47 Takes. Pro Blick. Stimmung -5.' },
+      { id: 'sun', stufe: 5, name: 'Sun-Mi Park', beruf: 'Regisseurin', staerke: 4, gage: 2900, tempo: 1.2, eigen: 'Plant den Drehtag auf die Minute. Die Minute hält sich nicht daran.' }
+    ],
+    kamera: [
+      { id: 'ben', stufe: 0, name: 'Ben Blende', beruf: 'Kameramann', staerke: 3, gage: 520, eigen: 'Misst das Licht mit der App. Und mit dem Daumen.' },
+      { id: 'leni', stufe: 1, name: 'Leni Makro', beruf: 'Packshot-Kamera', staerke: 4, gage: 1100, eigen: 'Kann einen Krümel aussehen lassen wie einen Berg.' },
+      { id: 'ferdi', stufe: 1, name: 'Ferdi Fokus', beruf: 'Kameramann', staerke: 2, gage: 600, eigen: 'Der Fokus sitzt. Meistens woanders.' },
+      { id: 'zoe', stufe: 2, name: 'Zoe Zoom', beruf: 'Steadicam-Frau', staerke: 5, gage: 1700, ruf: 80, eigen: 'Läuft rückwärts Treppen hoch. Mit Kamera. Ohne hinzusehen.' },
+      { id: 'kalle', stufe: 2, name: 'Kalle Wackel', beruf: 'Kameramann', staerke: 3, gage: 900, eigen: 'Nennt sein Gewackel „Handschrift“.' },
+      { id: 'anke', stufe: 3, name: 'Anke Ausdauer', beruf: 'Doku-Kamerafrau', staerke: 4, gage: 1300, eigen: 'Kann zwölf Stunden reglos im Gebüsch liegen. Hat sie schon.' },
+      { id: 'pit', stufe: 3, name: 'Pit Natur', beruf: 'Tierfilmer', staerke: 3, gage: 1000, eigen: 'Spricht mit Kühen. Die Kühe schauen dann in die Kamera.' },
+      { id: 'erik', stufe: 4, name: 'Erik Schatten', beruf: 'Kameramann', staerke: 4, gage: 1800, eigen: 'Leuchtet alles wie einen Krimi. Auch Kochszenen.' },
+      { id: 'mira', stufe: 4, name: 'Mira Blitz', beruf: 'Kamerafrau', staerke: 3, gage: 1300, eigen: 'Ist schnell. Sehr schnell. Manchmal vor der Klappe fertig.' },
+      { id: 'lars', stufe: 5, name: 'Lars Leinwand', beruf: 'Kino-Kameramann', staerke: 5, gage: 3200, ruf: 215, eigen: 'Dreht nur auf echtem Film. Die Rollen trägt er selbst.' },
+      { id: 'yara', stufe: 5, name: 'Yara Kran', beruf: 'Kranfahrerin', staerke: 4, gage: 2400, eigen: 'Fliegt mit dem Kamerakran wie andere mit dem Fahrrad.' }
+    ],
+    ton: [
+      { id: 'olli', stufe: 0, name: 'Olli Ohr', beruf: 'Tonmann', staerke: 2, gage: 300, eigen: 'Trägt die Kopfhörer auch in der Pause. Hört angeblich Wale.' },
+      { id: 'susi', stufe: 1, name: 'Susi Stille', beruf: 'Tonfrau', staerke: 4, gage: 800, eigen: 'Bringt einen ganzen Supermarkt mit einem Blick zum Schweigen.' },
+      { id: 'det', stufe: 1, name: 'Detlef Dezibel', beruf: 'Tonmann', staerke: 2, gage: 450, eigen: 'Findet alles „zu leise“. Auch Explosionen.' },
+      { id: 'basti', stufe: 2, name: 'Basti Bass', beruf: 'Tonmeister', staerke: 4, gage: 1100, laune: 4, eigen: 'Kennt jede Band persönlich. Sagt er. Stimmung +4.' },
+      { id: 'rike', stufe: 2, name: 'Rike Rausch', beruf: 'Tonfrau', staerke: 3, gage: 800, eigen: 'Rauschen ist für sie Musik. Leider wirklich.' },
+      { id: 'gustav', stufe: 3, name: 'Gustav Grille', beruf: 'Naturtonmeister', staerke: 5, gage: 1500, ruf: 120, eigen: 'Hört eine Grille in drei Kilometern. Und hasst sie.' },
+      { id: 'tanja', stufe: 3, name: 'Tanja Angel', beruf: 'Tonfrau', staerke: 3, gage: 900, eigen: 'Hält die Tonangel stundenlang. Trainiert dafür mit Spaghetti.' },
+      { id: 'mo', stufe: 4, name: 'Mo Mischpult', beruf: 'Tonmeister', staerke: 4, gage: 1500, eigen: 'Hat 64 Regler. Benutzt zwei. Die richtigen.' },
+      { id: 'ella', stufe: 4, name: 'Ella Echo', beruf: 'Tonfrau', staerke: 3, gage: 1100, eigen: 'Wiederholt jede Anweisung. Wiederholt jede Anweisung.' },
+      { id: 'sir', stufe: 5, name: 'Sir Sound', beruf: 'Ton-Legende', staerke: 5, gage: 2600, ruf: 215, eigen: 'Hat den Donner in drei Oscar-Filmen gemacht. Mit einem Backblech.' },
+      { id: 'kim', stufe: 5, name: 'Kim Kabel', beruf: 'Tonfrau', staerke: 4, gage: 1900, eigen: 'Verlegt 2 km Kabel ohne Knoten. Ein Wunder.' }
+    ],
+    licht: [
+      { id: 'lux', stufe: 0, name: 'Lux Lampe', beruf: 'Beleuchter', staerke: 2, gage: 330, eigen: 'Hat für jede Lampe einen Kosenamen. Die Lampen mögen ihn.' },
+      { id: 'helle', stufe: 1, name: 'Helle Sonnig', beruf: 'Lichtchefin', staerke: 4, gage: 900, eigen: 'Macht aus jeder Gurke einen Filmstar. Mit Gegenlicht.' },
+      { id: 'jens', stufe: 1, name: 'Jens Kabelsalat', beruf: 'Beleuchter', staerke: 2, gage: 500, eigen: 'Jedes Kabel ein Abenteuer.' },
+      { id: 'laser', stufe: 2, name: 'Laser-Lothar', beruf: 'Lichtdesigner', staerke: 5, gage: 1800, ruf: 85, eso: true, eigen: 'Macht Laser, Nebel, Stroboskop. Glaubt an Geister im Mischpult.' },
+      { id: 'rosa', stufe: 2, name: 'Rosa Rampe', beruf: 'Beleuchterin', staerke: 3, gage: 900, eigen: 'Baut eine Lichtshow aus drei Taschenlampen.' },
+      { id: 'sonja', stufe: 3, name: 'Sonja Sonne', beruf: 'Beleuchterin', staerke: 3, gage: 950, eigen: 'Arbeitet am liebsten mit echter Sonne. Die Sonne nicht mit ihr.' },
+      { id: 'kurt', stufe: 3, name: 'Kurt Aggregat', beruf: 'Oberbeleuchter', staerke: 4, gage: 1300, eigen: 'Bringt seinen eigenen Generator. Er heißt Brummi.' },
+      { id: 'noir', stufe: 4, name: 'Noir-Norbert', beruf: 'Oberbeleuchter', staerke: 5, gage: 2300, ruf: 165, eigen: 'Kann ein Gesicht in genau einem Lichtstreifen zeigen. Nur einen.' },
+      { id: 'pia', stufe: 4, name: 'Pia Polfilter', beruf: 'Beleuchterin', staerke: 3, gage: 1300, eigen: 'Hat 80 Folien in 80 Farben. Benutzt Orange.' },
+      { id: 'gaffer', stufe: 5, name: 'Big Gaffer Joe', beruf: 'Chef-Beleuchter', staerke: 5, gage: 3000, ruf: 215, eigen: 'Leuchtet ein Fußballstadion aus. Dreht trotzdem Teelichter.' },
+      { id: 'ronja', stufe: 5, name: 'Ronja Reflektor', beruf: 'Beleuchterin', staerke: 4, gage: 2200, eigen: 'Fängt Sonnenlicht mit Styropor. Und lässt es nie wieder los.' }
+    ],
+    runner: [
+      { id: 'flitz', stufe: 0, name: 'Flitz Fritz', beruf: 'Set-Runner', staerke: 3, gage: 230, eigen: 'Hat Rollschuhe an. Immer. Auch auf der Treppe.' },
+      { id: 'ayse', stufe: 1, name: 'Ayse Alles', beruf: 'Set-Runnerin', staerke: 4, gage: 450, eigen: 'Besorgt alles. Auch Dinge, die es nicht gibt.' },
+      { id: 'karl', stufe: 1, name: 'Karl Kofferraum', beruf: 'Fahrer', staerke: 2, gage: 280, eigen: 'Sein Kombi fasst ein ganzes Set. Und einen Hund.' },
+      { id: 'roadie', stufe: 2, name: 'Roadie Ralf', beruf: 'Roadie', staerke: 4, gage: 650, laune: 3, eigen: 'Trägt Verstärker wie Brötchentüten. Stimmung +3.' },
+      { id: 'lea', stufe: 2, name: 'Lea Lauf', beruf: 'Set-Runnerin', staerke: 3, gage: 500, eigen: 'Joggt zum Bäcker. Und zurück. Vor dem Frühstück.' },
+      { id: 'bauer', stufe: 3, name: 'Bauer Jupp', beruf: 'Ortskundiger', staerke: 4, gage: 600, eigen: 'Kennt jeden Feldweg. Jeder Feldweg kennt ihn.' },
+      { id: 'tim', stufe: 3, name: 'Tim Traktor', beruf: 'Set-Runner', staerke: 2, gage: 400, eigen: 'Fährt nur Traktor. Auch zum Supermarkt.' },
+      { id: 'agnes', stufe: 4, name: 'Agnes Aufnahme', beruf: '2. Aufnahmeleit.', staerke: 5, gage: 1100, ruf: 165, eigen: 'Hat drei Funkgeräte. An jedem Ohr eins.' },
+      { id: 'marco', stufe: 4, name: 'Marco Mappe', beruf: 'Set-Runner', staerke: 3, gage: 700, eigen: 'Hat für jeden Drehtag eine Mappe. Die Mappe hat eine Mappe.' },
+      { id: 'pb', stufe: 5, name: 'P.A. Bianca', beruf: 'Assistentin', staerke: 5, gage: 1500, ruf: 215, eigen: 'Hat schon für Stars Kaffee geholt, deren Namen geheim sind.' },
+      { id: 'dennis', stufe: 5, name: 'Dennis Durchgang', beruf: 'Set-Runner', staerke: 4, gage: 1000, eigen: 'Sperrt ganze Straßen mit einem Lächeln ab.' }
+    ]
+  };
+  for (var r in neu) DS.CREW[r] = DS.CREW[r].concat(neu[r]);
+})();
+
+// Angebot je Auftrag: 3 Leute pro Rolle. Eigene Stufe zuerst, ein Veteran aus frueheren Stufen,
+// wer beim letzten Auftrag dabei war, ist oft schon woanders gebucht (Rotation).
+DS.crewAngebot = function (kunde, letzte) {
+  var st = DS.kundeStufe(kunde), ang = {};
+  letzte = letzte || {};
+  DS.ROLLEN.forEach(function (r) {
+    var alle = DS.CREW[r.id];
+    var eigen = alle.filter(function (c) { return (c.stufe || 0) === st; });
+    var alt = alle.filter(function (c) { return (c.stufe || 0) < st; });
+    function belegt(c) { return letzte[r.id] === c.id && Math.random() < 0.65; }
+    var wahl = DS.shuffle(eigen.filter(function (c) { return !belegt(c); }));
+    if (st === 0) wahl = DS.shuffle(alle.filter(function (c) { return !c.stufe && !belegt(c); }));
+    var veteran = DS.shuffle(alt.filter(function (c) { return !belegt(c) && c.staerke >= 3; }))[0];
+    var liste = wahl.slice(0, st === 0 ? 3 : 2);
+    if (veteran && liste.length < 3) liste.push(veteran);
+    // auffuellen, falls zu wenige frei sind
+    DS.shuffle(alle.slice()).forEach(function (c) { if (liste.length < 3 && liste.indexOf(c) < 0 && (c.stufe || 0) <= st) liste.push(c); });
+    // mindestens eine bezahlbare Person (ohne Ruf-Sperre)
+    if (!liste.some(function (c) { return !c.ruf; })) {
+      var frei = alle.filter(function (c) { return !c.ruf && (c.stufe || 0) <= st && liste.indexOf(c) < 0; })[0];
+      if (frei) liste[liste.length - 1] = frei;
+    }
+    liste.sort(function (a, b) { return a.gage - b.gage; });
+    ang[r.id] = liste.map(function (c) { return c.id; });
+  });
+  return ang;
+};
+
+// Naechster Auftrag: Kunden der hoechsten erreichten Stufe im Wechsel
+DS.naechsterKunde = function (s) {
+  var st = s.stufe || 0, liste = [];
+  DS.KUNDEN.forEach(function (k, i) { if (DS.kundeStufe(k) === st) liste.push(i); });
+  s.zaehler = s.zaehler || {};
+  var n = s.zaehler[st] || 0;
+  return liste[n % liste.length];
+};
+
+// ---------- Ereignisse: nur zum Imagefilm im Buero passend ----------
+(function () {
+  var nurFirma = ['stau', 'dsgvo', 'rolex', 'kegel', 'hase', 'hund', 'parkplatz', 'text', 'putzen', 'vertraulich', 'influencer', 'katze', 'yoga',
+    'geburtstag', 'zauber', 'saugroboter', 'ballons', 'winker', 'obst', 'koch_dj', 'zwerge', 'betriebsrat', 'feueruebung', 'pappaufsteller', 'helium',
+    'einmal_take', 'statist_profi', 'catering_mitarbeiter', 'chef_express', 'kapelle', 'hausmeister', 'aufzug', 'gute_seite'];
+  DS.EVENTS.forEach(function (e) { if (nurFirma.indexOf(e.id) >= 0 && !e.art) e.art = ['imagefilm']; });
+  var auchWerbung = ['aenderung', 'tauben', 'hase', 'parkplatz', 'zwerge'];
+  DS.EVENTS.forEach(function (e) { if (auchWerbung.indexOf(e.id) >= 0) e.art = ['imagefilm', 'werbespot']; });
+})();
+
+// ---------- Ereignisse je Drehart ----------
+DS.EVENTS = DS.EVENTS.concat([
+  // --- Werbespot ---
+  { id: 'ws_eis', art: ['werbespot'], typ: 'real', an: 'licht', titel: 'Das Eis schmilzt',
+    text: 'Das Produkt-Eis schmilzt unter den Lampen schneller, als die Agentur „Moment noch“ sagen kann.',
+    opt: [
+      { t: 'Kartoffelpüree als Eis', spar: 10, kunde: -2, info: 'Sieht aus wie Eis. Schmeckt nach Abendessen. Klassischer Werbetrick.' },
+      { t: 'Neues Eis, Lampen aus', zeit: 15, geld: -40, skill: 'licht', info: 'Kaltes Licht, kaltes Eis. Perfekt.' },
+      { t: 'Schmelzen als „Sommergefühl“ verkaufen', risiko: { p: 0.5, gut: { kunde: 6, info: 'Die Agentur liebt es. „Authentisch!“' }, schlecht: { kunde: -8, info: 'Es sieht aus wie Suppe.' } } }
+    ], ignor: { zeit: 15, qual: -1, info: 'Das Eis ist jetzt ein See.' } },
+  { id: 'ws_etikett', art: ['werbespot'], typ: 'real', an: 'kamera', titel: 'Etikett schief',
+    text: 'Im Packshot ist das Etikett zwei Millimeter schief. Die Agentur sieht es sofort. Der Rest der Welt nie.',
+    opt: [
+      { t: 'Neue Packung, neues Licht', zeit: 15, skill: 'kamera', info: 'Gerade wie ein Lineal.' },
+      { t: 'Kamera leicht kippen', spar: 5, qual: -1, info: 'Jetzt ist die Welt schief. Das Etikett gerade.' },
+      { t: '„Das retuschieren wir“', geld: -150, info: 'Die Postproduktion schickt eine Rechnung und einen Seufzer.' }
+    ], ignor: { kunde: -6, info: 'Die Agentur zeigt es jedem. Mit Lineal.' } },
+  { id: 'ws_kind', art: ['werbespot'], typ: 'skurril', an: 'darst', titel: 'Das Werbekind',
+    text: 'Das Werbekind soll „Mmmh, lecker!“ sagen. Es sagt „Bäh“. Dann „Nein“. Dann „Ich will nach Hause“.',
+    opt: [
+      { t: 'Gummibärchen-Bestechung', geld: -15, zeit: 5, info: '„Mmmh, lecker!“ Gemeint sind die Gummibärchen. Egal.' },
+      { t: 'Ton nimmt nur das „Mmmh“', zeit: 8, skill: 'ton', info: 'Aus „Mmmh, ich will nach Hause“ wird „Mmmh“.' },
+      { t: 'Kind darf mal Regie führen', spar: 0, stimm: 8, zeit: 15, info: 'Es ruft „Action!“ wie ein Profi. Dann klappt alles.' }
+    ], ignor: { zeit: 15, info: 'Das Kind weint. Die Mutter auch.' } },
+  { id: 'ws_agentur', art: ['werbespot'], typ: 'real', an: 'kunde', titel: 'Agentur-Meeting',
+    text: 'Die Agentur möchte „kurz“ den ganzen Spot nochmal neu denken. Es kommen fünf Leute in Sneakers.',
+    opt: [
+      { t: 'Meeting auf 10 Minuten deckeln', zeit: 10, skill: 'regie', info: 'Nach 10 Minuten: Alles bleibt, nur „frischer“.' },
+      { t: 'Die beste Idee sofort drehen', spar: 10, kunde: 6, qual: -1, info: 'Ein Take, alle glücklich. Fast.' },
+      { t: 'Kaffee hinstellen und weiterdrehen', geld: -30, stimm: 2, info: 'Sie diskutieren. Ihr dreht. Win-win.' }
+    ], ignor: { zeit: 25, info: 'Das Meeting dauert. Und dauert.' } },
+  { id: 'ws_kunde_probe', art: ['werbespot'], typ: 'skurril', an: 'runner', titel: 'Kunden im Bild',
+    text: 'Echte Supermarktkunden laufen durchs Bild und kaufen ausgerechnet die Konkurrenzmarke. Groß. Gut sichtbar.',
+    opt: [
+      { t: 'Gratis-Produkt anbieten', geld: -50, spar: 5, info: 'Sie tauschen. Und lächeln in die Kamera.' },
+      { t: 'Gang sperren', zeit: 10, skill: 'runner', info: 'Der Gang ist zu. Die Kunden beschweren sich bei der Filiale.' },
+      { t: 'Als „echte Werbung“ lassen', kunde: -10, stimm: 4, info: 'Sehr echt. Sehr ungünstig.' }
+    ], ignor: { kunde: -8, info: 'Die Konkurrenzmarke ist jetzt im Spot.' } },
+  { id: 'ws_food', art: ['werbespot'], typ: 'skurril', an: 'licht', titel: 'Food-Stylistin',
+    text: 'Die Food-Stylistin klebt jede Cornflake einzeln mit Pinzette. Sie ist bei Flake 47 von 300.',
+    opt: [
+      { t: 'Ganze Schüssel mit Kleber', spar: 15, qual: -1, info: 'Ein Block aus Flakes. Von vorne okay.' },
+      { t: 'Crew hilft mit Pinzetten', zeit: 10, stimm: -3, info: 'Zehn Leute, zehn Pinzetten, viel Schweigen.' },
+      { t: 'Nur die vordere Reihe', zeit: 5, skill: 'kamera', info: 'Hinten unscharf, vorne perfekt. Kameratrick.' }
+    ], ignor: { zeit: 25, info: 'Flake 300 klebt um 16 Uhr.' } },
+  { id: 'ws_jingle', art: ['werbespot'], typ: 'skurril', an: 'ton', titel: 'Der Jingle',
+    text: 'Der Kunde summt den neuen Jingle vor. Er summt ihn seit einer Stunde. Alle summen jetzt mit. Auch beim Take.',
+    opt: [
+      { t: 'Summ-Verbot am Set', stimm: -4, info: 'Stille. Innerlich summen alle weiter.' },
+      { t: 'Crew summt im Spot mit', spar: 10, kunde: 6, info: 'Spart den Chor! Der Kunde weint vor Glück.' },
+      { t: 'Ohrstöpsel verteilen', geld: -20, zeit: 3, info: 'Endlich Ruhe. Bis zur Pause.' }
+    ], ignor: { qual: -1, info: 'Im Ton summt es leise. Überall.' } },
+  { id: 'ws_regal', art: ['werbespot'], typ: 'real', an: 'runner', titel: 'Regal leer',
+    text: 'Das Produktregal ist leer gekauft. Ausgerechnet heute ist Aktionstag.',
+    opt: [
+      { t: 'Runner fährt zur nächsten Filiale', zeit: 20, skill: 'runner', info: 'Er kommt mit vier Kartons und einem Strafzettel.' },
+      { t: 'Nur die vordere Reihe füllen', spar: 5, info: 'Von vorne voll, von hinten Hoffnung.' },
+      { t: 'Leeres Regal: „So beliebt!“', risiko: { p: 0.5, gut: { kunde: 10, info: 'Genialer Werbeslogan geboren.' }, schlecht: { kunde: -8, info: 'Der Kunde findet das nicht witzig.' } } }
+    ], ignor: { qual: -1, info: 'Das Regal bleibt halb leer.' } },
+  // --- Musikvideo ---
+  { id: 'mv_playback', art: ['musikvideo'], typ: 'real', an: 'ton', titel: 'Playback hängt',
+    text: 'Die Playback-Box spielt den Song in doppelter Geschwindigkeit. Die Band versucht mitzuhalten.',
+    opt: [
+      { t: 'Ton tauscht das Kabel', zeit: 8, skill: 'ton', info: 'Normales Tempo. Die Band ist erschöpft.' },
+      { t: 'Schnelle Version drehen, später verlangsamen', spar: 10, qual: 1, info: 'Zeitlupen-Look gratis. Sehr Musikvideo.' },
+      { t: 'Live singen lassen', risiko: { p: 0.4, gut: { kunde: 10, info: 'Gänsehaut! Der Sänger kann ja singen!' }, schlecht: { kunde: -8, info: 'Er kann nicht singen.' } } }
+    ], ignor: { zeit: 15, info: 'Alle tanzen in Chipmunk-Tempo.' } },
+  { id: 'mv_nebel', art: ['musikvideo'], typ: 'skurril', an: 'licht', titel: 'Zu viel Nebel',
+    text: 'Die Nebelmaschine hat sich verselbstständigt. Man sieht die Band nicht mehr. Man hört sie nur husten.',
+    opt: [
+      { t: 'Türen auf, Durchzug', zeit: 10, info: 'Der Nebel zieht in den Hinterhof. Die Nachbarn rufen die Feuerwehr.' },
+      { t: 'Silhouetten-Look draus machen', spar: 10, qual: 1, skill: 'licht', info: 'Gegenlicht! Mystische Schatten! Kunst!' },
+      { t: 'Weiterdrehen im Blindflug', qual: -2, stimm: 3, info: 'Man sieht nichts. Aber es fühlt sich gut an.' }
+    ], ignor: { zeit: 15, qual: -1, info: 'Nebel bis zum Abend.' } },
+  { id: 'mv_haare', art: ['musikvideo'], typ: 'skurril', an: 'chef', titel: 'Haarspray-Notstand',
+    text: 'Das Haarspray ist alle. Die Frisur des Sängers fällt in sich zusammen wie ein Soufflé.',
+    opt: [
+      { t: 'Runner holt Spray', zeit: 12, skill: 'runner', info: 'Drei Dosen. Die Frisur steht. Für immer.' },
+      { t: 'Mit Zuckerwasser stylen', spar: 5, stimm: -2, info: 'Hält bombig. Wespen lieben es.' },
+      { t: 'Mütze auf', kunde: -6, info: 'Der Sänger sieht aus wie ein Gartenzwerg. Er weiß es.' }
+    ], ignor: { kunde: -6, info: 'Platte Frisur im ganzen Video.' } },
+  { id: 'mv_fans', art: ['musikvideo'], typ: 'skurril', an: 'runner', titel: 'Fans am Zaun',
+    text: '200 Fans haben vom Dreh erfahren und stehen vor der Halle. Sie wollen rein. Sehr laut.',
+    opt: [
+      { t: 'Als Statisten reinlassen', spar: 15, stimm: -3, risiko: { p: 0.6, gut: { kunde: 10, info: 'Echte Fans! Echte Ekstase!' }, schlecht: { zeit: 20, info: 'Ein Fan klaut das Mikro.' } } },
+      { t: 'Autogrammstunde in der Pause versprechen', zeit: 5, kunde: 4, info: 'Sie warten. Brav. Mit Plakaten.' },
+      { t: 'Hintertür abschließen', stimm: -2, info: 'Draußen wird weiter gesungen. Falsch.' }
+    ], ignor: { qual: -1, info: 'Fans singen in jeden Take.' } },
+  { id: 'mv_strobo', art: ['musikvideo'], typ: 'real', an: 'licht', titel: 'Stroboskop',
+    text: 'Das Stroboskop flackert so schnell, dass die Kamera nur noch jedes dritte Bild sieht. Der Bassist wird seekrank.',
+    opt: [
+      { t: 'Frequenz anpassen', zeit: 10, skill: 'licht', info: 'Synchron. Der Bassist auch.' },
+      { t: 'Strobo aus, Discokugel an', spar: 5, info: 'Retro-Glitzer. Alle sind sofort in 1979.' },
+      { t: 'Flackern als Effekt behalten', qual: -1, kunde: 3, info: '„Experimentell“, sagt der Manager.' }
+    ], ignor: { qual: -1, info: 'Ein flimmerndes Video. Warnhinweis nötig.' } },
+  { id: 'mv_choreo', art: ['musikvideo'], typ: 'skurril', an: 'darst', titel: 'Choreo vergessen',
+    text: 'Die Tänzer haben die Choreo vergessen. Alle. Gleichzeitig. Sie improvisieren den Ententanz.',
+    opt: [
+      { t: 'Ententanz drehen', spar: 10, kunde: -4, stimm: 8, info: 'Wird viral. Leider wegen der Ente.' },
+      { t: '15 Minuten proben', zeit: 15, skill: 'regie', info: 'Sitzt. Fast.' },
+      { t: 'Nur Nahaufnahmen von Füßen', zeit: 5, skill: 'kamera', info: 'Füße sind künstlerisch. Und können nichts falsch machen.' }
+    ], ignor: { qual: -1, info: 'Jeder tanzt etwas anderes.' } },
+  { id: 'mv_gage', art: ['musikvideo'], typ: 'skurril', an: 'kunde', titel: 'Die Goldkette',
+    text: 'Die geliehene Goldkette muss um 15 Uhr zurück zum Juwelier. Sie ist bereits leicht verbogen.',
+    opt: [
+      { t: 'Alle Szenen mit Kette vorziehen', zeit: 10, skill: 'regie', info: 'Die Kette glänzt in jeder Szene. Danach geht sie heim.' },
+      { t: 'Kette aus Alufolie basteln', spar: 5, geld: 80, qual: -1, info: 'Spart die Leihgebühr. Glänzt fast echt.' },
+      { t: 'Länger leihen', geld: -300, info: 'Der Juwelier lächelt sehr breit.' }
+    ], ignor: { kunde: -6, info: 'Die Kette ist weg. Mitten im Refrain.' } },
+  { id: 'mv_nachbar', art: ['musikvideo'], typ: 'real', an: 'runner', titel: 'Nachbar beschwert sich',
+    text: 'Ein Nachbar steht im Bademantel in der Tür. Es ist zu laut. Es ist ein Musikvideo. Er versteht es nicht.',
+    opt: [
+      { t: 'Er bekommt einen Cameo-Auftritt', zeit: 5, kunde: 4, info: 'Er tanzt im Bademantel. Kult.' },
+      { t: 'Leiser drehen, Ton später', spar: 5, qual: -1, info: 'Alle tanzen zu Kopfhörermusik. Wirkt komisch.' },
+      { t: 'Konzertkarten schenken', geld: -60, info: 'Er geht. Er kommt zum Konzert. Mit Bademantel.' }
+    ], ignor: { zeit: 15, info: 'Er ruft die Polizei. Die Polizei findet das Video gut.' } },
+  // --- Dokumentation ---
+  { id: 'dk_kuh', art: ['doku'], typ: 'skurril', an: 'kamera', titel: 'Die Kuh will nicht',
+    text: 'Die Hauptkuh Berta dreht der Kamera konsequent den Hintern zu. Seit einer Stunde.',
+    opt: [
+      { t: 'Kamera einfach umstellen', zeit: 10, skill: 'kamera', info: 'Berta dreht sich mit. Sie hat ein Gespür.' },
+      { t: 'Mit Äpfeln locken', geld: -5, spar: 0, zeit: 5, info: 'Berta liebt Äpfel. Berta liebt jetzt dich.' },
+      { t: 'Die andere Kuh nehmen', spar: 10, kunde: -4, info: 'Die Redaktion merkt es nicht. Berta schon.' }
+    ], ignor: { qual: -1, info: 'Die ganze Szene: ein Kuhhintern.' } },
+  { id: 'dk_echt', art: ['doku'], typ: 'real', an: 'kunde', titel: '„Bitte nochmal echt“',
+    text: 'Die Redakteurin möchte, dass die Bäuerin den echten, spontanen Moment „nochmal genauso“ spielt.',
+    opt: [
+      { t: 'Nachstellen', zeit: 10, qual: -1, kunde: 4, info: 'Echt nachgespielt. Fernsehen eben.' },
+      { t: 'Auf den nächsten echten Moment warten', zeit: 20, qual: 1, info: 'Er kommt. Mit Kuh. Besser als vorher.' },
+      { t: 'Den ersten Take nehmen, er war gut', spar: 10, info: 'War er. Mut wird belohnt.' }
+    ], ignor: { zeit: 10, info: 'Die Bäuerin spielt sich selbst. Schlecht.' } },
+  { id: 'dk_matsch', art: ['doku'], typ: 'real', an: 'runner', titel: 'Matsch',
+    text: 'Der Van ist im Matsch eingesunken. Bis zur Achse. Der Traktor ist auch im Matsch. Bis zum Dach.',
+    opt: [
+      { t: 'Bauer zieht mit dem anderen Traktor', zeit: 15, info: 'Drei Traktoren später: frei.' },
+      { t: 'Alles zu Fuß tragen', zeit: 10, stimm: -5, info: 'Die Crew ist jetzt sehr erdverbunden.' },
+      { t: 'Einsinken filmen: „Landleben!“', spar: 5, kunde: 6, info: 'Beste Szene der Doku. Wirklich.' }
+    ], ignor: { zeit: 20, info: 'Der Van steckt bis 17 Uhr.' } },
+  { id: 'dk_hahn', art: ['doku'], typ: 'skurril', an: 'ton', titel: 'Der Hahn',
+    text: 'Der Hahn kräht. Nicht morgens. Immer. Genau dann, wenn jemand spricht.',
+    opt: [
+      { t: 'Hahn in den Stall sperren', zeit: 8, skill: 'runner', info: 'Er kräht jetzt gedämpft. Beleidigt.' },
+      { t: 'Hahn als Running Gag', spar: 5, kunde: 6, info: 'Die Redaktion liebt den Hahn. Er bekommt eine eigene Folge.' },
+      { t: 'Ton filtert', zeit: 10, skill: 'ton', info: 'Kein Hahn. Nur noch ein leises „Kikeri“.' }
+    ], ignor: { qual: -1, info: 'Jeder Satz endet mit „Kikeriki“.' } },
+  { id: 'dk_gummi', art: ['doku'], typ: 'skurril', an: 'chef', titel: 'Gummistiefel',
+    text: 'Die Redaktion hat der Crew Designer-Gummistiefel geschickt. Weiß. Für einen Bauernhof.',
+    opt: [
+      { t: 'Trotzdem anziehen', stimm: -4, kunde: 3, info: 'Sie sind nach drei Minuten nicht mehr weiß.' },
+      { t: 'Beim Bauern ausleihen', geld: -20, stimm: 3, info: 'Echte Stiefel, echte Löcher, echte Wärme.' },
+      { t: 'Stiefel verkaufen', geld: 150, kunde: -5, info: 'Ein Landwirt aus dem Nachbardorf zahlt bar. Für die Frau.' }
+    ], ignor: { stimm: -3, info: 'Nasse Socken. Überall.' } },
+  { id: 'dk_wetter', art: ['doku'], typ: 'real', an: 'licht', titel: 'Wolkenlücke',
+    text: 'Eine einzige Wolkenlücke. Perfektes Abendlicht über der Weide. Für ungefähr 12 Minuten.',
+    opt: [
+      { t: 'Alles stehen lassen, sofort raus', spar: 15, qual: 1, stimm: -2, info: 'Magisches Licht. Die beste Einstellung des Tages.' },
+      { t: 'Mit Lampen nachbauen', zeit: 10, skill: 'licht', info: 'Fast so schön. Fast.' },
+      { t: 'Weiter wie geplant', info: 'Die Wolke schließt sich. Ohne Groll.' }
+    ], ignor: { info: 'Die Lücke ist weg.' } },
+  { id: 'dk_ferkel', art: ['doku'], typ: 'skurril', an: 'runner', titel: 'Ferkel-Ausbruch',
+    text: 'Zwölf Ferkel sind ausgebrochen und rennen durchs Set. Eins trägt das Kamerakabel.',
+    opt: [
+      { t: 'Alle zusammen einfangen', zeit: 15, stimm: 6, info: 'Die lustigste Viertelstunde des Jahres.' },
+      { t: 'Ferkeljagd mitfilmen', spar: 5, kunde: 8, info: 'Die Redaktion macht daraus den Trailer.' },
+      { t: 'Bauer pfeift einmal', zeit: 3, info: 'Alle Ferkel kommen sofort zurück. Die Crew ist beeindruckt.' }
+    ], ignor: { zeit: 15, info: 'Ferkel im Bild. In jeder Szene.' } },
+  { id: 'dk_trecker', art: ['doku'], typ: 'real', an: 'ton', titel: 'Erntezeit',
+    text: 'Der Nachbar erntet. Mit drei Mähdreschern. Direkt neben dem Interview.',
+    opt: [
+      { t: 'Interview in den Stall verlegen', zeit: 10, skill: 'regie', info: 'Ruhig. Bis auf die Kühe.' },
+      { t: 'Mähdrescher als Hintergrund', spar: 5, qual: -1, kunde: 4, info: 'Sehr echt. Sehr laut.' },
+      { t: 'Nachbarn bitten', zeit: 5, geld: -40, skill: 'runner', info: 'Er macht Pause. Für eine Kiste Bier.' }
+    ], ignor: { qual: -1, info: 'Man versteht nur Mähdrescher.' } },
+  // --- Serie ---
+  { id: 'se_text', art: ['serie'], typ: 'real', an: 'chef', titel: 'Neue Drehbuchseiten',
+    text: 'Die Autoren schicken neue Seiten. Für die Szene, die ihr gerade dreht. Der Mörder ist jetzt jemand anderes.',
+    opt: [
+      { t: 'Kurz neu proben', zeit: 15, skill: 'regie', info: 'Neuer Mörder, alte Kulisse. Passt.' },
+      { t: 'Alte Version drehen, neue später', spar: 5, kunde: -6, info: 'Jetzt gibt es zwei Mörder. Staffel 2!' },
+      { t: 'Text vom Teleprompter', zeit: 5, qual: -1, info: 'Alle lesen ab. Man sieht es an den Augen.' }
+    ], ignor: { zeit: 20, info: 'Chaos im Revier. Niemand weiß, wer es war.' } },
+  { id: 'se_continuity', art: ['serie'], typ: 'real', an: 'darst', titel: 'Anschlussfehler',
+    text: 'Im letzten Take hatte die Kommissarin den Kaffee in der linken Hand. Jetzt in der rechten. Das Skript-Girl schreit.',
+    opt: [
+      { t: 'Nochmal mit links', zeit: 8, skill: 'regie', info: 'Links. Alles gut. Das Skript-Girl atmet.' },
+      { t: '„Merkt keiner“', spar: 5, risiko: { p: 0.5, gut: { info: 'Merkt wirklich keiner.' }, schlecht: { kunde: -8, info: 'Ein Fanforum merkt es sofort.' } } },
+      { t: 'Kaffee ganz weglassen', zeit: 3, qual: -1, info: 'Die Kommissarin ohne Kaffee wirkt unglaubwürdig.' }
+    ], ignor: { kunde: -5, info: 'Ein Fehler für die Pannenshow.' } },
+  { id: 'se_star', art: ['serie'], typ: 'skurril', an: 'chef', titel: 'Star-Allüren',
+    text: 'Der Star will einen größeren Wohnwagen. Und Mineralwasser aus den Alpen. Und dass alle ihn „Maestro“ nennen.',
+    opt: [
+      { t: 'Alle sagen „Maestro“', stimm: -6, spar: 5, info: 'Er spielt jetzt brillant. Und schnell.' },
+      { t: 'Alpenwasser besorgen', geld: -120, zeit: 10, skill: 'runner', info: 'Leitungswasser mit Alpen-Etikett. Er schmeckt den Unterschied nicht.' },
+      { t: 'Klare Ansage', risiko: { p: 0.5, gut: { stimm: 6, info: 'Er lacht. Er war nur müde.' }, schlecht: { kunde: -10, zeit: 15, info: 'Er schließt sich im Wohnwagen ein.' } } }
+    ], ignor: { zeit: 20, info: 'Der Maestro streikt.' } },
+  { id: 'se_komparse', art: ['serie'], typ: 'skurril', an: 'kunde', titel: 'Komparse schaut in die Kamera',
+    text: 'Ein Komparse schaut in jedem Take direkt in die Kamera. Und winkt. Er heißt Klaus und will entdeckt werden.',
+    opt: [
+      { t: 'Klaus bekommt einen Satz', zeit: 5, kunde: 3, info: '„Guten Tag.“ Klaus weint vor Glück.' },
+      { t: 'Klaus in den Hintergrund setzen', spar: 3, zeit: 3, info: 'Hinter eine Pflanze. Er winkt durch die Blätter.' },
+      { t: 'Klaus nach Hause schicken', stimm: -3, info: 'Klaus geht. Klaus kommt wieder. Als Klaus 2.' }
+    ], ignor: { qual: -1, info: 'Klaus ist der Star jeder Szene.' } },
+  { id: 'se_blut', art: ['serie'], typ: 'skurril', an: 'licht', titel: 'Kunstblut',
+    text: 'Das Kunstblut ist aus. Die Requisite bietet Ketchup, Rote-Bete-Saft und „etwas Selbstgemachtes“ an.',
+    opt: [
+      { t: 'Ketchup', spar: 5, qual: -1, stimm: 3, info: 'Sieht okay aus. Riecht nach Pommes.' },
+      { t: 'Kunstblut liefern lassen', geld: -90, zeit: 15, skill: 'runner', info: 'Echtes Fake-Blut. Professionell.' },
+      { t: 'Die Leiche liegt auf dem Bauch', zeit: 5, skill: 'regie', info: 'Kein Blut nötig. Sehr subtil.' }
+    ], ignor: { qual: -1, info: 'Das Selbstgemachte ist blau.' } },
+  { id: 'se_publikum', art: ['serie'], typ: 'skurril', an: 'ton', titel: 'Lacher vom Band',
+    text: 'Die Lach-Maschine ist kaputt. Sie lacht nur noch hysterisch. Auch bei der traurigen Szene.',
+    opt: [
+      { t: 'Crew lacht live', spar: 5, stimm: 6, info: 'Ehrliche Lacher. Manche zu ehrlich.' },
+      { t: 'Ton repariert', zeit: 10, skill: 'ton', info: 'Sie lacht wieder normal. Etwas zu laut.' },
+      { t: 'Hysterisch lassen', kunde: -5, info: 'Die traurige Szene ist jetzt eine Komödie.' }
+    ], ignor: { kunde: -5, info: 'Lachen bei der Beerdigung.' } },
+  { id: 'se_doppel', art: ['serie'], typ: 'real', an: 'darst', titel: 'Das Double',
+    text: 'Das Double ist da. Es sieht dem Star null ähnlich. Es ist einen Kopf größer und hat einen Schnurrbart.',
+    opt: [
+      { t: 'Nur von hinten filmen', zeit: 5, skill: 'kamera', info: 'Von hinten passt es. Fast.' },
+      { t: 'Star macht es selbst', spar: 10, stimm: -3, info: 'Der Star ist begeistert. Der Agent nicht.' },
+      { t: 'Bart abrasieren', zeit: 10, info: 'Er weint. Sieht aber besser aus.' }
+    ], ignor: { qual: -1, info: 'Im Film schrumpft der Star.' } },
+  { id: 'se_sender', art: ['serie'], typ: 'real', an: 'kunde', titel: 'Der Sender ruft an',
+    text: 'Der Sender will die Folge kürzer. 4 Minuten. Ab sofort. Welche Szene fliegt raus?',
+    opt: [
+      { t: 'Eine Szene straffen', spar: 15, qual: -1, info: 'Schneller, kürzer, zack. Sendefertig.' },
+      { t: 'Verhandeln', zeit: 10, skill: 'regie', risiko: { p: 0.5, gut: { kunde: 5, info: 'Der Sender lässt alles drin.' }, schlecht: { kunde: -4, info: 'Jetzt 6 Minuten kürzer.' } } },
+      { t: 'Ignorieren und schneiden lassen', kunde: -6, info: 'Der Schnitt fliegt das Beste raus.' }
+    ], ignor: { kunde: -6, info: 'Der Sender kürzt selbst. Mit der Axt.' } },
+  // --- Kinofilm ---
+  { id: 'ki_explosion', art: ['kino'], typ: 'real', an: 'licht', titel: 'Pyrotechnik',
+    text: 'Die Explosion ist für 16 Uhr geplant. Der Pyrotechniker ist jetzt schon nervös. Er hat „ein bisschen mehr“ eingepackt.',
+    opt: [
+      { t: 'Sicherheitsabstand verdoppeln', zeit: 10, skill: 'runner', info: 'Sicher ist sicher. Die Explosion ist trotzdem groß.' },
+      { t: '„Ein bisschen mehr“ zünden', spar: 5, risiko: { p: 0.6, gut: { kunde: 12, info: 'Die größte Explosion der Filmgeschichte!' }, schlecht: { zeit: 25, geld: -500, info: 'Der Wohnwagen des Stars ist weg.' } } },
+      { t: 'Explosion am Computer', geld: -400, info: 'Sieht gut aus. Riecht nach nichts.' }
+    ], ignor: { zeit: 15, info: 'Feuerwehr-Kontrolle. Eine Stunde Papierkram.' } },
+  { id: 'ki_greenscreen', art: ['kino'], typ: 'real', an: 'kamera', titel: 'Grünes Hemd',
+    text: 'Der Star trägt vor dem Green Screen ein grünes Hemd. Auf dem Monitor schwebt jetzt nur sein Kopf.',
+    opt: [
+      { t: 'Hemd tauschen', zeit: 10, skill: 'runner', info: 'Blaues Hemd. Der Kopf hat wieder einen Körper.' },
+      { t: 'Als „Geister-Szene“ umschreiben', spar: 10, kunde: -3, risiko: { p: 0.5, gut: { kunde: 10, info: 'Der Regisseur liebt es. Neuer Twist!' }, schlecht: { info: 'Niemand versteht es.' } } },
+      { t: 'In der Post korrigieren', geld: -350, info: 'Die VFX-Firma kauft sich ein Boot.' }
+    ], ignor: { qual: -1, info: 'Ein Film mit schwebendem Kopf.' } },
+  { id: 'ki_pferd', art: ['kino'], typ: 'skurril', an: 'chef', titel: 'Das Filmpferd',
+    text: 'Das Filmpferd Thunder hat mehr Instagram-Follower als der Hauptdarsteller. Es will nicht rückwärts gehen.',
+    opt: [
+      { t: 'Szene vorwärts drehen', zeit: 10, skill: 'regie', info: 'Das Drehbuch wird angepasst. Thunder ist zufrieden.' },
+      { t: 'Thunder bekommt Karotten', geld: -20, zeit: 5, info: 'Thunder geht rückwärts. Und seitwärts. Für Karotten alles.' },
+      { t: 'Film rückwärts abspielen', spar: 10, qual: -1, info: 'Thunder läuft vorwärts, im Film rückwärts. Der Staub fliegt komisch.' }
+    ], ignor: { zeit: 20, info: 'Thunder streikt. Mit Pressemitteilung.' } },
+  { id: 'ki_presse', art: ['kino'], typ: 'skurril', an: 'kunde', titel: 'Paparazzi',
+    text: 'Paparazzi liegen auf dem Dach des Saloons. Einer ist durch die Decke gebrochen. Mitten in die Szene.',
+    opt: [
+      { t: 'Er spielt den Betrunkenen', spar: 5, kunde: 4, info: 'Er ist überzeugend. Er war es vorher schon.' },
+      { t: 'Security holen', zeit: 10, geld: -100, info: 'Dach geräumt. Die Bilder sind schon online.' },
+      { t: 'Exklusiv-Fotos verkaufen', geld: 400, kunde: -8, info: 'Gutes Geld. Der Produzent ist sauer.' }
+    ], ignor: { kunde: -6, info: 'Set-Fotos im Internet. Spoiler!' } },
+  { id: 'ki_wohnwagen', art: ['kino'], typ: 'skurril', an: 'runner', titel: 'Der Wohnwagen',
+    text: 'Der Star kommt nicht aus dem Wohnwagen. Er meditiert. Die Tür ist abgeschlossen. Seit 40 Minuten.',
+    opt: [
+      { t: 'Gong vor der Tür', zeit: 5, info: 'Er kommt raus. Erleuchtet. Und pünktlich.' },
+      { t: 'Szene mit dem Double drehen', spar: 10, kunde: -5, info: 'Das Double ist grandios. Der Star erfährt es aus der Presse.' },
+      { t: 'Kekse vor die Tür legen', zeit: 10, stimm: 2, info: 'Funktioniert. Wie bei einem Waschbären.' }
+    ], ignor: { zeit: 25, info: 'Meditation bis 17 Uhr.' } },
+  { id: 'ki_kran', art: ['kino'], typ: 'real', an: 'kamera', titel: 'Kamerakran',
+    text: 'Der Kamerakran hängt in der obersten Position fest. Mit Kamera. Und Kameramann.',
+    opt: [
+      { t: 'Von oben weiterdrehen', spar: 10, qual: 1, info: 'Vogelperspektive für alle Szenen. Episch!' },
+      { t: 'Techniker rufen', zeit: 20, geld: -150, info: 'Der Kran ist unten. Der Kameramann auch. Grün im Gesicht.' },
+      { t: 'Feuerwehrleiter', zeit: 10, skill: 'runner', info: 'Die Feuerwehr ist schnell. Und will ein Autogramm.' }
+    ], ignor: { zeit: 20, info: 'Kameramann ruft „Hilfe“ im Take.' } },
+  { id: 'ki_catering', art: ['kino'], typ: 'skurril', an: 'ton', titel: 'Hummer-Catering',
+    text: 'Das Kino-Catering serviert Hummer. Zum Frühstück. Die Hummer sind leider noch lebendig und laufen ins Set.',
+    opt: [
+      { t: 'Hummer ins Meer zurück (Teich)', zeit: 10, stimm: 6, info: 'Die Crew rettet 40 Hummer. Wichtiger Tag.' },
+      { t: 'Hummer bekommen eine Szene', spar: 5, kunde: 6, info: 'Außerirdische Krabben! Die Effekte sparen wir.' },
+      { t: 'Normales Catering bestellen', geld: 200, stimm: -4, info: 'Hummer storniert. 200 Euro gespart. Laune im Keller.' }
+    ], ignor: { qual: -1, info: 'Ein Hummer im Hintergrund jeder Szene.' } },
+  { id: 'ki_budget', art: ['kino'], typ: 'real', an: 'kunde', titel: 'Budget-Alarm',
+    text: 'Der Produzent hat ausgerechnet, dass jede Minute Verzögerung 1.000 Euro kostet. Er steht mit einer Stoppuhr am Set.',
+    opt: [
+      { t: 'Zwei Szenen zusammenlegen', spar: 15, qual: -1, kunde: 4, info: 'Die Stoppuhr ist zufrieden. Die Kunst weniger.' },
+      { t: 'Ihm die Stoppuhr wegnehmen', stimm: 5, kunde: -6, info: 'Großer Applaus von der Crew.' },
+      { t: 'Weiter wie geplant', info: 'Die Stoppuhr tickt hörbar. Im Ton.' }
+    ], ignor: { stimm: -4, info: 'Er klickt die Stoppuhr bei jedem Take.' } }
+]);
+
+// „Muss weg“-Ereignis passend zum Kunden (im Buero bleibt der Golf-Chef)
+DS.CHEFWEG_FIRMA = DS.SPECIAL.chefweg;
+DS.chefwegFuer = function (k) {
+  if (!k.chefGeht) return DS.CHEFWEG_FIRMA;
+  return { id: 'chefweg', typ: 'real', an: 'chef', titel: k.chef + ' muss weg',
+    text: 'Es ist 13 Uhr. ' + k.chef + ' ' + k.chefGeht + '. Die wichtigste Szene ist noch nicht im Kasten.',
+    opt: [
+      { t: 'Um fünf Minuten betteln', risiko: { p: 0.6, gut: { kunde: -3, info: 'Bleibt. Aber nur, weil es um sie oder ihn geht.' }, schlecht: { kunde: -15, qual: -1, info: 'Weg. Termin ist Termin.' } } },
+      { t: 'Später per Videocall nachdrehen', kunde: -10, qual: -1, info: 'Bild ruckelt, Ton hallt. Aber es ist drin.' },
+      { t: 'Double von hinten filmen', kunde: -18, stimm: 10, info: 'Von hinten sieht es fast gleich aus. Fast.' }
+    ],
+    ignor: { kunde: -20, qual: -1, info: 'Weg, ohne die Szene. Großer Ärger.' } };
+};
+
+// ---------- Ausruestung: wofuer man Geld verdient ----------
+// Dauerhafte Verbesserungen der eigenen Produktionsfirma, am Vorabend kaufbar.
+DS.AUSRUESTUNG = [
+  { id: 'akkus', name: 'Akku- und Kartenkoffer', preis: 1500, wirkung: 'Kein Ärger mehr mit leeren Akkus und vollen Karten.' },
+  { id: 'kaffee', name: 'Siebträger fürs Set', preis: 2500, wirkung: 'Crew startet mit ♥ +8 in jeden Drehtag.' },
+  { id: 'funk', name: 'Profi-Funkset', preis: 4000, wirkung: 'Probleme lösen geht 15 % schneller.' },
+  { id: 'led', name: 'LED-Lichtkoffer', preis: 6000, wirkung: 'Aufbau und Umbau 15 % schneller.' },
+  { id: 'website', name: 'Showreel und Website', preis: 8000, wirkung: '+10 % Honorar bei jedem Auftrag.' },
+  { id: 'sprinter', name: 'Eigener Film-Sprinter', preis: 12000, wirkung: 'Umbau weitere 10 % schneller, kein Abschleppen.' },
+  { id: 'agentur', name: 'Vertrag mit Crew-Agentur', preis: 16000, wirkung: 'Alle Gagen 10 % günstiger.' },
+  { id: 'drohne', name: 'Eigene Kameradrohne', preis: 22000, wirkung: 'Außenszenen eine Klappe besser.' },
+  { id: 'buero', name: 'Eigenes Produktionsbüro', preis: 35000, wirkung: '+2 Ruf nach jedem Auftrag.' }
+];
+DS.hat = function (id) { return !!(DS.save && DS.save.ausruestung && DS.save.ausruestung[id]); };
+DS.honorar = function (k) { return Math.round(k.honorar * (DS.hat('website') ? 1.1 : 1)); };

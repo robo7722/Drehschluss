@@ -469,6 +469,8 @@ DS.makePerson = function (scene, key, look) {
     if (acc === 'tie') { pc.px(ox + 7, 9, 'r'); pc.px(ox + 8, 9, 'r'); pc.rect(ox + 7, 10, 2, 3, 'r'); pc.px(ox + 6, 9, 'w'); pc.px(ox + 9, 9, 'w'); }
     if (acc === 'clip') { pc.rect(ox + 11, 10, 3, 4, 'cr'); pc.rect(ox + 12, 9, 1, 1, 'dg'); }
     if (acc === 'glasses') { pc.rect(ox + 5, 5, 3, 1, 'k'); pc.rect(ox + 9, 5, 3, 1, 'k'); }
+    if (acc === 'sonnenbrille') { pc.rect(ox + 5, 5, 6, 1, 'k'); pc.px(ox + 6, 5, '#41a6f6'); pc.px(ox + 9, 5, '#41a6f6'); }
+    if (acc === 'hut') { pc.rect(ox + 3, 3, 10, 1, '#8a5a3c'); pc.rect(ox + 5, 1, 6, 2, '#a87850'); pc.rect(ox + 5, 2, 6, 1, '#5c3a28'); }
     if (acc === 'hare') { // Hasenkostuem
       pc.rect(ox + 6, 0, 1, 3, 'w'); pc.rect(ox + 9, 0, 1, 3, 'w');
     }
@@ -856,6 +858,344 @@ function makeFurniture(scene) {
   }, { ins: 0.25 });
 }
 
+// ---------- Moebel und Requisiten der spaeteren Stufen ----------
+function HH(pc, P) {
+  return {
+    L: function (x0, x1, y, z0, z1, c) { pc.poly([P(x0, y, z0), P(x1, y, z0), P(x1, y, z1), P(x0, y, z1)], c); },
+    R: function (x, y0, y1, z0, z1, c) { pc.poly([P(x, y0, z0), P(x, y1, z0), P(x, y1, z1), P(x, y0, z1)], c); },
+    T: function (x0, y0, x1, y1, z, c) { pc.poly([P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)], c); },
+    dot: function (x, y, z, c) { var q = P(x, y, z); pc.px(q[0], q[1], c); },
+    ln: function (x0, y0, z0, x1, y1, z1, c) { var a = P(x0, y0, z0), b = P(x1, y1, z1); pc.line(a[0], a[1], b[0], b[1], c); },
+    kreis: function (x, y, z, r, c, ry) { var q = P(x, y, z); ry = ry || r; for (var j = -ry; j <= ry; j++) for (var i = -r; i <= r; i++) if ((i * i) / (r * r) + (j * j) / (ry * ry) <= 1) pc.px(q[0] + i, q[1] + j, c); }
+  };
+}
+var BUNT = ['#b13e53', '#ffcd75', '#38b764', '#41a6f6', '#ef7d57', '#f4f4f4', '#a7f070', '#5d275d'];
+function makeMotivMoebel(scene) {
+  // --- Supermarkt ---
+  makeObj(scene, 'regal', 1, 1, 34, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.1, 0.25, 0.9, 0.75, 0, 32, '#94b0c2', '#566c86', '#7d93a8', '#d6dee6');
+    for (var f = 0; f < 4; f++) {
+      var z = 3 + f * 7;
+      h.L(0.12, 0.88, 0.75, z, z + 1, '#333c57');
+      for (var i = 0; i < 6; i++) { var c = BUNT[(i * 3 + f * 5) % BUNT.length], x = 0.16 + i * 0.12; h.L(x, x + 0.09, 0.751, z + 1, z + 5 + (i % 2), c); h.dot(x + 0.03, 0.752, z + 4, '#f4f4f4'); }
+    }
+    h.L(0.1, 0.9, 0.75, 29, 32, '#38b764');
+  });
+  makeObj(scene, 'kuehl', 1, 1, 36, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.1, 0.2, 0.9, 0.8, 0, 33, '#e6e9ec', '#94b0c2', '#b4c0cc', '#ffffff');
+    h.L(0.15, 0.48, 0.8, 3, 29, '#29366f'); h.L(0.52, 0.85, 0.8, 3, 29, '#29366f');
+    for (var f = 0; f < 4; f++) for (var i = 0; i < 5; i++) { var x = 0.18 + i * 0.13; if (x > 0.45 && x < 0.52) continue; h.L(x, x + 0.06, 0.801, 5 + f * 6, 9 + f * 6, BUNT[(i + f * 2) % 4 + 1]); }
+    h.ln(0.2, 0.802, 28, 0.3, 0.802, 18, '#c9f6fb'); h.ln(0.58, 0.802, 28, 0.66, 0.802, 20, '#c9f6fb');
+    h.L(0.1, 0.9, 0.8, 30, 33, '#41a6f6');
+  });
+  makeObj(scene, 'wagen', 1, 1, 18, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    [[0.25, 0.3], [0.75, 0.3], [0.25, 0.7], [0.75, 0.7]].forEach(function (r) { h.dot(r[0], r[1], 0, '#1a1c2c'); h.dot(r[0], r[1], 1, '#566c86'); });
+    h.ln(0.25, 0.3, 2, 0.75, 0.3, 2, '#94b0c2'); h.ln(0.25, 0.7, 2, 0.75, 0.7, 2, '#94b0c2');
+    for (var x = 0.2; x <= 0.8; x += 0.12) { h.ln(x, 0.25, 6, x, 0.25, 14, '#b4c0cc'); h.ln(x, 0.75, 6, x, 0.75, 14, '#d6dee6'); }
+    for (var y = 0.25; y <= 0.75; y += 0.12) h.ln(0.8, y, 6, 0.8, y, 14, '#d6dee6');
+    h.ln(0.2, 0.75, 14, 0.8, 0.75, 14, '#f4f4f4'); h.ln(0.8, 0.25, 14, 0.8, 0.75, 14, '#f4f4f4'); h.ln(0.2, 0.25, 14, 0.8, 0.25, 14, '#b4c0cc');
+    h.ln(0.1, 0.25, 15, 0.1, 0.75, 15, '#b13e53'); h.ln(0.1, 0.25, 14, 0.2, 0.25, 14, '#94b0c2'); h.ln(0.1, 0.75, 14, 0.2, 0.75, 14, '#94b0c2');
+    h.kreis(0.5, 0.5, 9, 2, '#ffcd75'); h.kreis(0.62, 0.42, 9, 1, '#38b764');
+  }, { ins: 0.2 });
+  makeObj(scene, 'obst', 1, 1, 20, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.15, 0.15, 0.85, 0.85, 0, 8, '#a87850', '#7a4f34', '#8a5a3c', '#c28a5c');
+    [[0.3, 0.3, '#b13e53'], [0.55, 0.3, '#ffcd75'], [0.3, 0.6, '#38b764'], [0.6, 0.6, '#ef7d57']].forEach(function (o) {
+      for (var i = 0; i < 6; i++) h.kreis(o[0] + (i % 3) * 0.07, o[1] + Math.floor(i / 3) * 0.08, 9 + (i % 2), 1, o[2]);
+    });
+    h.L(0.3, 0.6, 0.85, 3, 6, '#f4f4f4'); h.dot(0.4, 0.851, 5, '#b13e53'); h.dot(0.45, 0.851, 5, '#b13e53');
+  });
+  makeObj(scene, 'obststand', 2, 1, 26, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.1, 0.2, 1.9, 0.85, 0, 10, '#8a5a3c', '#5c3a28', '#7a4f34');
+    var reihen = ['#ffcd75', '#38b764', '#b13e53', '#ef7d57', '#a7f070', '#5d275d'];
+    for (var i = 0; i < 6; i++) { var x0 = 0.15 + i * 0.29; box(pc, ax, ay, x0, 0.25, x0 + 0.26, 0.8, 10, 2, '#c28a5c', '#8a5a3c', '#a87850');
+      for (var j = 0; j < 4; j++) h.kreis(x0 + 0.07 + (j % 2) * 0.1, 0.38 + Math.floor(j / 2) * 0.22, 13, 2, reihen[i], 1); }
+    h.ln(0.15, 0.25, 10, 0.15, 0.25, 24, '#566c86'); h.ln(1.85, 0.25, 10, 1.85, 0.25, 24, '#566c86');
+    for (var k = 0; k < 6; k++) h.L(0.12 + k * 0.3, 0.27 + k * 0.3, 0.3, 22, 25, k % 2 ? '#f4f4f4' : '#38b764');
+  });
+  makeObj(scene, 'aufsteller', 1, 1, 30, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.35, 0.35, 0.65, 0.65, 0, 2, '#333c57');
+    box(pc, ax, ay, 0.45, 0.2, 0.52, 0.8, 2, 24, '#b13e53', '#8a2e40', '#b13e53');
+    h.R(0.52, 0.25, 0.75, 8, 24, '#ffcd75'); h.R(0.521, 0.3, 0.7, 16, 22, '#b13e53');
+    var q = P(0.521, 0.4, 13); pc.text('%', q[0], q[1] - 4, '#b13e53', 0.5);
+  });
+  makeObj(scene, 'kasse', 2, 1, 22, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.1, 0.3, 1.9, 0.75, 0, 11, '#94b0c2', '#566c86', '#7d93a8');
+    box(pc, ax, ay, 0.15, 0.35, 1.3, 0.7, 11, 1, '#1a1c2c');
+    for (var x = 0.25; x < 1.3; x += 0.2) h.ln(x, 0.36, 12, x, 0.69, 12, '#333c57');
+    box(pc, ax, ay, 0.4, 0.4, 0.55, 0.6, 12, 3, '#ffcd75'); box(pc, ax, ay, 0.8, 0.42, 0.9, 0.6, 12, 5, '#b13e53');
+    box(pc, ax, ay, 1.4, 0.35, 1.85, 0.7, 11, 3, '#e6e9ec', '#94b0c2', '#b4c0cc');
+    box(pc, ax, ay, 1.55, 0.45, 1.7, 0.6, 14, 7, '#1a1c2c'); h.R(1.7, 0.47, 0.58, 16, 20, '#38b764');
+    box(pc, ax, ay, 1.65, 0.75, 1.75, 0.85, 0, 18, '#333c57'); box(pc, ax, ay, 1.55, 0.75, 1.85, 0.85, 18, 3, '#41a6f6');
+  });
+  makeObj(scene, 'palette', 1, 1, 24, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.1, 0.1, 0.9, 0.9, 0, 3, '#c28a5c', '#8a5a3c', '#a87850');
+    box(pc, ax, ay, 0.15, 0.15, 0.85, 0.85, 3, 9, '#c9a050', '#8a5a3c', '#a87850', '#e0b860');
+    box(pc, ax, ay, 0.2, 0.2, 0.6, 0.6, 12, 8, '#c9a050', '#8a5a3c', '#a87850', '#e0b860');
+    h.L(0.25, 0.75, 0.85, 6, 7, '#b13e53'); h.R(0.85, 0.3, 0.7, 6, 7, '#b13e53');
+    h.dot(0.4, 0.6, 16, '#1a1c2c'); h.dot(0.45, 0.6, 16, '#1a1c2c');
+  });
+  makeObj(scene, 'kiste', 1, 1, 18, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.2, 0.2, 0.8, 0.8, 0, 14, '#333c57', '#1a1c2c', '#262b44', '#566c86');
+    h.L(0.2, 0.8, 0.8, 1, 2, '#94b0c2'); h.L(0.2, 0.8, 0.8, 12, 13, '#94b0c2'); h.R(0.8, 0.2, 0.8, 1, 2, '#94b0c2'); h.R(0.8, 0.2, 0.8, 12, 13, '#94b0c2');
+    h.L(0.4, 0.6, 0.801, 6, 8, '#ffcd75'); h.R(0.801, 0.4, 0.6, 7, 8, '#94b0c2');
+  });
+  // --- Club ---
+  makeObj(scene, 'buehne', 2, 1, 30, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.0, 0.0, 2.0, 1.0, 0, 5, '#1a1c2c', '#0d0e18', '#262b44', '#566c86');
+    h.L(0.0, 2.0, 1.0, 1, 3, '#333c57');
+    // Schlagzeug
+    h.kreis(0.6, 0.45, 10, 4, '#b13e53', 3); h.kreis(0.6, 0.45, 11, 3, '#f4f4f4', 2);
+    h.kreis(0.35, 0.65, 8, 2, '#d6dee6', 1); h.kreis(0.85, 0.65, 8, 2, '#d6dee6', 1);
+    h.ln(0.3, 0.3, 6, 0.3, 0.3, 18, '#94b0c2'); h.kreis(0.3, 0.3, 18, 3, '#ffcd75', 1);
+    h.ln(0.95, 0.3, 6, 0.95, 0.3, 16, '#94b0c2'); h.kreis(0.95, 0.3, 16, 3, '#ffcd75', 1);
+    // Verstaerker
+    box(pc, ax, ay, 1.3, 0.2, 1.8, 0.55, 5, 14, '#1a1c2c', '#0d0e18', '#262b44');
+    h.L(1.33, 1.77, 0.55, 7, 17, '#333c57'); h.L(1.4, 1.7, 0.551, 16, 17, '#ffcd75');
+    h.ln(1.2, 0.8, 5, 1.2, 0.8, 22, '#94b0c2'); h.dot(1.2, 0.8, 23, '#1a1c2c'); h.dot(1.2, 0.8, 24, '#566c86');
+  });
+  makeObj(scene, 'box', 1, 1, 30, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.2, 0.25, 0.8, 0.75, 0, 26, '#1a1c2c', '#0d0e18', '#262b44', '#333c57');
+    h.kreis(0.5, 0.751, 8, 4, '#333c57'); h.kreis(0.5, 0.752, 8, 2, '#566c86');
+    h.kreis(0.5, 0.751, 19, 3, '#333c57'); h.kreis(0.5, 0.752, 19, 1, '#566c86');
+    h.L(0.25, 0.75, 0.751, 24, 25, '#94b0c2');
+  });
+  makeObj(scene, 'mikro', 1, 1, 26, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    h.ln(0.5, 0.5, 0, 0.3, 0.5, 0, '#566c86'); h.ln(0.5, 0.5, 0, 0.7, 0.4, 0, '#566c86'); h.ln(0.5, 0.5, 0, 0.55, 0.7, 0, '#566c86');
+    h.ln(0.5, 0.5, 0, 0.5, 0.5, 20, '#94b0c2'); h.ln(0.5, 0.5, 20, 0.62, 0.5, 23, '#94b0c2');
+    h.kreis(0.64, 0.5, 24, 1, '#1a1c2c', 2); h.dot(0.64, 0.5, 25, '#94b0c2');
+  }, { ins: 0.3 });
+  makeObj(scene, 'lichtturm', 1, 1, 40, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.4, 0.4, 0.6, 0.6, 0, 3, '#333c57');
+    h.ln(0.45, 0.45, 3, 0.45, 0.45, 34, '#94b0c2'); h.ln(0.55, 0.55, 3, 0.55, 0.55, 34, '#94b0c2');
+    for (var z = 6; z < 34; z += 5) h.ln(0.45, 0.45, z, 0.55, 0.55, z + 4, '#566c86');
+    box(pc, ax, ay, 0.3, 0.35, 0.7, 0.65, 34, 4, '#1a1c2c');
+    [[0.38, '#b13e53'], [0.5, '#41a6f6'], [0.62, '#a7f070']].forEach(function (l) { h.R(0.7, l[0] - 0.04, l[0] + 0.04, 35, 37, l[1]); });
+  }, { ins: 0.3 });
+  makeObj(scene, 'bar', 2, 1, 32, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.05, 0.2, 1.95, 0.85, 0, 14, '#5c3a28', '#3a2416', '#4a2e1e', '#8a5a3c');
+    h.L(0.05, 1.95, 0.85, 3, 4, '#ffcd75');
+    box(pc, ax, ay, 0.0, 0.15, 2.0, 0.9, 14, 2, '#1a1c2c', '#0d0e18', '#262b44', '#566c86');
+    for (var i = 0; i < 9; i++) { var x = 0.15 + i * 0.2; box(pc, ax, ay, x, 0.25, x + 0.07, 0.32, 16, 6 + (i % 3) * 2, BUNT[i % BUNT.length], shade(BUNT[i % BUNT.length], 0.7), shade(BUNT[i % BUNT.length], 0.85)); }
+    box(pc, ax, ay, 0.6, 0.6, 0.68, 0.68, 16, 4, '#c9f6fb'); box(pc, ax, ay, 1.3, 0.55, 1.38, 0.63, 16, 4, '#ffcd75');
+  });
+  makeObj(scene, 'neon', 1, 1, 34, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.45, 0.45, 0.55, 0.55, 0, 16, '#333c57');
+    h.R(0.55, 0.1, 0.9, 16, 30, '#1a1c2c');
+    h.ln(0.56, 0.2, 18, 0.56, 0.4, 28, '#ef7d57'); h.ln(0.56, 0.4, 28, 0.56, 0.6, 18, '#ef7d57'); h.ln(0.56, 0.6, 18, 0.56, 0.8, 28, '#73eff7');
+    var g = P(0.56, 0.5, 23); for (var y = -9; y <= 9; y++) for (var x = 1; x <= 8; x++) if (((x + y) & 1) === 0 && x * x + y * y < 80) pc.blend(g[0] + x, g[1] + y, '#ef7d57', 0.2);
+  }, { ins: 0.3 });
+  makeObj(scene, 'discokugel', 1, 1, 40, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    h.ln(0.5, 0.5, 0, 0.5, 0.5, 28, '#566c86'); box(pc, ax, ay, 0.4, 0.4, 0.6, 0.6, 0, 2, '#333c57');
+    var c = P(0.5, 0.5, 33);
+    for (var j = -5; j <= 5; j++) for (var i = -5; i <= 5; i++) if (i * i + j * j <= 25) pc.px(c[0] + i, c[1] + j, ((i + 10) % 2 + (j + 10) % 2) === 1 ? '#d6dee6' : (i + j < 0 ? '#ffffff' : '#94b0c2'));
+    [[-9, -2], [8, 3], [-6, 7], [5, -8]].forEach(function (o) { pc.px(c[0] + o[0], c[1] + o[1], '#fff1b8'); });
+  }, { ins: 0.35 });
+  makeObj(scene, 'spiegel', 1, 1, 30, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.15, 0.2, 0.75, 0.8, 0, 12, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    box(pc, ax, ay, 0.15, 0.2, 0.25, 0.8, 12, 16, '#333c57');
+    h.R(0.25, 0.25, 0.75, 14, 26, '#c9f6fb'); h.ln(0.251, 0.35, 24, 0.251, 0.45, 16, '#ffffff');
+    for (var y = 0.28; y <= 0.75; y += 0.12) { h.dot(0.26, y, 27, '#ffcd75'); h.dot(0.26, y, 13, '#ffcd75'); }
+    box(pc, ax, ay, 0.45, 0.35, 0.52, 0.42, 12, 3, '#b13e53'); box(pc, ax, ay, 0.55, 0.6, 0.65, 0.68, 12, 2, '#5d275d');
+  });
+  makeObj(scene, 'tonne', 1, 1, 22, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.25, 0.25, 0.75, 0.75, 0, 16, '#38b764', '#22663a', '#2d8a4a', '#5ac06e');
+    box(pc, ax, ay, 0.22, 0.22, 0.78, 0.78, 16, 2, '#2d8a4a', '#1d5530', '#22663a');
+    h.L(0.3, 0.7, 0.75, 6, 7, '#22663a'); h.dot(0.5, 0.751, 11, '#f4f4f4');
+  });
+  // --- Bauernhof ---
+  makeObj(scene, 'kuh', 2, 1, 26, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    [[0.5, 0.35], [0.5, 0.65], [1.4, 0.35], [1.4, 0.65]].forEach(function (b) { box(pc, ax, ay, b[0], b[1], b[0] + 0.08, b[1] + 0.08, 0, 9, '#f4f4f4', '#cfd6dd', '#e6e9ec'); });
+    box(pc, ax, ay, 0.4, 0.3, 1.55, 0.75, 9, 10, '#f4f4f4', '#cfd6dd', '#e6e9ec', '#ffffff');
+    h.L(0.6, 0.85, 0.75, 11, 17, '#1a1c2c'); h.L(1.1, 1.3, 0.75, 9, 15, '#1a1c2c'); h.T(0.7, 0.4, 1.0, 0.6, 19, '#1a1c2c'); h.R(1.55, 0.35, 0.5, 12, 17, '#1a1c2c');
+    box(pc, ax, ay, 1.55, 0.38, 1.85, 0.68, 12, 9, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    box(pc, ax, ay, 1.85, 0.42, 1.95, 0.64, 12, 5, '#f2b8a0', '#c98e7a', '#e0a08a');
+    h.dot(1.86, 0.45, 18, '#1a1c2c'); h.dot(1.86, 0.6, 18, '#1a1c2c');
+    h.ln(1.7, 0.38, 21, 1.7, 0.3, 24, '#e6dcc8'); h.ln(1.7, 0.68, 21, 1.7, 0.76, 24, '#e6dcc8');
+    h.ln(0.4, 0.55, 16, 0.32, 0.55, 8, '#94b0c2'); h.kreis(1.15, 0.6, 7, 2, '#f2b8a0', 1);
+  });
+  makeObj(scene, 'heu', 1, 1, 18, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.1, 0.2, 0.9, 0.8, 0, 13, '#e0b860', '#b8913f', '#c9a050', '#ffcd75');
+    for (var i = 0; i < 20; i++) { var u = Math.sin(i * 7.7) * 0.5 + 0.5, v = Math.sin(i * 3.3) * 0.5 + 0.5; h.dot(0.1 + u * 0.8, 0.8, 1 + v * 11, '#ffcd75'); h.dot(0.9, 0.2 + u * 0.6, 1 + v * 11, '#8a6a2c'); }
+    h.L(0.1, 0.9, 0.8, 4, 5, '#8a5a3c'); h.L(0.1, 0.9, 0.8, 9, 10, '#8a5a3c');
+  });
+  makeObj(scene, 'trog', 1, 1, 12, function (pc, ax, ay, P) {
+    box(pc, ax, ay, 0.1, 0.3, 0.9, 0.7, 0, 7, '#8a5a3c', '#5c3a28', '#7a4f34', '#a87850');
+    box(pc, ax, ay, 0.15, 0.35, 0.85, 0.65, 7, 0, '#41a6f6');
+  });
+  makeObj(scene, 'stand', 2, 1, 30, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.1, 0.25, 1.9, 0.8, 0, 11, '#a87850', '#7a4f34', '#8a5a3c', '#c28a5c');
+    var w = ['#ef7d57', '#38b764', '#ffcd75', '#b13e53', '#f4f4f4'];
+    for (var i = 0; i < 5; i++) { var x0 = 0.15 + i * 0.35; for (var j = 0; j < 3; j++) h.kreis(x0 + 0.08 + j * 0.08, 0.5, 13, 2, w[i], 1); }
+    box(pc, ax, ay, 1.55, 0.3, 1.75, 0.45, 11, 6, '#f4f4f4');
+    h.ln(0.12, 0.27, 11, 0.12, 0.27, 27, '#5c3a28'); h.ln(1.88, 0.27, 11, 1.88, 0.27, 27, '#5c3a28');
+    for (var k = 0; k < 6; k++) h.L(0.1 + k * 0.3, 0.4 + k * 0.3, 0.3, 25, 29, k % 2 ? '#f4f4f4' : '#b13e53');
+  });
+  makeObj(scene, 'kanne', 1, 1, 18, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.3, 0.3, 0.6, 0.6, 0, 11, '#b4c0cc', '#7d93a8', '#94b0c2', '#d6dee6');
+    box(pc, ax, ay, 0.38, 0.38, 0.52, 0.52, 11, 4, '#94b0c2'); box(pc, ax, ay, 0.35, 0.35, 0.55, 0.55, 15, 1, '#566c86');
+    h.L(0.3, 0.6, 0.6, 6, 7, '#7d93a8');
+  }, { ins: 0.25 });
+  makeObj(scene, 'herd', 2, 1, 26, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.05, 0.2, 1.95, 0.85, 0, 13, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    for (var x = 0.15; x < 1.9; x += 0.45) { h.L(x, x + 0.38, 0.85, 2, 11, '#e6dcc8'); h.dot(x + 0.19, 0.851, 8, '#566c86'); }
+    box(pc, ax, ay, 0.05, 0.2, 1.95, 0.85, 13, 1, '#8a5a3c', '#5c3a28', '#7a4f34', '#a87850');
+    box(pc, ax, ay, 0.2, 0.3, 0.9, 0.75, 14, 1, '#333c57'); h.kreis(0.4, 0.5, 15, 2, '#566c86', 1); h.kreis(0.7, 0.5, 15, 2, '#b13e53', 1);
+    box(pc, ax, ay, 0.6, 0.42, 0.8, 0.62, 15, 4, '#566c86', '#333c57', '#475a73');
+    box(pc, ax, ay, 1.2, 0.35, 1.5, 0.65, 14, 2, '#f4f4f4'); h.kreis(1.35, 0.5, 17, 2, '#e0aa78', 1);
+    box(pc, ax, ay, 1.65, 0.4, 1.8, 0.55, 14, 5, '#b13e53', '#8a2e40', '#9c3548');
+  });
+  makeObj(scene, 'traktor', 2, 1, 32, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    function rad(x, y, r) { h.kreis(x, y, r, r, '#1a1c2c'); h.kreis(x, y, r, Math.max(1, r - 3), '#ffcd75'); h.dot(x, y, r, '#566c86'); }
+    box(pc, ax, ay, 0.3, 0.3, 1.5, 0.7, 6, 10, '#38b764', '#22663a', '#2d8a4a', '#5ac06e');
+    box(pc, ax, ay, 1.2, 0.35, 1.8, 0.65, 6, 7, '#38b764', '#22663a', '#2d8a4a');
+    h.R(1.8, 0.4, 0.6, 8, 12, '#333c57');
+    box(pc, ax, ay, 0.4, 0.3, 0.95, 0.7, 16, 12, '#29366f', '#1d2350', '#24305f');
+    h.L(0.45, 0.9, 0.7, 18, 26, '#73eff7'); h.R(0.95, 0.35, 0.65, 18, 26, '#41a6f6');
+    box(pc, ax, ay, 0.35, 0.25, 1.0, 0.75, 28, 2, '#38b764');
+    h.ln(1.3, 0.45, 13, 1.3, 0.45, 24, '#333c57');
+    rad(0.55, 0.85, 7); rad(1.6, 0.8, 4);
+  });
+  makeObj(scene, 'werkbank', 1, 1, 24, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.1, 0.2, 0.2, 0.8, 0, 11, '#5c3a28'); box(pc, ax, ay, 0.8, 0.2, 0.9, 0.8, 0, 11, '#5c3a28');
+    box(pc, ax, ay, 0.05, 0.15, 0.95, 0.85, 11, 2, '#a87850', '#7a4f34', '#8a5a3c', '#c28a5c');
+    h.R(0.15, 0.15, 0.85, 13, 22, '#566c86');
+    [[0.3, '#94b0c2'], [0.45, '#b13e53'], [0.6, '#94b0c2'], [0.75, '#ffcd75']].forEach(function (w) { h.ln(0.16, w[0], 20, 0.16, w[0], 15, w[1]); });
+    box(pc, ax, ay, 0.45, 0.4, 0.7, 0.6, 13, 4, '#b13e53', '#8a2e40', '#9c3548');
+  });
+  makeObj(scene, 'zaun', 1, 1, 14, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    for (var x = 0.1; x <= 0.95; x += 0.28) box(pc, ax, ay, x, 0.45, x + 0.06, 0.55, 0, 12, '#a87850', '#7a4f34', '#8a5a3c');
+    h.L(0.0, 1.0, 0.55, 8, 9, '#c28a5c'); h.L(0.0, 1.0, 0.55, 4, 5, '#c28a5c');
+  }, { schatten: false });
+  // --- Studio / Serie ---
+  makeObj(scene, 'pinnwand', 1, 1, 30, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    h.ln(0.4, 0.2, 0, 0.45, 0.25, 26, '#566c86'); h.ln(0.4, 0.8, 0, 0.45, 0.75, 26, '#566c86');
+    h.R(0.45, 0.15, 0.85, 10, 28, '#c28a5c');
+    [[0.22, 22, '#f4f4f4'], [0.45, 24, '#ffcd75'], [0.65, 20, '#f4f4f4'], [0.3, 14, '#f4f4f4'], [0.6, 13, '#f2b8a0']].forEach(function (z) { h.R(0.451, z[0], z[0] + 0.12, z[1] - 4, z[1], z[2]); });
+    h.ln(0.452, 0.28, 20, 0.452, 0.52, 22, '#b13e53'); h.ln(0.452, 0.52, 22, 0.452, 0.7, 18, '#b13e53'); h.ln(0.452, 0.36, 12, 0.452, 0.66, 11, '#b13e53');
+  }, { ins: 0.3 });
+  makeObj(scene, 'verhoer', 2, 1, 32, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.4, 0.3, 0.48, 0.7, 0, 10, '#333c57'); box(pc, ax, ay, 1.5, 0.3, 1.58, 0.7, 0, 10, '#333c57');
+    box(pc, ax, ay, 0.3, 0.2, 1.7, 0.8, 10, 2, '#7d838d', '#566c86', '#6b7a8f', '#94b0c2');
+    box(pc, ax, ay, 0.6, 0.4, 0.85, 0.6, 12, 1, '#f4f4f4'); box(pc, ax, ay, 1.2, 0.45, 1.3, 0.55, 12, 4, '#f4f4f4');
+    h.ln(1.0, 0.5, 30, 1.0, 0.5, 22, '#1a1c2c'); box(pc, ax, ay, 0.9, 0.4, 1.1, 0.6, 19, 3, '#333c57');
+    var c = P(1.0, 0.5, 17); for (var y = 0; y < 12; y++) for (var x = -y; x <= y; x++) if (((x + y) & 1) === 0) pc.blend(c[0] + x, c[1] + y - 2, '#fff1b8', 0.18);
+  });
+  makeObj(scene, 'kulisse', 1, 1, 38, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.4, 0.1, 0.5, 0.9, 0, 34, '#d9cbb5', '#a69e92', '#c8bba5');
+    h.R(0.5, 0.25, 0.75, 14, 28, '#41a6f6'); h.R(0.501, 0.48, 0.52, 14, 28, '#f4f4f4'); h.R(0.501, 0.25, 0.75, 20, 21, '#f4f4f4');
+    h.ln(0.38, 0.9, 0, 0.2, 0.9, 20, '#8a5a3c'); h.ln(0.38, 0.1, 0, 0.2, 0.1, 20, '#8a5a3c');
+  }, { ins: 0.3 });
+  makeObj(scene, 'kleider', 1, 1, 30, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    h.ln(0.5, 0.15, 0, 0.5, 0.15, 26, '#94b0c2'); h.ln(0.5, 0.85, 0, 0.5, 0.85, 26, '#94b0c2'); h.ln(0.5, 0.15, 26, 0.5, 0.85, 26, '#d6dee6');
+    var f = ['#b13e53', '#29366f', '#ffcd75', '#38b764', '#5d275d'];
+    for (var i = 0; i < 5; i++) { var y = 0.22 + i * 0.13; h.R(0.5, y, y + 0.1, 10, 25, f[i]); h.R(0.501, y, y + 0.02, 10, 25, shade(f[i], 0.7)); }
+  }, { ins: 0.3 });
+  makeObj(scene, 'absperr', 1, 1, 18, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.1, 0.45, 0.2, 0.55, 0, 13, '#ef7d57', '#b05a3c', '#d06a48'); box(pc, ax, ay, 0.8, 0.45, 0.9, 0.55, 0, 13, '#ef7d57', '#b05a3c', '#d06a48');
+    for (var x = 0.15; x < 0.85; x += 0.1) h.L(x, x + 0.05, 0.55, 10, 12, (Math.round(x * 10) % 2) ? '#ffcd75' : '#1a1c2c');
+  }, { schatten: false });
+  makeObj(scene, 'polizei', 2, 1, 26, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    function rad(x) { h.kreis(x, 0.9, 3, 3, '#1a1c2c'); h.kreis(x, 0.9, 3, 1, '#94b0c2'); }
+    box(pc, ax, ay, 0.1, 0.15, 1.9, 0.85, 3, 8, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    h.L(0.1, 1.9, 0.85, 5, 8, '#3b5dc9');
+    box(pc, ax, ay, 0.55, 0.2, 1.4, 0.8, 11, 7, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    h.L(0.6, 0.95, 0.8, 12, 17, '#29366f'); h.L(1.0, 1.35, 0.8, 12, 17, '#29366f'); h.R(1.4, 0.25, 0.75, 12, 17, '#29366f');
+    box(pc, ax, ay, 0.85, 0.35, 1.05, 0.65, 18, 3, '#41a6f6', '#29366f', '#3b5dc9');
+    var t = P(0.25, 0.85, 7); pc.text('POLIZEI', t[0], t[1] - 2, '#29366f', 0.5);
+    rad(0.45); rad(1.55);
+  });
+  // --- Kino-Gelaende ---
+  makeObj(scene, 'konsole', 2, 1, 26, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.1, 0.3, 1.9, 0.8, 0, 12, '#566c86', '#333c57', '#475a73', '#94b0c2');
+    h.T(0.15, 0.35, 1.85, 0.75, 12.1, '#1a1c2c');
+    for (var i = 0; i < 14; i++) { var u = 0.2 + (i % 7) * 0.24, v = 0.42 + Math.floor(i / 7) * 0.2; h.dot(u, v, 13, BUNT[i % 4 === 0 ? 0 : (i % 3) + 1]); }
+    box(pc, ax, ay, 0.7, 0.32, 1.3, 0.36, 12, 12, '#1a1c2c'); h.L(0.75, 1.25, 0.36, 14, 23, '#73eff7');
+    h.L(0.8, 1.2, 0.361, 18, 19, '#29366f'); h.dot(1.0, 0.362, 21, '#f4f4f4');
+  });
+  makeObj(scene, 'kapsel', 1, 1, 34, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.2, 0.2, 0.8, 0.8, 0, 30, '#94b0c2', '#566c86', '#7d93a8', '#d6dee6');
+    h.L(0.3, 0.7, 0.8, 6, 26, '#29366f'); h.L(0.35, 0.65, 0.801, 8, 24, '#73eff7'); h.L(0.36, 0.5, 0.802, 18, 23, '#c9f6fb');
+    h.R(0.8, 0.35, 0.65, 26, 28, '#b13e53'); h.R(0.8, 0.35, 0.45, 4, 6, '#a7f070');
+  });
+  makeObj(scene, 'fass', 1, 1, 18, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.28, 0.28, 0.72, 0.72, 0, 14, '#8a5a3c', '#5c3a28', '#7a4f34', '#a87850');
+    h.L(0.28, 0.72, 0.72, 3, 4, '#333c57'); h.L(0.28, 0.72, 0.72, 10, 11, '#333c57'); h.R(0.72, 0.28, 0.72, 3, 4, '#333c57'); h.R(0.72, 0.28, 0.72, 10, 11, '#333c57');
+  });
+  makeObj(scene, 'kaktus', 1, 1, 28, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.45, 0.45, 0.58, 0.58, 0, 24, '#38b764', '#22663a', '#2d8a4a', '#5ac06e');
+    box(pc, ax, ay, 0.3, 0.48, 0.45, 0.55, 10, 3, '#38b764', '#22663a', '#2d8a4a'); box(pc, ax, ay, 0.3, 0.48, 0.37, 0.55, 13, 7, '#38b764', '#22663a', '#2d8a4a');
+    box(pc, ax, ay, 0.58, 0.48, 0.72, 0.55, 14, 3, '#38b764', '#22663a', '#2d8a4a'); box(pc, ax, ay, 0.65, 0.48, 0.72, 0.55, 17, 6, '#38b764', '#22663a', '#2d8a4a');
+    h.dot(0.5, 0.58, 24, '#f2b8a0');
+  }, { ins: 0.3 });
+  makeObj(scene, 'greenscreen', 2, 1, 40, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    h.ln(0.15, 0.2, 0, 0.15, 0.2, 36, '#566c86'); h.ln(1.85, 0.2, 0, 1.85, 0.2, 36, '#566c86');
+    h.L(0.15, 1.85, 0.2, 2, 36, '#38b764'); h.T(0.15, 0.2, 1.85, 0.8, 0.5, '#33a85c');
+    for (var x = 0.3; x < 1.8; x += 0.3) h.dot(x, 0.21, 20, '#2d8a4a');
+    h.L(0.15, 1.85, 0.2, 36, 37, '#333c57');
+  }, { ins: 0.1 });
+  makeObj(scene, 'kran', 1, 1, 44, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    box(pc, ax, ay, 0.25, 0.25, 0.75, 0.75, 0, 4, '#333c57', '#1a1c2c', '#262b44');
+    h.ln(0.5, 0.5, 4, 0.5, 0.5, 22, '#566c86');
+    h.ln(0.1, 0.5, 18, 1.2, 0.5, 30, '#94b0c2'); h.ln(0.1, 0.52, 19, 1.2, 0.52, 31, '#d6dee6');
+    box(pc, ax, ay, 0.05, 0.42, 0.2, 0.58, 14, 6, '#1a1c2c');
+    box(pc, ax, ay, 1.08, 0.42, 1.25, 0.58, 24, 5, '#1a1c2c'); h.dot(1.25, 0.5, 26, '#41a6f6'); h.dot(1.1, 0.45, 30, '#b13e53');
+  }, { ins: 0.25 });
+  makeObj(scene, 'wohnwagen', 2, 1, 26, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    h.kreis(0.7, 0.85, 3, 3, '#1a1c2c'); h.kreis(1.2, 0.85, 3, 3, '#1a1c2c');
+    box(pc, ax, ay, 0.1, 0.15, 1.8, 0.85, 4, 18, '#f4f4f4', '#cfd6dd', '#e6e9ec', '#ffffff');
+    h.L(0.1, 1.8, 0.85, 8, 10, '#ffcd75');
+    h.L(0.3, 0.7, 0.85, 12, 18, '#29366f'); h.L(1.2, 1.4, 0.85, 5, 19, '#a87850'); h.dot(1.35, 0.851, 12, '#ffcd75');
+    var st = P(1.3, 0.85, 22); pc.text('*', st[0], st[1] - 2, '#ffcd75', 0.5);
+    h.ln(1.8, 0.5, 6, 1.98, 0.5, 6, '#566c86');
+  });
+  makeObj(scene, 'palme', 1, 1, 56, function (pc, ax, ay, P) {
+    var h = HH(pc, P);
+    for (var z = 0; z < 38; z += 3) h.kreis(0.5 + z * 0.002, 0.5, z, 2, z % 6 ? '#a87850' : '#8a5a3c', 1);
+    var c = P(0.58, 0.5, 40);
+    [[-14, 4], [14, 5], [-9, -6], [10, -7], [0, -10], [-16, 10], [16, 11]].forEach(function (b) { pc.line(c[0], c[1], c[0] + b[0], c[1] + b[1], '#2d8a4a'); pc.line(c[0], c[1] + 1, c[0] + b[0], c[1] + b[1] + 1, '#38b764'); pc.line(c[0], c[1] - 1, c[0] + b[0] / 2, c[1] + b[1] / 2 - 1, '#5ac06e'); });
+    pc.rect(c[0] - 1, c[1] + 1, 3, 2, '#5c3a28');
+  }, { ins: 0.3 });
+}
+
 // ---------- Hintergrund (Boden und Waende) je Auftrag ----------
 DS.MAP_W = 12; DS.MAP_H = 11; DS.WALL_H = 36;
 DS.ZONES = {
@@ -876,7 +1216,8 @@ DS.makeBackground = function (scene, key, client) {
   var pc = new PC(W, H);
   var P = function (x, y, z) { return iso(ox, oy, x, y, z); };
   function rnd(i, j, s) { var n = Math.sin(i * 127.1 + j * 311.7 + (s || 0) * 74.7) * 43758.5453; return n - Math.floor(n); }
-  var env = DS.UMGEBUNG[client.id] || DS.UMGEBUNG.kowalski, inn = env.innen;
+  var mname = DS.kundeStufe ? DS.STUFEN[DS.kundeStufe(client)].motiv : 'firma';
+  var env = DS.UMGEBUNG[client.id] || DS.UMGEBUNG['m_' + mname] || DS.UMGEBUNG.kowalski, inn = env.innen;
   // --- Umgebung: Boden rund ums Gelaende ---
   pc.rect(0, 0, W, H, '#30343f');
   for (var ey = -16; ey < 28; ey++) for (var ex = -16; ex < 30; ex++) {
@@ -908,10 +1249,10 @@ DS.makeBackground = function (scene, key, client) {
     var even = (gx + gy) % 2 === 0;
     if (z === 'buero') c = even ? inn.buero[0] : inn.buero[1];
     else if (z === 'foyer') c = even ? inn.foyer[0] : inn.foyer[1];
-    else if (z === 'kantine') c = even ? DS.PAL.w : '#c9d3dc';
-    else if (z === 'meeting') c = '#9c6b45';
-    else if (z === 'flur') c = '#7f8796';
-    else c = gx === 8 ? (even ? DS.PAL.gl : '#2f9450') : (even ? DS.PAL.as : DS.PAL.as2);
+    else if (z === 'kantine') c = inn.kantine ? inn.kantine[even ? 0 : 1] : (even ? DS.PAL.w : '#c9d3dc');
+    else if (z === 'meeting') c = inn.meeting ? inn.meeting[even ? 0 : 1] : '#9c6b45';
+    else if (z === 'flur') c = inn.flur || '#7f8796';
+    else c = gx === 8 ? (inn.streifen ? inn.streifen[even ? 0 : 1] : (even ? DS.PAL.gl : '#2f9450')) : (inn.aussen ? inn.aussen[even ? 0 : 1] : (even ? DS.PAL.as : DS.PAL.as2));
     var pts = [P(gx, gy), P(gx + 1, gy), P(gx + 1, gy + 1), P(gx, gy + 1)];
     pc.poly(pts, c);
     var t = P(gx, gy);
@@ -921,13 +1262,14 @@ DS.makeBackground = function (scene, key, client) {
       var p = P(gx + u, gy + v);
       if (z === 'buero') pc.px(p[0], p[1], inn.buero[2]);
       else if (z === 'aussen' && gx === 8) pc.px(p[0], p[1], k % 2 ? DS.PAL.lg : DS.PAL.gd);
-      else if (z === 'aussen') { if (k < 3) pc.px(p[0], p[1], '#555b69'); }
+      else if (z === 'aussen') { if (k < (inn.aussenPunkte || 3)) pc.px(p[0], p[1], inn.aussenTupfer || '#555b69'); }
+      else if (z === 'kantine' && inn.tupfer) { if (k < 4) pc.px(p[0], p[1], inn.tupfer); }
       else if (z === 'foyer' && k < 2) pc.px(p[0], p[1], inn.foyer[2]);
     }
-    if (z === 'meeting') { // Holzdielen
-      for (var s = 1; s < 4; s++) { var a = P(gx + s / 4, gy), b = P(gx + s / 4, gy + 1); pc.line(a[0], a[1], b[0], b[1], '#86593a'); }
+    if (z === 'meeting' && (!inn.meeting || inn.meeting[2])) { // Dielen/Fugen
+      for (var s = 1; s < 4; s++) { var a = P(gx + s / 4, gy), b = P(gx + s / 4, gy + 1); pc.line(a[0], a[1], b[0], b[1], inn.meeting ? inn.meeting[2] : '#86593a'); }
     }
-    if (z === 'aussen' && gx >= 9 && gy % 3 === 0) { var l1 = P(gx + 0.1, gy), l2 = P(gx + 0.9, gy); pc.line(l1[0], l1[1], l2[0], l2[1], DS.PAL.w); }
+    if (z === 'aussen' && inn.parkplatz !== false && gx >= 9 && gy % 3 === 0) { var l1 = P(gx + 0.1, gy), l2 = P(gx + 0.9, gy); pc.line(l1[0], l1[1], l2[0], l2[1], DS.PAL.w); }
   }
   // Glasfront zwischen Haus und Aussenbereich (niedrig)
   for (var y2 = 0; y2 < DS.MAP_H; y2++) {
@@ -1100,6 +1442,75 @@ DS.UMGEBUNG = {
   }
 };
 
+// Umgebungen der spaeteren Motive
+DS.UMGEBUNG.m_markt = {
+  feld: function (gx, gy, r) { return ((gx + gy) % 2) ? '#9aa1ab' : '#8f96a1'; },
+  innen: { buero: ['#e6eaee', '#d8dde2', '#f4f4f4'], foyer: ['#e0d6c4', '#d4c9b5', '#ece4d6'], kantine: ['#eef1f4', '#dfe4e9'], meeting: ['#8f949c', '#878c94', null],
+    wandHinten: ['#e9efe6', '#d5e8cf'], wandLinks: ['#dfe7dc', '#f2f4f0'] },
+  bauten: [
+    { x0: -7, y0: -1, x1: -3, y1: 3, h: 26, art: 'haus', farbe: '#e8c46a', dach: '#b13e53' },
+    { x0: -7, y0: 3.5, x1: -3, y1: 7, h: 22, art: 'halle', farbe: '#d6dee6', dach: '#94b0c2', streifen: '#b13e53' },
+    { x0: -7, y0: 7.5, x1: -3, y1: 11, h: 30, art: 'haus', farbe: '#a7c7d9', dach: '#8a4030' },
+    { x0: 0, y0: -7, x1: 4, y1: -3, h: 34, art: 'turm2', farbe: '#566c86', glas: '#94b0c2' },
+    { x0: 5, y0: -7, x1: 8.5, y1: -3, h: 28, art: 'haus', farbe: '#f2b8a0', dach: '#8a4030', quer: true },
+    { x0: 10, y0: -6, x1: 13, y1: -3, h: 24, art: 'halle', farbe: '#ffcd75', dach: '#c9a050', streifen: '#38b764' },
+    { x0: 15.5, y0: 2, x1: 16.5, y1: 3, h: 0, art: 'baum' }, { x0: 15.5, y0: 7, x1: 16.5, y1: 8, h: 0, art: 'baum' },
+    { x0: 16, y0: 4, x1: 18, y1: 5, h: 8, art: 'box', farbe: '#b13e53' }
+  ]
+};
+DS.UMGEBUNG.m_halle = {
+  feld: function (gx, gy, r) { return r < 0.2 ? '#3a3f4a' : ((gx + gy) % 2 ? '#454a56' : '#40454f'); },
+  innen: { buero: ['#2a2d3a', '#262935', '#3a3f55'], foyer: ['#5c3a28', '#54351f', '#6b4630'], kantine: ['#5d275d', '#29366f'], tupfer: '#ef7d57',
+    meeting: ['#4a4f5c', '#444956', null], flur: '#3a3f4a', wandHinten: ['#8a4a3c', '#7a3e33'], wandLinks: ['#7a3e33', '#6b3a30'],
+    aussen: ['#4a4f5c', '#424653'], streifen: ['#566c86', '#4a5a70'] },
+  bauten: [
+    { x0: -9, y0: -1, x1: -3, y1: 5, h: 34, art: 'halle', farbe: '#8a4a3c', dach: '#5c3a28', streifen: '#ffcd75' },
+    { x0: -9, y0: 6, x1: -4, y1: 11, h: 28, art: 'halle', farbe: '#7a3e33', dach: '#4a2e1e', streifen: '#73eff7' },
+    { x0: 0, y0: -8, x1: 8, y1: -2, h: 44, art: 'halle', farbe: '#8a4a3c', dach: '#5c3a28', streifen: '#ef7d57' },
+    { x0: -3.6, y0: -4.6, x1: -2.6, y1: -3.6, h: 90, art: 'schlot' },
+    { x0: 10, y0: -6, x1: 13, y1: -4, h: 13, art: 'box', farbe: '#3b5dc9' },
+    { x0: 14, y0: -2, x1: 17, y1: -1, h: 13, art: 'box', farbe: '#38b764' },
+    { x0: 16, y0: 3, x1: 19, y1: 4, h: 13, art: 'box', farbe: '#b13e53' }
+  ]
+};
+DS.UMGEBUNG.m_hof = {
+  feld: function (gx, gy, r) { return ((gx + 100) % 4 < 2) ? ((gy % 2) ? '#8a5a3c' : '#7a4f34') : (r < 0.5 ? '#3f9a5a' : '#38904f'); },
+  innen: { buero: ['#c9a050', '#b8913f', '#e0b860'], foyer: ['#a87850', '#9e714b', '#b5855c'], kantine: ['#e6dcc8', '#d8ccb5'], meeting: ['#7d838d', '#757b85', null],
+    wandHinten: ['#b5855c', '#c28a5c'], wandLinks: ['#a87850', '#e6d3b3'], aussen: ['#3f9a5a', '#38904f'], aussenTupfer: '#a7f070', aussenPunkte: 6,
+    streifen: ['#8a6a4c', '#7a5c40'], parkplatz: false, flur: '#8a7f70' },
+  bauten: [
+    { x0: -8, y0: -1, x1: -3, y1: 5, h: 30, art: 'haus', farbe: '#b13e53', dach: '#5c3a28' },
+    { x0: 0, y0: -8, x1: 5, y1: -3, h: 32, art: 'haus', farbe: '#f4f4f4', dach: '#8a4030', quer: true },
+    { x0: 6.5, y0: -7, x1: 8.5, y1: -5, h: 60, art: 'tank', farbe: '#b4c0cc' },
+    { x0: -7, y0: 7, x1: -5, y1: 9, h: 0, art: 'baum' }, { x0: 10, y0: -5, x1: 11, y1: -4, h: 0, art: 'baum' },
+    { x0: 15.5, y0: 3, x1: 16.5, y1: 4, h: 0, art: 'baum' }, { x0: 4, y0: 15, x1: 5, y1: 16, h: 0, art: 'baum' }
+  ]
+};
+DS.UMGEBUNG.m_studio = {
+  feld: function (gx, gy, r) { return ((gx + gy) % 2) ? '#62666f' : '#5d626b'; },
+  innen: { buero: ['#6b7a8f', '#647388', '#7787a0'], foyer: ['#566c86', '#4f6380', '#60789a'], meeting: ['#d9cbb5', '#cfc0a8', null],
+    wandHinten: ['#9aa1ab', '#b4c0cc'], wandLinks: ['#8f96a1', '#c9d1da'], streifen: ['#b8b0a4', '#a69e92'] },
+  bauten: [
+    { x0: -10, y0: -1, x1: -3, y1: 5, h: 48, art: 'halle', farbe: '#94b0c2', dach: '#7d93a8', streifen: '#29366f' },
+    { x0: -9, y0: 6, x1: -4, y1: 11, h: 40, art: 'halle', farbe: '#a6b8c8', dach: '#7d93a8', streifen: '#b13e53' },
+    { x0: 0, y0: -9, x1: 8, y1: -2, h: 52, art: 'halle', farbe: '#94b0c2', dach: '#7d93a8', streifen: '#ffcd75' },
+    { x0: 10, y0: -7, x1: 12, y1: -5, h: 70, art: 'tank', farbe: '#d6dee6' },
+    { x0: 15.5, y0: 3, x1: 16.5, y1: 4, h: 0, art: 'baum' }
+  ]
+};
+DS.UMGEBUNG.m_backlot = {
+  feld: function (gx, gy, r) { return r < 0.25 ? '#c9a060' : ((gx + gy) % 2 ? '#d9b77a' : '#d3b070'); },
+  innen: { buero: ['#566c86', '#4f6380', '#73eff7'], foyer: ['#8a5a3c', '#7a4f34', '#a87850'], kantine: ['#f4f4f4', '#e6e9ec'], meeting: ['#38b764', '#33a85c', null],
+    wandHinten: ['#c9d1da', '#d9b77a'], wandLinks: ['#b4c0cc', '#f4f4f4'], aussen: ['#d9b77a', '#cfa96a'], aussenTupfer: '#b8913f', streifen: ['#c28a5c', '#b07a4c'], parkplatz: false, flur: '#a69e92' },
+  bauten: [
+    { x0: -9, y0: -1, x1: -3, y1: 5, h: 50, art: 'halle', farbe: '#d6dee6', dach: '#94b0c2', streifen: '#b13e53' },
+    { x0: -8, y0: 6, x1: -4, y1: 10, h: 30, art: 'haus', farbe: '#c28a5c', dach: '#8a4030' },
+    { x0: 0, y0: -9, x1: 7, y1: -3, h: 56, art: 'halle', farbe: '#e6e9ec', dach: '#94b0c2', streifen: '#ffcd75' },
+    { x0: 9.5, y0: -8, x1: 11.5, y1: -6, h: 80, art: 'tank', farbe: '#c9d1da' },
+    { x0: 15, y0: 2, x1: 16, y1: 3, h: 0, art: 'baum' }, { x0: 4, y0: 15, x1: 5, y1: 16, h: 0, art: 'baum' }
+  ]
+};
+
 // Gebaeude in Iso zeichnen
 function bau(pc, P, b, rnd) {
   var f = b.farbe, z = b.z || 0;
@@ -1185,6 +1596,7 @@ function bau(pc, P, b, rnd) {
 }
 DS.makeAllArt = function (scene) {
   makeFurniture(scene);
+  makeMotivMoebel(scene);
   makeGoose(scene);
   makeClapper(scene);
   makeBubble(scene);
@@ -1209,7 +1621,15 @@ DS.LOOKS = {
   ma3: { hair: 'hb', skin: 'sk2', shirt: 'tl', pants: 'k' },
   hase: { hair: 'w', skin: 'sk1', shirt: 'w', pants: 'w', shoes: 'gr', acc: 'hare' },
   feuer: { hair: 'k', skin: 'sk2', shirt: 'r', pants: 'k', acc: 'cap' },
-  neffe: { hair: 'hbl', skin: 'sk1', shirt: 'lg', pants: 'b', acc: 'cap' }
+  neffe: { hair: 'hbl', skin: 'sk1', shirt: 'lg', pants: 'b', acc: 'cap' },
+  // Looks der spaeteren Stufen
+  filiale: { hair: 'hr', skin: 'sk1', shirt: 'g', pants: 'dk', acc: 'clip', longhair: true },
+  agentur: { hair: 'k', skin: 'sk2', shirt: 'k', pants: 'k', acc: 'glasses' },
+  rocker: { hair: 'k', skin: 'sk1', shirt: 'k', pants: 'db', acc: 'sonnenbrille', longhair: true },
+  popstar: { hair: 'y', skin: 'sk2', shirt: 'pu', pants: 'w', acc: 'sonnenbrille', longhair: true },
+  baeuerin: { hair: 'hg', skin: 'sk1', shirt: 'gl', pants: 'db', shoes: 'gd', acc: 'hut' },
+  kommissar: { hair: 'hg', skin: 'sk1', shirt: 'lbr', pants: 'dk', acc: 'hut' },
+  star: { hair: 'hbl', skin: 'sk1', shirt: 'w', pants: 'w', acc: 'sonnenbrille' }
 };
 
 </script>
@@ -1217,7 +1637,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.4.1';
+DS.VERSION = '0.5.0';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -2109,6 +2529,700 @@ DS.EVENTS = DS.EVENTS.concat([
 ]);
 
 </script>
+<script>/* src/stufen.js */
+// Drehschluss – Karriere-Stufen: Motive (Drehorte), Kunden, Crew je Stufe und passende Ereignisse
+var DS = window.DS || (window.DS = {});
+
+// Ruf-Schwellen wachsen langsam an (30, 35, 40, 45, 50 Punkte Abstand)
+DS.STUFEN = [
+  { id: 'imagefilm', name: 'Imagefilm', ruf: 0, motiv: 'firma' },
+  { id: 'werbespot', name: 'Werbespot', ruf: 30, motiv: 'markt' },
+  { id: 'musikvideo', name: 'Musikvideo', ruf: 65, motiv: 'halle' },
+  { id: 'doku', name: 'Dokumentation', ruf: 105, motiv: 'hof' },
+  { id: 'serie', name: 'Serie/Tatort', ruf: 150, motiv: 'studio' },
+  { id: 'kino', name: 'Kinofilm', ruf: 200, motiv: 'backlot' }
+];
+DS.stufeIndex = function (id) { for (var i = 0; i < DS.STUFEN.length; i++) if (DS.STUFEN[i].id === id) return i; return 0; };
+DS.stufeFuerRuf = function (ruf) { var s = 0; for (var i = 0; i < DS.STUFEN.length; i++) if (ruf >= DS.STUFEN[i].ruf) s = i; return s; };
+DS.kundeStufe = function (k) { return DS.stufeIndex(k.stufe || 'imagefilm'); };
+DS.motivVon = function (k) { return DS.MOTIVE[DS.STUFEN[DS.kundeStufe(k)].motiv]; };
+DS.zonenName = function (k, z) { var m = DS.motivVon(k); return (m.zonen && m.zonen[z]) || DS.ZONES[z].name; };
+
+// ---------- Motive: gleiche Grundflaeche, andere Raeume, Moebel, Umgebung ----------
+// Raster: buero x0-3/y0-4, foyer x4-7/y0-4, kantine x0-3/y6-10, meeting x4-7/y6-10, aussen x8-11
+DS.MOTIVE = {
+  firma: {
+    chefKurz: 'Chef', ort: 'Firmenzentrale', zonen: null, voll: 'Kantine', vollGut: 'Kantine voll! Echte Stimmung.', vollSchlecht: 'Kantine leer. Statisten aus der Buchhaltung.',
+    darst: 'Protagonistin', looks: {},
+    moebel: [
+      ['tisch', 0, 0], ['stuhl', 0, 1], ['tisch', 2, 0], ['stuhl', 2, 1], ['tisch', 0, 3], ['drucker', 3, 0], ['pflanze', 3, 4], ['stuhl', 1, 3],
+      ['pflanze', 4, 0], ['tresen', 6, 1], ['sofa', 6, 3], ['wasser', 4, 4], ['pflanze', 7, 0],
+      ['theke', 0, 6], ['automat', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 8], ['ktisch', 0, 10],
+      ['ctisch', 5, 7], ['stuhl', 5, 6], ['stuhl', 6, 6], ['flip', 7, 6], ['tv', 4, 8], ['pflanze', 7, 10],
+      ['schild', 9, 1], ['van', 10, 6], ['baum', 11, 0], ['hecke', 9, 0], ['hecke', 10, 0], ['baum', 8, 9], ['bank', 11, 3], ['hecke', 11, 10]
+    ]
+  },
+  markt: {
+    chefKurz: 'Boss', ort: 'Supermarkt FrischFix', zonen: { buero: 'Regalgang', foyer: 'Eingang', kantine: 'Kassen', meeting: 'Lager', aussen: 'Parkplatz' },
+    voll: 'Kassen', vollGut: 'Mittagsandrang an der Kasse! Echte Kunden im Bild.', vollSchlecht: 'Leere Kassen. Die Azubis spielen Kundschaft.',
+    darst: 'Werbe-Model', looks: { chef: 'filiale', kunde: 'agentur', darst: 'darst' },
+    moebel: [
+      ['regal', 0, 0], ['regal', 1, 0], ['regal', 2, 0], ['kuehl', 3, 0], ['regal', 0, 3], ['wagen', 3, 3],
+      ['obst', 4, 0], ['obststand', 6, 1], ['wagen', 6, 3], ['wagen', 7, 3], ['aufsteller', 4, 4], ['pflanze', 7, 0],
+      ['kasse', 0, 6], ['regal', 3, 6], ['kasse', 0, 8], ['kasse', 0, 10], ['wagen', 3, 9],
+      ['palette', 5, 6], ['palette', 6, 6], ['kiste', 7, 6], ['palette', 4, 8], ['kuehl', 7, 10],
+      ['schild', 9, 1], ['van', 10, 6], ['baum', 11, 0], ['wagen', 9, 3], ['wagen', 10, 3], ['baum', 8, 9], ['hecke', 11, 10]
+    ]
+  },
+  halle: {
+    chefKurz: 'Star', ort: 'Club „Lagerhalle 7“', zonen: { buero: 'Bühne', foyer: 'Bar', kantine: 'Tanzflur', meeting: 'Backstage', aussen: 'Hinterhof' },
+    voll: 'Tanzflur', vollGut: 'Die Fans sind da! Die Tanzfläche kocht.', vollSchlecht: 'Leere Tanzfläche. Die Crew tanzt. Schlecht.',
+    darst: 'Tänzerin', looks: { chef: 'rocker', kunde: 'agentur', darst: 'popstar' },
+    moebel: [
+      ['buehne', 0, 0], ['box', 2, 0], ['box', 3, 0], ['mikro', 2, 2], ['box', 3, 3], ['lichtturm', 0, 3],
+      ['bar', 6, 1], ['stuhl', 6, 3], ['stuhl', 7, 3], ['neon', 4, 0], ['pflanze', 4, 4], ['kiste', 7, 0],
+      ['box', 0, 6], ['discokugel', 1, 8], ['box', 3, 6], ['lichtturm', 0, 10], ['lichtturm', 3, 10],
+      ['spiegel', 5, 6], ['spiegel', 6, 6], ['kiste', 7, 6], ['sofa', 4, 8], ['kiste', 7, 10],
+      ['schild', 9, 1], ['van', 10, 6], ['tonne', 9, 0], ['tonne', 10, 0], ['tonne', 11, 3], ['baum', 8, 9], ['kiste', 11, 10]
+    ]
+  },
+  hof: {
+    chefKurz: 'Bauer', ort: 'Sonnenhof (Bauernhof)', zonen: { buero: 'Stall', foyer: 'Hofladen', kantine: 'Küche', meeting: 'Werkstatt', aussen: 'Weide' },
+    voll: 'Küche', vollGut: 'Mittagessen mit der ganzen Familie! Echt und laut.', vollSchlecht: 'Leere Küche. Der Knecht isst allein. Traurig.',
+    darst: 'Jungbäuerin', looks: { chef: 'baeuerin', kunde: 'agentur', darst: 'ma2' },
+    moebel: [
+      ['kuh', 0, 0], ['kuh', 2, 0], ['heu', 3, 3], ['trog', 0, 3], ['heu', 3, 2],
+      ['obst', 4, 0], ['stand', 6, 1], ['kanne', 6, 3], ['kanne', 7, 3], ['obst', 7, 0], ['pflanze', 4, 4],
+      ['herd', 0, 6], ['regal', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 8], ['heu', 3, 10],
+      ['traktor', 6, 6], ['werkbank', 4, 8], ['kiste', 7, 10], ['kanne', 4, 10],
+      ['schild', 9, 1], ['van', 10, 6], ['baum', 11, 0], ['zaun', 9, 0], ['zaun', 10, 0], ['baum', 8, 9], ['heu', 11, 3], ['zaun', 11, 10]
+    ]
+  },
+  studio: {
+    chefKurz: 'Star', ort: 'Studio Babelsdorf, Halle 4', zonen: { buero: 'Revier', foyer: 'Verhör', kantine: 'Kantine', meeting: 'Maske', aussen: 'Straße' },
+    voll: 'Kantine', vollGut: 'Die Komparsen sind beim Essen. Volles Bild!', vollSchlecht: 'Kantine leer. Der Caterer spielt alle Gäste.',
+    darst: 'Kommissarin', looks: { chef: 'kommissar', kunde: 'agentur', darst: 'darst' },
+    moebel: [
+      ['tisch', 0, 0], ['stuhl', 0, 1], ['tisch', 2, 0], ['stuhl', 2, 1], ['pinnwand', 0, 3], ['regal', 3, 0], ['wasser', 3, 4],
+      ['verhoer', 6, 1], ['stuhl', 6, 3], ['kulisse', 4, 0], ['kulisse', 7, 0], ['lampe', 4, 4],
+      ['theke', 0, 6], ['automat', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 8], ['ktisch', 0, 10],
+      ['spiegel', 5, 6], ['spiegel', 6, 6], ['kleider', 7, 6], ['sofa', 4, 8], ['kleider', 7, 10],
+      ['absperr', 9, 1], ['van', 10, 6], ['baum', 11, 0], ['polizei', 9, 3], ['baum', 8, 9], ['absperr', 11, 10]
+    ]
+  },
+  backlot: {
+    chefKurz: 'Star', ort: 'Filmstudio-Gelände', zonen: { buero: 'Cockpit', foyer: 'Saloon', kantine: 'Zelt', meeting: 'Greenbox', aussen: 'Backlot' },
+    voll: 'Zelt', vollGut: '200 Komparsen beim Essen. Episch!', vollSchlecht: 'Leeres Zelt. Die Pappfiguren müssen ran.',
+    darst: 'Stuntdouble', looks: { chef: 'star', kunde: 'agentur', darst: 'darst' },
+    moebel: [
+      ['konsole', 0, 0], ['konsole', 2, 0], ['stuhl', 0, 1], ['stuhl', 2, 1], ['kapsel', 0, 3], ['kapsel', 3, 3],
+      ['bar', 6, 1], ['fass', 4, 0], ['fass', 7, 0], ['fass', 6, 3], ['kaktus', 4, 4],
+      ['theke', 0, 6], ['ktisch', 0, 8], ['ktisch', 2, 8], ['ktisch', 0, 10], ['automat', 3, 6],
+      ['greenscreen', 5, 6], ['kran', 7, 7], ['lampe', 4, 8], ['lampe', 7, 10],
+      ['wohnwagen', 9, 2], ['van', 10, 6], ['palme', 11, 0], ['palme', 8, 9], ['kaktus', 11, 10], ['fass', 9, 0]
+    ]
+  }
+};
+
+// ---------- Kunden der Stufen 2-6 ----------
+// chefGeht: warum die wichtigste Person um 13 Uhr wegmuss
+DS.KUNDEN = DS.KUNDEN.concat([
+  // --- Stufe 2: Werbespot im Supermarkt ---
+  { id: 'frischfix', stufe: 'werbespot', firma: 'FrischFix Supermärkte', logo: 'FRISCHFIX', farbe: 'g', titel: '„Frisch wie nie“', honorar: 7600,
+    chef: 'Filialleiterin Kern', chefGeht: 'muss zur Inventur', marketing: 'Agentur-Creative Leon',
+    brief: 'TV-Spot, 30 Sekunden. Die Agentur will „Emotion“. Die Filialleiterin will „mehr Bananen“. Beides gleichzeitig.',
+    szenen: [
+      { id: 's1', titel: 'Frau Kern präsentiert die Bananen', zone: 'foyer', dauer: 65, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Der perfekte Griff ins Regal', zone: 'buero', dauer: 80, skill: 'kamera' },
+      { id: 's3', titel: 'Packshot: die Gurke im Licht', zone: 'meeting', dauer: 70, skill: 'licht' },
+      { id: 's4', titel: 'Glückliche Kassenschlange', zone: 'kantine', dauer: 55, skill: 'licht', kantine: true },
+      { id: 's5', titel: 'Einkaufswagen im Sonnenuntergang', zone: 'aussen', dauer: 45, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'knusper', stufe: 'werbespot', firma: 'Knusper-Kalle Cornflakes', logo: 'KNUSPER', farbe: 'y', titel: '„Der Crunch des Jahrhunderts“', honorar: 8000,
+    chef: 'Gründer Kalle Knusper', chefGeht: 'muss zum Zahnarzt (Crunch-Schaden)', marketing: 'Agentur-Chefin Mona',
+    brief: 'Werbespot fürs Vorabendprogramm. Das Flake muss in Zeitlupe fallen. Und dabei „lächeln“, sagt die Agentur.',
+    szenen: [
+      { id: 's1', titel: 'Kalle beißt ins Flake', zone: 'foyer', dauer: 60, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Familie greift begeistert zu', zone: 'buero', dauer: 80, skill: 'licht' },
+      { id: 's3', titel: 'Flakes fallen in Zeitlupe', zone: 'meeting', dauer: 75, skill: 'kamera' },
+      { id: 's4', titel: 'Kinder jubeln an der Kasse', zone: 'kantine', dauer: 55, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Lieferwagen voller Crunch', zone: 'aussen', dauer: 45, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'blubb', stufe: 'werbespot', firma: 'Blubb Limonade', logo: 'BLUBB', farbe: 'lb', titel: '„Prickelt bis in die Zehen“', honorar: 8400,
+    chef: 'Marketingvorstand Sprudel', chefGeht: 'fliegt zur Limo-Messe', marketing: 'Influencerin Jessy',
+    brief: 'Spot für Social Media und Kino. Die Limo muss perlen, die Kundschaft muss strahlen, und Jessy muss dreimal ins Bild.',
+    szenen: [
+      { id: 's1', titel: 'Herr Sprudel öffnet die Flasche', zone: 'foyer', dauer: 60, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Kühlregal voller Glück', zone: 'buero', dauer: 75, skill: 'licht' },
+      { id: 's3', titel: 'Perlen in Makro', zone: 'meeting', dauer: 80, skill: 'kamera' },
+      { id: 's4', titel: 'Anstoßen an der Kasse', zone: 'kantine', dauer: 55, skill: 'licht', kantine: true },
+      { id: 's5', titel: 'Limo-Dusche auf dem Parkplatz', zone: 'aussen', dauer: 50, skill: 'kamera', aussen: true }
+    ] },
+  // --- Stufe 3: Musikvideo im Club ---
+  { id: 'blechwolf', stufe: 'musikvideo', firma: 'Band „Blechwolf“', logo: 'BLECHWOLF', farbe: 'r', titel: '„Metall im Herz“', honorar: 10800,
+    chef: 'Sänger Wolle', chefGeht: 'muss zum Radio-Interview', marketing: 'Bandmanager Ricky',
+    brief: 'Rock-Video. Viel Nebel, viel Haar, viel Lautstärke. Wolle will „wie 1987, aber in 4K“.',
+    szenen: [
+      { id: 's1', titel: 'Wolle singt den Refrain', zone: 'buero', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Gitarrensolo an der Bar', zone: 'foyer', dauer: 65, skill: 'licht' },
+      { id: 's3', titel: 'Backstage: Band beim Haarspray', zone: 'meeting', dauer: 60, skill: 'kamera' },
+      { id: 's4', titel: 'Fans im Moshpit', zone: 'kantine', dauer: 60, skill: 'kamera', kantine: true },
+      { id: 's5', titel: 'Wolf heult im Hinterhof', zone: 'aussen', dauer: 50, skill: 'licht', aussen: true }
+    ] },
+  { id: 'luna', stufe: 'musikvideo', firma: 'Luna Glitzer', logo: 'LUNA', farbe: 'pu', titel: '„Herzklopfen 3000“', honorar: 11400,
+    chef: 'Popstar Luna', chefGeht: 'muss zur Autogrammstunde', marketing: 'Plattenfirma-Frau Dörte',
+    brief: 'Pop-Video mit Choreografie. Luna will Glitzer. Die Plattenfirma will Glitzer, aber billiger.',
+    szenen: [
+      { id: 's1', titel: 'Luna auf der Bühne im Glitzerregen', zone: 'buero', dauer: 70, skill: 'licht', chef: true },
+      { id: 's2', titel: 'Flirt an der Bar', zone: 'foyer', dauer: 60, skill: 'kamera' },
+      { id: 's3', titel: 'Umziehen in 30 Sekunden', zone: 'meeting', dauer: 60, skill: 'ton' },
+      { id: 's4', titel: 'Tanz-Choreo mit allen', zone: 'kantine', dauer: 70, skill: 'kamera', kantine: true },
+      { id: 's5', titel: 'Luna im Regen (bestellt)', zone: 'aussen', dauer: 45, skill: 'licht', aussen: true }
+    ] },
+  { id: 'kartoffel', stufe: 'musikvideo', firma: 'MC Kartoffel', logo: 'KARTOFFEL', farbe: 'o', titel: '„Bratkartoffel-Flow“', honorar: 11000,
+    chef: 'MC Kartoffel', chefGeht: 'muss zur Kochshow', marketing: 'Label-Boss Big Knolle',
+    brief: 'Rap-Video. Goldketten aus Pommes, ein tiefergelegter Traktor und sehr viel Ketchup. Bitte nichts davon essen.',
+    szenen: [
+      { id: 's1', titel: 'MC Kartoffel rappt auf der Bühne', zone: 'buero', dauer: 65, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Champagner (Apfelschorle) an der Bar', zone: 'foyer', dauer: 60, skill: 'licht' },
+      { id: 's3', titel: 'Studio-Session im Backstage', zone: 'meeting', dauer: 65, skill: 'ton' },
+      { id: 's4', titel: 'Crowd geht ab', zone: 'kantine', dauer: 60, skill: 'kamera', kantine: true },
+      { id: 's5', titel: 'Tiefergelegter Traktor im Hof', zone: 'aussen', dauer: 55, skill: 'kamera', aussen: true }
+    ] },
+  // --- Stufe 4: Dokumentation auf dem Bauernhof ---
+  { id: 'sonnenhof', stufe: 'doku', firma: 'Doku „Ein Jahr unter Kühen“', logo: 'SONNENHOF', farbe: 'g', titel: '„Ein Jahr unter Kühen“', honorar: 13800,
+    chef: 'Bäuerin Hilde', chefGeht: 'muss melken', marketing: 'Redakteurin Frau Dr. Fernseh',
+    brief: 'Doku fürs Abendprogramm. Alles muss echt sein. Die Redaktion will trotzdem, dass die Kuh „mehr Emotion“ zeigt.',
+    szenen: [
+      { id: 's1', titel: 'Hilde erklärt ihr Leben', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Morgens im Stall', zone: 'buero', dauer: 75, skill: 'licht' },
+      { id: 's3', titel: 'Der Traktor will nicht', zone: 'meeting', dauer: 65, skill: 'ton' },
+      { id: 's4', titel: 'Mittagessen mit der Familie', zone: 'kantine', dauer: 60, skill: 'kamera', kantine: true },
+      { id: 's5', titel: 'Kühe auf der Weide', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'bienen', stufe: 'doku', firma: 'Doku „Die Bienenflüsterin“', logo: 'BIENEN', farbe: 'y', titel: '„Die Bienenflüsterin“', honorar: 14200,
+    chef: 'Imkerin Rosi', chefGeht: 'muss zum Schwarm', marketing: 'Redakteur Herr Quote',
+    brief: 'Naturdoku. Rosi redet mit Bienen. Die Bienen antworten nicht. Die Redaktion will trotzdem „einen Dialog“.',
+    szenen: [
+      { id: 's1', titel: 'Rosi im Hofladen', zone: 'foyer', dauer: 65, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Honig schleudern im Stall', zone: 'buero', dauer: 70, skill: 'kamera' },
+      { id: 's3', titel: 'Bienenkästen reparieren', zone: 'meeting', dauer: 65, skill: 'licht' },
+      { id: 's4', titel: 'Honigbrot für alle', zone: 'kantine', dauer: 55, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Bienenflug in Zeitlupe', zone: 'aussen', dauer: 65, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'kaese', stufe: 'doku', firma: 'Doku „Käse, Kühe, Kapitalismus“', logo: 'KÄSEREI', farbe: 'o', titel: '„Käse, Kühe, Kapitalismus“', honorar: 14600,
+    chef: 'Käsermeister Gottfried', chefGeht: 'muss den Käse wenden', marketing: 'Regisseurin der Redaktion',
+    brief: 'Kritische Doku über Hofkäse. Gottfried ist sehr kritisch. Gegenüber allen. Vor allem der Kamera.',
+    szenen: [
+      { id: 's1', titel: 'Gottfried redet Klartext', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Melken im Morgenlicht', zone: 'buero', dauer: 70, skill: 'licht' },
+      { id: 's3', titel: 'Käserei in der Werkstatt', zone: 'meeting', dauer: 70, skill: 'kamera' },
+      { id: 's4', titel: 'Käseplatte für die Familie', zone: 'kantine', dauer: 55, skill: 'licht', kantine: true },
+      { id: 's5', titel: 'Kühe gegen den Horizont', zone: 'aussen', dauer: 55, skill: 'kamera', aussen: true }
+    ] },
+  // --- Stufe 5: Serie im Studio ---
+  { id: 'tatort', stufe: 'serie', firma: 'Krimi „Tod im Mehrzweckraum“', logo: 'KRIMI', farbe: 'r', titel: '„Tod im Mehrzweckraum“', honorar: 17800,
+    chef: 'Star-Kommissar Bruno Kalk', chefGeht: 'muss in eine Talkshow', marketing: 'Senderchefin Frau Primetime',
+    brief: 'Sonntagskrimi, Folge 1.034. Der Täter war der Hausmeister. Das darf aber erst in Szene 5 klar werden.',
+    szenen: [
+      { id: 's1', titel: 'Verhör: „Wo waren Sie um 20 Uhr?“', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Fallbesprechung im Revier', zone: 'buero', dauer: 75, skill: 'licht' },
+      { id: 's3', titel: 'Maske: Leiche schminken', zone: 'meeting', dauer: 60, skill: 'licht' },
+      { id: 's4', titel: 'Zeugen in der Kantine', zone: 'kantine', dauer: 60, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Tatort mit Blaulicht', zone: 'aussen', dauer: 55, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'klinik', stufe: 'serie', firma: 'Serie „Die Klinik am Deich“', logo: 'KLINIK', farbe: 'lb', titel: '„Die Klinik am Deich“', honorar: 18300,
+    chef: 'Serienstar Dr. Schmalz', chefGeht: 'muss zum Fotoshooting', marketing: 'Produzentin Frau Quote',
+    brief: 'Arztserie, Staffel 14. Jeder liebt jeden, und alle sind auf einmal Zwillinge. Bitte nicht nachfragen.',
+    szenen: [
+      { id: 's1', titel: 'Dr. Schmalz gesteht seine Liebe', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Visite im Revier-Set (umgebaut)', zone: 'buero', dauer: 70, skill: 'licht' },
+      { id: 's3', titel: 'Schwester weint in der Maske', zone: 'meeting', dauer: 60, skill: 'kamera' },
+      { id: 's4', titel: 'Klatsch in der Klinik-Kantine', zone: 'kantine', dauer: 60, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Rettungswagen kommt an', zone: 'aussen', dauer: 55, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'wg', stufe: 'serie', firma: 'Sitcom „WG Wahnsinn“', logo: 'WG', farbe: 'pu', titel: '„WG Wahnsinn“', honorar: 18800,
+    chef: 'Comedian Tobi Tusch', chefGeht: 'muss zur Livesendung', marketing: 'Showrunnerin Kiki',
+    brief: 'Sitcom vor Publikum. Jede Pointe braucht Lacher. Die Lacher kommen vom Band. Das Band ist kaputt.',
+    szenen: [
+      { id: 's1', titel: 'Tobis großer Monolog', zone: 'foyer', dauer: 65, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Streit um den Kühlschrank', zone: 'buero', dauer: 70, skill: 'kamera' },
+      { id: 's3', titel: 'Verwechslung in der Maske', zone: 'meeting', dauer: 65, skill: 'licht' },
+      { id: 's4', titel: 'WG-Party mit Publikum', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Auszug auf der Straße', zone: 'aussen', dauer: 50, skill: 'kamera', aussen: true }
+    ] },
+  // --- Stufe 6: Kinofilm auf dem Studiogelaende ---
+  { id: 'sternen', stufe: 'kino', firma: 'Kino „Sternenstaub“', logo: 'STERNEN', farbe: 'b', titel: '„Sternenstaub“', honorar: 23500,
+    chef: 'Hollywood-Star Chad Brock', chefGeht: 'fliegt zurück nach L.A.', marketing: 'Produzent Mr. Money',
+    brief: 'Sci-Fi-Blockbuster. Budget: riesig. Zeitplan: lächerlich. Chad spielt einen Weltraumpiloten mit Höhenangst.',
+    szenen: [
+      { id: 's1', titel: 'Chad steuert das Raumschiff', zone: 'buero', dauer: 75, skill: 'licht', chef: true },
+      { id: 's2', titel: 'Duell im Saloon (Zeitreise)', zone: 'foyer', dauer: 70, skill: 'kamera' },
+      { id: 's3', titel: 'Alienangriff vor Green Screen', zone: 'meeting', dauer: 80, skill: 'licht' },
+      { id: 's4', titel: 'Massenszene im Zelt', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Explosion auf dem Backlot', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
+    ] },
+  { id: 'western', stufe: 'kino', firma: 'Kino „Zwei Colts für Bottrop“', logo: 'WESTERN', farbe: 'o', titel: '„Zwei Colts für Bottrop“', honorar: 24500,
+    chef: 'Western-Legende Hank', chefGeht: 'muss zum Pferd (es vermisst ihn)', marketing: 'Produzentin Frau Prärie',
+    brief: 'Ein Ruhrpott-Western. Staub, Sporen, Currywurst. Hank reitet seit 40 Jahren. Er kann es immer noch nicht.',
+    szenen: [
+      { id: 's1', titel: 'Hank betritt den Saloon', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Traum im Raumschiff (fragt nicht)', zone: 'buero', dauer: 65, skill: 'licht' },
+      { id: 's3', titel: 'Pferdeflug vor Green Screen', zone: 'meeting', dauer: 75, skill: 'kamera' },
+      { id: 's4', titel: 'Saloonschlägerei im Zelt', zone: 'kantine', dauer: 65, skill: 'kamera', kantine: true },
+      { id: 's5', titel: 'Showdown zu High Noon', zone: 'aussen', dauer: 60, skill: 'licht', aussen: true }
+    ] },
+  { id: 'amour', stufe: 'kino', firma: 'Kino „Liebe in Zeitlupe“', logo: 'AMOUR', farbe: 'r', titel: '„Liebe in Zeitlupe“', honorar: 25500,
+    chef: 'Diva Celine Fontaine', chefGeht: 'muss zur Gala nach Cannes', marketing: 'Verleih-Chef Herr Kasse',
+    brief: 'Französisches Liebesdrama. Jeder Blick dauert drei Minuten. Celine dreht nur mit Licht von links. Und nur bei Vollmond.',
+    szenen: [
+      { id: 's1', titel: 'Celine schaut aus dem Fenster', zone: 'foyer', dauer: 75, skill: 'licht', chef: true },
+      { id: 's2', titel: 'Liebe im All (Traumsequenz)', zone: 'buero', dauer: 70, skill: 'kamera' },
+      { id: 's3', titel: 'Kuss vor dem Eiffelturm (grün)', zone: 'meeting', dauer: 70, skill: 'licht' },
+      { id: 's4', titel: 'Hochzeitsfeier im Zelt', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Abschied im Regen (Regenmaschine)', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
+    ] }
+]);
+
+// ---------- Crew: jede Stufe hat eigene Leute, dazu ein paar Veteranen ----------
+(function () {
+  var neu = {
+    regie: [
+      { id: 'greta', stufe: 0, name: 'Greta Blum', beruf: 'Regisseurin', staerke: 3, gage: 650, tempo: 1.0, eigen: 'Malt jede Einstellung vorher mit Buntstiften. Sehr schön. Sehr langsam.' },
+      { id: 'jonas', stufe: 1, name: 'Jonas Werbe', beruf: 'Werbe-Regisseur', staerke: 3, gage: 950, tempo: 1.05, eigen: 'Hat 400 Spots gedreht. Alle mit Joghurt.' },
+      { id: 'carla', stufe: 1, name: 'Carla Pixel', beruf: 'Regisseurin', staerke: 5, gage: 1700, tempo: 1.15, ruf: 45, eigen: 'Gewann einen Preis für einen Spot über Zahnseide. Erwähnt es oft.' },
+      { id: 'dj', stufe: 2, name: 'DJ Schnitt', beruf: 'Video-Regisseur', staerke: 3, gage: 1200, tempo: 1.1, laune: 4, eigen: 'Schneidet schon beim Drehen im Kopf. Im Takt. Stimmung +4.' },
+      { id: 'vera', stufe: 2, name: 'Vera Neon', beruf: 'Regisseurin', staerke: 5, gage: 2100, tempo: 1.15, ruf: 85, eigen: 'Will alles in Pink. Auch den Ton.' },
+      { id: 'hans', stufe: 3, name: 'Hans Wahrheit', beruf: 'Doku-Filmer', staerke: 4, gage: 1500, tempo: 0.95, qual: 1, eigen: 'Wartet stundenlang auf den echten Moment. Er kommt immer. Irgendwann.' },
+      { id: 'ines', stufe: 3, name: 'Ines Leise', beruf: 'Regisseurin', staerke: 3, gage: 1100, tempo: 1.05, eigen: 'Flüstert alle Anweisungen. Die Kühe hören besser zu als die Crew.' },
+      { id: 'rolf', stufe: 4, name: 'Rolf Routine', beruf: 'Serien-Regie', staerke: 4, gage: 2000, tempo: 1.2, eigen: 'Hat 900 Folgen gedreht. Kennt jeden Fehler. Auch deine.' },
+      { id: 'nina', stufe: 4, name: 'Nina Spannung', beruf: 'Krimi-Regie', staerke: 5, gage: 2800, tempo: 1.15, ruf: 165, eigen: 'Lässt jede Szene im Dunkeln enden. Auch die Mittagspause.' },
+      { id: 'otto', stufe: 5, name: 'Otto Epos', beruf: 'Kino-Regisseur', staerke: 5, gage: 3800, tempo: 1.15, qual: 1, laune: -5, ruf: 215, eigen: 'Will 47 Takes. Pro Blick. Stimmung -5.' },
+      { id: 'sun', stufe: 5, name: 'Sun-Mi Park', beruf: 'Regisseurin', staerke: 4, gage: 2900, tempo: 1.2, eigen: 'Plant den Drehtag auf die Minute. Die Minute hält sich nicht daran.' }
+    ],
+    kamera: [
+      { id: 'ben', stufe: 0, name: 'Ben Blende', beruf: 'Kameramann', staerke: 3, gage: 520, eigen: 'Misst das Licht mit der App. Und mit dem Daumen.' },
+      { id: 'leni', stufe: 1, name: 'Leni Makro', beruf: 'Packshot-Kamera', staerke: 4, gage: 1100, eigen: 'Kann einen Krümel aussehen lassen wie einen Berg.' },
+      { id: 'ferdi', stufe: 1, name: 'Ferdi Fokus', beruf: 'Kameramann', staerke: 2, gage: 600, eigen: 'Der Fokus sitzt. Meistens woanders.' },
+      { id: 'zoe', stufe: 2, name: 'Zoe Zoom', beruf: 'Steadicam-Frau', staerke: 5, gage: 1700, ruf: 80, eigen: 'Läuft rückwärts Treppen hoch. Mit Kamera. Ohne hinzusehen.' },
+      { id: 'kalle', stufe: 2, name: 'Kalle Wackel', beruf: 'Kameramann', staerke: 3, gage: 900, eigen: 'Nennt sein Gewackel „Handschrift“.' },
+      { id: 'anke', stufe: 3, name: 'Anke Ausdauer', beruf: 'Doku-Kamerafrau', staerke: 4, gage: 1300, eigen: 'Kann zwölf Stunden reglos im Gebüsch liegen. Hat sie schon.' },
+      { id: 'pit', stufe: 3, name: 'Pit Natur', beruf: 'Tierfilmer', staerke: 3, gage: 1000, eigen: 'Spricht mit Kühen. Die Kühe schauen dann in die Kamera.' },
+      { id: 'erik', stufe: 4, name: 'Erik Schatten', beruf: 'Kameramann', staerke: 4, gage: 1800, eigen: 'Leuchtet alles wie einen Krimi. Auch Kochszenen.' },
+      { id: 'mira', stufe: 4, name: 'Mira Blitz', beruf: 'Kamerafrau', staerke: 3, gage: 1300, eigen: 'Ist schnell. Sehr schnell. Manchmal vor der Klappe fertig.' },
+      { id: 'lars', stufe: 5, name: 'Lars Leinwand', beruf: 'Kino-Kameramann', staerke: 5, gage: 3200, ruf: 215, eigen: 'Dreht nur auf echtem Film. Die Rollen trägt er selbst.' },
+      { id: 'yara', stufe: 5, name: 'Yara Kran', beruf: 'Kranfahrerin', staerke: 4, gage: 2400, eigen: 'Fliegt mit dem Kamerakran wie andere mit dem Fahrrad.' }
+    ],
+    ton: [
+      { id: 'olli', stufe: 0, name: 'Olli Ohr', beruf: 'Tonmann', staerke: 2, gage: 300, eigen: 'Trägt die Kopfhörer auch in der Pause. Hört angeblich Wale.' },
+      { id: 'susi', stufe: 1, name: 'Susi Stille', beruf: 'Tonfrau', staerke: 4, gage: 800, eigen: 'Bringt einen ganzen Supermarkt mit einem Blick zum Schweigen.' },
+      { id: 'det', stufe: 1, name: 'Detlef Dezibel', beruf: 'Tonmann', staerke: 2, gage: 450, eigen: 'Findet alles „zu leise“. Auch Explosionen.' },
+      { id: 'basti', stufe: 2, name: 'Basti Bass', beruf: 'Tonmeister', staerke: 4, gage: 1100, laune: 4, eigen: 'Kennt jede Band persönlich. Sagt er. Stimmung +4.' },
+      { id: 'rike', stufe: 2, name: 'Rike Rausch', beruf: 'Tonfrau', staerke: 3, gage: 800, eigen: 'Rauschen ist für sie Musik. Leider wirklich.' },
+      { id: 'gustav', stufe: 3, name: 'Gustav Grille', beruf: 'Naturtonmeister', staerke: 5, gage: 1500, ruf: 120, eigen: 'Hört eine Grille in drei Kilometern. Und hasst sie.' },
+      { id: 'tanja', stufe: 3, name: 'Tanja Angel', beruf: 'Tonfrau', staerke: 3, gage: 900, eigen: 'Hält die Tonangel stundenlang. Trainiert dafür mit Spaghetti.' },
+      { id: 'mo', stufe: 4, name: 'Mo Mischpult', beruf: 'Tonmeister', staerke: 4, gage: 1500, eigen: 'Hat 64 Regler. Benutzt zwei. Die richtigen.' },
+      { id: 'ella', stufe: 4, name: 'Ella Echo', beruf: 'Tonfrau', staerke: 3, gage: 1100, eigen: 'Wiederholt jede Anweisung. Wiederholt jede Anweisung.' },
+      { id: 'sir', stufe: 5, name: 'Sir Sound', beruf: 'Ton-Legende', staerke: 5, gage: 2600, ruf: 215, eigen: 'Hat den Donner in drei Oscar-Filmen gemacht. Mit einem Backblech.' },
+      { id: 'kim', stufe: 5, name: 'Kim Kabel', beruf: 'Tonfrau', staerke: 4, gage: 1900, eigen: 'Verlegt 2 km Kabel ohne Knoten. Ein Wunder.' }
+    ],
+    licht: [
+      { id: 'lux', stufe: 0, name: 'Lux Lampe', beruf: 'Beleuchter', staerke: 2, gage: 330, eigen: 'Hat für jede Lampe einen Kosenamen. Die Lampen mögen ihn.' },
+      { id: 'helle', stufe: 1, name: 'Helle Sonnig', beruf: 'Lichtchefin', staerke: 4, gage: 900, eigen: 'Macht aus jeder Gurke einen Filmstar. Mit Gegenlicht.' },
+      { id: 'jens', stufe: 1, name: 'Jens Kabelsalat', beruf: 'Beleuchter', staerke: 2, gage: 500, eigen: 'Jedes Kabel ein Abenteuer.' },
+      { id: 'laser', stufe: 2, name: 'Laser-Lothar', beruf: 'Lichtdesigner', staerke: 5, gage: 1800, ruf: 85, eso: true, eigen: 'Macht Laser, Nebel, Stroboskop. Glaubt an Geister im Mischpult.' },
+      { id: 'rosa', stufe: 2, name: 'Rosa Rampe', beruf: 'Beleuchterin', staerke: 3, gage: 900, eigen: 'Baut eine Lichtshow aus drei Taschenlampen.' },
+      { id: 'sonja', stufe: 3, name: 'Sonja Sonne', beruf: 'Beleuchterin', staerke: 3, gage: 950, eigen: 'Arbeitet am liebsten mit echter Sonne. Die Sonne nicht mit ihr.' },
+      { id: 'kurt', stufe: 3, name: 'Kurt Aggregat', beruf: 'Oberbeleuchter', staerke: 4, gage: 1300, eigen: 'Bringt seinen eigenen Generator. Er heißt Brummi.' },
+      { id: 'noir', stufe: 4, name: 'Noir-Norbert', beruf: 'Oberbeleuchter', staerke: 5, gage: 2300, ruf: 165, eigen: 'Kann ein Gesicht in genau einem Lichtstreifen zeigen. Nur einen.' },
+      { id: 'pia', stufe: 4, name: 'Pia Polfilter', beruf: 'Beleuchterin', staerke: 3, gage: 1300, eigen: 'Hat 80 Folien in 80 Farben. Benutzt Orange.' },
+      { id: 'gaffer', stufe: 5, name: 'Big Gaffer Joe', beruf: 'Chef-Beleuchter', staerke: 5, gage: 3000, ruf: 215, eigen: 'Leuchtet ein Fußballstadion aus. Dreht trotzdem Teelichter.' },
+      { id: 'ronja', stufe: 5, name: 'Ronja Reflektor', beruf: 'Beleuchterin', staerke: 4, gage: 2200, eigen: 'Fängt Sonnenlicht mit Styropor. Und lässt es nie wieder los.' }
+    ],
+    runner: [
+      { id: 'flitz', stufe: 0, name: 'Flitz Fritz', beruf: 'Set-Runner', staerke: 3, gage: 230, eigen: 'Hat Rollschuhe an. Immer. Auch auf der Treppe.' },
+      { id: 'ayse', stufe: 1, name: 'Ayse Alles', beruf: 'Set-Runnerin', staerke: 4, gage: 450, eigen: 'Besorgt alles. Auch Dinge, die es nicht gibt.' },
+      { id: 'karl', stufe: 1, name: 'Karl Kofferraum', beruf: 'Fahrer', staerke: 2, gage: 280, eigen: 'Sein Kombi fasst ein ganzes Set. Und einen Hund.' },
+      { id: 'roadie', stufe: 2, name: 'Roadie Ralf', beruf: 'Roadie', staerke: 4, gage: 650, laune: 3, eigen: 'Trägt Verstärker wie Brötchentüten. Stimmung +3.' },
+      { id: 'lea', stufe: 2, name: 'Lea Lauf', beruf: 'Set-Runnerin', staerke: 3, gage: 500, eigen: 'Joggt zum Bäcker. Und zurück. Vor dem Frühstück.' },
+      { id: 'bauer', stufe: 3, name: 'Bauer Jupp', beruf: 'Ortskundiger', staerke: 4, gage: 600, eigen: 'Kennt jeden Feldweg. Jeder Feldweg kennt ihn.' },
+      { id: 'tim', stufe: 3, name: 'Tim Traktor', beruf: 'Set-Runner', staerke: 2, gage: 400, eigen: 'Fährt nur Traktor. Auch zum Supermarkt.' },
+      { id: 'agnes', stufe: 4, name: 'Agnes Aufnahme', beruf: '2. Aufnahmeleit.', staerke: 5, gage: 1100, ruf: 165, eigen: 'Hat drei Funkgeräte. An jedem Ohr eins.' },
+      { id: 'marco', stufe: 4, name: 'Marco Mappe', beruf: 'Set-Runner', staerke: 3, gage: 700, eigen: 'Hat für jeden Drehtag eine Mappe. Die Mappe hat eine Mappe.' },
+      { id: 'pb', stufe: 5, name: 'P.A. Bianca', beruf: 'Assistentin', staerke: 5, gage: 1500, ruf: 215, eigen: 'Hat schon für Stars Kaffee geholt, deren Namen geheim sind.' },
+      { id: 'dennis', stufe: 5, name: 'Dennis Durchgang', beruf: 'Set-Runner', staerke: 4, gage: 1000, eigen: 'Sperrt ganze Straßen mit einem Lächeln ab.' }
+    ]
+  };
+  for (var r in neu) DS.CREW[r] = DS.CREW[r].concat(neu[r]);
+})();
+
+// Angebot je Auftrag: 3 Leute pro Rolle. Eigene Stufe zuerst, ein Veteran aus frueheren Stufen,
+// wer beim letzten Auftrag dabei war, ist oft schon woanders gebucht (Rotation).
+DS.crewAngebot = function (kunde, letzte) {
+  var st = DS.kundeStufe(kunde), ang = {};
+  letzte = letzte || {};
+  DS.ROLLEN.forEach(function (r) {
+    var alle = DS.CREW[r.id];
+    var eigen = alle.filter(function (c) { return (c.stufe || 0) === st; });
+    var alt = alle.filter(function (c) { return (c.stufe || 0) < st; });
+    function belegt(c) { return letzte[r.id] === c.id && Math.random() < 0.65; }
+    var wahl = DS.shuffle(eigen.filter(function (c) { return !belegt(c); }));
+    if (st === 0) wahl = DS.shuffle(alle.filter(function (c) { return !c.stufe && !belegt(c); }));
+    var veteran = DS.shuffle(alt.filter(function (c) { return !belegt(c) && c.staerke >= 3; }))[0];
+    var liste = wahl.slice(0, st === 0 ? 3 : 2);
+    if (veteran && liste.length < 3) liste.push(veteran);
+    // auffuellen, falls zu wenige frei sind
+    DS.shuffle(alle.slice()).forEach(function (c) { if (liste.length < 3 && liste.indexOf(c) < 0 && (c.stufe || 0) <= st) liste.push(c); });
+    // mindestens eine bezahlbare Person (ohne Ruf-Sperre)
+    if (!liste.some(function (c) { return !c.ruf; })) {
+      var frei = alle.filter(function (c) { return !c.ruf && (c.stufe || 0) <= st && liste.indexOf(c) < 0; })[0];
+      if (frei) liste[liste.length - 1] = frei;
+    }
+    liste.sort(function (a, b) { return a.gage - b.gage; });
+    ang[r.id] = liste.map(function (c) { return c.id; });
+  });
+  return ang;
+};
+
+// Naechster Auftrag: Kunden der hoechsten erreichten Stufe im Wechsel
+DS.naechsterKunde = function (s) {
+  var st = s.stufe || 0, liste = [];
+  DS.KUNDEN.forEach(function (k, i) { if (DS.kundeStufe(k) === st) liste.push(i); });
+  s.zaehler = s.zaehler || {};
+  var n = s.zaehler[st] || 0;
+  return liste[n % liste.length];
+};
+
+// ---------- Ereignisse: nur zum Imagefilm im Buero passend ----------
+(function () {
+  var nurFirma = ['stau', 'dsgvo', 'rolex', 'kegel', 'hase', 'hund', 'parkplatz', 'text', 'putzen', 'vertraulich', 'influencer', 'katze', 'yoga',
+    'geburtstag', 'zauber', 'saugroboter', 'ballons', 'winker', 'obst', 'koch_dj', 'zwerge', 'betriebsrat', 'feueruebung', 'pappaufsteller', 'helium',
+    'einmal_take', 'statist_profi', 'catering_mitarbeiter', 'chef_express', 'kapelle', 'hausmeister', 'aufzug', 'gute_seite'];
+  DS.EVENTS.forEach(function (e) { if (nurFirma.indexOf(e.id) >= 0 && !e.art) e.art = ['imagefilm']; });
+  var auchWerbung = ['aenderung', 'tauben', 'hase', 'parkplatz', 'zwerge'];
+  DS.EVENTS.forEach(function (e) { if (auchWerbung.indexOf(e.id) >= 0) e.art = ['imagefilm', 'werbespot']; });
+})();
+
+// ---------- Ereignisse je Drehart ----------
+DS.EVENTS = DS.EVENTS.concat([
+  // --- Werbespot ---
+  { id: 'ws_eis', art: ['werbespot'], typ: 'real', an: 'licht', titel: 'Das Eis schmilzt',
+    text: 'Das Produkt-Eis schmilzt unter den Lampen schneller, als die Agentur „Moment noch“ sagen kann.',
+    opt: [
+      { t: 'Kartoffelpüree als Eis', spar: 10, kunde: -2, info: 'Sieht aus wie Eis. Schmeckt nach Abendessen. Klassischer Werbetrick.' },
+      { t: 'Neues Eis, Lampen aus', zeit: 15, geld: -40, skill: 'licht', info: 'Kaltes Licht, kaltes Eis. Perfekt.' },
+      { t: 'Schmelzen als „Sommergefühl“ verkaufen', risiko: { p: 0.5, gut: { kunde: 6, info: 'Die Agentur liebt es. „Authentisch!“' }, schlecht: { kunde: -8, info: 'Es sieht aus wie Suppe.' } } }
+    ], ignor: { zeit: 15, qual: -1, info: 'Das Eis ist jetzt ein See.' } },
+  { id: 'ws_etikett', art: ['werbespot'], typ: 'real', an: 'kamera', titel: 'Etikett schief',
+    text: 'Im Packshot ist das Etikett zwei Millimeter schief. Die Agentur sieht es sofort. Der Rest der Welt nie.',
+    opt: [
+      { t: 'Neue Packung, neues Licht', zeit: 15, skill: 'kamera', info: 'Gerade wie ein Lineal.' },
+      { t: 'Kamera leicht kippen', spar: 5, qual: -1, info: 'Jetzt ist die Welt schief. Das Etikett gerade.' },
+      { t: '„Das retuschieren wir“', geld: -150, info: 'Die Postproduktion schickt eine Rechnung und einen Seufzer.' }
+    ], ignor: { kunde: -6, info: 'Die Agentur zeigt es jedem. Mit Lineal.' } },
+  { id: 'ws_kind', art: ['werbespot'], typ: 'skurril', an: 'darst', titel: 'Das Werbekind',
+    text: 'Das Werbekind soll „Mmmh, lecker!“ sagen. Es sagt „Bäh“. Dann „Nein“. Dann „Ich will nach Hause“.',
+    opt: [
+      { t: 'Gummibärchen-Bestechung', geld: -15, zeit: 5, info: '„Mmmh, lecker!“ Gemeint sind die Gummibärchen. Egal.' },
+      { t: 'Ton nimmt nur das „Mmmh“', zeit: 8, skill: 'ton', info: 'Aus „Mmmh, ich will nach Hause“ wird „Mmmh“.' },
+      { t: 'Kind darf mal Regie führen', spar: 0, stimm: 8, zeit: 15, info: 'Es ruft „Action!“ wie ein Profi. Dann klappt alles.' }
+    ], ignor: { zeit: 15, info: 'Das Kind weint. Die Mutter auch.' } },
+  { id: 'ws_agentur', art: ['werbespot'], typ: 'real', an: 'kunde', titel: 'Agentur-Meeting',
+    text: 'Die Agentur möchte „kurz“ den ganzen Spot nochmal neu denken. Es kommen fünf Leute in Sneakers.',
+    opt: [
+      { t: 'Meeting auf 10 Minuten deckeln', zeit: 10, skill: 'regie', info: 'Nach 10 Minuten: Alles bleibt, nur „frischer“.' },
+      { t: 'Die beste Idee sofort drehen', spar: 10, kunde: 6, qual: -1, info: 'Ein Take, alle glücklich. Fast.' },
+      { t: 'Kaffee hinstellen und weiterdrehen', geld: -30, stimm: 2, info: 'Sie diskutieren. Ihr dreht. Win-win.' }
+    ], ignor: { zeit: 25, info: 'Das Meeting dauert. Und dauert.' } },
+  { id: 'ws_kunde_probe', art: ['werbespot'], typ: 'skurril', an: 'runner', titel: 'Kunden im Bild',
+    text: 'Echte Supermarktkunden laufen durchs Bild und kaufen ausgerechnet die Konkurrenzmarke. Groß. Gut sichtbar.',
+    opt: [
+      { t: 'Gratis-Produkt anbieten', geld: -50, spar: 5, info: 'Sie tauschen. Und lächeln in die Kamera.' },
+      { t: 'Gang sperren', zeit: 10, skill: 'runner', info: 'Der Gang ist zu. Die Kunden beschweren sich bei der Filiale.' },
+      { t: 'Als „echte Werbung“ lassen', kunde: -10, stimm: 4, info: 'Sehr echt. Sehr ungünstig.' }
+    ], ignor: { kunde: -8, info: 'Die Konkurrenzmarke ist jetzt im Spot.' } },
+  { id: 'ws_food', art: ['werbespot'], typ: 'skurril', an: 'licht', titel: 'Food-Stylistin',
+    text: 'Die Food-Stylistin klebt jede Cornflake einzeln mit Pinzette. Sie ist bei Flake 47 von 300.',
+    opt: [
+      { t: 'Ganze Schüssel mit Kleber', spar: 15, qual: -1, info: 'Ein Block aus Flakes. Von vorne okay.' },
+      { t: 'Crew hilft mit Pinzetten', zeit: 10, stimm: -3, info: 'Zehn Leute, zehn Pinzetten, viel Schweigen.' },
+      { t: 'Nur die vordere Reihe', zeit: 5, skill: 'kamera', info: 'Hinten unscharf, vorne perfekt. Kameratrick.' }
+    ], ignor: { zeit: 25, info: 'Flake 300 klebt um 16 Uhr.' } },
+  { id: 'ws_jingle', art: ['werbespot'], typ: 'skurril', an: 'ton', titel: 'Der Jingle',
+    text: 'Der Kunde summt den neuen Jingle vor. Er summt ihn seit einer Stunde. Alle summen jetzt mit. Auch beim Take.',
+    opt: [
+      { t: 'Summ-Verbot am Set', stimm: -4, info: 'Stille. Innerlich summen alle weiter.' },
+      { t: 'Crew summt im Spot mit', spar: 10, kunde: 6, info: 'Spart den Chor! Der Kunde weint vor Glück.' },
+      { t: 'Ohrstöpsel verteilen', geld: -20, zeit: 3, info: 'Endlich Ruhe. Bis zur Pause.' }
+    ], ignor: { qual: -1, info: 'Im Ton summt es leise. Überall.' } },
+  { id: 'ws_regal', art: ['werbespot'], typ: 'real', an: 'runner', titel: 'Regal leer',
+    text: 'Das Produktregal ist leer gekauft. Ausgerechnet heute ist Aktionstag.',
+    opt: [
+      { t: 'Runner fährt zur nächsten Filiale', zeit: 20, skill: 'runner', info: 'Er kommt mit vier Kartons und einem Strafzettel.' },
+      { t: 'Nur die vordere Reihe füllen', spar: 5, info: 'Von vorne voll, von hinten Hoffnung.' },
+      { t: 'Leeres Regal: „So beliebt!“', risiko: { p: 0.5, gut: { kunde: 10, info: 'Genialer Werbeslogan geboren.' }, schlecht: { kunde: -8, info: 'Der Kunde findet das nicht witzig.' } } }
+    ], ignor: { qual: -1, info: 'Das Regal bleibt halb leer.' } },
+  // --- Musikvideo ---
+  { id: 'mv_playback', art: ['musikvideo'], typ: 'real', an: 'ton', titel: 'Playback hängt',
+    text: 'Die Playback-Box spielt den Song in doppelter Geschwindigkeit. Die Band versucht mitzuhalten.',
+    opt: [
+      { t: 'Ton tauscht das Kabel', zeit: 8, skill: 'ton', info: 'Normales Tempo. Die Band ist erschöpft.' },
+      { t: 'Schnelle Version drehen, später verlangsamen', spar: 10, qual: 1, info: 'Zeitlupen-Look gratis. Sehr Musikvideo.' },
+      { t: 'Live singen lassen', risiko: { p: 0.4, gut: { kunde: 10, info: 'Gänsehaut! Der Sänger kann ja singen!' }, schlecht: { kunde: -8, info: 'Er kann nicht singen.' } } }
+    ], ignor: { zeit: 15, info: 'Alle tanzen in Chipmunk-Tempo.' } },
+  { id: 'mv_nebel', art: ['musikvideo'], typ: 'skurril', an: 'licht', titel: 'Zu viel Nebel',
+    text: 'Die Nebelmaschine hat sich verselbstständigt. Man sieht die Band nicht mehr. Man hört sie nur husten.',
+    opt: [
+      { t: 'Türen auf, Durchzug', zeit: 10, info: 'Der Nebel zieht in den Hinterhof. Die Nachbarn rufen die Feuerwehr.' },
+      { t: 'Silhouetten-Look draus machen', spar: 10, qual: 1, skill: 'licht', info: 'Gegenlicht! Mystische Schatten! Kunst!' },
+      { t: 'Weiterdrehen im Blindflug', qual: -2, stimm: 3, info: 'Man sieht nichts. Aber es fühlt sich gut an.' }
+    ], ignor: { zeit: 15, qual: -1, info: 'Nebel bis zum Abend.' } },
+  { id: 'mv_haare', art: ['musikvideo'], typ: 'skurril', an: 'chef', titel: 'Haarspray-Notstand',
+    text: 'Das Haarspray ist alle. Die Frisur des Sängers fällt in sich zusammen wie ein Soufflé.',
+    opt: [
+      { t: 'Runner holt Spray', zeit: 12, skill: 'runner', info: 'Drei Dosen. Die Frisur steht. Für immer.' },
+      { t: 'Mit Zuckerwasser stylen', spar: 5, stimm: -2, info: 'Hält bombig. Wespen lieben es.' },
+      { t: 'Mütze auf', kunde: -6, info: 'Der Sänger sieht aus wie ein Gartenzwerg. Er weiß es.' }
+    ], ignor: { kunde: -6, info: 'Platte Frisur im ganzen Video.' } },
+  { id: 'mv_fans', art: ['musikvideo'], typ: 'skurril', an: 'runner', titel: 'Fans am Zaun',
+    text: '200 Fans haben vom Dreh erfahren und stehen vor der Halle. Sie wollen rein. Sehr laut.',
+    opt: [
+      { t: 'Als Statisten reinlassen', spar: 15, stimm: -3, risiko: { p: 0.6, gut: { kunde: 10, info: 'Echte Fans! Echte Ekstase!' }, schlecht: { zeit: 20, info: 'Ein Fan klaut das Mikro.' } } },
+      { t: 'Autogrammstunde in der Pause versprechen', zeit: 5, kunde: 4, info: 'Sie warten. Brav. Mit Plakaten.' },
+      { t: 'Hintertür abschließen', stimm: -2, info: 'Draußen wird weiter gesungen. Falsch.' }
+    ], ignor: { qual: -1, info: 'Fans singen in jeden Take.' } },
+  { id: 'mv_strobo', art: ['musikvideo'], typ: 'real', an: 'licht', titel: 'Stroboskop',
+    text: 'Das Stroboskop flackert so schnell, dass die Kamera nur noch jedes dritte Bild sieht. Der Bassist wird seekrank.',
+    opt: [
+      { t: 'Frequenz anpassen', zeit: 10, skill: 'licht', info: 'Synchron. Der Bassist auch.' },
+      { t: 'Strobo aus, Discokugel an', spar: 5, info: 'Retro-Glitzer. Alle sind sofort in 1979.' },
+      { t: 'Flackern als Effekt behalten', qual: -1, kunde: 3, info: '„Experimentell“, sagt der Manager.' }
+    ], ignor: { qual: -1, info: 'Ein flimmerndes Video. Warnhinweis nötig.' } },
+  { id: 'mv_choreo', art: ['musikvideo'], typ: 'skurril', an: 'darst', titel: 'Choreo vergessen',
+    text: 'Die Tänzer haben die Choreo vergessen. Alle. Gleichzeitig. Sie improvisieren den Ententanz.',
+    opt: [
+      { t: 'Ententanz drehen', spar: 10, kunde: -4, stimm: 8, info: 'Wird viral. Leider wegen der Ente.' },
+      { t: '15 Minuten proben', zeit: 15, skill: 'regie', info: 'Sitzt. Fast.' },
+      { t: 'Nur Nahaufnahmen von Füßen', zeit: 5, skill: 'kamera', info: 'Füße sind künstlerisch. Und können nichts falsch machen.' }
+    ], ignor: { qual: -1, info: 'Jeder tanzt etwas anderes.' } },
+  { id: 'mv_gage', art: ['musikvideo'], typ: 'skurril', an: 'kunde', titel: 'Die Goldkette',
+    text: 'Die geliehene Goldkette muss um 15 Uhr zurück zum Juwelier. Sie ist bereits leicht verbogen.',
+    opt: [
+      { t: 'Alle Szenen mit Kette vorziehen', zeit: 10, skill: 'regie', info: 'Die Kette glänzt in jeder Szene. Danach geht sie heim.' },
+      { t: 'Kette aus Alufolie basteln', spar: 5, geld: 80, qual: -1, info: 'Spart die Leihgebühr. Glänzt fast echt.' },
+      { t: 'Länger leihen', geld: -300, info: 'Der Juwelier lächelt sehr breit.' }
+    ], ignor: { kunde: -6, info: 'Die Kette ist weg. Mitten im Refrain.' } },
+  { id: 'mv_nachbar', art: ['musikvideo'], typ: 'real', an: 'runner', titel: 'Nachbar beschwert sich',
+    text: 'Ein Nachbar steht im Bademantel in der Tür. Es ist zu laut. Es ist ein Musikvideo. Er versteht es nicht.',
+    opt: [
+      { t: 'Er bekommt einen Cameo-Auftritt', zeit: 5, kunde: 4, info: 'Er tanzt im Bademantel. Kult.' },
+      { t: 'Leiser drehen, Ton später', spar: 5, qual: -1, info: 'Alle tanzen zu Kopfhörermusik. Wirkt komisch.' },
+      { t: 'Konzertkarten schenken', geld: -60, info: 'Er geht. Er kommt zum Konzert. Mit Bademantel.' }
+    ], ignor: { zeit: 15, info: 'Er ruft die Polizei. Die Polizei findet das Video gut.' } },
+  // --- Dokumentation ---
+  { id: 'dk_kuh', art: ['doku'], typ: 'skurril', an: 'kamera', titel: 'Die Kuh will nicht',
+    text: 'Die Hauptkuh Berta dreht der Kamera konsequent den Hintern zu. Seit einer Stunde.',
+    opt: [
+      { t: 'Kamera einfach umstellen', zeit: 10, skill: 'kamera', info: 'Berta dreht sich mit. Sie hat ein Gespür.' },
+      { t: 'Mit Äpfeln locken', geld: -5, spar: 0, zeit: 5, info: 'Berta liebt Äpfel. Berta liebt jetzt dich.' },
+      { t: 'Die andere Kuh nehmen', spar: 10, kunde: -4, info: 'Die Redaktion merkt es nicht. Berta schon.' }
+    ], ignor: { qual: -1, info: 'Die ganze Szene: ein Kuhhintern.' } },
+  { id: 'dk_echt', art: ['doku'], typ: 'real', an: 'kunde', titel: '„Bitte nochmal echt“',
+    text: 'Die Redakteurin möchte, dass die Bäuerin den echten, spontanen Moment „nochmal genauso“ spielt.',
+    opt: [
+      { t: 'Nachstellen', zeit: 10, qual: -1, kunde: 4, info: 'Echt nachgespielt. Fernsehen eben.' },
+      { t: 'Auf den nächsten echten Moment warten', zeit: 20, qual: 1, info: 'Er kommt. Mit Kuh. Besser als vorher.' },
+      { t: 'Den ersten Take nehmen, er war gut', spar: 10, info: 'War er. Mut wird belohnt.' }
+    ], ignor: { zeit: 10, info: 'Die Bäuerin spielt sich selbst. Schlecht.' } },
+  { id: 'dk_matsch', art: ['doku'], typ: 'real', an: 'runner', titel: 'Matsch',
+    text: 'Der Van ist im Matsch eingesunken. Bis zur Achse. Der Traktor ist auch im Matsch. Bis zum Dach.',
+    opt: [
+      { t: 'Bauer zieht mit dem anderen Traktor', zeit: 15, info: 'Drei Traktoren später: frei.' },
+      { t: 'Alles zu Fuß tragen', zeit: 10, stimm: -5, info: 'Die Crew ist jetzt sehr erdverbunden.' },
+      { t: 'Einsinken filmen: „Landleben!“', spar: 5, kunde: 6, info: 'Beste Szene der Doku. Wirklich.' }
+    ], ignor: { zeit: 20, info: 'Der Van steckt bis 17 Uhr.' } },
+  { id: 'dk_hahn', art: ['doku'], typ: 'skurril', an: 'ton', titel: 'Der Hahn',
+    text: 'Der Hahn kräht. Nicht morgens. Immer. Genau dann, wenn jemand spricht.',
+    opt: [
+      { t: 'Hahn in den Stall sperren', zeit: 8, skill: 'runner', info: 'Er kräht jetzt gedämpft. Beleidigt.' },
+      { t: 'Hahn als Running Gag', spar: 5, kunde: 6, info: 'Die Redaktion liebt den Hahn. Er bekommt eine eigene Folge.' },
+      { t: 'Ton filtert', zeit: 10, skill: 'ton', info: 'Kein Hahn. Nur noch ein leises „Kikeri“.' }
+    ], ignor: { qual: -1, info: 'Jeder Satz endet mit „Kikeriki“.' } },
+  { id: 'dk_gummi', art: ['doku'], typ: 'skurril', an: 'chef', titel: 'Gummistiefel',
+    text: 'Die Redaktion hat der Crew Designer-Gummistiefel geschickt. Weiß. Für einen Bauernhof.',
+    opt: [
+      { t: 'Trotzdem anziehen', stimm: -4, kunde: 3, info: 'Sie sind nach drei Minuten nicht mehr weiß.' },
+      { t: 'Beim Bauern ausleihen', geld: -20, stimm: 3, info: 'Echte Stiefel, echte Löcher, echte Wärme.' },
+      { t: 'Stiefel verkaufen', geld: 150, kunde: -5, info: 'Ein Landwirt aus dem Nachbardorf zahlt bar. Für die Frau.' }
+    ], ignor: { stimm: -3, info: 'Nasse Socken. Überall.' } },
+  { id: 'dk_wetter', art: ['doku'], typ: 'real', an: 'licht', titel: 'Wolkenlücke',
+    text: 'Eine einzige Wolkenlücke. Perfektes Abendlicht über der Weide. Für ungefähr 12 Minuten.',
+    opt: [
+      { t: 'Alles stehen lassen, sofort raus', spar: 15, qual: 1, stimm: -2, info: 'Magisches Licht. Die beste Einstellung des Tages.' },
+      { t: 'Mit Lampen nachbauen', zeit: 10, skill: 'licht', info: 'Fast so schön. Fast.' },
+      { t: 'Weiter wie geplant', info: 'Die Wolke schließt sich. Ohne Groll.' }
+    ], ignor: { info: 'Die Lücke ist weg.' } },
+  { id: 'dk_ferkel', art: ['doku'], typ: 'skurril', an: 'runner', titel: 'Ferkel-Ausbruch',
+    text: 'Zwölf Ferkel sind ausgebrochen und rennen durchs Set. Eins trägt das Kamerakabel.',
+    opt: [
+      { t: 'Alle zusammen einfangen', zeit: 15, stimm: 6, info: 'Die lustigste Viertelstunde des Jahres.' },
+      { t: 'Ferkeljagd mitfilmen', spar: 5, kunde: 8, info: 'Die Redaktion macht daraus den Trailer.' },
+      { t: 'Bauer pfeift einmal', zeit: 3, info: 'Alle Ferkel kommen sofort zurück. Die Crew ist beeindruckt.' }
+    ], ignor: { zeit: 15, info: 'Ferkel im Bild. In jeder Szene.' } },
+  { id: 'dk_trecker', art: ['doku'], typ: 'real', an: 'ton', titel: 'Erntezeit',
+    text: 'Der Nachbar erntet. Mit drei Mähdreschern. Direkt neben dem Interview.',
+    opt: [
+      { t: 'Interview in den Stall verlegen', zeit: 10, skill: 'regie', info: 'Ruhig. Bis auf die Kühe.' },
+      { t: 'Mähdrescher als Hintergrund', spar: 5, qual: -1, kunde: 4, info: 'Sehr echt. Sehr laut.' },
+      { t: 'Nachbarn bitten', zeit: 5, geld: -40, skill: 'runner', info: 'Er macht Pause. Für eine Kiste Bier.' }
+    ], ignor: { qual: -1, info: 'Man versteht nur Mähdrescher.' } },
+  // --- Serie ---
+  { id: 'se_text', art: ['serie'], typ: 'real', an: 'chef', titel: 'Neue Drehbuchseiten',
+    text: 'Die Autoren schicken neue Seiten. Für die Szene, die ihr gerade dreht. Der Mörder ist jetzt jemand anderes.',
+    opt: [
+      { t: 'Kurz neu proben', zeit: 15, skill: 'regie', info: 'Neuer Mörder, alte Kulisse. Passt.' },
+      { t: 'Alte Version drehen, neue später', spar: 5, kunde: -6, info: 'Jetzt gibt es zwei Mörder. Staffel 2!' },
+      { t: 'Text vom Teleprompter', zeit: 5, qual: -1, info: 'Alle lesen ab. Man sieht es an den Augen.' }
+    ], ignor: { zeit: 20, info: 'Chaos im Revier. Niemand weiß, wer es war.' } },
+  { id: 'se_continuity', art: ['serie'], typ: 'real', an: 'darst', titel: 'Anschlussfehler',
+    text: 'Im letzten Take hatte die Kommissarin den Kaffee in der linken Hand. Jetzt in der rechten. Das Skript-Girl schreit.',
+    opt: [
+      { t: 'Nochmal mit links', zeit: 8, skill: 'regie', info: 'Links. Alles gut. Das Skript-Girl atmet.' },
+      { t: '„Merkt keiner“', spar: 5, risiko: { p: 0.5, gut: { info: 'Merkt wirklich keiner.' }, schlecht: { kunde: -8, info: 'Ein Fanforum merkt es sofort.' } } },
+      { t: 'Kaffee ganz weglassen', zeit: 3, qual: -1, info: 'Die Kommissarin ohne Kaffee wirkt unglaubwürdig.' }
+    ], ignor: { kunde: -5, info: 'Ein Fehler für die Pannenshow.' } },
+  { id: 'se_star', art: ['serie'], typ: 'skurril', an: 'chef', titel: 'Star-Allüren',
+    text: 'Der Star will einen größeren Wohnwagen. Und Mineralwasser aus den Alpen. Und dass alle ihn „Maestro“ nennen.',
+    opt: [
+      { t: 'Alle sagen „Maestro“', stimm: -6, spar: 5, info: 'Er spielt jetzt brillant. Und schnell.' },
+      { t: 'Alpenwasser besorgen', geld: -120, zeit: 10, skill: 'runner', info: 'Leitungswasser mit Alpen-Etikett. Er schmeckt den Unterschied nicht.' },
+      { t: 'Klare Ansage', risiko: { p: 0.5, gut: { stimm: 6, info: 'Er lacht. Er war nur müde.' }, schlecht: { kunde: -10, zeit: 15, info: 'Er schließt sich im Wohnwagen ein.' } } }
+    ], ignor: { zeit: 20, info: 'Der Maestro streikt.' } },
+  { id: 'se_komparse', art: ['serie'], typ: 'skurril', an: 'kunde', titel: 'Komparse schaut in die Kamera',
+    text: 'Ein Komparse schaut in jedem Take direkt in die Kamera. Und winkt. Er heißt Klaus und will entdeckt werden.',
+    opt: [
+      { t: 'Klaus bekommt einen Satz', zeit: 5, kunde: 3, info: '„Guten Tag.“ Klaus weint vor Glück.' },
+      { t: 'Klaus in den Hintergrund setzen', spar: 3, zeit: 3, info: 'Hinter eine Pflanze. Er winkt durch die Blätter.' },
+      { t: 'Klaus nach Hause schicken', stimm: -3, info: 'Klaus geht. Klaus kommt wieder. Als Klaus 2.' }
+    ], ignor: { qual: -1, info: 'Klaus ist der Star jeder Szene.' } },
+  { id: 'se_blut', art: ['serie'], typ: 'skurril', an: 'licht', titel: 'Kunstblut',
+    text: 'Das Kunstblut ist aus. Die Requisite bietet Ketchup, Rote-Bete-Saft und „etwas Selbstgemachtes“ an.',
+    opt: [
+      { t: 'Ketchup', spar: 5, qual: -1, stimm: 3, info: 'Sieht okay aus. Riecht nach Pommes.' },
+      { t: 'Kunstblut liefern lassen', geld: -90, zeit: 15, skill: 'runner', info: 'Echtes Fake-Blut. Professionell.' },
+      { t: 'Die Leiche liegt auf dem Bauch', zeit: 5, skill: 'regie', info: 'Kein Blut nötig. Sehr subtil.' }
+    ], ignor: { qual: -1, info: 'Das Selbstgemachte ist blau.' } },
+  { id: 'se_publikum', art: ['serie'], typ: 'skurril', an: 'ton', titel: 'Lacher vom Band',
+    text: 'Die Lach-Maschine ist kaputt. Sie lacht nur noch hysterisch. Auch bei der traurigen Szene.',
+    opt: [
+      { t: 'Crew lacht live', spar: 5, stimm: 6, info: 'Ehrliche Lacher. Manche zu ehrlich.' },
+      { t: 'Ton repariert', zeit: 10, skill: 'ton', info: 'Sie lacht wieder normal. Etwas zu laut.' },
+      { t: 'Hysterisch lassen', kunde: -5, info: 'Die traurige Szene ist jetzt eine Komödie.' }
+    ], ignor: { kunde: -5, info: 'Lachen bei der Beerdigung.' } },
+  { id: 'se_doppel', art: ['serie'], typ: 'real', an: 'darst', titel: 'Das Double',
+    text: 'Das Double ist da. Es sieht dem Star null ähnlich. Es ist einen Kopf größer und hat einen Schnurrbart.',
+    opt: [
+      { t: 'Nur von hinten filmen', zeit: 5, skill: 'kamera', info: 'Von hinten passt es. Fast.' },
+      { t: 'Star macht es selbst', spar: 10, stimm: -3, info: 'Der Star ist begeistert. Der Agent nicht.' },
+      { t: 'Bart abrasieren', zeit: 10, info: 'Er weint. Sieht aber besser aus.' }
+    ], ignor: { qual: -1, info: 'Im Film schrumpft der Star.' } },
+  { id: 'se_sender', art: ['serie'], typ: 'real', an: 'kunde', titel: 'Der Sender ruft an',
+    text: 'Der Sender will die Folge kürzer. 4 Minuten. Ab sofort. Welche Szene fliegt raus?',
+    opt: [
+      { t: 'Eine Szene straffen', spar: 15, qual: -1, info: 'Schneller, kürzer, zack. Sendefertig.' },
+      { t: 'Verhandeln', zeit: 10, skill: 'regie', risiko: { p: 0.5, gut: { kunde: 5, info: 'Der Sender lässt alles drin.' }, schlecht: { kunde: -4, info: 'Jetzt 6 Minuten kürzer.' } } },
+      { t: 'Ignorieren und schneiden lassen', kunde: -6, info: 'Der Schnitt fliegt das Beste raus.' }
+    ], ignor: { kunde: -6, info: 'Der Sender kürzt selbst. Mit der Axt.' } },
+  // --- Kinofilm ---
+  { id: 'ki_explosion', art: ['kino'], typ: 'real', an: 'licht', titel: 'Pyrotechnik',
+    text: 'Die Explosion ist für 16 Uhr geplant. Der Pyrotechniker ist jetzt schon nervös. Er hat „ein bisschen mehr“ eingepackt.',
+    opt: [
+      { t: 'Sicherheitsabstand verdoppeln', zeit: 10, skill: 'runner', info: 'Sicher ist sicher. Die Explosion ist trotzdem groß.' },
+      { t: '„Ein bisschen mehr“ zünden', spar: 5, risiko: { p: 0.6, gut: { kunde: 12, info: 'Die größte Explosion der Filmgeschichte!' }, schlecht: { zeit: 25, geld: -500, info: 'Der Wohnwagen des Stars ist weg.' } } },
+      { t: 'Explosion am Computer', geld: -400, info: 'Sieht gut aus. Riecht nach nichts.' }
+    ], ignor: { zeit: 15, info: 'Feuerwehr-Kontrolle. Eine Stunde Papierkram.' } },
+  { id: 'ki_greenscreen', art: ['kino'], typ: 'real', an: 'kamera', titel: 'Grünes Hemd',
+    text: 'Der Star trägt vor dem Green Screen ein grünes Hemd. Auf dem Monitor schwebt jetzt nur sein Kopf.',
+    opt: [
+      { t: 'Hemd tauschen', zeit: 10, skill: 'runner', info: 'Blaues Hemd. Der Kopf hat wieder einen Körper.' },
+      { t: 'Als „Geister-Szene“ umschreiben', spar: 10, kunde: -3, risiko: { p: 0.5, gut: { kunde: 10, info: 'Der Regisseur liebt es. Neuer Twist!' }, schlecht: { info: 'Niemand versteht es.' } } },
+      { t: 'In der Post korrigieren', geld: -350, info: 'Die VFX-Firma kauft sich ein Boot.' }
+    ], ignor: { qual: -1, info: 'Ein Film mit schwebendem Kopf.' } },
+  { id: 'ki_pferd', art: ['kino'], typ: 'skurril', an: 'chef', titel: 'Das Filmpferd',
+    text: 'Das Filmpferd Thunder hat mehr Instagram-Follower als der Hauptdarsteller. Es will nicht rückwärts gehen.',
+    opt: [
+      { t: 'Szene vorwärts drehen', zeit: 10, skill: 'regie', info: 'Das Drehbuch wird angepasst. Thunder ist zufrieden.' },
+      { t: 'Thunder bekommt Karotten', geld: -20, zeit: 5, info: 'Thunder geht rückwärts. Und seitwärts. Für Karotten alles.' },
+      { t: 'Film rückwärts abspielen', spar: 10, qual: -1, info: 'Thunder läuft vorwärts, im Film rückwärts. Der Staub fliegt komisch.' }
+    ], ignor: { zeit: 20, info: 'Thunder streikt. Mit Pressemitteilung.' } },
+  { id: 'ki_presse', art: ['kino'], typ: 'skurril', an: 'kunde', titel: 'Paparazzi',
+    text: 'Paparazzi liegen auf dem Dach des Saloons. Einer ist durch die Decke gebrochen. Mitten in die Szene.',
+    opt: [
+      { t: 'Er spielt den Betrunkenen', spar: 5, kunde: 4, info: 'Er ist überzeugend. Er war es vorher schon.' },
+      { t: 'Security holen', zeit: 10, geld: -100, info: 'Dach geräumt. Die Bilder sind schon online.' },
+      { t: 'Exklusiv-Fotos verkaufen', geld: 400, kunde: -8, info: 'Gutes Geld. Der Produzent ist sauer.' }
+    ], ignor: { kunde: -6, info: 'Set-Fotos im Internet. Spoiler!' } },
+  { id: 'ki_wohnwagen', art: ['kino'], typ: 'skurril', an: 'runner', titel: 'Der Wohnwagen',
+    text: 'Der Star kommt nicht aus dem Wohnwagen. Er meditiert. Die Tür ist abgeschlossen. Seit 40 Minuten.',
+    opt: [
+      { t: 'Gong vor der Tür', zeit: 5, info: 'Er kommt raus. Erleuchtet. Und pünktlich.' },
+      { t: 'Szene mit dem Double drehen', spar: 10, kunde: -5, info: 'Das Double ist grandios. Der Star erfährt es aus der Presse.' },
+      { t: 'Kekse vor die Tür legen', zeit: 10, stimm: 2, info: 'Funktioniert. Wie bei einem Waschbären.' }
+    ], ignor: { zeit: 25, info: 'Meditation bis 17 Uhr.' } },
+  { id: 'ki_kran', art: ['kino'], typ: 'real', an: 'kamera', titel: 'Kamerakran',
+    text: 'Der Kamerakran hängt in der obersten Position fest. Mit Kamera. Und Kameramann.',
+    opt: [
+      { t: 'Von oben weiterdrehen', spar: 10, qual: 1, info: 'Vogelperspektive für alle Szenen. Episch!' },
+      { t: 'Techniker rufen', zeit: 20, geld: -150, info: 'Der Kran ist unten. Der Kameramann auch. Grün im Gesicht.' },
+      { t: 'Feuerwehrleiter', zeit: 10, skill: 'runner', info: 'Die Feuerwehr ist schnell. Und will ein Autogramm.' }
+    ], ignor: { zeit: 20, info: 'Kameramann ruft „Hilfe“ im Take.' } },
+  { id: 'ki_catering', art: ['kino'], typ: 'skurril', an: 'ton', titel: 'Hummer-Catering',
+    text: 'Das Kino-Catering serviert Hummer. Zum Frühstück. Die Hummer sind leider noch lebendig und laufen ins Set.',
+    opt: [
+      { t: 'Hummer ins Meer zurück (Teich)', zeit: 10, stimm: 6, info: 'Die Crew rettet 40 Hummer. Wichtiger Tag.' },
+      { t: 'Hummer bekommen eine Szene', spar: 5, kunde: 6, info: 'Außerirdische Krabben! Die Effekte sparen wir.' },
+      { t: 'Normales Catering bestellen', geld: 200, stimm: -4, info: 'Hummer storniert. 200 Euro gespart. Laune im Keller.' }
+    ], ignor: { qual: -1, info: 'Ein Hummer im Hintergrund jeder Szene.' } },
+  { id: 'ki_budget', art: ['kino'], typ: 'real', an: 'kunde', titel: 'Budget-Alarm',
+    text: 'Der Produzent hat ausgerechnet, dass jede Minute Verzögerung 1.000 Euro kostet. Er steht mit einer Stoppuhr am Set.',
+    opt: [
+      { t: 'Zwei Szenen zusammenlegen', spar: 15, qual: -1, kunde: 4, info: 'Die Stoppuhr ist zufrieden. Die Kunst weniger.' },
+      { t: 'Ihm die Stoppuhr wegnehmen', stimm: 5, kunde: -6, info: 'Großer Applaus von der Crew.' },
+      { t: 'Weiter wie geplant', info: 'Die Stoppuhr tickt hörbar. Im Ton.' }
+    ], ignor: { stimm: -4, info: 'Er klickt die Stoppuhr bei jedem Take.' } }
+]);
+
+// „Muss weg“-Ereignis passend zum Kunden (im Buero bleibt der Golf-Chef)
+DS.CHEFWEG_FIRMA = DS.SPECIAL.chefweg;
+DS.chefwegFuer = function (k) {
+  if (!k.chefGeht) return DS.CHEFWEG_FIRMA;
+  return { id: 'chefweg', typ: 'real', an: 'chef', titel: k.chef + ' muss weg',
+    text: 'Es ist 13 Uhr. ' + k.chef + ' ' + k.chefGeht + '. Die wichtigste Szene ist noch nicht im Kasten.',
+    opt: [
+      { t: 'Um fünf Minuten betteln', risiko: { p: 0.6, gut: { kunde: -3, info: 'Bleibt. Aber nur, weil es um sie oder ihn geht.' }, schlecht: { kunde: -15, qual: -1, info: 'Weg. Termin ist Termin.' } } },
+      { t: 'Später per Videocall nachdrehen', kunde: -10, qual: -1, info: 'Bild ruckelt, Ton hallt. Aber es ist drin.' },
+      { t: 'Double von hinten filmen', kunde: -18, stimm: 10, info: 'Von hinten sieht es fast gleich aus. Fast.' }
+    ],
+    ignor: { kunde: -20, qual: -1, info: 'Weg, ohne die Szene. Großer Ärger.' } };
+};
+
+// ---------- Ausruestung: wofuer man Geld verdient ----------
+// Dauerhafte Verbesserungen der eigenen Produktionsfirma, am Vorabend kaufbar.
+DS.AUSRUESTUNG = [
+  { id: 'akkus', name: 'Akku- und Kartenkoffer', preis: 1500, wirkung: 'Kein Ärger mehr mit leeren Akkus und vollen Karten.' },
+  { id: 'kaffee', name: 'Siebträger fürs Set', preis: 2500, wirkung: 'Crew startet mit ♥ +8 in jeden Drehtag.' },
+  { id: 'funk', name: 'Profi-Funkset', preis: 4000, wirkung: 'Probleme lösen geht 15 % schneller.' },
+  { id: 'led', name: 'LED-Lichtkoffer', preis: 6000, wirkung: 'Aufbau und Umbau 15 % schneller.' },
+  { id: 'website', name: 'Showreel und Website', preis: 8000, wirkung: '+10 % Honorar bei jedem Auftrag.' },
+  { id: 'sprinter', name: 'Eigener Film-Sprinter', preis: 12000, wirkung: 'Umbau weitere 10 % schneller, kein Abschleppen.' },
+  { id: 'agentur', name: 'Vertrag mit Crew-Agentur', preis: 16000, wirkung: 'Alle Gagen 10 % günstiger.' },
+  { id: 'drohne', name: 'Eigene Kameradrohne', preis: 22000, wirkung: 'Außenszenen eine Klappe besser.' },
+  { id: 'buero', name: 'Eigenes Produktionsbüro', preis: 35000, wirkung: '+2 Ruf nach jedem Auftrag.' }
+];
+DS.hat = function (id) { return !!(DS.save && DS.save.ausruestung && DS.save.ausruestung[id]); };
+DS.honorar = function (k) { return Math.round(k.honorar * (DS.hat('website') ? 1.1 : 1)); };
+
+</script>
 <script>/* src/core.js */
 // Drehschluss – Speichern, Hilfsfunktionen, Oberflaechen-Bausteine, Klang
 var DS = window.DS || (window.DS = {});
@@ -2117,12 +3231,13 @@ var DS = window.DS || (window.DS = {});
 DS.SLOTS = 3;
 DS.slotKey = function (n) { return 'drehschluss.platz' + n; };
 DS.neueKarriere = function () {
-  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, tippGesehen: false, zeit: null, evVerlauf: [] };
+  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, tippGesehen: false, zeit: null, evVerlauf: [] };
 };
 DS.pruefeStand = function (d) {
   if (!d || d.v !== 1 || typeof d.geld !== 'number' || typeof d.ruf !== 'number') return null;
   var n = DS.neueKarriere();
   for (var k in n) if (d[k] === undefined) d[k] = n[k];
+  if (DS.stufeFuerRuf) d.stufe = Math.max(d.stufe || 0, DS.stufeFuerRuf(d.ruf));
   return d;
 };
 DS.ladePlatz = function (n) {
@@ -2371,6 +3486,30 @@ DS.toast = function (scene, str, color) {
   return t;
 };
 
+// ---------- Ruf-Fortschritt bis zur naechsten Stufe ----------
+DS.rufStand = function (ruf, stufe) {
+  var st = DS.STUFEN[stufe] || DS.STUFEN[0], nx = DS.STUFEN[stufe + 1];
+  if (!nx) return { frac: 1, text: 'Ruf ' + ruf, ziel: null, name: st.name };
+  return { frac: DS.clamp((ruf - st.ruf) / (nx.ruf - st.ruf), 0, 1), text: 'Ruf ' + ruf + '/' + nx.ruf, ziel: nx, name: st.name };
+};
+// klein: eine Zeile (Text + Balken); gross: Text darueber, Balken breit
+DS.rufBalken = function (scene, x, y, w, opt) {
+  opt = opt || {};
+  var s = DS.save, r = DS.rufStand(opt.ruf != null ? opt.ruf : s.ruf, opt.stufe != null ? opt.stufe : (s.stufe || 0));
+  var D = opt.depth || 0, teile = [];
+  if (opt.gross) {
+    teile.push(DS.txt(scene, x, y, r.ziel ? 'Ruf ' + (opt.ruf != null ? opt.ruf : s.ruf) + ' · nächste Stufe: ' + r.ziel.name + ' ab ' + r.ziel.ruf : 'Ruf ' + s.ruf + ' · höchste Stufe erreicht: ' + r.name, { color: DS.COL.gelb, depth: D }));
+    var b = DS.bar(scene, x, y + 11, w, 8, DS.COL.gelb); b.set(r.frac); b.g.setDepth(D); teile.push(b.g);
+    teile.bar = b;
+  } else {
+    var t = DS.txt(scene, x, y, r.text, { color: DS.COL.gelb, depth: D }); teile.push(t);
+    var bw = Math.max(20, w - Math.round(t.width) - 4);
+    var b2 = DS.bar(scene, x + w - bw, y + 1, bw, 7, DS.COL.gelb); b2.set(r.frac); b2.g.setDepth(D); teile.push(b2.g);
+    teile.bar = b2;
+  }
+  return teile;
+};
+
 // ---------- Szenenwechsel mit Blende ----------
 DS.einblenden = function (scene, musik) {
   scene.cameras.main.fadeIn(280, 13, 14, 24);
@@ -2407,7 +3546,7 @@ DS.crewWerte = function (plan) {
   for (var i = 0; i < DS.ROLLEN.length; i++) {
     var r = DS.ROLLEN[i].id, c = plan.crew[r] ? DS.crewById(r, plan.crew[r]) : null;
     if (!c) { w.voll = false; w.staerke[r] = 0; continue; }
-    w.gagen += c.gage; w.staerke[r] = c.staerke; w.laune += c.laune || 0;
+    w.gagen += Math.round(c.gage * (DS.hat && DS.hat('agentur') ? 0.9 : 1)); w.staerke[r] = c.staerke; w.laune += c.laune || 0;
     if (r === 'regie') { w.tempo = c.tempo || 1; w.qual = c.qual || 0; }
     if (c.eso) w.eso = true;
   }
@@ -2423,9 +3562,9 @@ DS.szeneTempo = function (sz, cw, stimm) {
 DS.umbauZeit = function (von, nach, cw) {
   if (von === nach) return 10;
   var basis = (von === 'aussen' || nach === 'aussen') ? 35 : 25;
-  return Math.round(basis * (1.3 - 0.1 * (cw.staerke.licht || 1)));
+  return Math.round(basis * (1.3 - 0.1 * (cw.staerke.licht || 1)) * (DS.hat('led') ? 0.85 : 1) * (DS.hat('sprinter') ? 0.9 : 1));
 };
-DS.aufbauZeit = function (cw) { return Math.round(DS.AUFBAU * (1.3 - 0.1 * (cw.staerke.licht || 1))); };
+DS.aufbauZeit = function (cw) { return Math.round(DS.AUFBAU * (1.3 - 0.1 * (cw.staerke.licht || 1)) * (DS.hat('led') ? 0.85 : 1)); };
 DS.szeneById = function (kunde, id) { for (var k = 0; k < kunde.szenen.length; k++) if (kunde.szenen[k].id === id) return kunde.szenen[k]; return null; };
 
 // Zeitplan ab einem Zeitpunkt durchrechnen (fuer Dispo-Planung und Live-Prognose)
@@ -2450,8 +3589,8 @@ DS.zeitplan = function (plan, kunde, cw, ab) {
     var umbau = DS.umbauZeit(zone, sz.zone, cw);
     var von = t + umbau, dauer = Math.round(sz.dauer / DS.szeneTempo(sz, cw, ab.stimm != null ? ab.stimm : 70)), bis = von + dauer;
     var wr = [];
-    if (sz.chef && bis > DS.CHEF_BIS) wr.push({ kurz: 'Chef ist weg', lang: 'Chef geht um 13:00, Szene endet erst ' + DS.uhr(bis) + '.' });
-    if (sz.kantine && (von < DS.KANTINE_VON || von > DS.KANTINE_BIS - 20)) wr.push({ kurz: 'Kantine leer', lang: 'Kantine ist nur 12:00–13:30 voll, Szene beginnt ' + DS.uhr(von) + ' (' + (von < DS.KANTINE_VON ? 'noch' : 'schon') + ' leer).' });
+    if (sz.chef && bis > DS.CHEF_BIS) wr.push({ kurz: 'Star ist weg', lang: kunde.chef + ' geht um 13:00, Szene endet erst ' + DS.uhr(bis) + '.' });
+    if (sz.kantine && (von < DS.KANTINE_VON || von > DS.KANTINE_BIS - 20)) wr.push({ kurz: DS.motivVon(kunde).voll + ' leer', lang: DS.motivVon(kunde).voll + ' ist nur 12:00–13:30 voll, Szene beginnt ' + DS.uhr(von) + ' (' + (von < DS.KANTINE_VON ? 'noch' : 'schon') + ' leer).' });
     if (sz.aussen && w && w.regen && bis > w.ab - 30) wr.push({ kurz: 'Regengefahr', lang: 'Regen ab ca. ' + DS.uhr(w.ab) + ' (' + w.chance + ' %), Außenszene endet ' + DS.uhr(bis) + '.' });
     if (!pause && bis - arbeitSeit > DS.PAUSE_NACH) wr.push({ kurz: 'Pause fehlt', lang: 'Über 6 Std. ohne Pause – Pause davor legen.' });
     if (bis > feierabend) wr.push({ kurz: 'Überstunden', lang: 'Endet nach Feierabend (' + DS.uhr(feierabend) + '): je halbe Std. 150 € und Laune.' });
@@ -2767,8 +3906,8 @@ DS.TitleScene = new Phaser.Class({
       }, { color: DS.COL.lila });
     }
     if (DS.startHinweis) { DS.toast(this, DS.startHinweis, DS.COL.hblau); DS.startHinweis = null; }
-    var fb = this.add.graphics(); DS.rrect(fb, 2, 255, 132, 13, 0x0d0e18, 1); DS.rrect(fb, 444, 255, 34, 13, 0x0d0e18, 1);
-    DS.txt(this, 6, 258, 'v' + DS.VERSION + ' · Stufe 1: Imagefilm', { color: DS.COL.rand });
+    var fb = this.add.graphics(); DS.rrect(fb, 2, 255, 160, 13, 0x0d0e18, 1); DS.rrect(fb, 444, 255, 34, 13, 0x0d0e18, 1);
+    DS.txt(this, 6, 258, 'v' + DS.VERSION + ' · Stufe ' + ((DS.save.stufe || 0) + 1) + ': ' + DS.STUFEN[DS.save.stufe || 0].name, { color: DS.COL.rand });
     DS.txt(this, 474, 258, 'RONE', { align: 'right', color: DS.COL.rand });
   },
   weiter: function () {
@@ -2843,9 +3982,12 @@ DS.PlanScene = new Phaser.Class({
         reihe: k.szenen.map(function (z) { return z.id; }).concat(['pause']),
         start: 8 * 60, wetter: DS.neuesWetter()
       };
+      s.plan.angebot = DS.crewAngebot(k, s.letzteCrew);
       DS.speichern();
     }
     this.plan = s.plan;
+    this._toastY = 226;
+    if (!this.plan.angebot) this.plan.angebot = DS.crewAngebot(DS.KUNDEN[this.plan.kunde], s.letzteCrew);
     DS.einblenden(this, 'planung');
     if (!this.plan.schritt) this.plan.schritt = DS.crewWerte(this.plan).voll ? 3 : (Object.keys(this.plan.crew).length ? 2 : 1);
     this.kunde = DS.KUNDEN[this.plan.kunde];
@@ -2862,15 +4004,19 @@ DS.PlanScene = new Phaser.Class({
   baueKopf: function () {
     var self = this, k = this.kunde;
     DS.panel(this, 0, 0, 480, 30, { fill: 0x1a1c2c });
-    DS.txt(this, 6, 4, 'VORABEND · Auftrag: Imagefilm ' + k.titel, { color: DS.COL.gelb });
+    DS.txt(this, 6, 4, 'VORABEND · ' + DS.STUFEN[DS.kundeStufe(k)].name + ' ' + k.titel, { color: DS.COL.gelb });
     DS.txt(this, 6, 16, k.firma, { color: DS.COL.hell });
-    DS.txt(this, 474, 16, 'Konto ' + DS.euro(DS.save.geld) + ' · Ruf ' + DS.save.ruf, { align: 'right', color: DS.COL.hell });
+    this.kontoTxt = DS.txt(this, 474, 4, 'Konto ' + DS.euro(DS.save.geld), { align: 'right', color: DS.COL.hell });
+    DS.rufBalken(this, 330, 16, 144);
     this.tabs = {};
     var defs = [['briefing', '1 Briefing'], ['crew', '2 Crew'], ['dispo', '3 Dispo']];
     defs.forEach(function (d, i) {
       self.tabs[d[0]] = DS.button(self, 6 + i * 78, 34, 74, 16, d[1], function () { if (self.offen(d[0])) { self.tab = d[0]; self.zeigeTab(); } }, { color: DS.COL.panel2 });
       if (i < 2) DS.txt(self, 6 + i * 78 + 75, 38, '▶', { color: DS.COL.grau });
     });
+    this.shopBtn = DS.button(this, 244, 34, 88, 16, '€ Ausrüstung', function () { self.zeigeShop(); }, { color: DS.COL.lila });
+    var kaufbar = DS.AUSRUESTUNG.filter(function (a) { return !DS.hat(a.id) && DS.save.geld >= a.preis; });
+    if (kaufbar.length) this.time.delayedCall(600, function () { DS.toast(self, 'Genug Geld auf dem Konto: neue Ausrüstung kaufen? (€ Ausrüstung)', DS.COL.hgruen); });
     DS.button(this, 336, 34, 70, 16, 'Speichern', function () {
       DS.toast(self, DS.speichern() ? 'Gespeichert ✓ (Spielstand ' + DS.platz + ')' : 'Speichern nicht möglich!', DS.COL.hgruen);
     }, { color: DS.COL.panel2 });
@@ -2881,6 +4027,33 @@ DS.PlanScene = new Phaser.Class({
     this.fussText2 = DS.txt(this, 6, 256, '', { color: DS.COL.hell });
     this.startBtn = DS.button(this, 340, 245, 134, 20, '', function () { self.weiter(); }, { color: DS.COL.gruen });
     this.aktualisiereFuss();
+  },
+
+  // Laden: dauerhafte Ausruestung fuer die eigene Produktionsfirma
+  zeigeShop: function () {
+    var self = this, D = 1500, items = [];
+    function L(o) { items.push(o); return o; }
+    function zu() { items.forEach(function (o) { o.destroy(); }); }
+    L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.7).setOrigin(0, 0).setDepth(D).setInteractive());
+    L(DS.panel(this, 14, 12, 452, 244, { depth: D }));
+    L(DS.txt(this, 24, 18, 'Ausrüstung für deine Produktionsfirma', { color: DS.COL.gelb, depth: D + 1 }));
+    L(DS.txt(this, 456, 18, 'Konto ' + DS.euro(DS.save.geld), { align: 'right', color: DS.save.geld >= 0 ? DS.COL.hgruen : DS.COL.rot, depth: D + 1 }));
+    DS.AUSRUESTUNG.forEach(function (a, i) {
+      var y = 34 + i * 22, hat = DS.hat(a.id), geht = DS.save.geld >= a.preis;
+      L(DS.panel(self, 20, y, 440, 21, { fill: hat ? 0x1f3a2c : 0x1f2338, rand: hat ? DS.COL.gruen : DS.COL.rand, depth: D + 1, schatten: false }));
+      L(DS.txt(self, 26, y + 1, a.name, { color: hat ? DS.COL.hgruen : DS.COL.text, depth: D + 2 }));
+      L(DS.txt(self, 26, y + 11, a.wirkung, { color: DS.COL.hell, depth: D + 2 }));
+      L(DS.txt(self, 384, y + 6, DS.euro(a.preis), { align: 'right', color: hat ? DS.COL.grau : (geht ? DS.COL.gelb : DS.COL.orange), depth: D + 2 }));
+      var b = L(DS.button(self, 390, y + 3, 66, 15, hat ? '✓ gekauft' : 'Kaufen', function () {
+        DS.save.geld -= a.preis; DS.save.ausruestung = DS.save.ausruestung || {}; DS.save.ausruestung[a.id] = true; DS.speichern();
+        DS.sfx('geld'); self.kontoTxt.setText('Konto ' + DS.euro(DS.save.geld));
+        zu(); self.zeigeShop(); self.zeigeTab();
+        DS.toast(self, a.name + ' gekauft! ' + a.wirkung, DS.COL.hgruen);
+      }, { color: DS.COL.gruen, depth: D + 2, klang: 'stern' }));
+      if (hat || !geht) b.setEnabled(false);
+      if (hat) b.setActive2(true);
+    });
+    L(DS.button(this, 190, 234, 100, 17, 'Schließen', function () { zu(); }, { color: DS.COL.panel2, depth: D + 1 }));
   },
 
   // Welcher Schritt ist schon freigeschaltet?
@@ -2899,8 +4072,8 @@ DS.PlanScene = new Phaser.Class({
   },
   aktualisiereFuss: function () {
     var cw = DS.crewWerte(this.plan), k = this.kunde;
-    var rest = k.honorar - cw.gagen;
-    this.fussText.setText('Honorar ' + DS.euro(k.honorar) + '  –  Gagen ' + DS.euro(cw.gagen) + '  =  ' + DS.euro(rest));
+    var rest = DS.honorar(k) - cw.gagen;
+    this.fussText.setText('Honorar ' + DS.euro(DS.honorar(k)) + '  –  Gagen ' + DS.euro(cw.gagen) + '  =  ' + DS.euro(rest));
     var fehlt = DS.ROLLEN.filter(function (r) { return !this.plan.crew[r.id]; }, this).map(function (r) { return r.name; });
     var hinweis, farbe = DS.COL.hell;
     if (this.tab === 'briefing') {
@@ -2935,41 +4108,40 @@ DS.PlanScene = new Phaser.Class({
 
   // ----- Briefing -----
   zeigeBriefing: function () {
-    var self = this, k = this.kunde, w = this.plan.wetter, L = this.L.bind(this);
+    var self = this, k = this.kunde, w = this.plan.wetter, L = this.L.bind(this), m = DS.motivVon(k);
+    // Auftrag
     L(DS.panel(this, 6, 54, 300, 182));
-    L(DS.txt(this, 14, 60, 'Das Briefing', { color: DS.COL.gelb }));
+    L(DS.txt(this, 14, 60, 'Der Auftrag', { color: DS.COL.gelb }));
     L(DS.txt(this, 14, 74, k.brief, { maxWidth: 284, color: DS.COL.text }));
-    L(DS.txt(this, 14, 112, 'Drehort: Firmenzentrale, ein Drehtag, 5 Leute Crew.', { maxWidth: 284, color: DS.COL.hell }));
-    L(DS.txt(this, 14, 122, 'Bessere Crew (★) = schneller, schöner, teurer.', { maxWidth: 284, color: DS.COL.hgruen }));
-    L(DS.txt(this, 14, 132, 'Spielregeln für den Tag:', { color: DS.COL.gelb }));
-    L(DS.txt(this, 14, 144, '★ Chef: nur bis 13:00 Uhr am Set', { color: DS.COL.text }));
-    L(DS.txt(this, 14, 155, '¤ Kantine: voll nur von 12:00 bis 13:30 Uhr', { color: DS.COL.text }));
-    L(DS.txt(this, 14, 166, '⏰ Pause: spätestens 6 Std. nach Drehbeginn', { color: DS.COL.text }));
-    L(DS.txt(this, 14, 177, '⚠ Überstunden: nach 10 Std. Arbeit (ohne Pause)', { color: DS.COL.text }));
-    L(DS.txt(this, 14, 194, 'Am Drehtag ploppen Probleme als Sprechblasen ! auf. Antippen und entscheiden – sonst regelt es sich von selbst, meist schlecht.', { maxWidth: 284, color: DS.COL.hell }));
-    // Wetter
-    L(DS.panel(this, 312, 54, 162, 84));
-    L(DS.txt(this, 320, 60, 'Wetterbericht', { color: DS.COL.gelb }));
-    if (w.regen) {
-      L(DS.txt(this, 320, 76, '☂ Regen ab ca. ' + DS.uhr(w.ab), { color: DS.COL.hblau }));
-      L(DS.txt(this, 320, 88, 'Wahrscheinlichkeit: ' + w.chance + ' %', { color: DS.COL.hell }));
-      L(DS.txt(this, 320, 104, 'Außenszene lieber vorher drehen.', { maxWidth: 148, color: DS.COL.hell }));
-    } else {
-      L(DS.txt(this, 320, 76, 'Sonnig, leicht bewölkt.', { color: DS.COL.gelb }));
-      L(DS.txt(this, 320, 88, 'Regenrisiko: ' + w.chance + ' %', { color: DS.COL.hell }));
-      L(DS.txt(this, 320, 104, 'Der Wettergott ist heute gnädig. Vermutlich.', { maxWidth: 148, color: DS.COL.hell }));
-    }
-    // Wertung am Ende: was ★ und ♥ bringen
-    L(DS.panel(this, 312, 142, 162, 94));
-    L(DS.txt(this, 320, 147, 'Wertung am Ende', { color: DS.COL.gelb }));
-    var wz = [['★ Kunde zufrieden', '40 %', DS.COL.gelb], ['♥ Stimmung Crew', '20 %', DS.COL.rot], ['€ Budget übrig', '20 %', DS.COL.hgruen], ['⏰ pünktlich', '20 %', DS.COL.hblau]];
-    wz.forEach(function (z, i) {
-      L(DS.txt(self, 320, 159 + i * 10, z[0], { color: z[2] }));
-      L(DS.txt(self, 466, 159 + i * 10, z[1], { align: 'right', color: DS.COL.hell }));
+    L(DS.txt(this, 14, 116, 'Drehort: ' + m.ort, { maxWidth: 284, color: DS.COL.hell }));
+    // Regeln des Tages: kurz und knapp
+    var g = L(this.add.graphics()); g.fillStyle(0x566c86, 0.5); g.fillRect(14, 132, 284, 1);
+    L(DS.txt(this, 14, 140, 'Heute wichtig', { color: DS.COL.gelb }));
+    [['★', k.chef + ' nur bis 13:00 da', DS.COL.gelb], ['¤', m.voll + ' voll nur 12:00–13:30', DS.COL.orange],
+     ['⏰', 'Pause spätestens nach 6 Std.', DS.COL.hblau], ['⚠', 'Überstunden ab 10 Std. Arbeit', DS.COL.rot]].forEach(function (r, i) {
+      L(DS.txt(self, 16, 156 + i * 14, r[0], { color: r[2] }));
+      L(DS.txt(self, 30, 156 + i * 14, r[1], { maxWidth: 266, color: DS.COL.text }));
     });
-    L(DS.txt(this, 320, 201, '→ 1–5 Klappen: Geld + Ruf', { color: DS.COL.text }));
-    L(DS.txt(this, 320, 212, '♥ unter 40: Crew langsam!', { color: DS.COL.orange }));
-    L(DS.txt(this, 320, 222, 'Ruf 40: Werbespot (bald)', { color: DS.COL.grau }));
+    // Wetter
+    L(DS.panel(this, 312, 54, 162, 62));
+    L(DS.txt(this, 320, 60, 'Wetter', { color: DS.COL.gelb }));
+    if (w.regen) {
+      L(DS.txt(this, 320, 76, '☂ Regen ab ' + DS.uhr(w.ab), { color: DS.COL.hblau }));
+      L(DS.txt(this, 320, 90, 'Außen vorher drehen!', { color: DS.COL.hell }));
+    } else {
+      L(DS.txt(this, 320, 76, 'Sonnig', { color: DS.COL.gelb }));
+      L(DS.txt(this, 320, 90, 'Regenrisiko ' + w.chance + ' %', { color: DS.COL.hell }));
+    }
+    // Wertung am Ende
+    L(DS.panel(this, 312, 122, 162, 114));
+    L(DS.txt(this, 320, 128, 'Wertung am Ende', { color: DS.COL.gelb }));
+    var wz = [['★ Kunde', '40 %', DS.COL.gelb], ['♥ Crew-Laune', '20 %', DS.COL.rot], ['€ Budget', '20 %', DS.COL.hgruen], ['⏰ Pünktlich', '20 %', DS.COL.hblau]];
+    wz.forEach(function (z, i) {
+      L(DS.txt(self, 320, 144 + i * 14, z[0], { color: z[2] }));
+      L(DS.txt(self, 466, 144 + i * 14, z[1], { align: 'right', color: DS.COL.hell }));
+    });
+    L(DS.txt(this, 320, 206, '= 1–5 Klappen', { color: DS.COL.text }));
+    L(DS.txt(this, 320, 220, '→ Geld und Ruf', { color: DS.COL.hell }));
   },
 
   // ----- Crew -----
@@ -2991,14 +4163,14 @@ DS.PlanScene = new Phaser.Class({
       }
     });
     // Kandidaten
-    var liste = DS.CREW[this.rolle];
+    var liste = (plan.angebot[this.rolle] || []).map(function (id) { return DS.crewById(self.rolle, id); }).filter(Boolean);
     L(DS.panel(this, 162, 54, 312, 182));
     // Was diese Rolle bewirkt
     L(DS.txt(this, 168, 58, DS.ROLLEN_WIRKUNG[this.rolle], { color: DS.COL.hblau }));
     // Drehtag-Dauer mit diesem Kandidaten (fehlende Rollen mit mittlerem Kandidaten geschaetzt)
     function dauer(rolle, id) {
       var crew = {};
-      DS.ROLLEN.forEach(function (r) { crew[r.id] = plan.crew[r.id] || DS.CREW[r.id][1].id; });
+      DS.ROLLEN.forEach(function (r) { var a = plan.angebot[r.id] || []; crew[r.id] = plan.crew[r.id] || a[1] || a[0]; });
       crew[rolle] = id;
       var p2 = { kunde: plan.kunde, crew: crew, reihe: plan.reihe, start: plan.start, wetter: plan.wetter };
       return DS.planSchaetzung(p2, self.kunde).ende - plan.start;
@@ -3067,7 +4239,7 @@ DS.PlanScene = new Phaser.Class({
     var g = L(this.add.graphics());
     var BY = 80, BH = 9;
     // Legende (nacheinander gesetzt, ueberlappt nichts)
-    var lx = X0, leg = [['★ Chef da', DS.COL.gelb], ['¤ Kantine voll', DS.COL.orange]];
+    var lx = X0, leg = [['★ ' + DS.motivVon(this.kunde).chefKurz + ' da', DS.COL.gelb], ['¤ ' + DS.motivVon(this.kunde).voll + ' voll', DS.COL.orange]];
     if (plan.wetter.regen) leg.push(['☂ Regen', DS.COL.hblau]);
     leg.push(['| Feierabend', DS.COL.rot], ['– Szene mit Problem', DS.COL.rot]);
     leg.forEach(function (e) { var t = L(DS.txt(self, lx, 69, e[0], { color: e[1] })); lx += t.width + 12; });
@@ -3109,7 +4281,7 @@ DS.PlanScene = new Phaser.Class({
         L(DS.txt(self, 180, y + 5, 'Mittagspause, 30 Min. (Laune +)', { color: DS.COL.hgruen }));
       } else {
         var sq = L(self.add.rectangle(112, y + 6, 5, 5, ZF[row.sz.zone]).setOrigin(0, 0));
-        L(DS.txt(self, 120, y + 5, DS.ZONES[row.sz.zone].name, { color: DS.COL.gelb }));
+        L(DS.txt(self, 120, y + 5, DS.zonenName(self.kunde, row.sz.zone), { color: DS.COL.gelb }));
         L(DS.txt(self, 180, y + 5, row.sz.titel, { color: DS.COL.text }));
       }
       var stat = warn ? '⚠ ' + row.warn[0].kurz : '✓';
@@ -3125,12 +4297,12 @@ DS.PlanScene = new Phaser.Class({
         else if (row.warn.length === 1) txt += ' Mit ▲▼ verschieben.';
         col = DS.COL.orange;
       }
-      else if (row.id === 'pause') txt = '✓ Pause passt. Die Crew isst in der Kantine, danach ist die Laune besser.';
+      else if (row.id === 'pause') txt = '✓ Pause passt. Die Crew isst, danach ist die Laune besser.';
       else {
         var wichtig = DS.ROLLEN.filter(function (r) { return r.id === row.sz.skill; })[0].name;
         txt = '✓ Passt. Umbau ' + row.umbau + ' Min., Dreh ca. ' + row.dauer + ' Min. Wichtig für diese Szene: ' + wichtig + '.';
-        if (row.sz.chef) txt += ' Mit Chef (bis 13 Uhr).';
-        if (row.sz.kantine) txt += ' Kantine ist dann voll.';
+        if (row.sz.chef) txt += ' Mit ' + DS.motivVon(self.kunde).chefKurz + ' (bis 13 Uhr).';
+        if (row.sz.kantine) txt += ' ' + DS.motivVon(self.kunde).voll + ' ist dann voll.';
       }
     }
     if (!voll) txt = 'Tipp: Erst die Crew komplett buchen, dann stimmen die Zeiten. ' + txt;
@@ -3169,12 +4341,13 @@ DS.ShootScene = new Phaser.Class({
     this.OX = 232; this.OY = 58;
     this._toasts = 0;
     this._toastY = 36; this._toastX = 176;
+    DS.SPECIAL.chefweg = DS.chefwegFuer(this.kunde);
     DS.makeBackground(this, 'bg_' + this.kunde.id, this.kunde);
     this.add.image(0, 18, 'bg_' + this.kunde.id).setOrigin(0, 0).setDepth(-10);
     DS.einblenden(this, 'dreh');
 
     // ----- Zustand -----
-    var startLaune = DS.clamp(70 + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
+    var startLaune = DS.clamp(70 + (DS.hat('kaffee') ? 8 : 0) + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
     var w = this.plan.wetter;
     var regnet = Math.random() * 100 < w.chance;
     this.st = {
@@ -3281,13 +4454,7 @@ DS.ShootScene = new Phaser.Class({
   },
 
   baueMoebel: function () {
-    var M = [
-      ['tisch', 0, 0], ['stuhl', 0, 1], ['tisch', 2, 0], ['stuhl', 2, 1], ['tisch', 0, 3], ['drucker', 3, 0], ['pflanze', 3, 4], ['stuhl', 1, 3],
-      ['pflanze', 4, 0], ['tresen', 6, 1], ['sofa', 6, 3], ['wasser', 4, 4], ['pflanze', 7, 0],
-      ['theke', 0, 6], ['automat', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 8], ['ktisch', 0, 10],
-      ['ctisch', 5, 7], ['stuhl', 5, 6], ['stuhl', 6, 6], ['flip', 7, 6], ['tv', 4, 8], ['pflanze', 7, 10],
-      ['schild', 9, 1], ['van', 10, 6], ['baum', 11, 0], ['hecke', 9, 0], ['hecke', 10, 0], ['baum', 8, 9], ['bank', 11, 3], ['hecke', 11, 10]
-    ];
+    var M = DS.motivVon(this.kunde).moebel;
     var self = this;
     M.forEach(function (m) { self.setzeObj(m[0], m[1], m[2]); });
   },
@@ -3312,9 +4479,10 @@ DS.ShootScene = new Phaser.Class({
       var c = DS.crewById(r.id, plan.crew[r.id]);
       self.neuePerson(r.id, r.id, 8.7 + (i % 3) * 0.42, 6.4 + Math.floor(i / 3) * 0.6 + (i % 2) * 0.2, c.name);
     });
-    this.neuePerson('kunde', 'kunde', 6.6, 2.8, this.kunde.marketing);
-    this.neuePerson('chef', 'chef', 4.7, 1.4, this.kunde.chef);
-    this.neuePerson('darst', 'darst', 2.6, 1.6, 'Protagonistin');
+    var mo = DS.motivVon(this.kunde), lk = mo.looks || {};
+    this.neuePerson('kunde', lk.kunde || 'kunde', 6.6, 2.8, this.kunde.marketing);
+    this.neuePerson('chef', lk.chef || 'chef', 4.7, 1.4, this.kunde.chef);
+    this.neuePerson('darst', lk.darst || 'darst', 2.6, 1.6, mo.darst);
     this.neuePerson('ma1', 'ma1', 0.6, 1.5, 'Mitarbeiter');
     this.neuePerson('ma2', 'ma2', 2.5, 1.4, 'Mitarbeiterin');
     this.neuePerson('ma3', 'ma3', 1.6, 3.5, 'Mitarbeiter');
@@ -3521,7 +4689,7 @@ DS.ShootScene = new Phaser.Class({
     g.fillStyle(0xffffff, 1); g.fillRect(X(st.clock), y - 2, 1, 10);
   },
   aktualisiereHud: function () {
-    var st = this.st, rest = this.kunde.honorar - this.cw.gagen + st.kosten;
+    var st = this.st, rest = DS.honorar(this.kunde) - this.cw.gagen + st.kosten;
     this.hUhr.setText('⏰' + DS.uhr(st.clock));
     this.hGeld.setText(DS.euro(rest));
     this.hGeld.setTint(rest < 0 ? DS.COL.rot : DS.COL.hgruen);
@@ -3635,14 +4803,15 @@ DS.ShootScene = new Phaser.Class({
       return liste.map(function (e) { return { e: e, w: zuletzt(e.id) + Math.random() * 6 }; })
         .sort(function (a, b) { return a.w - b.w; }).map(function (x) { return x.e; });
     }
-    var kid = this.kunde.id, art = this.kunde.art || 'imagefilm';
+    var kid = this.kunde.id, art = this.kunde.stufe || 'imagefilm';
     // nur Ereignisse, die zu diesem Kunden und dieser Art Dreh passen
     var pool = DS.EVENTS.filter(function (e) {
-      return (!e.eso || cw.eso) && (!e.kunde || e.kunde.indexOf(kid) >= 0) && (!e.art || e.art.indexOf(art) >= 0);
+      var weg = (DS.hat('akkus') && (e.id === 'akku' || e.id === 'karte')) || (DS.hat('sprinter') && (e.id === 'abschlepp' || e.id === 'parkplatz'));
+      return !weg && (!e.eso || cw.eso) && (!e.kunde || e.kunde.indexOf(kid) >= 0) && (!e.art || e.art.indexOf(art) >= 0);
     });
     var real = frischeZuerst(pool.filter(function (e) { return e.typ === 'real'; }));
     var sk = frischeZuerst(pool.filter(function (e) { return e.typ === 'skurril'; }));
-    var n = 9 + Math.floor(Math.random() * 3);
+    var n = 9 + Math.floor(Math.random() * 3) + Math.floor(DS.kundeStufe(this.kunde) * 0.8);
     var nReal = Math.floor(n / 2) - 1 + Math.floor(Math.random() * 3); // mal mehr echte, mal mehr skurrile
     var wahl = real.slice(0, nReal).concat(sk.slice(0, n - nReal));
     // Reserve, falls ein Ereignis wegen des Drehorts nicht passt
@@ -3751,6 +4920,7 @@ DS.ShootScene = new Phaser.Class({
   effZeit: function (o) {
     var z = o.zeit || 0;
     if (o.skill && z > 0) z = Math.max(0, Math.round(z * (1.4 - 0.2 * (this.cw.staerke[o.skill] || 1))));
+    if (z > 0 && DS.hat('funk')) z = Math.round(z * 0.85);
     return z;
   },
   wende: function (e, opt) {
@@ -3791,8 +4961,8 @@ DS.ShootScene = new Phaser.Class({
     var probe = DS.txt(this, 0, 0, ev.text, { maxWidth: w - 16 });
     var th = probe.getTextBounds().local.height; probe.destroy();
     var pt = this.planText(this.prognose());
-    var restGeld = this.kunde.honorar - this.cw.gagen + this.st.kosten;
-    var lageTxt = 'Lage: ' + (pt.t || '') + ' · Budget ' + DS.euro(restGeld).replace(' ', '');
+    var restGeld = DS.honorar(this.kunde) - this.cw.gagen + this.st.kosten;
+    var lageTxt = 'Lage: ' + (pt.kurz || '') + ' · Budget ' + DS.euro(restGeld).replace(' ', '');
     var probe2 = DS.txt(this, 0, 0, lageTxt, { maxWidth: w - 16 });
     var lh = probe2.getTextBounds().local.height; probe2.destroy();
     var h = 22 + th + 6 + lh + 10 + ev.opt.length * 28 + 18;
@@ -3865,8 +5035,8 @@ DS.ShootScene = new Phaser.Class({
       st.phase = 'pause'; st.timer = DS.PAUSE_DAUER; st.item = null;
       st.stimm = DS.clamp(st.stimm + 10, 0, 100); st.pauseDone = true; st.arbeitSeit = st.clock + DS.PAUSE_DAUER;
       this.geheZuPause();
-      this.status('Mittagspause in der Kantine. ♥+10');
-      DS.toast(this, 'Mittagspause! Die Crew stürmt die Kantine.', DS.COL.hgruen);
+      this.status('Mittagspause. ♥+10');
+      DS.toast(this, 'Mittagspause! Die Crew stürmt das Essen.', DS.COL.hgruen);
       return;
     }
     var sz = this.kunde.szenen.filter(function (z) { return z.id === id; })[0];
@@ -3875,7 +5045,7 @@ DS.ShootScene = new Phaser.Class({
     st.timer = st.timerMax = DS.umbauZeit(st.zone, sz.zone, this.cw);
     st.zone = sz.zone;
     this.stelleAuf(sz.zone);
-    this.status('Umbau: ' + DS.ZONES[sz.zone].name + ' · ' + sz.titel);
+    this.status('Umbau: ' + DS.zonenName(this.kunde, sz.zone) + ' · ' + sz.titel);
   },
   szeneStart: function () {
     var st = this.st, sz = st.item, self = this;
@@ -3885,19 +5055,20 @@ DS.ShootScene = new Phaser.Class({
     this.klappe('Szene ' + nr + ', Klappe 1 – und bitte!');
     if (sz.kantine) {
       if (st.clock >= DS.KANTINE_VON && st.clock <= DS.KANTINE_BIS) {
-        st.kunde = DS.clamp(st.kunde + 8, 0, 100); DS.toast(this, 'Kantine voll! Echte Stimmung. ★+8', DS.COL.hgruen);
+        st.kunde = DS.clamp(st.kunde + 8, 0, 100); DS.toast(this, DS.motivVon(this.kunde).vollGut + ' ★+8', DS.COL.hgruen);
       } else {
         st.kunde = DS.clamp(st.kunde - 6, 0, 100); st.qualMod -= 1;
-        DS.toast(this, 'Kantine leer. Statisten aus der Buchhaltung. ★-6', DS.COL.orange);
+        DS.toast(this, DS.motivVon(this.kunde).vollSchlecht + ' ★-6', DS.COL.orange);
       }
     }
-    if (sz.chef && !st.chefDa) { DS.toast(this, 'Ohne Chef. Die Protagonistin liest seinen Text vor.', DS.COL.orange); }
+    if (sz.chef && !st.chefDa) { DS.toast(this, 'Ohne ' + this.kunde.chef + '. Ersatz springt ein.', DS.COL.orange); }
   },
   szeneFertig: function () {
     var st = this.st, sz = st.item, cw = this.cw;
     var basis = (cw.staerke.regie + cw.staerke.kamera + (cw.staerke[sz.skill] || 1)) / 3;
     var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.5), 1, 5);
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
+    if (sz.aussen && DS.hat('drohne')) q = Math.min(5, q + 1);
     st.fertig[sz.id] = true; st.qual[sz.id] = q;
     st.kunde = DS.clamp(st.kunde + (q - 3) * 3, 0, 100);
     DS.toast(this, 'Im Kasten: ' + sz.titel + '  ' + '★★★★★'.slice(0, q), DS.COL.hgruen);
@@ -3951,7 +5122,7 @@ DS.ShootScene = new Phaser.Class({
       else if (st.fertig[chefSz.id] || !this.offeneBlase('chefweg')) {
         st.chefDa = false; var c = this.leute.chef; c.blase && this.entferneBlase(c.blase);
         this.geheZu('chef', 8.5, 5.5); c.pfad.push([11.6, 5.2]); c.weg = true;
-        DS.toast(this, this.kunde.chef + ' fährt zum Golf.', DS.COL.hell);
+        DS.toast(this, this.kunde.chef + (this.kunde.chefGeht ? ' ist weg: ' + this.kunde.chefGeht + '.' : ' fährt zum Golf.'), DS.COL.hell);
       }
     }
     if (st.chefBleibt && st.fertig[chefSz.id]) st.chefBleibt = false;
@@ -4063,15 +5234,15 @@ var DS = window.DS || (window.DS = {});
 
 DS.wertung = function (r) {
   var k = DS.KUNDEN[r.kunde];
-  var gewinn = k.honorar - r.gagen + r.kosten;
-  var budget = DS.clamp(Math.round(gewinn / (k.honorar * 0.45) * 100), 0, 100);
+  var gewinn = DS.honorar(k) - r.gagen + r.kosten;
+  var budget = DS.clamp(Math.round(gewinn / (DS.honorar(k) * 0.45) * 100), 0, 100);
   var ueber = Math.max(0, r.ueberMin || 0);
   var zeit = DS.clamp(Math.round(100 - ueber * 0.5), 0, 100);
   var stimm = Math.round(r.stimm), kunde = Math.round(r.kundeWert);
   var gesamt = Math.round(0.4 * kunde + 0.2 * stimm + 0.2 * budget + 0.2 * zeit);
   if (r.offen) gesamt = Math.min(gesamt, 50);
   var klappen = gesamt >= 82 ? 5 : gesamt >= 68 ? 4 : gesamt >= 54 ? 3 : gesamt >= 40 ? 2 : 1;
-  var ruf = [-3, 1, 5, 9, 14][klappen - 1];
+  var ruf = [-3, 1, 5, 9, 14][klappen - 1] + (DS.hat('buero') ? 2 : 0);
   return { gewinn: gewinn, budget: budget, zeit: zeit, stimm: stimm, kunde: kunde, gesamt: gesamt, klappen: klappen, ruf: ruf, ueber: ueber };
 };
 
@@ -4084,7 +5255,13 @@ DS.ResultScene = new Phaser.Class({
     var w = DS.wertung(r);
     // Karriere fortschreiben und speichern
     var s = DS.save;
-    s.geld += w.gewinn; s.ruf = Math.max(0, s.ruf + w.ruf); s.auftraege += 1; s.naechster = (s.naechster + 1) % DS.KUNDEN.length;
+    var rufVorher = s.ruf, alteStufe = s.stufe || 0, kst = DS.kundeStufe(k);
+    s.geld += w.gewinn; s.ruf = Math.max(0, s.ruf + w.ruf); s.auftraege += 1;
+    s.stufe = Math.max(alteStufe, DS.stufeFuerRuf(s.ruf));
+    var aufstieg = s.stufe > alteStufe;
+    s.zaehler = s.zaehler || {}; s.zaehler[kst] = (s.zaehler[kst] || 0) + 1;
+    if (r.plan && r.plan.crew) s.letzteCrew = r.plan.crew;
+    s.naechster = DS.naechsterKunde(s);
     s.verlauf.push({ kunde: k.firma, klappen: w.klappen, gewinn: w.gewinn, datum: new Date().toISOString().slice(0, 10) });
     if (s.verlauf.length > 30) s.verlauf.shift();
     s.plan = null; s.dreh = null;
@@ -4148,18 +5325,54 @@ DS.ResultScene = new Phaser.Class({
     this.tweens.add({ targets: ktxt, alpha: 1, delay: 2600, duration: 400 });
     if (extra.length) { var et = DS.txt(this, 274, 150, extra.join(' '), { maxWidth: 190, color: DS.COL.orange }); et.setAlpha(0); this.tweens.add({ targets: et, alpha: 1, delay: 2900, duration: 400 }); }
 
+    // Sparziel: naechste Ausruestung
+    var ziel = DS.AUSRUESTUNG.filter(function (a) { return !DS.hat(a.id); })[0];
+    if (ziel) {
+      var fehlt = ziel.preis - s.geld;
+      DS.txt(this, 368, 186, fehlt <= 0 ? '€ Kaufbar: ' + ziel.name + '!' : '€ Sparziel: ' + ziel.name + ' (noch ' + DS.euro(fehlt) + ')', { align: 'center', maxWidth: 196, color: fehlt <= 0 ? DS.COL.hgruen : DS.COL.hell });
+    }
     // Belohnung
     DS.panel(this, 8, 204, 464, 34, { fill: 0x29366f });
-    DS.txt(this, 16, 210, 'Für die Karriere:  ' + (w.gewinn >= 0 ? '+' : '') + DS.euro(w.gewinn) + '   Ruf ' + (w.ruf >= 0 ? '+' : '') + w.ruf, { color: DS.COL.gelb });
-    DS.txt(this, 16, 222, 'Konto ' + DS.euro(s.geld) + ' · Ruf ' + s.ruf + ' · Aufträge ' + s.auftraege + ' · gespeichert ✓', { color: DS.COL.hell });
+    DS.txt(this, 16, 209, 'Karriere: ' + (w.gewinn >= 0 ? '+' : '') + DS.euro(w.gewinn) + ' · Ruf ' + (w.ruf >= 0 ? '+' : '') + w.ruf + ' · Konto ' + DS.euro(s.geld), { color: DS.COL.gelb });
+    // Ruf-Balken fuellt sich (bei Aufstieg erst bis zum Ende, dann neue Stufe)
+    var rb = DS.rufBalken(this, 16, 222, 250, { ruf: rufVorher, stufe: alteStufe });
+    var zielFrac = aufstieg ? 1 : DS.rufStand(s.ruf, alteStufe).frac, startFrac = DS.rufStand(rufVorher, alteStufe).frac, anim = { f: startFrac };
+    this.tweens.add({ targets: anim, f: zielFrac, delay: 2000, duration: 900, ease: 'Cubic.out',
+      onUpdate: function () { rb.bar.set(anim.f); },
+      onComplete: function () { rb[0].setText(DS.rufStand(s.ruf, alteStufe).text); if (aufstieg) self.zeigeAufstieg(s.stufe, rb); } });
 
     var naechster = DS.KUNDEN[s.naechster];
     DS.button(this, 8, 246, 150, 20, '◀ Titel', function () { DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
     DS.button(this, 282, 246, 190, 20, 'Nächster Auftrag ▶', function () { DS.wechsel(self, 'Plan'); }, { color: DS.COL.gruen });
     DS.txt(this, 464, 216, 'Nächster Kunde:', { align: 'right', color: DS.COL.hell });
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
-    if (s.ruf >= 40) DS.txt(this, 220, 252, 'Werbespot kommt bald', { align: 'center', color: DS.COL.grau });
     DS.sfx('ende');
+  },
+  // Grosse Einblendung beim Stufenaufstieg
+  zeigeAufstieg: function (stufe, rb) {
+    var self = this, st = DS.STUFEN[stufe], mo = DS.MOTIVE[st.motiv], D = 1200, items = [];
+    function L(o) { items.push(o); return o; }
+    DS.sfx('ende'); this.time.delayedCall(250, function () { DS.sfx('stern'); });
+    this.cameras.main.flash(250, 255, 230, 160);
+    L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.65).setOrigin(0, 0).setDepth(D).setInteractive());
+    var c = this.add.container(0, 0).setDepth(D + 1); items.push(c);
+    c.add(DS.panel(this, 90, 60, 300, 140, { fill: 0x29366f, rand: DS.COL.gelb }));
+    var k = this.add.sprite(130, 104, 'klappe', 0).setScale(2); c.add(k);
+    var t1 = DS.txt(this, 262, 70, 'AUFSTIEG!', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true }); c.add([t1.schatten, t1]);
+    c.add(DS.txt(this, 262, 94, 'Neue Stufe: ' + st.name, { align: 'center', color: DS.COL.text }));
+    c.add(DS.txt(this, 262, 106, 'Drehort: ' + mo.ort, { align: 'center', color: DS.COL.hell }));
+    c.add(DS.txt(this, 240, 128, 'Neue Kunden, neue Crew, höhere Gagen.', { align: 'center', color: DS.COL.hgruen }));
+    var nx = DS.STUFEN[stufe + 1];
+    c.add(DS.txt(this, 240, 142, nx ? 'Nächster Aufstieg: ' + nx.name + ' ab Ruf ' + nx.ruf : 'Das ist die höchste Stufe. Hollywood ruft!', { align: 'center', color: DS.COL.gelb }));
+    c.add(DS.button(this, 180, 166, 120, 20, 'Weiter ▶', function () {
+      items.forEach(function (o) { o.destroy(); });
+      rb.forEach(function (o) { o.destroy(); });
+      DS.rufBalken(self, 16, 222, 250);
+    }, { color: DS.COL.gruen }));
+    c.y = 30; c.alpha = 0;
+    this.tweens.add({ targets: c, y: 0, alpha: 1, duration: 400, ease: 'Back.out' });
+    this.time.delayedCall(500, function () { k.setFrame(1); });
+    this.time.delayedCall(750, function () { k.setFrame(0); DS.sfx('klappe'); self.cameras.main.shake(100, 0.005); });
   }
 });
 

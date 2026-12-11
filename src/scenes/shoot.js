@@ -13,12 +13,13 @@ DS.ShootScene = new Phaser.Class({
     this.OX = 232; this.OY = 58;
     this._toasts = 0;
     this._toastY = 36; this._toastX = 176;
+    DS.SPECIAL.chefweg = DS.chefwegFuer(this.kunde);
     DS.makeBackground(this, 'bg_' + this.kunde.id, this.kunde);
     this.add.image(0, 18, 'bg_' + this.kunde.id).setOrigin(0, 0).setDepth(-10);
     DS.einblenden(this, 'dreh');
 
     // ----- Zustand -----
-    var startLaune = DS.clamp(70 + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
+    var startLaune = DS.clamp(70 + (DS.hat('kaffee') ? 8 : 0) + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
     var w = this.plan.wetter;
     var regnet = Math.random() * 100 < w.chance;
     this.st = {
@@ -125,13 +126,7 @@ DS.ShootScene = new Phaser.Class({
   },
 
   baueMoebel: function () {
-    var M = [
-      ['tisch', 0, 0], ['stuhl', 0, 1], ['tisch', 2, 0], ['stuhl', 2, 1], ['tisch', 0, 3], ['drucker', 3, 0], ['pflanze', 3, 4], ['stuhl', 1, 3],
-      ['pflanze', 4, 0], ['tresen', 6, 1], ['sofa', 6, 3], ['wasser', 4, 4], ['pflanze', 7, 0],
-      ['theke', 0, 6], ['automat', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 8], ['ktisch', 0, 10],
-      ['ctisch', 5, 7], ['stuhl', 5, 6], ['stuhl', 6, 6], ['flip', 7, 6], ['tv', 4, 8], ['pflanze', 7, 10],
-      ['schild', 9, 1], ['van', 10, 6], ['baum', 11, 0], ['hecke', 9, 0], ['hecke', 10, 0], ['baum', 8, 9], ['bank', 11, 3], ['hecke', 11, 10]
-    ];
+    var M = DS.motivVon(this.kunde).moebel;
     var self = this;
     M.forEach(function (m) { self.setzeObj(m[0], m[1], m[2]); });
   },
@@ -156,9 +151,10 @@ DS.ShootScene = new Phaser.Class({
       var c = DS.crewById(r.id, plan.crew[r.id]);
       self.neuePerson(r.id, r.id, 8.7 + (i % 3) * 0.42, 6.4 + Math.floor(i / 3) * 0.6 + (i % 2) * 0.2, c.name);
     });
-    this.neuePerson('kunde', 'kunde', 6.6, 2.8, this.kunde.marketing);
-    this.neuePerson('chef', 'chef', 4.7, 1.4, this.kunde.chef);
-    this.neuePerson('darst', 'darst', 2.6, 1.6, 'Protagonistin');
+    var mo = DS.motivVon(this.kunde), lk = mo.looks || {};
+    this.neuePerson('kunde', lk.kunde || 'kunde', 6.6, 2.8, this.kunde.marketing);
+    this.neuePerson('chef', lk.chef || 'chef', 4.7, 1.4, this.kunde.chef);
+    this.neuePerson('darst', lk.darst || 'darst', 2.6, 1.6, mo.darst);
     this.neuePerson('ma1', 'ma1', 0.6, 1.5, 'Mitarbeiter');
     this.neuePerson('ma2', 'ma2', 2.5, 1.4, 'Mitarbeiterin');
     this.neuePerson('ma3', 'ma3', 1.6, 3.5, 'Mitarbeiter');
@@ -365,7 +361,7 @@ DS.ShootScene = new Phaser.Class({
     g.fillStyle(0xffffff, 1); g.fillRect(X(st.clock), y - 2, 1, 10);
   },
   aktualisiereHud: function () {
-    var st = this.st, rest = this.kunde.honorar - this.cw.gagen + st.kosten;
+    var st = this.st, rest = DS.honorar(this.kunde) - this.cw.gagen + st.kosten;
     this.hUhr.setText('⏰' + DS.uhr(st.clock));
     this.hGeld.setText(DS.euro(rest));
     this.hGeld.setTint(rest < 0 ? DS.COL.rot : DS.COL.hgruen);
@@ -479,14 +475,15 @@ DS.ShootScene = new Phaser.Class({
       return liste.map(function (e) { return { e: e, w: zuletzt(e.id) + Math.random() * 6 }; })
         .sort(function (a, b) { return a.w - b.w; }).map(function (x) { return x.e; });
     }
-    var kid = this.kunde.id, art = this.kunde.art || 'imagefilm';
+    var kid = this.kunde.id, art = this.kunde.stufe || 'imagefilm';
     // nur Ereignisse, die zu diesem Kunden und dieser Art Dreh passen
     var pool = DS.EVENTS.filter(function (e) {
-      return (!e.eso || cw.eso) && (!e.kunde || e.kunde.indexOf(kid) >= 0) && (!e.art || e.art.indexOf(art) >= 0);
+      var weg = (DS.hat('akkus') && (e.id === 'akku' || e.id === 'karte')) || (DS.hat('sprinter') && (e.id === 'abschlepp' || e.id === 'parkplatz'));
+      return !weg && (!e.eso || cw.eso) && (!e.kunde || e.kunde.indexOf(kid) >= 0) && (!e.art || e.art.indexOf(art) >= 0);
     });
     var real = frischeZuerst(pool.filter(function (e) { return e.typ === 'real'; }));
     var sk = frischeZuerst(pool.filter(function (e) { return e.typ === 'skurril'; }));
-    var n = 9 + Math.floor(Math.random() * 3);
+    var n = 9 + Math.floor(Math.random() * 3) + Math.floor(DS.kundeStufe(this.kunde) * 0.8);
     var nReal = Math.floor(n / 2) - 1 + Math.floor(Math.random() * 3); // mal mehr echte, mal mehr skurrile
     var wahl = real.slice(0, nReal).concat(sk.slice(0, n - nReal));
     // Reserve, falls ein Ereignis wegen des Drehorts nicht passt
@@ -595,6 +592,7 @@ DS.ShootScene = new Phaser.Class({
   effZeit: function (o) {
     var z = o.zeit || 0;
     if (o.skill && z > 0) z = Math.max(0, Math.round(z * (1.4 - 0.2 * (this.cw.staerke[o.skill] || 1))));
+    if (z > 0 && DS.hat('funk')) z = Math.round(z * 0.85);
     return z;
   },
   wende: function (e, opt) {
@@ -635,8 +633,8 @@ DS.ShootScene = new Phaser.Class({
     var probe = DS.txt(this, 0, 0, ev.text, { maxWidth: w - 16 });
     var th = probe.getTextBounds().local.height; probe.destroy();
     var pt = this.planText(this.prognose());
-    var restGeld = this.kunde.honorar - this.cw.gagen + this.st.kosten;
-    var lageTxt = 'Lage: ' + (pt.t || '') + ' · Budget ' + DS.euro(restGeld).replace(' ', '');
+    var restGeld = DS.honorar(this.kunde) - this.cw.gagen + this.st.kosten;
+    var lageTxt = 'Lage: ' + (pt.kurz || '') + ' · Budget ' + DS.euro(restGeld).replace(' ', '');
     var probe2 = DS.txt(this, 0, 0, lageTxt, { maxWidth: w - 16 });
     var lh = probe2.getTextBounds().local.height; probe2.destroy();
     var h = 22 + th + 6 + lh + 10 + ev.opt.length * 28 + 18;
@@ -709,8 +707,8 @@ DS.ShootScene = new Phaser.Class({
       st.phase = 'pause'; st.timer = DS.PAUSE_DAUER; st.item = null;
       st.stimm = DS.clamp(st.stimm + 10, 0, 100); st.pauseDone = true; st.arbeitSeit = st.clock + DS.PAUSE_DAUER;
       this.geheZuPause();
-      this.status('Mittagspause in der Kantine. ♥+10');
-      DS.toast(this, 'Mittagspause! Die Crew stürmt die Kantine.', DS.COL.hgruen);
+      this.status('Mittagspause. ♥+10');
+      DS.toast(this, 'Mittagspause! Die Crew stürmt das Essen.', DS.COL.hgruen);
       return;
     }
     var sz = this.kunde.szenen.filter(function (z) { return z.id === id; })[0];
@@ -719,7 +717,7 @@ DS.ShootScene = new Phaser.Class({
     st.timer = st.timerMax = DS.umbauZeit(st.zone, sz.zone, this.cw);
     st.zone = sz.zone;
     this.stelleAuf(sz.zone);
-    this.status('Umbau: ' + DS.ZONES[sz.zone].name + ' · ' + sz.titel);
+    this.status('Umbau: ' + DS.zonenName(this.kunde, sz.zone) + ' · ' + sz.titel);
   },
   szeneStart: function () {
     var st = this.st, sz = st.item, self = this;
@@ -729,19 +727,20 @@ DS.ShootScene = new Phaser.Class({
     this.klappe('Szene ' + nr + ', Klappe 1 – und bitte!');
     if (sz.kantine) {
       if (st.clock >= DS.KANTINE_VON && st.clock <= DS.KANTINE_BIS) {
-        st.kunde = DS.clamp(st.kunde + 8, 0, 100); DS.toast(this, 'Kantine voll! Echte Stimmung. ★+8', DS.COL.hgruen);
+        st.kunde = DS.clamp(st.kunde + 8, 0, 100); DS.toast(this, DS.motivVon(this.kunde).vollGut + ' ★+8', DS.COL.hgruen);
       } else {
         st.kunde = DS.clamp(st.kunde - 6, 0, 100); st.qualMod -= 1;
-        DS.toast(this, 'Kantine leer. Statisten aus der Buchhaltung. ★-6', DS.COL.orange);
+        DS.toast(this, DS.motivVon(this.kunde).vollSchlecht + ' ★-6', DS.COL.orange);
       }
     }
-    if (sz.chef && !st.chefDa) { DS.toast(this, 'Ohne Chef. Die Protagonistin liest seinen Text vor.', DS.COL.orange); }
+    if (sz.chef && !st.chefDa) { DS.toast(this, 'Ohne ' + this.kunde.chef + '. Ersatz springt ein.', DS.COL.orange); }
   },
   szeneFertig: function () {
     var st = this.st, sz = st.item, cw = this.cw;
     var basis = (cw.staerke.regie + cw.staerke.kamera + (cw.staerke[sz.skill] || 1)) / 3;
     var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.5), 1, 5);
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
+    if (sz.aussen && DS.hat('drohne')) q = Math.min(5, q + 1);
     st.fertig[sz.id] = true; st.qual[sz.id] = q;
     st.kunde = DS.clamp(st.kunde + (q - 3) * 3, 0, 100);
     DS.toast(this, 'Im Kasten: ' + sz.titel + '  ' + '★★★★★'.slice(0, q), DS.COL.hgruen);
@@ -795,7 +794,7 @@ DS.ShootScene = new Phaser.Class({
       else if (st.fertig[chefSz.id] || !this.offeneBlase('chefweg')) {
         st.chefDa = false; var c = this.leute.chef; c.blase && this.entferneBlase(c.blase);
         this.geheZu('chef', 8.5, 5.5); c.pfad.push([11.6, 5.2]); c.weg = true;
-        DS.toast(this, this.kunde.chef + ' fährt zum Golf.', DS.COL.hell);
+        DS.toast(this, this.kunde.chef + (this.kunde.chefGeht ? ' ist weg: ' + this.kunde.chefGeht + '.' : ' fährt zum Golf.'), DS.COL.hell);
       }
     }
     if (st.chefBleibt && st.fertig[chefSz.id]) st.chefBleibt = false;
