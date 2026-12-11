@@ -12,7 +12,7 @@ DS.ShootScene = new Phaser.Class({
     this.cw = DS.crewWerte(this.plan);
     this.OX = 232; this.OY = 58;
     this._toasts = 0;
-    this._toastY = 36;
+    this._toastY = 36; this._toastX = 176;
     DS.makeBackground(this, 'bg_' + this.kunde.id, this.kunde);
     this.add.image(0, 18, 'bg_' + this.kunde.id).setOrigin(0, 0).setDepth(-10);
     DS.einblenden(this, 'dreh');
@@ -158,7 +158,7 @@ DS.ShootScene = new Phaser.Class({
     });
     this.neuePerson('kunde', 'kunde', 6.6, 2.8, this.kunde.marketing);
     this.neuePerson('chef', 'chef', 4.7, 1.4, this.kunde.chef);
-    this.neuePerson('darst', 'darst', 2.6, 1.6, 'Hauptdarstellerin');
+    this.neuePerson('darst', 'darst', 2.6, 1.6, 'Protagonistin');
     this.neuePerson('ma1', 'ma1', 0.6, 1.5, 'Mitarbeiter');
     this.neuePerson('ma2', 'ma2', 2.5, 1.4, 'Mitarbeiterin');
     this.neuePerson('ma3', 'ma3', 1.6, 3.5, 'Mitarbeiter');
@@ -281,6 +281,23 @@ DS.ShootScene = new Phaser.Class({
     this.hPlan = DS.txt(this, 475, 258, '', { align: 'right', color: DS.COL.hgruen, depth: D + 1 });
     this.hBar = DS.bar(this, 410, 248, 65, 6, DS.COL.hblau); this.hBar.g.setDepth(D + 1);
     this.hDots = this.add.graphics().setDepth(D + 1);
+    // Zeiten-Uebersicht oben rechts (antippen = ein-/ausklappen)
+    var ZD = 880, zx = 352, zy = 21;
+    this.zeitPanel = this.add.container(0, 0).setDepth(ZD);
+    this.zeitPanel.add(DS.panel(this, zx, zy, 126, 66, { fill: 0x1a1c2c, alpha: 0.92 }));
+    var zt = this.zeitTexte = {};
+    [['fa', 'Feierabend'], ['fe', 'fertig ca.'], ['pu', 'Puffer'], ['pa', 'Pause'], ['ps', 'spätestens']].forEach(function (z, i) {
+      var l = DS.txt(self, zx + 5, zy + 4 + i * 10, z[1], { color: DS.COL.hell });
+      var v = DS.txt(self, zx + 121, zy + 4 + i * 10, '', { align: 'right', color: DS.COL.text });
+      self.zeitPanel.add([l, v]); zt[z[0]] = { l: l, v: v };
+    });
+    this.zeitLeiste = this.add.graphics(); this.zeitPanel.add(this.zeitLeiste);
+    this.zeitKlein = DS.txt(this, zx + 121, zy + 3, '', { align: 'right', color: DS.COL.hell }); this.zeitKlein.setDepth(ZD).setVisible(false);
+    var zz = this.add.zone(zx, zy, 126, 66).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(ZD + 1);
+    zz.on('pointerup', function () {
+      self.zeitZu = !self.zeitZu; self.zeitPanel.setVisible(!self.zeitZu); self.zeitKlein.setVisible(self.zeitZu);
+      zz.setSize(126, self.zeitZu ? 12 : 66);
+    });
     this.setSpeed(1);
   },
   setSpeed: function (v) {
@@ -299,7 +316,9 @@ DS.ShootScene = new Phaser.Class({
     else if (st.phase === 'szene') { t += Math.max(0, st.need - st.progress) / DS.szeneTempo(st.item, cw, st.stimm); sollEnde = this.sollBis(st.idx); }
     else return null;
     var rest = DS.zeitplan(plan, this.kunde, cw, { t: t, zone: zone, idx: idx, arbeitSeit: st.arbeitSeit, pauseDone: st.pauseDone, pausenMin: st.pausenMin, stimm: st.stimm });
-    return { verzug: sollEnde != null ? Math.round(t - sollEnde) : 0, ende: rest.ende, feierabend: rest.feierabend };
+    var pr = rest.rows.filter(function (x) { return x.id === 'pause'; })[0];
+    var pause = st.phase === 'pause' ? { jetzt: true } : (st.pauseDone ? { fertig: true } : { von: pr ? pr.von : null, spaet: plan.start + DS.PAUSE_NACH + st.pausenMin });
+    return { verzug: sollEnde != null ? Math.round(t - sollEnde) : 0, ende: rest.ende, feierabend: rest.feierabend, pause: pause };
   },
   sollBis: function (idx) {
     var r = this.soll.rows.filter(function (x) { return x.idx === idx; })[0];
@@ -315,6 +334,35 @@ DS.ShootScene = new Phaser.Class({
     var rest = ' · fertig ' + DS.uhr(p.ende) + (puffer >= 0 ? ' · Feierabend ' + DS.uhr(p.feierabend) : ' · ' + Math.round(-puffer) + ' Min. Überstd.');
     if (puffer < 0 && c === DS.COL.hgruen) c = DS.COL.orange;
     return { t: t + rest, c: c, kurz: t };
+  },
+  zeigeZeiten: function (p) {
+    if (!p || !this.zeitTexte) return;
+    var zt = this.zeitTexte, st = this.st, puffer = Math.round(p.feierabend - p.ende);
+    function hm(m) { m = Math.max(0, Math.round(m)); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }
+    zt.fa.v.setText(DS.uhr(p.feierabend)); zt.fa.v.setTint(DS.COL.text);
+    zt.fe.v.setText(DS.uhr(p.ende)); zt.fe.v.setTint(puffer >= 0 ? DS.COL.hgruen : DS.COL.orange);
+    if (puffer >= 0) { zt.pu.l.setText('Puffer'); zt.pu.v.setText(hm(puffer) + ' Std. ✓'); zt.pu.v.setTint(puffer < 30 ? DS.COL.gelb : DS.COL.hgruen); }
+    else { zt.pu.l.setText('Überstd.'); zt.pu.v.setText('ca. ' + hm(-puffer) + ' ⚠'); zt.pu.v.setTint(-puffer > 60 ? DS.COL.rot : DS.COL.orange); }
+    var pa = p.pause, pt, pc = DS.COL.text;
+    if (pa.jetzt) { pt = 'läuft'; pc = DS.COL.hblau; }
+    else if (pa.fertig) { pt = 'erledigt ✓'; pc = DS.COL.hgruen; }
+    else if (pa.von == null) { pt = 'fehlt! ⚠'; pc = DS.COL.rot; }
+    else if (pa.von > pa.spaet) { pt = DS.uhr(pa.von) + ' ⚠'; pc = DS.COL.orange; }
+    else { pt = DS.uhr(pa.von) + (pa.von - st.clock < 60 ? ' (' + Math.max(0, Math.round(pa.von - st.clock)) + "')" : ''); pc = DS.COL.text; }
+    zt.ps.v.setText(pa.fertig || pa.jetzt ? '–' : DS.uhr(pa.spaet)); zt.ps.v.setTint(DS.COL.hell);
+    zt.pa.v.setText(pt); zt.pa.v.setTint(pc);
+    this.zeitKlein.setText((puffer >= 0 ? 'Puffer ' + hm(puffer) : 'Überstd. ' + hm(-puffer)) + ' ▼');
+    this.zeitKlein.setTint(puffer >= 0 ? DS.COL.hgruen : DS.COL.orange);
+    // Mini-Zeitleiste: Beginn bis 21 Uhr
+    var g = this.zeitLeiste, x0 = 357, w = 116, y = 76, a = this.plan.start, b = DS.ABBRUCH || 21 * 60;
+    function X(t) { return x0 + Math.round(DS.clamp((t - a) / (b - a), 0, 1) * w); }
+    g.clear();
+    DS.rrect(g, x0 - 1, y - 1, w + 2, 8, 0x0d0e18, 1, 1);
+    g.fillStyle(0x3b5dc9, 1); g.fillRect(x0, y, X(st.clock) - x0, 6);
+    g.fillStyle(puffer >= 0 ? 0x38b764 : 0xef7d57, 0.75); g.fillRect(X(st.clock), y + 1, Math.max(0, X(p.ende) - X(st.clock)), 4);
+    if (pa.von != null && !pa.fertig && !pa.jetzt) { g.fillStyle(0xffcd75, 1); g.fillRect(X(pa.von), y, Math.max(2, X(pa.von + DS.PAUSE_DAUER) - X(pa.von)), 6); }
+    g.fillStyle(0xb13e53, 1); g.fillRect(X(p.feierabend), y - 2, 1, 10);
+    g.fillStyle(0xffffff, 1); g.fillRect(X(st.clock), y - 2, 1, 10);
   },
   aktualisiereHud: function () {
     var st = this.st, rest = this.kunde.honorar - this.cw.gagen + st.kosten;
@@ -339,7 +387,8 @@ DS.ShootScene = new Phaser.Class({
     this.hBar.set(st.phase === 'szene' || st.phase === 'umbau' ? v : 0);
     this.prog = this.prognose();
     var pt = this.planText(this.prog);
-    this.hPlan.setText(pt.t); this.hPlan.setTint(pt.c);
+    this.hPlan.setText(pt.kurz || ''); this.hPlan.setTint(pt.c);
+    this.zeigeZeiten(this.prog);
     // Punkte fuer Szenen
     var g = this.hDots; g.clear();
     for (var i = 0; i < gesamt; i++) {
@@ -430,7 +479,11 @@ DS.ShootScene = new Phaser.Class({
       return liste.map(function (e) { return { e: e, w: zuletzt(e.id) + Math.random() * 6 }; })
         .sort(function (a, b) { return a.w - b.w; }).map(function (x) { return x.e; });
     }
-    var pool = DS.EVENTS.filter(function (e) { return !e.eso || cw.eso; });
+    var kid = this.kunde.id, art = this.kunde.art || 'imagefilm';
+    // nur Ereignisse, die zu diesem Kunden und dieser Art Dreh passen
+    var pool = DS.EVENTS.filter(function (e) {
+      return (!e.eso || cw.eso) && (!e.kunde || e.kunde.indexOf(kid) >= 0) && (!e.art || e.art.indexOf(art) >= 0);
+    });
     var real = frischeZuerst(pool.filter(function (e) { return e.typ === 'real'; }));
     var sk = frischeZuerst(pool.filter(function (e) { return e.typ === 'skurril'; }));
     var n = 9 + Math.floor(Math.random() * 3);
@@ -549,11 +602,23 @@ DS.ShootScene = new Phaser.Class({
     var zeit = opt ? this.effZeit(Object.assign({}, e, { skill: opt.skill })) : (e.zeit || 0);
     if (e.geld) { st.kosten += e.geld; teile.push((e.geld > 0 ? '+' : '') + DS.euro(e.geld)); }
     if (zeit) { st.blocked += zeit; teile.push('+' + zeit + ' Min.'); }
+    if (e.spar) { this.spareZeit(e.spar); teile.push('–' + e.spar + ' Min.'); }
     if (e.stimm) { st.stimm = DS.clamp(st.stimm + e.stimm, 0, 100); teile.push('♥' + (e.stimm > 0 ? '+' : '') + e.stimm); }
     if (e.kunde) { st.kunde = DS.clamp(st.kunde + e.kunde, 0, 100); teile.push('★' + (e.kunde > 0 ? '+' : '') + e.kunde); }
     if (e.qual) { st.qualMod += e.qual; teile.push('Qualität ' + (e.qual > 0 ? '+' : '') + e.qual); }
     if (e.pause) { st.pauseDone = true; st.arbeitSeit = st.clock + zeit; st.pausenMin += zeit; this.geheZuPause(); }
     return teile.length ? teile.join('  ') : 'keine Folgen';
+  },
+  // Kreative Abkuerzung: laufende Arbeit wird um n Minuten kuerzer
+  spareZeit: function (n) {
+    var st = this.st, rest = n;
+    if (st.blocked > 0) { var b = Math.min(st.blocked, rest); st.blocked -= b; rest -= b; }
+    if (rest > 0) {
+      if (st.phase === 'szene' && st.item) st.progress = Math.min(st.need - 0.5, st.progress + rest * DS.szeneTempo(st.item, this.cw, st.stimm));
+      else if (st.phase === 'umbau' || st.phase === 'aufbau') st.timer = Math.max(0.5, st.timer - rest);
+      else st.gutschrift = (st.gutschrift || 0) + rest;
+    }
+    st.gespart = (st.gespart || 0) + n;
   },
   geheZuPause: function () {
     var self = this;
@@ -588,6 +653,8 @@ DS.ShootScene = new Phaser.Class({
       var kosten = [];
       if (o.geld) kosten.push(DS.euro(o.geld));
       if (z) kosten.push(z + ' Min.');
+      if (o.spar) kosten.push('spart ' + o.spar + ' Min.');
+      if (o.geld > 0) kosten[0] = '+' + DS.euro(o.geld);
       if (o.risiko) kosten.push('Risiko!');
       var by = oy + i * 28;
       L(DS.button(self, x + 8, by, w - 16, 25, '', function () { self.waehle(b, o); }, { color: DS.COL.panel2, depth: D + 1 }));
@@ -668,7 +735,7 @@ DS.ShootScene = new Phaser.Class({
         DS.toast(this, 'Kantine leer. Statisten aus der Buchhaltung. ★-6', DS.COL.orange);
       }
     }
-    if (sz.chef && !st.chefDa) { DS.toast(this, 'Ohne Chef. Die Hauptdarstellerin liest seinen Text vor.', DS.COL.orange); }
+    if (sz.chef && !st.chefDa) { DS.toast(this, 'Ohne Chef. Die Protagonistin liest seinen Text vor.', DS.COL.orange); }
   },
   szeneFertig: function () {
     var st = this.st, sz = st.item, cw = this.cw;
@@ -697,6 +764,12 @@ DS.ShootScene = new Phaser.Class({
     st.clock += dm;
     if (st.phase === 'pause' && st.blocked <= 0) st.pausenMin += dm;
     // Ueberstunden: nach 10 Std. Arbeit (Pausen zaehlen nicht)
+    if (!st.ueberVorwarn && this.arbeitMin() >= DS.ARBEITSZEIT - 30 && this.arbeitMin() < DS.ARBEITSZEIT) {
+      st.ueberVorwarn = true; DS.sfx('warnung'); DS.toast(this, 'Noch 30 Min. bis zu den Überstunden (' + DS.uhr(st.clock + 30) + ')', DS.COL.gelb);
+    }
+    if (!st.pauseVorwarn && !st.pauseDone && st.phase !== 'pause' && st.clock - st.arbeitSeit >= DS.PAUSE_NACH - 30 && st.clock - st.arbeitSeit < DS.PAUSE_NACH) {
+      st.pauseVorwarn = true; DS.toast(this, 'Pause spätestens um ' + DS.uhr(st.arbeitSeit + DS.PAUSE_NACH) + ' – sonst wird die Crew sauer', DS.COL.gelb);
+    }
     if (!st.ueberGemeldet && this.arbeitMin() >= DS.ARBEITSZEIT) {
       st.ueberGemeldet = true; DS.sfx('warnung'); DS.toast(this, '10 Std. Arbeit erreicht – ab jetzt Überstunden!', DS.COL.orange);
     }
@@ -740,6 +813,7 @@ DS.ShootScene = new Phaser.Class({
 
     // Fortschritt
     if (st.blocked > 0) { st.blocked = Math.max(0, st.blocked - dm); return; }
+    if (st.gutschrift > 0 && (st.phase === 'umbau' || st.phase === 'szene')) { var gs = st.gutschrift; st.gutschrift = 0; this.spareZeit(gs); st.gespart -= gs; }
     if (st.phase === 'aufbau' || st.phase === 'umbau' || st.phase === 'pause') {
       st.timer -= dm;
       if (st.timer <= 0) {
@@ -804,7 +878,7 @@ DS.ShootScene = new Phaser.Class({
         if (o.temp) { o.spr.destroy(); delete this.leute[id]; } else { o.spr.setVisible(false); }
       }
     }
-    // Gans folgt der Hauptdarstellerin
+    // Gans folgt der Protagonistin
     var g = this.leute.spawn_gans;
     if (g && !g.weg && !g.pfad.length) {
       var d = this.leute.darst;

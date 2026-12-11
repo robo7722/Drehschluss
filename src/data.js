@@ -1,7 +1,7 @@
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.4.0';
+DS.VERSION = '0.4.1';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -109,7 +109,7 @@ DS.PAUSE_DAUER = 30;
 // an: wer die Sprechblase bekommt. zone: nur wenn aktuelle Szene dort. typ: real/skurril
 DS.EVENTS = [
   // ---- realistisch ----
-  { id: 'stau', typ: 'real', an: 'runner', titel: 'Darstellerin im Stau',
+  { id: 'stau', typ: 'real', an: 'runner', titel: 'Personalchefin im Stau',
     text: 'Die Personalchefin steckt im Stau. Geschätzte Ankunft laut Navi: „gleich“. Laut Erfahrung: nie.',
     opt: [
       { t: 'Szenen umstellen und warten', zeit: 10, skill: 'regie', info: 'Clever umgebaut. Kaum Zeit verloren.' },
@@ -192,7 +192,7 @@ DS.EVENTS = [
 
   // ---- skurril ----
   { id: 'gans', typ: 'skurril', an: 'gans', spawn: 'gans', titel: 'Eine Gans!',
-    text: 'Eine Gans hat sich ins Set verliebt. Sie folgt der Hauptdarstellerin auf Schritt und Tritt und faucht die Kamera an.',
+    text: 'Eine Gans hat sich ins Set verliebt. Sie folgt der Protagonistin auf Schritt und Tritt und faucht die Kamera an.',
     opt: [
       { t: 'Gans freundlich hinausbegleiten', zeit: 15, risiko: { p: 0.5, gut: { info: 'Die Gans geht. Mit Würde.' }, schlecht: { zeit: 25, stimm: -5, info: 'Die Gans begleitet DICH hinaus. Zweimal.' } } },
       { t: 'Gans als Statistin besetzen', risiko: { p: 0.5, gut: { kunde: 12, qual: 1, info: 'Ein Naturtalent! Der Kunde will sie im nächsten Film wieder.' }, schlecht: { zeit: 30, info: 'Sie hat das Mikro angeknabbert.' } } },
@@ -208,7 +208,7 @@ DS.EVENTS = [
     ],
     ignor: { zeit: 20, info: 'Jonas hat die Klappe versteckt. Ihr sucht.' } },
   { id: 'mettigel', typ: 'skurril', an: 'runner', titel: 'Der Mettigel',
-    text: 'Das Catering hat versehentlich nur Mettigel geliefert. Für 40 Leute. Die Hauptdarstellerin ist Veganerin.',
+    text: 'Das Catering hat versehentlich nur Mettigel geliefert. Für 40 Leute. Die Protagonistin ist Veganerin.',
     opt: [
       { t: 'Runner holt Falafel', geld: -60, zeit: 20, skill: 'runner', stimm: 4, info: 'Falafel für alle. Der Mettigel steht einsam da.' },
       { t: 'Mettigel zum Requisit erklären', kunde: 4, stimm: -6, info: 'Er ist jetzt inoffizielles Firmenmaskottchen.' },

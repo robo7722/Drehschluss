@@ -60,9 +60,9 @@ DS.FONT_CHARS = ' !"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcd
   g('y', '..... ..... X...X X...X X...X X...X .XXXX ....X .XXX.');
   g('z', '..... ..... XXXXX ...X. ..X.. .X... XXXXX');
 
-  g('Ä', '.X.X. ..... .XXX. X...X XXXXX X...X X...X');
-  g('Ö', '.X.X. ..... .XXX. X...X X...X X...X .XXX.');
-  g('Ü', '.X.X. ..... X...X X...X X...X X...X .XXX.');
+  g('Ä', 'X...X .XXX. X...X X...X XXXXX X...X X...X');
+  g('Ö', 'X...X .XXX. X...X X...X X...X X...X .XXX.');
+  g('Ü', '.X.X. X...X X...X X...X X...X X...X .XXX.');
   g('ä', '.X.X. ..... .XXX. ....X .XXXX X...X .XXXX');
   g('ö', '.X.X. ..... .XXX. X...X X...X X...X .XXX.');
   g('ü', '.X.X. ..... X...X X...X X...X X..XX .XX.X');

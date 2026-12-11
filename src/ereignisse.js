@@ -38,7 +38,7 @@ DS.EVENTS = DS.EVENTS.concat([
     ],
     ignor: { zeit: 35, info: 'Dreh unterbrochen, bis die Mappe gefunden ist.' } },
   { id: 'brille', typ: 'real', an: 'darst', titel: 'Brille spiegelt',
-    text: 'In der Brille der Darstellerin spiegeln sich alle Lampen. Sie sieht aus wie ein Weihnachtsbaum.',
+    text: 'In der Brille der Protagonistin spiegeln sich alle Lampen. Sie sieht aus wie ein Weihnachtsbaum.',
     opt: [
       { t: 'Lampe höher hängen', zeit: 12, skill: 'licht', info: 'Spiegelung weg, Gesicht schön.' },
       { t: 'Brille absetzen', stimm: -3, info: 'Sie sieht nichts mehr und läuft gegen den Tresen.' },
@@ -215,7 +215,7 @@ DS.EVENTS = DS.EVENTS.concat([
       { t: 'Pizza-Drohne in den Film einbauen', kunde: -4, stimm: 4, info: 'Der Kunde stellt Schrauben her. Keine Pizza.' }
     ],
     ignor: { stimm: -3, info: 'Die Pizzen werden kalt. Traurig.' } },
-  { id: 'kapelle', typ: 'skurril', an: 'ton', titel: 'Werkskapelle',
+  { id: 'kapelle', kunde: ['kowalski'], typ: 'skurril', an: 'ton', titel: 'Werkskapelle',
     text: 'Die Werkskapelle probt im Nebenraum für die Firmenfeier. Ein Schlager. In Blech. In Dauerschleife.',
     opt: [
       { t: 'Kapelle als Musik für den Film', kunde: 10, risiko: { p: 0.5, gut: { info: 'Eigene Firmenhymne! Der Chef weint.' }, schlecht: { qual: -1, info: 'Die Tuba war zu laut. Viel zu laut.' } } },
@@ -272,7 +272,7 @@ DS.EVENTS = DS.EVENTS.concat([
     ],
     ignor: { kunde: -8, info: 'Er schmollt. Von beiden Seiten.' } },
   { id: 'zwilling', typ: 'skurril', an: 'darst', titel: 'Die Zwillingsschwester',
-    text: 'Die Hauptdarstellerin hat ihre Zwillingsschwester mitgebracht. Die will auch mitspielen. Niemand kann sie unterscheiden.',
+    text: 'Die Protagonistin hat ihre Zwillingsschwester mitgebracht. Die will auch mitspielen. Niemand kann sie unterscheiden.',
     opt: [
       { t: 'Beide spielen abwechselnd', zeit: 10, stimm: 6, risiko: { p: 0.5, gut: { kunde: 5, info: 'Doppelt so viel Energie!' }, schlecht: { qual: -1, info: 'Anschlussfehler. Die Frisuren sind verschieden.' } } },
       { t: 'Schwester wird Double', kunde: 3, info: 'Sie steht beim Einleuchten. Praktisch!' },
@@ -352,11 +352,185 @@ DS.EVENTS = DS.EVENTS.concat([
     ],
     ignor: { kunde: -6, info: 'Der Kunde stellt ihn selbst überall auf.' } },
   { id: 'helium', typ: 'skurril', an: 'darst', titel: 'Heliumstimme',
-    text: 'Vom Geburtstag nebenan hat die Darstellerin Helium aus einem Ballon geatmet. Sie klingt wie ein Zeichentrick-Eichhörnchen.',
+    text: 'Vom Geburtstag nebenan hat die Protagonistin Helium aus einem Ballon geatmet. Sie klingt wie ein Zeichentrick-Eichhörnchen.',
     opt: [
       { t: 'Zehn Minuten warten', zeit: 10, stimm: 5, info: 'Stimme zurück. Lachmuskeln trainiert.' },
       { t: 'Einen Take so drehen', stimm: 10, kunde: -2, info: 'Bester Outtake des Jahres.' },
       { t: 'Szene tauschen', zeit: 5, skill: 'regie', info: 'Erst die Szene ohne Text. Clever.' }
     ],
     ignor: { zeit: 10, info: 'Piep-Stimme. Alle lachen. Niemand dreht.' } }
+]);
+
+// ---------- Ereignisse, die Zeit oder Geld sparen koennen (kreativ, aber mit Nebenwirkungen) ----------
+// spar = Minuten, die die laufende Arbeit kuerzer wird; geld > 0 = Geld kommt rein
+DS.EVENTS = DS.EVENTS.concat([
+  { id: 'praktikant_idee', typ: 'real', an: 'runner', titel: 'Die Praktikanten-Idee',
+    text: 'Der Praktikant schlägt vor, zwei Szenen in einer Einstellung zu drehen. Einfach die Kamera drehen. Alle schweigen. Es ist gar nicht dumm.',
+    opt: [
+      { t: 'Machen wir!', spar: 20, qual: -1, info: 'Zwei Szenen, ein Aufbau. Der Praktikant wächst zwei Zentimeter.' },
+      { t: 'Regie prüft die Idee erst', zeit: 5, spar: 15, skill: 'regie', info: 'Regie verfeinert die Idee und nennt sie „meine Plansequenz“.' },
+      { t: '„Danke, wir machen es wie geplant.“', stimm: -3, info: 'Der Praktikant notiert sich deinen Namen. Für später.' }
+    ],
+    ignor: { stimm: -2, info: 'Die Idee verpufft. Der Praktikant sortiert Kabel.' } },
+  { id: 'handyfilm', typ: 'skurril', an: 'kamera', titel: 'Hochkant-Offensive',
+    text: 'Der Kunde fragt, ob man nicht „einfach alles mit dem Handy“ drehen könnte. Hochkant. „Für Social Media.“',
+    opt: [
+      { t: 'Eine Szene hochkant mit dem Handy', spar: 25, qual: -2, kunde: 6, info: 'Fertig in Rekordzeit. Der Kunde liebt es. Die Kamera weint leise.' },
+      { t: 'Zusätzlich ein Handy-Making-of', zeit: 10, kunde: 8, skill: 'runner', info: 'Der Runner filmt hochkant mit. Bonusmaterial!' },
+      { t: 'Den Unterschied am Monitor zeigen', zeit: 8, skill: 'kamera', info: 'Der Kunde sieht es ein. Glaubt er.' }
+    ],
+    ignor: { kunde: -5, info: 'Der Kunde filmt jetzt selbst. Hochkant. Mit Daumen im Bild.' } },
+  { id: 'einmal_take', typ: 'real', an: 'regie', titel: 'One Take Wonder',
+    text: 'Die Mitarbeiterin vor der Kamera ist heute unfassbar gut. Erster Take, alles sitzt. Die Regie will trotzdem noch 14 Takes „zur Sicherheit“.',
+    opt: [
+      { t: '„Danke, ist im Kasten!“', spar: 15, risiko: { p: 0.75, gut: { kunde: 3, info: 'Der Take war perfekt. Alle gehen früher Mittag.' }, schlecht: { zeit: 20, info: 'Im Schnitt: Fliege auf der Nase. Nachdrehen.' } } },
+      { t: 'Noch zwei Sicherheits-Takes', zeit: 5, spar: 8, info: 'Solide. Langweilig. Sicher.' },
+      { t: 'Alle 14 Takes', zeit: 20, qual: 1, stimm: -5, info: 'Take 3 war der beste. Wie immer.' }
+    ],
+    ignor: { zeit: 15, info: 'Regie dreht alle 14. Natürlich.' } },
+  { id: 'nachbar_licht', typ: 'skurril', an: 'licht', titel: 'Gratis-Sonne',
+    text: 'Das Fenster gegenüber spiegelt die Sonne genau ins Set. Perfektes Licht. Kostenlos. Für ungefähr 20 Minuten.',
+    opt: [
+      { t: 'Sofort drehen, Lampen aus!', spar: 20, risiko: { p: 0.65, gut: { qual: 1, info: 'Traumhaftes Licht. Der Oberbeleuchter ist beleidigt.' }, schlecht: { zeit: 15, qual: -1, info: 'Eine Wolke. Und dann noch eine.' } } },
+      { t: 'Mit Spiegeln nachhelfen', zeit: 5, spar: 12, skill: 'licht', info: 'Das Licht macht, was es soll. Selten.' },
+      { t: 'Ignorieren, wir haben Lampen', info: 'Die Lampen sind auch schön. Sagen die Lampen.' }
+    ],
+    ignor: { info: 'Die Sonne zieht weiter. Ohne Groll.' } },
+  { id: 'statist_profi', typ: 'skurril', an: 'kunde', titel: 'Der Ex-Schauspieler',
+    text: 'Herr Bauer aus der Buchhaltung war früher Schauspieler. „Lindenstraße, 1994, Folge 412, Mann mit Hut.“ Er bietet sich an.',
+    opt: [
+      { t: 'Er spielt alle kleinen Rollen', spar: 15, geld: 80, kunde: -3, info: 'Spart Statisten-Gage. Er spielt jede Rolle mit Hut.' },
+      { t: 'Eine Rolle, ohne Hut', zeit: 5, stimm: 4, info: 'Ohne Hut ist er ein anderer Mensch. Ein guter.' },
+      { t: 'Höflich ablehnen', kunde: -2, info: 'Er trägt den Hut jetzt aus Protest.' }
+    ],
+    ignor: { zeit: 10, info: 'Er spielt trotzdem mit. Ungefragt. Im Hintergrund jeder Szene.' } },
+  { id: 'sponsor', typ: 'skurril', an: 'runner', titel: 'Product Placement',
+    text: 'Ein Energy-Drink-Vertreter steht vor der Tür. 300 Euro, wenn seine Dose in einer Szene zu sehen ist. „Nur ganz dezent.“',
+    opt: [
+      { t: 'Deal! Dose ins Bild', geld: 300, kunde: -10, info: '300 Euro. Die Dose ist größer als das Firmenlogo.' },
+      { t: 'Nur im Making-of', geld: 100, info: '100 Euro. Er ist enttäuscht, zahlt aber.' },
+      { t: 'Rauswerfen', stimm: -2, info: 'Er lässt eine Palette Dosen da. Die Crew ist jetzt sehr wach.' }
+    ],
+    ignor: { info: 'Er geht. Die Dose bleibt. Auf dem Tresen. Im Bild.' } },
+  { id: 'drohne_kumpel', typ: 'real', an: 'kamera', titel: 'Kumpel mit Drohne',
+    text: 'Der Kamera-Assi hat einen Kumpel mit Drohne in der Nähe. Der könnte die Außentotale in fünf Minuten fliegen. Genehmigung? „Klar. Also fast.“',
+    opt: [
+      { t: 'Fliegen lassen', spar: 20, geld: -50, risiko: { p: 0.6, gut: { kunde: 8, info: 'Epische Totale. Der Kunde will sie als Profilbild.' }, schlecht: { geld: -400, kunde: -5, info: 'Ordnungsamt. Bußgeld. Der Kumpel ist weg.' } } },
+      { t: 'Nur mit Genehmigung', zeit: 15, skill: 'runner', info: 'Der Runner telefoniert. Es klappt. Erstaunlich.' },
+      { t: 'Klassisch vom Dach', zeit: 10, skill: 'kamera', info: 'Vom Dach. Mit Höhenangst. Aber schön.' }
+    ],
+    ignor: { info: 'Der Kumpel fliegt trotzdem. Für sein eigenes Insta.' } },
+  { id: 'catering_mitarbeiter', typ: 'skurril', an: 'runner', titel: 'Kantinen-Deal',
+    text: 'Die Kantine bietet an, die Crew mitzuversorgen. Gratis. Einzige Bedingung: Ihr esst das Tagesgericht. Es heißt „Überraschung“.',
+    opt: [
+      { t: 'Catering abbestellen, Kantine nehmen', geld: 250, risiko: { p: 0.5, gut: { stimm: 5, info: 'Überraschung war Schnitzel. Jubel.' }, schlecht: { stimm: -12, info: 'Überraschung war Leber. Mit Rosinen.' } } },
+      { t: 'Nur als Nachtisch', stimm: 3, info: 'Pudding für alle. Gute Entscheidung.' },
+      { t: 'Danke, wir haben Catering', info: 'Die Köchin ist beleidigt. Merkt ihr am Kaffee.' }
+    ],
+    ignor: { info: 'Das Angebot verfällt. Die Überraschung bleibt ein Geheimnis.' } },
+  { id: 'chef_express', typ: 'real', an: 'chef', titel: 'Chef hat es eilig',
+    text: 'Der Chef muss früher weg und bietet an, seinen Text „einfach freier“ zu sprechen. Ohne Teleprompter. Ohne Plan. Mit Selbstvertrauen.',
+    opt: [
+      { t: 'Ein Take, frei Schnauze', spar: 20, risiko: { p: 0.55, gut: { kunde: 8, info: 'Authentisch! Die Marketingabteilung ist sprachlos.' }, schlecht: { kunde: -8, info: 'Er erzählt vom Golfurlaub. 6 Minuten.' } } },
+      { t: 'Ton gibt Stichworte ins Ohr', zeit: 5, spar: 12, skill: 'ton', info: 'Knopf im Ohr. Er klingt wie ein Nachrichtensprecher.' },
+      { t: 'Er bleibt, wie geplant', kunde: -4, info: 'Er bleibt. Er schaut ständig auf die Uhr.' }
+    ],
+    ignor: { kunde: -6, info: 'Der Chef geht einfach. Mitten im Satz.' } },
+  { id: 'gleiche_ecke', typ: 'real', an: 'licht', titel: 'Licht steht schon',
+    text: 'Der Beleuchter merkt: Das Licht vom Vormittag passt eigentlich auch für die nächste Szene. Wenn man die Pflanze etwas dreht.',
+    opt: [
+      { t: 'Pflanze drehen, Licht bleibt', spar: 15, info: 'Gleiches Licht, andere Pflanze. Niemand wird es merken.' },
+      { t: 'Halb umbauen', spar: 8, qual: 1, skill: 'licht', info: 'Kompromiss mit Stil.' },
+      { t: 'Alles neu leuchten', zeit: 10, qual: 1, info: 'Perfekt. Langsam. Perfekt.' }
+    ],
+    ignor: { info: 'Es wird komplett neu geleuchtet. Aus Prinzip.' } },
+  { id: 'aushilfe', typ: 'skurril', an: 'runner', titel: 'Die Aushilfe',
+    text: 'Eine Schülerpraktikantin vom Kunden will helfen. Sie trägt alles. Schnell. Leider auch Sachen, die stehen bleiben sollten.',
+    opt: [
+      { t: 'Sie hilft beim Umbau', spar: 15, risiko: { p: 0.6, gut: { stimm: 4, info: 'Turbo-Umbau! Sie bekommt eine Kappe.' }, schlecht: { zeit: 15, info: 'Sie hat die Kamera „ordentlich weggeräumt“. Im Keller.' } } },
+      { t: 'Sie bringt Kaffee', stimm: 5, info: 'Bester Kaffee des Tages. Sie bleibt.' },
+      { t: 'Zurück ins Büro schicken', kunde: -2, info: 'Sie macht jetzt Ablage. Traurig.' }
+    ],
+    ignor: { zeit: 5, info: 'Sie trägt ungefragt Stative durch die Gegend.' } },
+  { id: 'versicherung', typ: 'skurril', an: 'kunde', titel: 'Rabatt-Angebot',
+    text: 'Der Kunde bietet 200 Euro mehr, wenn sein Hund Bruno „kurz“ in jeder Szene vorkommt. Bruno ist eine Dogge. Bruno sabbert.',
+    opt: [
+      { t: 'Bruno spielt mit', geld: 200, zeit: 10, qual: -1, info: '200 Euro. Ein Objektiv ist nicht mehr zu retten.' },
+      { t: 'Bruno nur im Abspann', geld: 80, info: 'Bruno im Abspann. Er ist der Star.' },
+      { t: 'Kein Hund am Set', kunde: -5, info: 'Bruno bellt vom Auto aus. Den ganzen Tag.' }
+    ],
+    ignor: { zeit: 10, info: 'Bruno kommt trotzdem. Er legt sich auf das Kabel.' } },
+  // ---------- passend zum jeweiligen Kunden ----------
+  { id: 'stapler', typ: 'real', an: 'ton', kunde: ['kowalski'], titel: 'Gabelstapler',
+    text: 'Im Hof piept ein Gabelstapler beim Rückwärtsfahren. Er fährt nur rückwärts. Den ganzen Tag. Mit Schrauben.',
+    opt: [
+      { t: 'Fahrer mit Kaffee bestechen', geld: -10, zeit: 5, skill: 'runner', info: 'Er macht Pause. Eine lange.' },
+      { t: 'Den Stapler mit ins Bild nehmen', spar: 10, kunde: 5, info: 'Echte Industrie! Der Chef ist gerührt.' },
+      { t: 'Ton filtert das raus', zeit: 10, skill: 'ton', info: 'Piep weg. Fast.' }
+    ],
+    ignor: { qual: -1, info: 'Jeder Satz endet jetzt mit Piepen.' } },
+  { id: 'schichtsirene', typ: 'skurril', an: 'regie', kunde: ['kowalski'], titel: 'Schichtwechsel',
+    text: 'Die Werkssirene heult zum Schichtwechsel. 80 Leute in Blaumännern strömen durchs Set. Sie winken.',
+    opt: [
+      { t: 'Als Massenszene drehen', spar: 15, kunde: 6, info: 'Gratis-Statisten! 80 Stück. Alle winken.' },
+      { t: 'Warten, bis alle durch sind', zeit: 15, info: 'Nach 15 Minuten ist die Halle leer. Fast.' },
+      { t: 'Absperrband spannen', zeit: 5, stimm: -3, skill: 'runner', info: 'Man klettert drüber. Freundlich.' }
+    ],
+    ignor: { zeit: 15, info: 'Schichtwechsel. Mitten durch den Take.' } },
+  { id: 'kapelle_k', typ: 'skurril', an: 'ton', kunde: ['kowalski'], titel: 'Schrauben-Rap',
+    text: 'Der Azubi hat einen Rap über Schrauben geschrieben. „M8 – das macht“. Er will ihn unbedingt vortragen.',
+    opt: [
+      { t: 'Als Abspann-Musik nehmen', spar: 5, geld: 150, kunde: 4, info: 'Keine Musik-Lizenz nötig! Es ist ein Ohrwurm. Leider.' },
+      { t: 'Einmal anhören', zeit: 5, stimm: 6, info: 'Standing Ovations. Von der Gans.' },
+      { t: 'Später, später', stimm: -2, info: 'Er rappt leise weiter. Während der Takes.' }
+    ],
+    ignor: { zeit: 5, info: 'Er rappt trotzdem. Laut.' } },
+  { id: 'mehlstaub', typ: 'real', an: 'licht', kunde: ['kruemel'], titel: 'Mehlstaub',
+    text: 'Jemand hat einen Sack Mehl als Deko ins Foyer gestellt. Und ihn umgeworfen. Das Licht hat jetzt „Atmosphäre“.',
+    opt: [
+      { t: 'Als Kino-Nebel nutzen', spar: 10, qual: 1, stimm: -2, info: 'Sieht toll aus. Alle niesen.' },
+      { t: 'Aufsaugen', zeit: 15, skill: 'runner', info: 'Der Staubsauger klingt danach wie ein Bäcker.' },
+      { t: 'Weitermachen, wird schon', qual: -1, info: 'Alles leicht weiß. Wie ein Wintermärchen. Im Juli.' }
+    ],
+    ignor: { qual: -1, info: 'Die Kamera ist jetzt paniert.' } },
+  { id: 'broetchen', typ: 'skurril', an: 'runner', kunde: ['kruemel'], titel: 'Brötchen-Lawine',
+    text: 'Der Chef hat 400 Brötchen für den Dreh bestellt. „Für das Gefühl.“ Sie liegen überall. Auch auf der Kamera.',
+    opt: [
+      { t: 'Statt Catering: Brötchen!', geld: 200, stimm: -4, info: '200 Euro gespart. Die Crew kann keine Brötchen mehr sehen.' },
+      { t: 'Als Deko in jede Szene', kunde: 6, zeit: 10, info: 'Sehr thematisch. Sehr, sehr viele Brötchen.' },
+      { t: 'An die Nachbarn verteilen', zeit: 10, stimm: 4, skill: 'runner', info: 'Die Nachbarn lieben euch. Ruhe beim Dreh!' }
+    ],
+    ignor: { zeit: 5, info: 'Jemand tritt auf ein Brötchen. Mitten im Take. Knirsch.' } },
+  { id: 'teigmaschine', typ: 'real', an: 'ton', kunde: ['kruemel'], titel: 'Die Knetmaschine',
+    text: 'Im Keller testet jemand die neue Teigknetmaschine. Das ganze Haus vibriert im Takt. Wumm. Wumm. Wumm.',
+    opt: [
+      { t: 'Im Takt schneiden (Musikvideo-Look)', spar: 10, kunde: -3, qual: 1, info: 'Sehr modern. Der Chef versteht es nicht.' },
+      { t: 'Runner fragt freundlich', zeit: 8, skill: 'runner', info: 'Die Maschine macht Mittag. Der Teig ruht.' },
+      { t: 'Ton dämpft mit Decken', zeit: 12, skill: 'ton', info: 'Decken überall. Gemütlich.' }
+    ],
+    ignor: { qual: -1, info: 'Wumm. Wumm. Wumm. In jeder Szene.' } },
+  { id: 'frist', typ: 'real', an: 'kunde', kunde: ['pfennig'], titel: 'Abgabefrist',
+    text: 'Heute ist Steuer-Abgabefrist. Alle Mitarbeiter rennen panisch durchs Bild. Mit Aktenordnern. Im Laufschritt.',
+    opt: [
+      { t: 'Als „dynamisches Team“ drehen', spar: 10, kunde: 4, info: 'Hektik sieht im Film aus wie Leidenschaft.' },
+      { t: 'Szene verschieben', zeit: 15, info: 'Nach 15 Minuten ist die Frist vorbei. Ruhe.' },
+      { t: 'Runner hilft beim Kopieren', zeit: 10, stimm: 3, skill: 'runner', info: 'Der Runner kann jetzt Umsatzsteuer.' }
+    ],
+    ignor: { zeit: 10, info: 'Ein Ordner fliegt durchs Bild. Dann zwei.' } },
+  { id: 'taschenrechner', typ: 'skurril', an: 'chef', kunde: ['pfennig'], titel: 'Taschenrechner-Solo',
+    text: 'Dr. Pfennig möchte im Film zeigen, wie schnell er Kopfrechnen kann. Er bietet an, dafür die Kalkulation zu prüfen. Gratis.',
+    opt: [
+      { t: 'Deal: er prüft das Budget', geld: 250, zeit: 10, kunde: 5, info: 'Er findet 250 Euro. Und rechnet im Bild 17 × 23. Stolz.' },
+      { t: 'Kurzer Gag am Ende', zeit: 5, kunde: 3, info: 'Er rechnet. Er hat recht. Applaus.' },
+      { t: '„Lieber nicht.“', kunde: -4, info: 'Er rechnet jetzt beleidigt im Kopf weiter.' }
+    ],
+    ignor: { zeit: 5, info: 'Er rechnet trotzdem vor. Laut.' } },
+  { id: 'aktenturm', typ: 'skurril', an: 'licht', kunde: ['pfennig'], titel: 'Der Aktenturm',
+    text: 'Im Büro steht ein Turm aus Akten, zwei Meter hoch. Der Beleuchter will eine Lampe darauf stellen. „Spart ein Stativ.“',
+    opt: [
+      { t: 'Lampe auf die Akten', spar: 10, risiko: { p: 0.6, gut: { info: 'Hält. Steuerrecht ist stabil.' }, schlecht: { zeit: 20, kunde: -5, info: 'Der Turm fällt. 2019 bis 2021 sind jetzt gemischt.' } } },
+      { t: 'Akten als Deko lassen', kunde: 3, info: 'Sieht sehr nach Arbeit aus. Perfekt.' },
+      { t: 'Stativ holen', zeit: 8, skill: 'runner', info: 'Sicher ist sicher.' }
+    ],
+    ignor: { info: 'Der Turm wackelt bedrohlich. Den ganzen Tag.' } }
 ]);

@@ -85,6 +85,18 @@ PC.prototype.spr = function (rows, pal, ox, oy, flip) {
     }
   }
 };
+// Weicher Umriss: Farbe des Nachbarpixels, abgedunkelt (keine schwarzen Punkte neben den Augen)
+PC.prototype.outlineWeich = function (f, alpha, auslassen) {
+  var w = this.w, h = this.h, src = new Uint8ClampedArray(this.d), self = this;
+  function A(x, y) { return (x < 0 || y < 0 || x >= w || y >= h) ? 0 : src[(y * w + x) * 4 + 3]; }
+  for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+    if (A(x, y) || (auslassen && auslassen(x, y))) continue;
+    var n = A(x - 1, y) ? [x - 1, y] : A(x + 1, y) ? [x + 1, y] : A(x, y - 1) ? [x, y - 1] : A(x, y + 1) ? [x, y + 1] : null;
+    if (!n) continue;
+    var i = (n[1] * w + n[0]) * 4;
+    self.px(x, y, [Math.round(src[i] * f), Math.round(src[i + 1] * f), Math.round(src[i + 2] * f), alpha]);
+  }
+};
 // Umriss um alle gesetzten Pixel
 PC.prototype.outline = function (c) {
   var w = this.w, h = this.h, src = new Uint8ClampedArray(this.d), self = this;
@@ -170,10 +182,14 @@ DS.box = box;
 
 // Objekt-Textur mit Fussabdruck fw x fd Kacheln und maxH Pixel Hoehe
 DS.objDefs = {};
-function makeObj(scene, key, fw, fd, maxH, draw) {
+function makeObj(scene, key, fw, fd, maxH, draw, opt) {
   var w = (fw + fd) * 16 + 4, h = (fw + fd) * 8 + maxH + 4;
   var ax = fd * 16 + 2, ay = maxH + 2;
   var pc = new PC(w, h);
+  if (!opt || opt.schatten !== false) { // weicher Bodenschatten
+    var S = function (x, y) { return iso(ax, ay, x, y, 0); }, ins = opt && opt.ins != null ? opt.ins : 0.12;
+    pc.poly([S(ins + 0.08, ins + 0.08), S(fw - ins + 0.1, ins + 0.08), S(fw - ins + 0.1, fd - ins + 0.1), S(ins + 0.08, fd - ins + 0.1)], [12, 14, 28, 70]);
+  }
   draw(pc, ax, ay, function (x, y, z) { return iso(ax, ay, x, y, z); });
   pc.toTexture(scene, key);
   DS.objDefs[key] = { fw: fw, fd: fd, ox: ax / w, oy: ay / h };
@@ -216,6 +232,11 @@ DS.makePerson = function (scene, key, look) {
     var bob = f === 0 ? 0 : 0;
     pc.spr(BODY, pal, ox, oy + bob);
     pc.spr(LEGS[f], pal, ox, oy + 16 + bob);
+    // Details: Glanz im Haar, Kragen, Schattenseite am Shirt, Guertel
+    pc.px(ox + 7, 3, shade(pal.h, 1.45)); pc.px(ox + 8, 3, shade(pal.h, 1.25));
+    pc.px(ox + 7, 9, shade(pal.t, 1.25)); pc.px(ox + 8, 9, shade(pal.t, 1.25));
+    for (var sy = 10; sy <= 13; sy++) pc.px(ox + (sy < 12 ? 11 : 9), sy, shade(pal.t, 0.8));
+    pc.rect(ox + 6, 14, 4, 1, shade(pal.p, 0.7));
     var acc = look.acc;
     if (look.bald) { pc.rect(ox + 6, 2, 4, 1, pal.s); pc.rect(ox + 5, 3, 6, 1, pal.s); }
     if (look.longhair) { pc.rect(ox + 5, 5, 1, 4, pal.h); pc.rect(ox + 10, 5, 1, 4, pal.h); }
@@ -232,7 +253,8 @@ DS.makePerson = function (scene, key, look) {
       pc.rect(ox + 6, 0, 1, 3, 'w'); pc.rect(ox + 9, 0, 1, 3, 'w');
     }
   }
-  pc.outline([26, 28, 44, 200]);
+  // keine Umrisspunkte am Hals/Kinn (sahen aus wie zweite Augen)
+  pc.outlineWeich(0.42, 230, function (x, y) { var lx = x % fw; return y >= 6 && y <= 8 && lx >= 4 && lx <= 11; });
   var tex = pc.toTexture(scene, key);
   for (var i = 0; i < 3; i++) tex.add(i, 0, i * fw, 0, fw, fh);
 };
@@ -291,97 +313,190 @@ function makeRain(scene) {
 
 // ---------- Moebel und Filmzeug ----------
 function makeFurniture(scene) {
-  // Schreibtisch mit Monitor
-  makeObj(scene, 'tisch', 1, 1, 26, function (pc, ax, ay, P) {
-    box(pc, ax, ay, 0.12, 0.2, 0.92, 0.85, 0, 12, 'lbr');
-    box(pc, ax, ay, 0.35, 0.3, 0.45, 0.7, 12, 10, 'k', 'dk', 'dk');
-    var a = P(0.45, 0.35, 14), b = P(0.45, 0.65, 14), c = P(0.45, 0.65, 21), d = P(0.45, 0.35, 21);
-    pc.poly([a, b, c, d], 'lb');
-    box(pc, ax, ay, 0.6, 0.4, 0.8, 0.7, 12, 1, 'gr');
+  // Hilfen fuer Flaechen: L = linke Seite (y fest), R = rechte Seite (x fest), T = Deckel (z fest)
+  function H(pc, P) {
+    return {
+      L: function (x0, x1, y, z0, z1, c) { pc.poly([P(x0, y, z0), P(x1, y, z0), P(x1, y, z1), P(x0, y, z1)], c); },
+      R: function (x, y0, y1, z0, z1, c) { pc.poly([P(x, y0, z0), P(x, y1, z0), P(x, y1, z1), P(x, y0, z1)], c); },
+      T: function (x0, y0, x1, y1, z, c) { pc.poly([P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)], c); },
+      dot: function (x, y, z, c) { var q = P(x, y, z); pc.px(q[0], q[1], c); },
+      ln: function (x0, y0, z0, x1, y1, z1, c) { var a = P(x0, y0, z0), b = P(x1, y1, z1); pc.line(a[0], a[1], b[0], b[1], c); }
+    };
+  }
+  // Schreibtisch mit Monitor, Tastatur, Tasse und Papierstapel
+  makeObj(scene, 'tisch', 1, 1, 30, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    box(pc, ax, ay, 0.12, 0.2, 0.2, 0.85, 0, 11, '#8a5a3c'); box(pc, ax, ay, 0.84, 0.2, 0.92, 0.85, 0, 11, '#8a5a3c');
+    box(pc, ax, ay, 0.2, 0.22, 0.84, 0.3, 3, 8, '#7a4f34');
+    box(pc, ax, ay, 0.1, 0.18, 0.94, 0.87, 11, 2, '#c28a5c', '#8a5a3c', '#a87850', '#e0aa78');
+    // Monitor mit Fuss
+    box(pc, ax, ay, 0.3, 0.42, 0.4, 0.58, 13, 1, '#333c57');
+    box(pc, ax, ay, 0.33, 0.47, 0.37, 0.53, 14, 4, '#333c57');
+    box(pc, ax, ay, 0.3, 0.25, 0.38, 0.75, 18, 11, '#1a1c2c', '#1a1c2c', '#333c57');
+    h.R(0.38, 0.29, 0.71, 19, 28, '#3b5dc9');
+    h.R(0.381, 0.32, 0.5, 26, 27, '#73eff7'); h.R(0.381, 0.32, 0.62, 23, 24, '#94b0c2'); h.R(0.381, 0.32, 0.55, 21, 22, '#94b0c2');
+    // Tastatur, Maus, Tasse, Papier
+    box(pc, ax, ay, 0.5, 0.3, 0.62, 0.68, 13, 1, '#d6dee6', '#94b0c2', '#b4c0cc');
+    for (var k = 0.34; k < 0.66; k += 0.08) h.dot(0.56, k, 14, '#566c86');
+    box(pc, ax, ay, 0.56, 0.74, 0.62, 0.8, 13, 1, '#f4f4f4');
+    box(pc, ax, ay, 0.72, 0.22, 0.82, 0.32, 13, 4, '#b13e53', '#8a2e40', '#b13e53'); h.dot(0.77, 0.27, 17, '#5c3a28');
+    box(pc, ax, ay, 0.7, 0.6, 0.86, 0.8, 13, 2, '#f4f4f4', '#d6dee6', '#e6e6e6');
   });
-  // Buerostuhl
-  makeObj(scene, 'stuhl', 1, 1, 18, function (pc, ax, ay, P) {
-    box(pc, ax, ay, 0.4, 0.4, 0.6, 0.6, 0, 5, 'dk');
-    box(pc, ax, ay, 0.3, 0.3, 0.7, 0.7, 5, 3, 'db');
-    box(pc, ax, ay, 0.3, 0.3, 0.38, 0.7, 8, 8, 'db');
+  // Buerostuhl mit Sternfuss, Rollen und Armlehnen
+  makeObj(scene, 'stuhl', 1, 1, 22, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    h.ln(0.5, 0.5, 1, 0.2, 0.5, 1, '#1a1c2c'); h.ln(0.5, 0.5, 1, 0.8, 0.5, 1, '#1a1c2c'); h.ln(0.5, 0.5, 1, 0.5, 0.2, 1, '#1a1c2c'); h.ln(0.5, 0.5, 1, 0.5, 0.8, 1, '#1a1c2c');
+    [[0.2, 0.5], [0.8, 0.5], [0.5, 0.2], [0.5, 0.8]].forEach(function (r) { h.dot(r[0], r[1], 0, '#333c57'); });
+    box(pc, ax, ay, 0.46, 0.46, 0.54, 0.54, 1, 6, '#566c86', '#333c57', '#566c86');
+    box(pc, ax, ay, 0.28, 0.28, 0.72, 0.72, 7, 3, '#29366f', '#1d2756', '#24305f', '#3b5dc9');
+    box(pc, ax, ay, 0.24, 0.3, 0.32, 0.7, 10, 11, '#29366f', '#1d2756', '#24305f', '#3b5dc9');
+    h.R(0.32, 0.36, 0.64, 12, 19, '#3b5dc9');
+    box(pc, ax, ay, 0.34, 0.26, 0.64, 0.3, 10, 4, '#1a1c2c'); box(pc, ax, ay, 0.34, 0.7, 0.64, 0.74, 10, 4, '#1a1c2c');
   });
-  // Pflanze
-  makeObj(scene, 'pflanze', 1, 1, 30, function (pc, ax, ay, P) {
-    box(pc, ax, ay, 0.3, 0.3, 0.7, 0.7, 0, 8, 'o');
-    var c = P(0.5, 0.5, 8);
-    var pts = [[0, -18], [-6, -10], [6, -11], [-8, -4], [7, -3], [-3, -14], [3, -16], [0, -7], [-5, -1], [5, -1]];
-    for (var i = 0; i < pts.length; i++) { pc.rect(c[0] + pts[i][0] - 2, c[1] + pts[i][1] - 2, 5, 4, i % 3 ? 'g' : 'gd'); }
-    for (var k = 0; k < 6; k++) pc.px(c[0] + pts[k][0], c[1] + pts[k][1] - 1, 'lg');
+  // Pflanze im Terrakotta-Topf, mehrere Blattschichten
+  makeObj(scene, 'pflanze', 1, 1, 34, function (pc, ax, ay, P) {
+    box(pc, ax, ay, 0.32, 0.32, 0.68, 0.68, 0, 7, '#c56a3e', '#9c4f2c', '#b25d35');
+    box(pc, ax, ay, 0.28, 0.28, 0.72, 0.72, 7, 2, '#e08a5a', '#b25d35', '#c56a3e');
+    box(pc, ax, ay, 0.33, 0.33, 0.67, 0.67, 8, 0, '#5c3a28');
+    var c = P(0.5, 0.5, 9);
+    var blatt = [[0, -22, 4], [-7, -16, 5], [6, -17, 5], [-10, -9, 5], [9, -9, 5], [-4, -12, 5], [4, -11, 5], [0, -6, 4], [-6, -3, 4], [6, -3, 4], [-2, -18, 4], [3, -21, 3]];
+    blatt.forEach(function (b, i) {
+      for (var y = -b[2]; y <= b[2]; y++) for (var x = -b[2]; x <= b[2]; x++) if (x * x + y * y * 1.6 <= b[2] * b[2]) {
+        var col = (x + y > b[2] / 2) ? '#22663a' : ((x + y < -b[2] / 2) ? '#5ac06e' : '#38b764');
+        pc.px(c[0] + b[0] + x, c[1] + b[1] + y, col);
+      }
+      pc.line(c[0], c[1], c[0] + b[0], c[1] + b[1] + 2, '#2d8a4a');
+      pc.px(c[0] + b[0] - 1, c[1] + b[1] - 1, '#a7f070');
+    });
   });
-  // Drucker
-  makeObj(scene, 'drucker', 1, 1, 16, function (pc, ax, ay) {
-    box(pc, ax, ay, 0.15, 0.2, 0.85, 0.8, 0, 13, 'gr');
-    box(pc, ax, ay, 0.3, 0.3, 0.7, 0.6, 13, 1, 'w');
+  // Drucker mit Papierfach und Statuslicht
+  makeObj(scene, 'drucker', 1, 1, 20, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    box(pc, ax, ay, 0.15, 0.2, 0.85, 0.8, 0, 6, '#566c86', '#333c57', '#475a73');
+    box(pc, ax, ay, 0.15, 0.2, 0.85, 0.8, 6, 9, '#d6dee6', '#94b0c2', '#b4c0cc', '#f4f4f4');
+    h.L(0.2, 0.8, 0.8, 2, 4, '#333c57');
+    box(pc, ax, ay, 0.25, 0.3, 0.7, 0.62, 15, 1, '#333c57');
+    box(pc, ax, ay, 0.3, 0.34, 0.62, 0.6, 16, 1, '#f4f4f4');
+    h.R(0.85, 0.62, 0.76, 10, 13, '#1a1c2c'); h.dot(0.85, 0.66, 12, '#38b764'); h.dot(0.85, 0.72, 12, '#ffcd75');
   });
-  // Empfangstresen (2x1)
-  makeObj(scene, 'tresen', 2, 1, 18, function (pc, ax, ay) {
-    box(pc, ax, ay, 0.1, 0.25, 1.9, 0.85, 0, 13, 'w', 'gr', 'cr');
-    box(pc, ax, ay, 0.05, 0.2, 1.95, 0.9, 13, 2, 'dbr');
-    box(pc, ax, ay, 1.3, 0.35, 1.6, 0.7, 15, 1, 'k');
+  // Empfangstresen mit Holzlamellen, Klingel, Blumen
+  makeObj(scene, 'tresen', 2, 1, 26, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    box(pc, ax, ay, 0.1, 0.25, 1.9, 0.85, 0, 14, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    for (var x = 0.2; x < 1.9; x += 0.16) h.L(x, x + 0.07, 0.85, 1, 13, '#c28a5c');
+    h.L(0.1, 1.9, 0.85, 0, 1, '#333c57');
+    box(pc, ax, ay, 0.05, 0.2, 1.95, 0.9, 14, 2, '#8a5a3c', '#5c3a28', '#7a4f34', '#c28a5c');
+    box(pc, ax, ay, 1.3, 0.35, 1.6, 0.7, 16, 1, '#1a1c2c'); box(pc, ax, ay, 1.36, 0.45, 1.4, 0.6, 17, 8, '#1a1c2c'); h.R(1.4, 0.45, 0.6, 18, 24, '#3b5dc9');
+    box(pc, ax, ay, 0.3, 0.45, 0.42, 0.57, 16, 2, '#ffcd75', '#c9a050', '#e0b860'); h.dot(0.36, 0.51, 19, '#fff1b8');
+    box(pc, ax, ay, 0.75, 0.4, 0.85, 0.5, 16, 6, '#73eff7', '#41a6f6', '#5ac0f0');
+    var bl = P(0.8, 0.45, 23); [[-2, -2, '#b13e53'], [1, -3, '#ffcd75'], [2, 0, '#b13e53'], [-1, 1, '#ef7d57'], [0, -1, '#f4f4f4']].forEach(function (b) { pc.rect(bl[0] + b[0], bl[1] + b[1], 2, 2, b[2]); });
   });
-  // Sofa (2x1)
-  makeObj(scene, 'sofa', 2, 1, 16, function (pc, ax, ay) {
-    box(pc, ax, ay, 0.1, 0.2, 1.9, 0.85, 0, 7, 'r');
-    box(pc, ax, ay, 0.1, 0.2, 1.9, 0.4, 7, 7, 'r');
-    box(pc, ax, ay, 0.1, 0.2, 0.3, 0.85, 7, 4, 'r');
-    box(pc, ax, ay, 1.7, 0.2, 1.9, 0.85, 7, 4, 'r');
+  // Sofa mit Sitzkissen, Armlehnen und Zierkissen
+  makeObj(scene, 'sofa', 2, 1, 20, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    box(pc, ax, ay, 0.15, 0.25, 0.22, 0.32, 0, 2, '#5c3a28'); box(pc, ax, ay, 1.78, 0.75, 1.85, 0.82, 0, 2, '#5c3a28');
+    box(pc, ax, ay, 0.1, 0.2, 1.9, 0.85, 2, 5, '#8a2e40', '#6e2433', '#7d2a3a');
+    box(pc, ax, ay, 0.1, 0.2, 1.9, 0.42, 7, 10, '#b13e53', '#8a2e40', '#9c3548', '#cf5a6e');
+    box(pc, ax, ay, 0.28, 0.42, 1.0, 0.85, 7, 3, '#b13e53', '#8a2e40', '#9c3548', '#cf5a6e');
+    box(pc, ax, ay, 1.0, 0.42, 1.72, 0.85, 7, 3, '#b13e53', '#8a2e40', '#9c3548', '#cf5a6e');
+    box(pc, ax, ay, 0.1, 0.42, 0.28, 0.85, 7, 6, '#9c3548', '#7d2a3a', '#8a2e40', '#cf5a6e');
+    box(pc, ax, ay, 1.72, 0.42, 1.9, 0.85, 7, 6, '#9c3548', '#7d2a3a', '#8a2e40', '#cf5a6e');
+    box(pc, ax, ay, 0.35, 0.44, 0.55, 0.52, 10, 6, '#ffcd75', '#c9a050', '#e0b860');
+    box(pc, ax, ay, 1.4, 0.44, 1.6, 0.52, 10, 6, '#41a6f6', '#29366f', '#3b5dc9');
   });
-  // Wasserspender
-  makeObj(scene, 'wasser', 1, 1, 28, function (pc, ax, ay) {
-    box(pc, ax, ay, 0.3, 0.3, 0.7, 0.7, 0, 16, 'w');
-    box(pc, ax, ay, 0.35, 0.35, 0.65, 0.65, 16, 9, 'lb', 'b', 'c');
+  // Wasserspender mit Flasche, Hahn und Bechern
+  makeObj(scene, 'wasser', 1, 1, 34, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    box(pc, ax, ay, 0.3, 0.3, 0.7, 0.7, 0, 18, '#e6e9ec', '#b4c0cc', '#cfd6dd', '#ffffff');
+    h.R(0.7, 0.38, 0.62, 8, 13, '#566c86'); h.R(0.7, 0.42, 0.48, 11, 12, '#b13e53'); h.R(0.7, 0.52, 0.58, 11, 12, '#3b5dc9');
+    h.R(0.7, 0.36, 0.64, 6, 7, '#94b0c2');
+    box(pc, ax, ay, 0.36, 0.36, 0.64, 0.64, 18, 12, '#41a6f6', '#29366f', '#3b5dc9', '#73eff7');
+    box(pc, ax, ay, 0.36, 0.36, 0.64, 0.64, 26, 4, '#73eff7', '#41a6f6', '#5ac0f0');
+    h.R(0.641, 0.4, 0.44, 19, 28, '#c9f6fb');
+    box(pc, ax, ay, 0.44, 0.44, 0.56, 0.56, 30, 2, '#29366f');
+    box(pc, ax, ay, 0.18, 0.6, 0.28, 0.7, 8, 8, '#f4f4f4', '#cfd6dd', '#e6e9ec');
   });
-  // Kantinentisch (2x1) mit Hockern
-  makeObj(scene, 'ktisch', 2, 1, 14, function (pc, ax, ay) {
-    box(pc, ax, ay, 0.25, 0.05, 0.45, 0.2, 0, 6, 'dk'); box(pc, ax, ay, 1.15, 0.05, 1.35, 0.2, 0, 6, 'dk');
-    box(pc, ax, ay, 0.2, 0.3, 1.8, 0.7, 0, 1, 'dg');
-    box(pc, ax, ay, 0.3, 0.35, 1.7, 0.65, 1, 7, 'dk');
-    box(pc, ax, ay, 0.1, 0.25, 1.9, 0.75, 8, 2, 'cr');
-    box(pc, ax, ay, 0.65, 0.8, 0.85, 0.95, 0, 6, 'dk'); box(pc, ax, ay, 1.45, 0.8, 1.65, 0.95, 0, 6, 'dk');
+  // Kantinentisch (2x1) mit Tablett, Teller, Tassen und Hockern
+  makeObj(scene, 'ktisch', 2, 1, 16, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    [[0.35, 0.12], [1.25, 0.12]].forEach(function (p) { box(pc, ax, ay, p[0], p[1] - 0.07, p[0] + 0.22, p[1] + 0.07, 0, 6, '#566c86', '#333c57', '#475a73', '#94b0c2'); });
+    box(pc, ax, ay, 0.3, 0.42, 0.36, 0.58, 0, 8, '#333c57'); box(pc, ax, ay, 1.64, 0.42, 1.7, 0.58, 0, 8, '#333c57');
+    box(pc, ax, ay, 0.1, 0.25, 1.9, 0.75, 8, 2, '#e6dcc8', '#b8ad97', '#cfc3aa', '#fffaf0');
+    box(pc, ax, ay, 0.35, 0.35, 0.8, 0.65, 10, 1, '#b13e53', '#8a2e40', '#9c3548');
+    box(pc, ax, ay, 0.45, 0.42, 0.65, 0.6, 11, 1, '#f4f4f4'); h.dot(0.55, 0.51, 12, '#ef7d57'); h.dot(0.52, 0.48, 12, '#38b764');
+    box(pc, ax, ay, 1.1, 0.4, 1.2, 0.5, 10, 3, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    box(pc, ax, ay, 1.4, 0.5, 1.5, 0.6, 10, 3, '#ffcd75', '#c9a050', '#e0b860');
+    box(pc, ax, ay, 1.62, 0.32, 1.72, 0.4, 10, 4, '#f4f4f4');
+    [[0.55, 0.88], [1.35, 0.88]].forEach(function (p) { box(pc, ax, ay, p[0], p[1] - 0.07, p[0] + 0.22, p[1] + 0.07, 0, 6, '#566c86', '#333c57', '#475a73', '#94b0c2'); });
   });
-  // Theke mit Kaffeemaschine (2x1)
-  makeObj(scene, 'theke', 2, 1, 26, function (pc, ax, ay) {
-    box(pc, ax, ay, 0.05, 0.15, 1.95, 0.85, 0, 13, 'gr', 'dg', 'gr');
-    box(pc, ax, ay, 0.05, 0.15, 1.95, 0.85, 13, 1, 'w');
-    box(pc, ax, ay, 0.3, 0.3, 0.7, 0.7, 14, 11, 'k', 'dk', 'dk');
-    box(pc, ax, ay, 0.4, 0.55, 0.6, 0.7, 16, 2, 'r');
-    box(pc, ax, ay, 1.2, 0.35, 1.4, 0.55, 14, 4, 'w');
-    box(pc, ax, ay, 1.5, 0.35, 1.7, 0.55, 14, 4, 'y');
+  // Kantinentheke: Edelstahl, Kaffeemaschine, Tassen, Obstschale, Kuchen unter Glas
+  makeObj(scene, 'theke', 2, 1, 28, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    box(pc, ax, ay, 0.05, 0.15, 1.95, 0.85, 0, 13, '#94b0c2', '#566c86', '#7d93a8');
+    for (var x = 0.15; x < 1.9; x += 0.45) h.L(x, x + 0.38, 0.85, 3, 11, '#6f8296');
+    h.L(0.05, 1.95, 0.85, 12, 13, '#d6dee6');
+    box(pc, ax, ay, 0.05, 0.15, 1.95, 0.85, 13, 1, '#e6e9ec', '#94b0c2', '#b4c0cc', '#ffffff');
+    box(pc, ax, ay, 0.25, 0.3, 0.7, 0.7, 14, 13, '#1a1c2c', '#1a1c2c', '#333c57', '#566c86');
+    h.R(0.7, 0.38, 0.62, 18, 25, '#333c57'); h.R(0.7, 0.42, 0.58, 22, 24, '#73eff7');
+    box(pc, ax, ay, 0.72, 0.45, 0.8, 0.55, 14, 3, '#f4f4f4');
+    for (var t = 0; t < 3; t++) box(pc, ax, ay, 0.95, 0.35 + t * 0.12, 1.03, 0.43 + t * 0.12, 14, 3 + (t % 2) * 2, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    box(pc, ax, ay, 1.2, 0.35, 1.5, 0.65, 14, 2, '#8a5a3c');
+    var ob = P(1.35, 0.5, 17); [[-2, -1, '#b13e53'], [1, -2, '#ffcd75'], [2, 0, '#38b764'], [-1, 0, '#ef7d57']].forEach(function (b) { pc.rect(ob[0] + b[0], ob[1] + b[1], 2, 2, b[2]); });
+    box(pc, ax, ay, 1.6, 0.35, 1.85, 0.65, 14, 1, '#f4f4f4');
+    box(pc, ax, ay, 1.64, 0.4, 1.8, 0.6, 15, 4, '#e0aa78', '#a87850', '#c28a5c', '#fff1b8');
+    h.ln(1.62, 0.63, 15, 1.62, 0.63, 23, '#c9f6fb'); h.ln(1.83, 0.63, 15, 1.83, 0.63, 23, '#c9f6fb'); h.ln(1.83, 0.37, 15, 1.83, 0.37, 23, '#c9f6fb');
+    h.ln(1.62, 0.63, 23, 1.83, 0.63, 23, '#c9f6fb'); h.ln(1.83, 0.63, 23, 1.83, 0.37, 23, '#c9f6fb'); h.dot(1.72, 0.5, 25, '#c9f6fb');
   });
-  // Snackautomat
-  makeObj(scene, 'automat', 1, 1, 34, function (pc, ax, ay, P) {
-    box(pc, ax, ay, 0.15, 0.15, 0.85, 0.85, 0, 30, 'r');
-    var a = P(0.25, 0.85, 8), b = P(0.75, 0.85, 8), c = P(0.75, 0.85, 26), d = P(0.25, 0.85, 26);
-    pc.poly([a, b, c, d], 'c');
-    for (var i = 0; i < 3; i++) { var q = P(0.3, 0.85, 11 + i * 5); pc.rect(q[0], q[1], 6, 1, 'y'); }
+  // Snackautomat mit bunten Faechern und Leuchtband
+  makeObj(scene, 'automat', 1, 1, 38, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    box(pc, ax, ay, 0.15, 0.15, 0.85, 0.85, 0, 34, '#b13e53', '#8a2e40', '#9c3548', '#cf5a6e');
+    h.L(0.2, 0.62, 0.85, 8, 31, '#1d2350');
+    var farben = ['#ffcd75', '#38b764', '#41a6f6', '#ef7d57', '#f4f4f4', '#a7f070'];
+    for (var r = 0; r < 4; r++) {
+      h.L(0.22, 0.6, 0.85, 12 + r * 5, 12 + r * 5 + 0.6, '#566c86');
+      for (var c = 0; c < 4; c++) { var q = P(0.25 + c * 0.09, 0.85, 13 + r * 5); pc.rect(q[0], q[1] - 3, 2, 3, farben[(r * 3 + c) % farben.length]); }
+    }
+    pc.line.apply(pc, P(0.24, 0.85, 30).concat(P(0.4, 0.85, 22)).concat(['#73eff7']));
+    h.L(0.66, 0.8, 0.85, 18, 28, '#333c57'); h.dot(0.73, 0.85, 26, '#38b764'); h.dot(0.73, 0.85, 22, '#ffcd75');
+    h.L(0.25, 0.6, 0.85, 2, 6, '#1a1c2c');
+    box(pc, ax, ay, 0.15, 0.15, 0.85, 0.85, 34, 2, '#ffcd75', '#c9a050', '#e0b860');
   });
-  // Konferenztisch (2x1)
-  makeObj(scene, 'ctisch', 2, 1, 14, function (pc, ax, ay) {
-    box(pc, ax, ay, 0.3, 0.35, 0.45, 0.65, 0, 9, 'dk'); box(pc, ax, ay, 1.55, 0.35, 1.7, 0.65, 0, 9, 'dk');
-    box(pc, ax, ay, 0.05, 0.1, 1.95, 0.9, 9, 2, 'dbr', null, null, 'br');
+  // Konferenztisch (2x1) mit Laptops, Bloecken, Wasserflaschen
+  makeObj(scene, 'ctisch', 2, 1, 18, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    box(pc, ax, ay, 0.3, 0.4, 0.42, 0.6, 0, 9, '#333c57'); box(pc, ax, ay, 1.58, 0.4, 1.7, 0.6, 0, 9, '#333c57');
+    box(pc, ax, ay, 0.05, 0.1, 1.95, 0.9, 9, 2, '#5c3a28', '#3a2416', '#4a2e1e', '#8a5a3c');
+    h.T(0.1, 0.15, 1.9, 0.2, 11.1, '#7a4f34');
+    box(pc, ax, ay, 0.3, 0.2, 0.55, 0.42, 11, 1, '#b4c0cc'); h.R(0.3, 0.2, 0.42, 12, 17, '#94b0c2'); h.R(0.301, 0.23, 0.39, 13, 16, '#3b5dc9');
+    box(pc, ax, ay, 1.2, 0.58, 1.45, 0.8, 11, 1, '#b4c0cc'); h.L(1.2, 1.45, 0.58, 12, 17, '#94b0c2'); h.L(1.23, 1.42, 0.581, 13, 16, '#3b5dc9');
+    box(pc, ax, ay, 0.75, 0.6, 0.92, 0.78, 11, 1, '#ffcd75', '#c9a050', '#e0b860');
+    box(pc, ax, ay, 1.5, 0.25, 1.65, 0.4, 11, 1, '#f4f4f4');
+    box(pc, ax, ay, 0.95, 0.4, 1.01, 0.46, 11, 6, '#73eff7', '#41a6f6', '#5ac0f0'); box(pc, ax, ay, 1.08, 0.5, 1.14, 0.56, 11, 6, '#73eff7', '#41a6f6', '#5ac0f0');
+    box(pc, ax, ay, 0.62, 0.3, 0.74, 0.42, 11, 1, '#1a1c2c');
   });
-  // Flipchart
-  makeObj(scene, 'flip', 1, 1, 34, function (pc, ax, ay, P) {
-    box(pc, ax, ay, 0.45, 0.2, 0.5, 0.8, 0, 12, 'dk');
-    var a = P(0.48, 0.15, 12), b = P(0.48, 0.85, 12), c = P(0.48, 0.85, 32), d = P(0.48, 0.15, 32);
-    pc.poly([a, b, c, d], 'w');
-    var e = P(0.48, 0.3, 26); pc.line(e[0], e[1], e[0] - 8, e[1] + 5, 'r');
-    var f2 = P(0.48, 0.3, 22); pc.line(f2[0], f2[1], f2[0] - 6, f2[1] + 1, 'b');
-    pc.line(e[0] - 2, e[1] + 6, e[0] - 8, e[1] + 9, 'g');
-  });
-  // TV-Bildschirm
-  makeObj(scene, 'tv', 1, 1, 30, function (pc, ax, ay, P) {
-    box(pc, ax, ay, 0.4, 0.3, 0.6, 0.7, 0, 10, 'dk');
-    var a = P(0.55, 0.0, 10), b = P(0.55, 1.0, 10), c = P(0.55, 1.0, 28), d = P(0.55, 0.0, 28);
-    pc.poly([a, b, c, d], 'k');
-    var a2 = P(0.55, 0.1, 12), b2 = P(0.55, 0.9, 12), c2 = P(0.55, 0.9, 26), d2 = P(0.55, 0.1, 26);
-    pc.poly([a2, b2, c2, d2], 'db');
-    pc.line(a2[0] + 2, a2[1] - 4, a2[0] + 8, a2[1] - 9, 'b');
+  // Flipchart mit Balkendiagramm, Pfeil und Stifteablage
+  makeObj(scene, 'flip', 1, 1, 36, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    h.ln(0.45, 0.2, 0, 0.48, 0.3, 32, '#566c86'); h.ln(0.45, 0.8, 0, 0.48, 0.7, 32, '#566c86'); h.ln(0.65, 0.5, 0, 0.5, 0.5, 30, '#333c57');
+    h.R(0.48, 0.15, 0.85, 12, 33, '#f4f4f4');
+    h.R(0.48, 0.15, 0.85, 32, 34, '#333c57');
+    h.R(0.481, 0.25, 0.32, 15, 19, '#41a6f6'); h.R(0.481, 0.38, 0.45, 15, 22, '#38b764'); h.R(0.481, 0.51, 0.58, 15, 25, '#ffcd75'); h.R(0.481, 0.64, 0.71, 15, 29, '#b13e53');
+    h.ln(0.482, 0.22, 21, 0.482, 0.75, 31, '#b13e53'); h.dot(0.482, 0.74, 32, '#b13e53'); h.dot(0.482, 0.72, 31, '#b13e53');
+    h.R(0.5, 0.15, 0.85, 11, 12, '#566c86');
+    h.dot(0.52, 0.3, 12, '#b13e53'); h.dot(0.52, 0.4, 12, '#3b5dc9'); h.dot(0.52, 0.5, 12, '#38b764');
+  }, { ins: 0.3 });
+  // Fernseher auf Lowboard mit Firmenpraesentation
+  makeObj(scene, 'tv', 1, 1, 32, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    box(pc, ax, ay, 0.3, 0.1, 0.7, 0.9, 0, 6, '#5c3a28', '#3a2416', '#4a2e1e', '#8a5a3c');
+    h.R(0.7, 0.15, 0.48, 1, 5, '#3a2416'); h.R(0.7, 0.52, 0.85, 1, 5, '#3a2416');
+    box(pc, ax, ay, 0.46, 0.4, 0.54, 0.6, 6, 3, '#1a1c2c');
+    box(pc, ax, ay, 0.5, 0.0, 0.56, 1.0, 9, 21, '#1a1c2c', '#1a1c2c', '#333c57', '#566c86');
+    h.R(0.56, 0.06, 0.94, 11, 28, '#29366f');
+    h.R(0.561, 0.12, 0.5, 23, 26, '#f4f4f4');
+    h.R(0.561, 0.12, 0.25, 13, 17, '#38b764'); h.R(0.561, 0.3, 0.43, 13, 20, '#ffcd75'); h.R(0.561, 0.48, 0.61, 13, 22, '#ef7d57');
+    h.ln(0.562, 0.66, 14, 0.562, 0.88, 22, '#73eff7');
   });
   // Film-Sprinter (2x1): Hochdach-Transporter mit Schiebetuer, Fahrerhaus, Motorhaube
   makeObj(scene, 'van', 2, 1, 40, function (pc, ax, ay, P) {
@@ -438,61 +553,87 @@ function makeFurniture(scene) {
     var rl = P(0.05, 0.85, 12); pc.rect(rl[0] - 1, rl[1] - 2, 2, 4, '#b13e53');
   });
   // Firmenschild
-  makeObj(scene, 'schild', 1, 1, 36, function (pc, ax, ay, P) {
-    box(pc, ax, ay, 0.1, 0.35, 0.9, 0.65, 0, 32, 'dk');
-    box(pc, ax, ay, 0.1, 0.35, 0.9, 0.65, 32, 2, 'y');
+  makeObj(scene, 'schild', 1, 1, 40, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    box(pc, ax, ay, 0.05, 0.3, 0.95, 0.7, 0, 3, '#94b0c2', '#566c86', '#7d93a8');
+    box(pc, ax, ay, 0.12, 0.38, 0.88, 0.62, 3, 30, '#333c57', '#1a1c2c', '#29304a', '#566c86');
+    h.L(0.18, 0.82, 0.62, 8, 28, '#29366f'); h.L(0.22, 0.78, 0.621, 24, 26, '#ffcd75'); h.L(0.22, 0.6, 0.621, 19, 21, '#94b0c2'); h.L(0.22, 0.7, 0.621, 15, 17, '#94b0c2');
+    box(pc, ax, ay, 0.12, 0.38, 0.88, 0.62, 33, 2, '#ffcd75', '#c9a050', '#e0b860');
   });
-  // Baum
-  makeObj(scene, 'baum', 1, 1, 52, function (pc, ax, ay, P) {
-    box(pc, ax, ay, 0.42, 0.42, 0.58, 0.58, 0, 22, 'dbr');
-    var c = P(0.5, 0.5, 34);
-    for (var y = -16; y <= 16; y++) for (var x = -14; x <= 14; x++) {
-      if ((x * x) / 196 + (y * y) / 256 <= 1) pc.px(c[0] + x, c[1] + y, ((x * 7 + y * 13) & 7) === 0 ? 'lg' : (x + y > 6 ? 'gd' : 'g'));
+  // Baum mit Krone in drei Lichtstufen
+  makeObj(scene, 'baum', 1, 1, 56, function (pc, ax, ay, P) {
+    box(pc, ax, ay, 0.44, 0.44, 0.56, 0.56, 0, 24, '#8a5a3c', '#5c3a28', '#7a4f34');
+    var c = P(0.5, 0.5, 36);
+    function blob(cx, cy, r, ry) {
+      for (var y = -ry; y <= ry; y++) for (var x = -r; x <= r; x++) if ((x * x) / (r * r) + (y * y) / (ry * ry) <= 1) {
+        var l = (x + y) / (r + ry);
+        pc.px(c[0] + cx + x, c[1] + cy + y, l > 0.25 ? '#22663a' : (l < -0.35 ? '#5ac06e' : '#38b764'));
+      }
     }
+    blob(-6, 2, 9, 8); blob(6, 2, 9, 8); blob(0, -6, 11, 10); blob(0, 5, 10, 7);
+    [[-4, -10], [3, -12], [-8, -3], [6, -4], [-2, 0]].forEach(function (q) { pc.px(c[0] + q[0], c[1] + q[1], '#a7f070'); pc.px(c[0] + q[0] + 1, c[1] + q[1], '#a7f070'); });
+  }, { ins: 0.2 });
+  // Hecke mit Blattstruktur
+  makeObj(scene, 'hecke', 1, 1, 16, function (pc, ax, ay, P) {
+    box(pc, ax, ay, 0.0, 0.1, 1.0, 0.6, 0, 12, '#2d8a4a', '#22663a', '#267a40', '#38b764');
+    for (var i = 0; i < 26; i++) { var u = (Math.sin(i * 12.9) * 0.5 + 0.5), v = (Math.sin(i * 78.2) * 0.5 + 0.5); var q = P(u, 0.6, 2 + v * 9); pc.px(q[0], q[1], i % 3 ? '#38b764' : '#1d5530'); var t = P(u, 0.1 + v * 0.5, 12); pc.px(t[0], t[1], i % 2 ? '#5ac06e' : '#267a40'); }
   });
-  // Hecke
-  makeObj(scene, 'hecke', 1, 1, 14, function (pc, ax, ay) {
-    box(pc, ax, ay, 0.0, 0.1, 1.0, 0.6, 0, 11, 'gd', null, null, 'g');
-  });
-  // Bank
-  makeObj(scene, 'bank', 1, 1, 12, function (pc, ax, ay) {
-    box(pc, ax, ay, 0.2, 0.2, 0.8, 0.8, 0, 5, 'br');
-    box(pc, ax, ay, 0.2, 0.2, 0.8, 0.35, 5, 6, 'br');
+  // Parkbank mit Holzlatten und Metallfuessen
+  makeObj(scene, 'bank', 1, 1, 16, function (pc, ax, ay, P) {
+    box(pc, ax, ay, 0.22, 0.25, 0.3, 0.75, 0, 5, '#333c57'); box(pc, ax, ay, 0.7, 0.25, 0.78, 0.75, 0, 5, '#333c57');
+    for (var y = 0.3; y < 0.78; y += 0.16) box(pc, ax, ay, 0.15, y, 0.85, y + 0.11, 5, 1, '#c28a5c', '#8a5a3c', '#a87850');
+    box(pc, ax, ay, 0.22, 0.2, 0.3, 0.26, 5, 9, '#333c57'); box(pc, ax, ay, 0.7, 0.2, 0.78, 0.26, 5, 9, '#333c57');
+    box(pc, ax, ay, 0.15, 0.2, 0.85, 0.26, 9, 2, '#c28a5c', '#8a5a3c', '#a87850'); box(pc, ax, ay, 0.15, 0.2, 0.85, 0.26, 12, 2, '#c28a5c', '#8a5a3c', '#a87850');
   });
 
   // --- Filmzeug ---
-  makeObj(scene, 'kamera', 1, 1, 30, function (pc, ax, ay, P) {
-    var c = P(0.5, 0.5, 0), top = P(0.5, 0.5, 18);
-    pc.line(c[0] - 6, c[1] + 2, top[0], top[1], 'dk'); pc.line(c[0] + 6, c[1] + 2, top[0], top[1], 'dk');
-    pc.line(c[0], c[1] - 3, top[0], top[1], 'dk');
-    box(pc, ax, ay, 0.3, 0.35, 0.75, 0.65, 18, 7, 'k', 'dk', 'dk');
-    box(pc, ax, ay, 0.75, 0.42, 0.95, 0.58, 20, 4, 'dk', 'k', 'k');
-    var l = P(0.95, 0.5, 22); pc.px(l[0], l[1], 'c');
-    pc.px(top[0] - 1, top[1] - 8, 'r');
-  });
-  makeObj(scene, 'lampe', 1, 1, 40, function (pc, ax, ay, P) {
-    var c = P(0.5, 0.5, 0), top = P(0.5, 0.5, 26);
-    pc.line(c[0] - 5, c[1] + 2, top[0], top[1] + 14, 'gr'); pc.line(c[0] + 5, c[1] + 2, top[0], top[1] + 14, 'gr');
-    pc.line(top[0], top[1] + 14, top[0], top[1], 'gr');
-    var a = P(0.3, 0.5, 26), b = P(0.7, 0.5, 26), cc = P(0.7, 0.5, 38), d = P(0.3, 0.5, 38);
-    pc.poly([a, b, cc, d], 'dk');
-    var a2 = P(0.35, 0.5, 28), b2 = P(0.65, 0.5, 28), c2 = P(0.65, 0.5, 36), d2 = P(0.35, 0.5, 36);
-    pc.poly([a2, b2, c2, d2], 'y');
-  });
-  makeObj(scene, 'monitor', 1, 1, 26, function (pc, ax, ay, P) {
-    var c = P(0.5, 0.5, 0), top = P(0.5, 0.5, 14);
-    pc.line(c[0] - 4, c[1] + 2, top[0], top[1], 'dk'); pc.line(c[0] + 4, c[1] + 2, top[0], top[1], 'dk');
-    box(pc, ax, ay, 0.45, 0.25, 0.55, 0.75, 14, 9, 'k');
-    var a = P(0.55, 0.3, 15), b = P(0.55, 0.7, 15), cc = P(0.55, 0.7, 22), d = P(0.55, 0.3, 22);
-    pc.poly([a, b, cc, d], 'tl');
-  });
-  makeObj(scene, 'regiestuhl', 1, 1, 20, function (pc, ax, ay, P) {
-    var a = P(0.3, 0.3, 0), b = P(0.7, 0.7, 0), s1 = P(0.3, 0.3, 9), s2 = P(0.7, 0.7, 9);
-    pc.line(a[0], a[1], s2[0], s2[1], 'br'); pc.line(b[0], b[1], s1[0], s1[1], 'br');
-    box(pc, ax, ay, 0.3, 0.3, 0.7, 0.7, 9, 1, 'k');
-    box(pc, ax, ay, 0.3, 0.3, 0.7, 0.38, 10, 8, 'k');
-    var t = P(0.38, 0.32, 16); pc.rect(t[0] - 2, t[1] - 1, 5, 1, 'w');
-  });
+  // Filmkamera auf Stativ: Body, Objektiv mit Sonnenblende, Sucher, Tally-Licht
+  makeObj(scene, 'kamera', 1, 1, 32, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    h.ln(0.5, 0.5, 17, 0.2, 0.45, 0, '#566c86'); h.ln(0.5, 0.5, 17, 0.7, 0.25, 0, '#566c86'); h.ln(0.5, 0.5, 17, 0.6, 0.8, 0, '#566c86');
+    h.ln(0.5, 0.5, 8, 0.35, 0.47, 6, '#333c57'); h.ln(0.5, 0.5, 8, 0.62, 0.65, 6, '#333c57');
+    box(pc, ax, ay, 0.42, 0.42, 0.58, 0.58, 16, 2, '#333c57');
+    box(pc, ax, ay, 0.28, 0.36, 0.7, 0.64, 18, 8, '#333c57', '#1a1c2c', '#262b44', '#566c86');
+    box(pc, ax, ay, 0.7, 0.42, 0.88, 0.58, 19, 6, '#1a1c2c', '#0d0e18', '#1a1c2c', '#566c86');
+    box(pc, ax, ay, 0.88, 0.38, 0.95, 0.62, 18, 8, '#1a1c2c', '#0d0e18', '#1a1c2c');
+    h.R(0.951, 0.45, 0.55, 20, 24, '#41a6f6'); h.dot(0.951, 0.47, 23, '#c9f6fb');
+    box(pc, ax, ay, 0.3, 0.6, 0.42, 0.7, 24, 4, '#1a1c2c');
+    box(pc, ax, ay, 0.45, 0.45, 0.6, 0.55, 26, 2, '#566c86');
+    h.L(0.32, 0.4, 0.64, 22, 24, '#b13e53');
+    h.R(0.7, 0.4, 0.46, 24, 25, '#b13e53');
+    h.L(0.45, 0.62, 0.641, 20, 21, '#94b0c2');
+  }, { ins: 0.25 });
+  // Scheinwerfer mit Torblenden und Leuchtflaeche
+  makeObj(scene, 'lampe', 1, 1, 42, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    h.ln(0.5, 0.5, 14, 0.25, 0.5, 0, '#94b0c2'); h.ln(0.5, 0.5, 14, 0.7, 0.3, 0, '#94b0c2'); h.ln(0.5, 0.5, 14, 0.6, 0.75, 0, '#94b0c2');
+    box(pc, ax, ay, 0.47, 0.47, 0.53, 0.53, 14, 12, '#b4c0cc', '#7d93a8', '#94b0c2');
+    box(pc, ax, ay, 0.35, 0.4, 0.62, 0.6, 26, 10, '#333c57', '#1a1c2c', '#262b44', '#566c86');
+    h.R(0.62, 0.4, 0.6, 27, 35, '#ffcd75'); h.R(0.621, 0.44, 0.52, 29, 34, '#fff1b8');
+    h.ln(0.66, 0.37, 26, 0.66, 0.37, 36, '#1a1c2c'); h.ln(0.66, 0.63, 26, 0.66, 0.63, 36, '#1a1c2c');
+    h.ln(0.62, 0.4, 37, 0.7, 0.4, 39, '#1a1c2c'); h.ln(0.62, 0.6, 37, 0.7, 0.6, 39, '#1a1c2c');
+    var g = P(0.66, 0.5, 31);
+    for (var y = -8; y <= 8; y++) for (var x = 0; x <= 8; x++) if ((x * x) / 64 + (y * y) / 64 <= 1 && ((x + y) & 1) === 0) pc.blend(g[0] + x + 2, g[1] + y, '#fff1b8', 0.25);
+  }, { ins: 0.25 });
+  // Regiemonitor mit Sonnenblende
+  makeObj(scene, 'monitor', 1, 1, 28, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    h.ln(0.5, 0.5, 13, 0.3, 0.5, 0, '#333c57'); h.ln(0.5, 0.5, 13, 0.65, 0.3, 0, '#333c57'); h.ln(0.5, 0.5, 13, 0.6, 0.72, 0, '#333c57');
+    box(pc, ax, ay, 0.4, 0.25, 0.52, 0.75, 13, 11, '#1a1c2c', '#0d0e18', '#1a1c2c', '#333c57');
+    h.R(0.52, 0.3, 0.7, 15, 22, '#257179'); h.R(0.521, 0.34, 0.5, 17, 20, '#73eff7'); h.R(0.521, 0.55, 0.66, 16, 18, '#38b764');
+    h.ln(0.52, 0.25, 24, 0.62, 0.22, 26, '#1a1c2c'); h.ln(0.52, 0.75, 24, 0.62, 0.78, 26, '#1a1c2c'); h.ln(0.62, 0.22, 26, 0.62, 0.78, 26, '#1a1c2c');
+  }, { ins: 0.25 });
+  // Regiestuhl mit Stoffbespannung und Schriftzug
+  makeObj(scene, 'regiestuhl', 1, 1, 24, function (pc, ax, ay, P) {
+    var h = H(pc, P);
+    h.ln(0.3, 0.3, 0, 0.7, 0.7, 9, '#8a5a3c'); h.ln(0.7, 0.7, 0, 0.3, 0.3, 9, '#8a5a3c');
+    h.ln(0.3, 0.7, 0, 0.3, 0.7, 9, '#a87850'); h.ln(0.7, 0.7, 0, 0.7, 0.7, 9, '#a87850');
+    box(pc, ax, ay, 0.28, 0.3, 0.72, 0.7, 9, 1, '#1a1c2c');
+    box(pc, ax, ay, 0.26, 0.3, 0.3, 0.7, 9, 12, '#8a5a3c', '#5c3a28', '#7a4f34');
+    h.R(0.3, 0.32, 0.68, 13, 20, '#1a1c2c');
+    h.R(0.301, 0.38, 0.62, 15, 17, '#f4f4f4');
+    box(pc, ax, ay, 0.3, 0.26, 0.72, 0.3, 9, 5, '#8a5a3c'); box(pc, ax, ay, 0.3, 0.7, 0.72, 0.74, 9, 5, '#8a5a3c');
+  }, { ins: 0.25 });
 }
 
 // ---------- Hintergrund (Boden und Waende) je Auftrag ----------
