@@ -10,6 +10,7 @@ DS.STUFEN = [
   { id: 'serie', name: 'Serie/Tatort', ruf: 150, motiv: 'studio' },
   { id: 'kino', name: 'Kinofilm', ruf: 200, motiv: 'backlot' }
 ];
+DS.ZIEL_RUF = 260; // Goldene Klappe: Ende der Karriere (danach freies Spiel)
 DS.stufeIndex = function (id) { for (var i = 0; i < DS.STUFEN.length; i++) if (DS.STUFEN[i].id === id) return i; return 0; };
 DS.stufeFuerRuf = function (ruf) { var s = 0; for (var i = 0; i < DS.STUFEN.length; i++) if (ruf >= DS.STUFEN[i].ruf) s = i; return s; };
 DS.kundeStufe = function (k) { return DS.stufeIndex(k.stufe || 'imagefilm'); };

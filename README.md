@@ -26,6 +26,15 @@ Stufe 1 „Imagefilm“ ist komplett durchspielbar:
 
 Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Steuerkanzlei Dr. Pfennig.
 
+## Neu in 0.5 / 0.6 (fertige Karriere)
+- **6 Stufen**, jede mit eigenem Drehort, 3 Kunden, eigener Crew und eigenen Ereignissen:
+  Imagefilm (Firmenzentrale) · Werbespot (Supermarkt) · Musikvideo (Club) · Dokumentation (Bauernhof) · Serie/Tatort (Studio) · Kinofilm (Studiogelände).
+- **Ruf-Balken** und Aufstieg: Stufe 2 ab Ruf 30, dann 65, 105, 150, 200. Höhere Stufen: kritischere Kunden, mehr Ereignisse, höhere Gagen und Honorare.
+- **Ziel:** Ruf 260 in der Kino-Stufe = Goldene Klappe mit Abspann, danach freies Spiel.
+- **Crew rotiert:** pro Auftrag 3 Leute je Rolle aus der eigenen Stufe plus ein Veteran; wer zuletzt dabei war, ist oft schon gebucht.
+- **Ausrüstung (Geld ausgeben):** 9 dauerhafte Verbesserungen, z. B. Funkset, LED-Licht, eigener Sprinter, Drohne, eigenes Büro.
+- Prüfwerkzeuge: `tools/clipcheck.js` (Clipping in allen Bildschirmen aller Stufen), `tools/karriere.js` (spielt die ganze Karriere automatisch durch).
+
 ## Neu in 0.4.0 (Politur)
 - Neues UI: Panels mit Verlauf und Pixel-Ecken, 3D-Knöpfe mit Druck- und Hover-Effekt, glänzende Balken, Einblendungen als Karten, weiche Blenden zwischen allen Bildschirmen.
 - Neuer Titel: Nachtstadt mit Skyline, Mond, Suchscheinwerfern, Logo mit Farbverlauf und Glanz.

@@ -50,7 +50,7 @@ DS.TitleScene = new Phaser.Class({
     var maske = logo.createBitmapMask(); glanz.setMask(maske);
     this.tweens.add({ targets: glanz, x: 520, duration: 1100, delay: 1200, repeat: -1, repeatDelay: 3800, ease: 'Sine.inOut' });
     this.tweens.add({ targets: logoTeile.concat([glanz]), y: '-=2', duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    var unter = DS.txt(this, 240, 86, 'DER DREHTAG-SIMULATOR', { align: 'center', color: DS.COL.hell, shadow: true });
+    var unter = DS.txt(this, 240, 86, DS.save.goldeneKlappe ? '★ GOLDENE KLAPPE ★ · FREIES SPIEL' : 'DER DREHTAG-SIMULATOR', { align: 'center', color: DS.save.goldeneKlappe ? DS.COL.gelb : DS.COL.hell, shadow: true });
     // Klappe
     var kl = this.add.sprite(70, 58, 'klappe', 0).setScale(2);
     var kr = this.add.sprite(410, 58, 'klappe', 0).setScale(2).setFlipX(true);

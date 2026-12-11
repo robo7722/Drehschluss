@@ -25,7 +25,7 @@ DS.ShootScene = new Phaser.Class({
     this.st = {
       clock: this.plan.start, phase: 'aufbau', timer: DS.aufbauZeit(this.cw), pausenMin: 0, ueberNext: DS.ARBEITSZEIT + 30,
       idx: -1, item: null, zone: 'aussen', progress: 0, need: 0, blocked: 0, qualMod: 0,
-      kosten: 0, stimm: startLaune, kunde: 60, arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
+      kosten: 0, stimm: startLaune, kunde: 60 - 3 * DS.kundeStufe(this.kunde), arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
       regenAb: regnet ? w.ab + Math.round((Math.random() - 0.5) * 60) : 99999, regnet: false, regenEvent: false,
       chefDa: true, chefBleibt: false, chefEvent: false,
       fertig: {}, qual: {}, log: [], ende: null, kantineBonus: null

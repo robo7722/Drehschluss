@@ -21,7 +21,7 @@ var DS = window.DS || (window.DS = {});
     antialias: false,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 2 },
-    scene: [DS.BootScene, DS.TitleScene, DS.PlanScene, DS.ShootScene, DS.ResultScene]
+    scene: [DS.BootScene, DS.TitleScene, DS.PlanScene, DS.ShootScene, DS.ResultScene, DS.AbspannScene]
   });
   });
 

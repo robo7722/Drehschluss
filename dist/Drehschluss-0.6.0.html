@@ -1637,7 +1637,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.5.0';
+DS.VERSION = '0.6.0';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -2542,6 +2542,7 @@ DS.STUFEN = [
   { id: 'serie', name: 'Serie/Tatort', ruf: 150, motiv: 'studio' },
   { id: 'kino', name: 'Kinofilm', ruf: 200, motiv: 'backlot' }
 ];
+DS.ZIEL_RUF = 260; // Goldene Klappe: Ende der Karriere (danach freies Spiel)
 DS.stufeIndex = function (id) { for (var i = 0; i < DS.STUFEN.length; i++) if (DS.STUFEN[i].id === id) return i; return 0; };
 DS.stufeFuerRuf = function (ruf) { var s = 0; for (var i = 0; i < DS.STUFEN.length; i++) if (ruf >= DS.STUFEN[i].ruf) s = i; return s; };
 DS.kundeStufe = function (k) { return DS.stufeIndex(k.stufe || 'imagefilm'); };
@@ -3231,7 +3232,7 @@ var DS = window.DS || (window.DS = {});
 DS.SLOTS = 3;
 DS.slotKey = function (n) { return 'drehschluss.platz' + n; };
 DS.neueKarriere = function () {
-  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, tippGesehen: false, zeit: null, evVerlauf: [] };
+  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, goldeneKlappe: false, tippGesehen: false, zeit: null, evVerlauf: [] };
 };
 DS.pruefeStand = function (d) {
   if (!d || d.v !== 1 || typeof d.geld !== 'number' || typeof d.ruf !== 'number') return null;
@@ -3469,7 +3470,10 @@ DS.bar = function (scene, x, y, w, h, color) {
 DS.toast = function (scene, str, color) {
   scene._tslots = scene._tslots || [];
   var slot = 0; while (scene._tslots[slot]) slot++;
-  if (slot > 5) slot = 5;
+  if (slot > 4) { // voll: aelteste Einblendung sofort entfernen, alle ruecken nach
+    var alt = scene._tslots[0]; if (alt && alt._weg) alt._weg();
+    slot = 0; while (scene._tslots[slot]) slot++; if (slot > 4) slot = 4;
+  }
   var y = (scene._toastY || 22) + slot * 13;
   var t = DS.txt(scene, 240, y, str, { align: 'center', color: color || DS.COL.gelb, depth: 901 });
   var bw = Math.round(t.width) + 12;
@@ -3482,7 +3486,8 @@ DS.toast = function (scene, str, color) {
   scene._tslots[slot] = t;
   t.alpha = 0; bg.alpha = 0;
   scene.tweens.add({ targets: [t, bg], alpha: 1, duration: 140 });
-  scene.tweens.add({ targets: [t, bg], alpha: 0, delay: 2600, duration: 500, onComplete: function () { if (scene._tslots[slot] === t) scene._tslots[slot] = null; t.destroy(); bg.destroy(); } });
+  t._weg = function () { if (t._fort) return; t._fort = true; if (scene._tslots[slot] === t) scene._tslots[slot] = null; scene.tweens.killTweensOf([t, bg]); t.destroy(); bg.destroy(); };
+  scene.tweens.add({ targets: [t, bg], alpha: 0, delay: 2600, duration: 500, onComplete: function () { t._weg(); } });
   return t;
 };
 
@@ -3862,7 +3867,7 @@ DS.TitleScene = new Phaser.Class({
     var maske = logo.createBitmapMask(); glanz.setMask(maske);
     this.tweens.add({ targets: glanz, x: 520, duration: 1100, delay: 1200, repeat: -1, repeatDelay: 3800, ease: 'Sine.inOut' });
     this.tweens.add({ targets: logoTeile.concat([glanz]), y: '-=2', duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    var unter = DS.txt(this, 240, 86, 'DER DREHTAG-SIMULATOR', { align: 'center', color: DS.COL.hell, shadow: true });
+    var unter = DS.txt(this, 240, 86, DS.save.goldeneKlappe ? '★ GOLDENE KLAPPE ★ · FREIES SPIEL' : 'DER DREHTAG-SIMULATOR', { align: 'center', color: DS.save.goldeneKlappe ? DS.COL.gelb : DS.COL.hell, shadow: true });
     // Klappe
     var kl = this.add.sprite(70, 58, 'klappe', 0).setScale(2);
     var kr = this.add.sprite(410, 58, 'klappe', 0).setScale(2).setFlipX(true);
@@ -4353,7 +4358,7 @@ DS.ShootScene = new Phaser.Class({
     this.st = {
       clock: this.plan.start, phase: 'aufbau', timer: DS.aufbauZeit(this.cw), pausenMin: 0, ueberNext: DS.ARBEITSZEIT + 30,
       idx: -1, item: null, zone: 'aussen', progress: 0, need: 0, blocked: 0, qualMod: 0,
-      kosten: 0, stimm: startLaune, kunde: 60, arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
+      kosten: 0, stimm: startLaune, kunde: 60 - 3 * DS.kundeStufe(this.kunde), arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
       regenAb: regnet ? w.ab + Math.round((Math.random() - 0.5) * 60) : 99999, regnet: false, regenEvent: false,
       chefDa: true, chefBleibt: false, chefEvent: false,
       fertig: {}, qual: {}, log: [], ende: null, kantineBonus: null
@@ -5241,7 +5246,8 @@ DS.wertung = function (r) {
   var stimm = Math.round(r.stimm), kunde = Math.round(r.kundeWert);
   var gesamt = Math.round(0.4 * kunde + 0.2 * stimm + 0.2 * budget + 0.2 * zeit);
   if (r.offen) gesamt = Math.min(gesamt, 50);
-  var klappen = gesamt >= 82 ? 5 : gesamt >= 68 ? 4 : gesamt >= 54 ? 3 : gesamt >= 40 ? 2 : 1;
+  var hart = DS.kundeStufe(k) * 2; // hoehere Stufen: anspruchsvollere Kunden
+  var klappen = gesamt >= 82 + hart ? 5 : gesamt >= 68 + hart ? 4 : gesamt >= 54 + hart ? 3 : gesamt >= 40 + hart / 2 ? 2 : 1;
   var ruf = [-3, 1, 5, 9, 14][klappen - 1] + (DS.hat('buero') ? 2 : 0);
   return { gewinn: gewinn, budget: budget, zeit: zeit, stimm: stimm, kunde: kunde, gesamt: gesamt, klappen: klappen, ruf: ruf, ueber: ueber };
 };
@@ -5259,6 +5265,8 @@ DS.ResultScene = new Phaser.Class({
     s.geld += w.gewinn; s.ruf = Math.max(0, s.ruf + w.ruf); s.auftraege += 1;
     s.stufe = Math.max(alteStufe, DS.stufeFuerRuf(s.ruf));
     var aufstieg = s.stufe > alteStufe;
+    var finale = !s.goldeneKlappe && s.stufe === DS.STUFEN.length - 1 && s.ruf >= DS.ZIEL_RUF;
+    if (finale) s.goldeneKlappe = true;
     s.zaehler = s.zaehler || {}; s.zaehler[kst] = (s.zaehler[kst] || 0) + 1;
     if (r.plan && r.plan.crew) s.letzteCrew = r.plan.crew;
     s.naechster = DS.naechsterKunde(s);
@@ -5323,7 +5331,7 @@ DS.ResultScene = new Phaser.Class({
     var ktxt = DS.txt(this, 274, 84, '„' + kommentar + '“', { maxWidth: 190, color: DS.COL.text });
     ktxt.setAlpha(0);
     this.tweens.add({ targets: ktxt, alpha: 1, delay: 2600, duration: 400 });
-    if (extra.length) { var et = DS.txt(this, 274, 150, extra.join(' '), { maxWidth: 190, color: DS.COL.orange }); et.setAlpha(0); this.tweens.add({ targets: et, alpha: 1, delay: 2900, duration: 400 }); }
+    if (extra.length) { var et = DS.txt(this, 274, 150, extra[0], { maxWidth: 190, color: DS.COL.orange }); et.setAlpha(0); this.tweens.add({ targets: et, alpha: 1, delay: 2900, duration: 400 }); }
 
     // Sparziel: naechste Ausruestung
     var ziel = DS.AUSRUESTUNG.filter(function (a) { return !DS.hat(a.id); })[0];
@@ -5339,7 +5347,7 @@ DS.ResultScene = new Phaser.Class({
     var zielFrac = aufstieg ? 1 : DS.rufStand(s.ruf, alteStufe).frac, startFrac = DS.rufStand(rufVorher, alteStufe).frac, anim = { f: startFrac };
     this.tweens.add({ targets: anim, f: zielFrac, delay: 2000, duration: 900, ease: 'Cubic.out',
       onUpdate: function () { rb.bar.set(anim.f); },
-      onComplete: function () { rb[0].setText(DS.rufStand(s.ruf, alteStufe).text); if (aufstieg) self.zeigeAufstieg(s.stufe, rb); } });
+      onComplete: function () { rb[0].setText(DS.rufStand(s.ruf, alteStufe).text); if (aufstieg) self.zeigeAufstieg(s.stufe, rb); else if (finale) self.zeigeFinale(); } });
 
     var naechster = DS.KUNDEN[s.naechster];
     DS.button(this, 8, 246, 150, 20, '◀ Titel', function () { DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
@@ -5347,6 +5355,24 @@ DS.ResultScene = new Phaser.Class({
     DS.txt(this, 464, 216, 'Nächster Kunde:', { align: 'right', color: DS.COL.hell });
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
     DS.sfx('ende');
+  },
+  // Ende der Karriere: die Goldene Klappe
+  zeigeFinale: function () {
+    var self = this, D = 1200, items = [];
+    DS.sfx('ende'); this.time.delayedCall(300, function () { DS.sfx('stern'); }); this.time.delayedCall(600, function () { DS.sfx('geld'); });
+    this.cameras.main.flash(400, 255, 220, 120);
+    items.push(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.75).setOrigin(0, 0).setDepth(D).setInteractive());
+    var c = this.add.container(0, 0).setDepth(D + 1); items.push(c);
+    c.add(DS.panel(this, 70, 40, 340, 180, { fill: 0x3d2252, rand: DS.COL.gelb }));
+    var k = this.add.sprite(240, 78, 'klappe', 0).setScale(2).setTint(0xffcd75); c.add(k);
+    var t = DS.txt(this, 240, 112, 'DIE GOLDENE KLAPPE', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true }); c.add([t.schatten, t]);
+    c.add(DS.txt(this, 240, 140, 'Ruf ' + DS.ZIEL_RUF + ' im Kino. Du bist eine Legende!', { align: 'center', color: DS.COL.text }));
+    c.add(DS.txt(this, 240, 153, 'Hollywood ruft an. Du gehst nicht ran.', { align: 'center', color: DS.COL.hell }));
+    c.add(DS.button(this, 120, 182, 116, 20, 'Abspann ▶', function () { DS.wechsel(self, 'Abspann'); }, { color: DS.COL.gelb, dunkel: true }));
+    c.add(DS.button(this, 244, 182, 116, 20, 'Weiterdrehen', function () { items.forEach(function (o) { o.destroy(); }); }, { color: DS.COL.panel2 }));
+    c.alpha = 0; c.y = 20;
+    this.tweens.add({ targets: c, alpha: 1, y: 0, duration: 500, ease: 'Back.out' });
+    this.tweens.add({ targets: k, angle: { from: -8, to: 8 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   },
   // Grosse Einblendung beim Stufenaufstieg
   zeigeAufstieg: function (stufe, rb) {
@@ -5376,6 +5402,36 @@ DS.ResultScene = new Phaser.Class({
   }
 });
 
+// Abspann: Karriere-Bilanz und Credits
+DS.AbspannScene = new Phaser.Class({
+  Extends: Phaser.Scene,
+  initialize: function () { Phaser.Scene.call(this, { key: 'Abspann' }); },
+  create: function () {
+    var self = this, s = DS.save;
+    this.add.image(0, 0, 'titelbg').setOrigin(0, 0);
+    DS.einblenden(this, 'titel');
+    var v = s.verlauf || [], fuenf = v.filter(function (x) { return x.klappen === 5; }).length;
+    var zeilen = [
+      ['DREHSCHLUSS', DS.COL.gelb, 2], ['', 0], ['Deine Karriere', DS.COL.gelb], ['Aufträge: ' + s.auftraege, DS.COL.text], ['Ruf: ' + s.ruf, DS.COL.text],
+      ['Konto: ' + DS.euro(s.geld), DS.COL.text], ['Drehtage mit 5 Klappen: ' + fuenf, DS.COL.text],
+      ['Ausrüstung: ' + Object.keys(s.ausruestung || {}).length + ' von ' + DS.AUSRUESTUNG.length, DS.COL.text], ['', 0],
+      ['Stufen', DS.COL.gelb]
+    ];
+    DS.STUFEN.forEach(function (st) { zeilen.push([st.name + ' ✓', DS.COL.hgruen]); });
+    zeilen = zeilen.concat([['', 0], ['Mitgewirkt haben', DS.COL.gelb], ['Spielidee und Aufnahmeleitung: RONE', DS.COL.text], ['Programmierung und Pixel-Art: Claude', DS.COL.text],
+      ['Musik und Klänge: ElevenLabs', DS.COL.text], ['Spiel-Engine: Phaser 3', DS.COL.text], ['', 0], ['Besonderer Dank', DS.COL.gelb], ['Der Gans. Sie war immer da.', DS.COL.hell],
+      ['Allen Runnern dieser Welt.', DS.COL.hell], ['Dem Catering.', DS.COL.hell], ['', 0], ['Drehschluss!', DS.COL.gelb, 2]]);
+    var band = this.add.graphics(); DS.verlauf(band, 110, 16, 260, 238, 0x0d0e18, 0x0d0e18, 0.55);
+    var c = this.add.container(0, 280), y = 0;
+    zeilen.forEach(function (z) {
+      if (z[0]) { var t = DS.txt(self, 240, y, z[0], { align: 'center', color: z[1], scale: z[2] || 1, shadow: true }); c.add([t.schatten, t]); }
+      y += z[2] ? 24 : 13;
+    });
+    this.tweens.add({ targets: c, y: -y + 120, duration: y * 45, ease: 'Linear' });
+    DS.button(this, 380, 246, 92, 18, 'Zum Titel', function () { DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2, depth: 10 });
+  }
+});
+
 </script>
 <script>/* src/main.js */
 // Drehschluss – Spielstart
@@ -5401,7 +5457,7 @@ var DS = window.DS || (window.DS = {});
     antialias: false,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 2 },
-    scene: [DS.BootScene, DS.TitleScene, DS.PlanScene, DS.ShootScene, DS.ResultScene]
+    scene: [DS.BootScene, DS.TitleScene, DS.PlanScene, DS.ShootScene, DS.ResultScene, DS.AbspannScene]
   });
   });
 

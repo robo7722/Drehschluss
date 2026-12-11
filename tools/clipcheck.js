@@ -1,0 +1,79 @@
+// Clipping-Pruefung: geht durch alle Bildschirme aller Stufen und meldet
+// - Text ausserhalb des Bildschirms
+// - Knopf-Beschriftung breiter als der Knopf
+// - Texte, die sich auf derselben Ebene ueberlappen
+const { chromium } = require('playwright');
+const path = require('path');
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 480, height: 270 } });
+  const errors = []; p.on('pageerror', e => errors.push(e.message));
+  await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?test=1&speed=0'); await p.waitForTimeout(1500);
+  await p.evaluate(() => {
+    DS.pruefeClip = function (scene, name) {
+      const out = [], texte = [];
+      function tiefe(o) { let d = o.depth || 0; let c = o.parentContainer; while (c) { d = Math.max(d, c.depth || 0); c = c.parentContainer; } return d; }
+      function sichtbar(o) { let c = o; while (c) { if (!c.visible || c.alpha === 0) return false; c = c.parentContainer; } return true; }
+      function sammle(liste) {
+        liste.forEach(o => {
+          if (o.list) { // Container (z. B. Knopf)
+            if (o.w && sichtbar(o)) o.list.forEach(k => { if (k.type === 'BitmapText' && k.text && k.alpha > 0.5) { const bb = k.getBounds(); if (bb.width > o.w - 2) out.push(name + ': Knopftext zu breit „' + k.text + '“ (' + Math.round(bb.width) + ' > ' + (o.w - 2) + ')'); } });
+            sammle(o.list); return;
+          }
+          if (o.type !== 'BitmapText' || !o.text || !o.text.trim() || !sichtbar(o)) return;
+          if (o.tintTopLeft === 0 && o.alpha < 0.6) return; // Knopf-Schatten
+          const bb = o.getBounds();
+          if (bb.x < -0.5 || bb.right > 480.5 || bb.y < -0.5 || bb.bottom > 270.5) out.push(name + ': ausserhalb „' + o.text.slice(0, 40) + '“ ' + [Math.round(bb.x), Math.round(bb.y), Math.round(bb.right), Math.round(bb.bottom)].join(','));
+          texte.push({ o, bb, d: tiefe(o) });
+        });
+      }
+      sammle(scene.children.list);
+      // Schatten-Kopien rausfiltern
+      const echt = texte.filter(t => !texte.some(u => u !== t && u.o.text === t.o.text && Math.abs(u.bb.x + 1 - t.bb.x) <= 1 && Math.abs(u.bb.y + 1 - t.bb.y) <= 2 && u.o.schatten === t.o));
+      for (let i = 0; i < echt.length; i++) for (let j = i + 1; j < echt.length; j++) {
+        const a = echt[i], c = echt[j];
+        if (a.d !== c.d) continue;
+        if (a.o.text === c.o.text) continue; // Umriss-Kopien (Logo)
+        if (/^[★]+$/.test(a.o.text) && /^[★]+$/.test(c.o.text)) continue; // graue + gelbe Sterne
+        const ox = Math.min(a.bb.right, c.bb.right) - Math.max(a.bb.x, c.bb.x), oy = Math.min(a.bb.bottom, c.bb.bottom) - Math.max(a.bb.y, c.bb.y);
+        if (ox > 1 && oy > 2) out.push(name + ': Überlappung „' + a.o.text.slice(0, 30) + '“ / „' + c.o.text.slice(0, 30) + '“');
+      }
+      return out;
+    };
+  });
+  const alle = [];
+  const pruefe = async (name) => { await p.waitForTimeout(250); const r = await p.evaluate((n) => DS.pruefeClip(DS.game.scene.getScenes(true)[0], n), name); alle.push(...r); };
+  const go = async (key, data) => { await p.evaluate(([k, d]) => { const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false; s.scene.start(k, d); }, [key, data]); await p.waitForTimeout(600); };
+  // Titel
+  await p.evaluate(() => { DS.save = DS.neueKarriere(); }); await go('Titel'); await pruefe('Titel neu');
+  await p.evaluate(() => { DS.save.auftraege = 3; DS.save.ruf = 140; DS.save.stufe = 3; DS.save.geld = 123456; }); await go('Titel'); await pruefe('Titel Stand');
+  await p.evaluate(() => DS.game.scene.getScene('Titel').zeigeSpielstaende()); await pruefe('Spielstände');
+  const n = await p.evaluate(() => DS.KUNDEN.length);
+  for (let k = 0; k < n; k++) {
+    await p.evaluate((k) => { DS.save = DS.neueKarriere(); DS.save.geld = 99999; DS.save.ruf = 210; DS.save.stufe = DS.kundeStufe(DS.KUNDEN[k]); DS.save.naechster = k; }, k);
+    await go('Plan'); await p.waitForTimeout(3200); // Einblendung abwarten
+    const id = await p.evaluate(() => DS.KUNDEN[DS.save.plan.kunde].id);
+    for (const reg of [false, true]) { await p.evaluate((reg) => { const s = DS.game.scene.getScene('Plan'); s.plan.wetter = { regen: reg, ab: 750, chance: reg ? 90 : 10 }; s.tab = 'briefing'; s.zeigeTab(); }, reg); await pruefe(id + ' Briefing' + (reg ? ' Regen' : '')); }
+    for (const r of ['regie', 'kamera', 'ton', 'licht', 'runner']) { await p.evaluate((r) => { const s = DS.game.scene.getScene('Plan'); s.plan.schritt = 2; s.tab = 'crew'; s.rolle = r; s.zeigeTab(); }, r); await pruefe(id + ' Crew ' + r); }
+    await p.evaluate(() => { const s = DS.game.scene.getScene('Plan'); const pl = s.plan; DS.ROLLEN.forEach(r => pl.crew[r.id] = pl.angebot[r.id][2] || pl.angebot[r.id][0]); pl.schritt = 3; s.tab = 'dispo'; s.zeigeTab(); });
+    for (let i = 0; i < 6; i++) { await p.evaluate((i) => { const s = DS.game.scene.getScene('Plan'); s.sel = i; s.plan.start = 420 + i * 30; s.zeigeTab(); }, i); await pruefe(id + ' Dispo ' + i); }
+    if (k === 0) { await p.evaluate(() => DS.game.scene.getScene('Plan').zeigeShop()); await pruefe('Shop'); }
+    // Drehtag
+    await p.evaluate(() => { DS.save.tippGesehen = true; const s = DS.game.scene.getScene('Plan'); s._wechselt = false; s.scene.start('Dreh', { plan: DS.save.plan }); });
+    await p.waitForTimeout(3800);
+    await p.evaluate(() => { const s = DS.aktiveSzene; s.setSpeed(0); s.queue = []; s.st.clock = 1150; s.st.blocked = 125; s.st.kosten = -4321; }); await p.waitForTimeout(600);
+    await pruefe(id + ' Drehtag');
+    if (k % 3 === 0) { await p.evaluate(() => { const s = DS.aktiveSzene; s.oeffneMenue(); }); await pruefe(id + ' Menü'); }
+    // Ergebnis
+    await p.evaluate(() => { const plan = DS.save.plan; const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false;
+      s.scene.start('Ergebnis', { plan, kunde: plan.kunde, ende: 1260, stimm: 22, kundeWert: 30, kosten: -9000, gagen: 4000, qual: { s1: 1, s2: 5, s3: 3 }, offen: 2, log: [], start: 480, ueberMin: 160, feierabend: 1110 }); });
+    await p.waitForTimeout(3500); await pruefe(id + ' Ergebnis');
+  }
+  // Aufstieg
+  await p.evaluate(() => { DS.save = DS.neueKarriere(); DS.save.ruf = 60; DS.save.stufe = 1; const plan = { kunde: 3, crew: {}, reihe: ['s1'], start: 480 }; const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false;
+    s.scene.start('Ergebnis', { plan, kunde: 3, ende: 1000, stimm: 95, kundeWert: 98, kosten: 0, gagen: 1000, qual: { s1: 5, s2: 5, s3: 5, s4: 5, s5: 5 }, offen: 0, log: [], start: 480, ueberMin: 0, feierabend: 1110 }); });
+  await p.waitForTimeout(4500); await pruefe('Aufstieg');
+  const uniq = [...new Set(alle)];
+  console.log(uniq.join('\n') || 'Kein Clipping gefunden.');
+  console.log('(' + uniq.length + ' Probleme) · Seitenfehler:', errors.length ? errors.join(' | ') : 'keine');
+  await b.close();
+})();

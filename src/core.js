@@ -5,7 +5,7 @@ var DS = window.DS || (window.DS = {});
 DS.SLOTS = 3;
 DS.slotKey = function (n) { return 'drehschluss.platz' + n; };
 DS.neueKarriere = function () {
-  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, tippGesehen: false, zeit: null, evVerlauf: [] };
+  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, goldeneKlappe: false, tippGesehen: false, zeit: null, evVerlauf: [] };
 };
 DS.pruefeStand = function (d) {
   if (!d || d.v !== 1 || typeof d.geld !== 'number' || typeof d.ruf !== 'number') return null;
@@ -243,7 +243,10 @@ DS.bar = function (scene, x, y, w, h, color) {
 DS.toast = function (scene, str, color) {
   scene._tslots = scene._tslots || [];
   var slot = 0; while (scene._tslots[slot]) slot++;
-  if (slot > 5) slot = 5;
+  if (slot > 4) { // voll: aelteste Einblendung sofort entfernen, alle ruecken nach
+    var alt = scene._tslots[0]; if (alt && alt._weg) alt._weg();
+    slot = 0; while (scene._tslots[slot]) slot++; if (slot > 4) slot = 4;
+  }
   var y = (scene._toastY || 22) + slot * 13;
   var t = DS.txt(scene, 240, y, str, { align: 'center', color: color || DS.COL.gelb, depth: 901 });
   var bw = Math.round(t.width) + 12;
@@ -256,7 +259,8 @@ DS.toast = function (scene, str, color) {
   scene._tslots[slot] = t;
   t.alpha = 0; bg.alpha = 0;
   scene.tweens.add({ targets: [t, bg], alpha: 1, duration: 140 });
-  scene.tweens.add({ targets: [t, bg], alpha: 0, delay: 2600, duration: 500, onComplete: function () { if (scene._tslots[slot] === t) scene._tslots[slot] = null; t.destroy(); bg.destroy(); } });
+  t._weg = function () { if (t._fort) return; t._fort = true; if (scene._tslots[slot] === t) scene._tslots[slot] = null; scene.tweens.killTweensOf([t, bg]); t.destroy(); bg.destroy(); };
+  scene.tweens.add({ targets: [t, bg], alpha: 0, delay: 2600, duration: 500, onComplete: function () { t._weg(); } });
   return t;
 };
 
