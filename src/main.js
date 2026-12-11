@@ -7,6 +7,8 @@ var DS = window.DS || (window.DS = {});
   DS.TEST_SPEED = parseInt(q.get('speed') || '30', 10);
   if (DS.TEST) { DS.save = DS.neueKarriere(); DS.save.ton = false; }
 
+  DS.updateCheck(function () {
+  var boot = document.getElementById('boot'); if (boot) boot.remove();
   DS.game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'spiel',
@@ -19,6 +21,7 @@ var DS = window.DS || (window.DS = {});
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { activePointers: 2 },
     scene: [DS.BootScene, DS.TitleScene, DS.PlanScene, DS.ShootScene, DS.ResultScene]
+  });
   });
 
   // Ton erst nach erster Beruehrung freigeben (Handy-Browser)

@@ -31,13 +31,13 @@ DS.TitleScene = new Phaser.Class({
     // Ein paar Figuren als Deko
     var deko = ['regie', 'kamera', 'ton', 'licht', 'runner'];
     for (var i = 0; i < deko.length; i++) {
-      var p = this.add.sprite(176 + i * 32, 226, 'p_' + deko[i], 0).setScale(2).setOrigin(0.5, 1);
+      var p = this.add.sprite(176 + i * 32, 252, 'p_' + deko[i], 0).setScale(2).setOrigin(0.5, 1);
       (function (spr, k) {
         self.time.addEvent({ delay: 220 + k * 13, loop: true, callback: function () { spr.setFrame(spr.frame.name === 1 ? 2 : 1); } });
         self.tweens.add({ targets: spr, x: spr.x + 6, yoyo: true, repeat: -1, duration: 900 + k * 120, ease: 'Sine.inOut', onYoyo: function () { spr.toggleFlipX(); }, onRepeat: function () { spr.toggleFlipX(); } });
       })(p, i);
     }
-    var gans = this.add.sprite(370, 224, 'gans', 0).setScale(2).setOrigin(0.5, 1);
+    var gans = this.add.sprite(370, 250, 'gans', 0).setScale(2).setOrigin(0.5, 1);
     this.time.addEvent({ delay: 300, loop: true, callback: function () { gans.setFrame(gans.frame.name === 0 ? 1 : 0); } });
 
     var s = DS.save;
@@ -54,6 +54,12 @@ DS.TitleScene = new Phaser.Class({
     var tonBtn = DS.button(this, 165, y + 58, 150, 16, 'Ton: ' + (s.ton ? 'an' : 'aus'), function () {
       DS.save.ton = !DS.save.ton; DS.speichern(); tonBtn.setLabel('Ton: ' + (DS.save.ton ? 'an' : 'aus')); DS.sfx('klick');
     }, { color: DS.COL.rand });
+    if (DS.installEvent && !DS.istApp()) {
+      var ib = DS.button(this, 165, y + 78, 150, 16, '▼ Als App installieren', function () {
+        DS.installieren(function (ok) { DS.toast(self, ok ? 'Wird installiert ✓' : 'Installation abgebrochen', ok ? DS.COL.hgruen : DS.COL.orange); ib.setVisible(false); });
+      }, { color: DS.COL.lila });
+    }
+    if (DS.startHinweis) { DS.toast(this, DS.startHinweis, DS.COL.hblau); DS.startHinweis = null; }
     DS.txt(this, 6, 257, 'v' + DS.VERSION + ' · Stufe 1: Imagefilm', { color: DS.COL.grau });
     DS.txt(this, 474, 257, 'RONE', { align: 'right', color: DS.COL.grau });
   },

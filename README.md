@@ -4,7 +4,8 @@ Tycoon-Spiel mit Humor: Du bist Aufnahmeleiter. Abends planst du, am Drehtag ret
 Browserspiel mit Phaser 3, 480×270 Pixel-Art, Deutsch, läuft auf dem Handy (quer, Touch) und am PC.
 
 ## Starten
-- **Einfach:** `dist/Drehschluss-0.2.1.html` doppelklicken (eine Datei, alles drin, läuft offline).
+- **Als App (Handy/PC):** https://robo7722.github.io/Drehschluss/ öffnen → im Titel „▼ Als App installieren“ (oder Browser-Menü „App installieren“ / „Zum Startbildschirm“). Läuft danach offline im Vollbild.
+- **Einfach:** `dist/Drehschluss-0.3.0.html` doppelklicken (eine Datei, alles drin, läuft offline).
 - **Entwicklung:** `index.html` im Browser öffnen (lädt `lib/` und `src/` einzeln).
 - **Einzeldatei neu bauen:** `node tools/build.js`
 
@@ -43,3 +44,10 @@ Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Ste
 - `node tools/textcheck.js` misst jeden Spieltext mit der Pixelschrift gegen seinen Platz (Überlauf, Zeilenzahl)
 - `node tools/alle_screens.js <ordner>` fotografiert jeden Bildschirm, alle Ereignisse und Ergebnisse zur Sichtprüfung
 - `node tools/speichertest.js <ordner>` prüft Speichern und Fortsetzen mitten im Drehtag
+
+## Web-App und Updates (ab 0.3.0)
+- `manifest.webmanifest` + `icons/`: installierbar, Vollbild, quer.
+- `sw.js`: Service Worker, speichert alle Dateien der aktuellen Version (offline spielbar). Jede Version hat ihren eigenen Cache, alte werden gelöscht.
+- **Update-Check vor dem Start** (`src/update.js`): Beim Öffnen wird `version.json` frisch vom Server geholt. Ist dort eine neuere Version, steht im Startbild „Update auf Version X wird geladen …“, die neuen Dateien werden geholt und das Spiel startet neu. Ohne Netz oder nach 4 Sekunden ohne Antwort startet einfach die installierte Version. Schutz gegen Endlosschleifen eingebaut.
+- **Neue Version veröffentlichen:** `DS.VERSION` in `src/data.js` erhöhen → `node tools/version.js` (schreibt `sw.js` und `version.json`) → committen und pushen. Ohne Versionserhöhung bekommen installierte Apps nichts Neues.
+- Test: `node tools/pwatest.js` (Service Worker, Offline-Start, Update-Ablauf mit Fake-Version).
