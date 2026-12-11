@@ -106,11 +106,12 @@ DS.PlanScene = new Phaser.Class({
 
   // ----- Briefing -----
   zeigeBriefing: function () {
-    var k = this.kunde, w = this.plan.wetter, L = this.L.bind(this);
+    var self = this, k = this.kunde, w = this.plan.wetter, L = this.L.bind(this);
     L(DS.panel(this, 6, 54, 300, 182));
     L(DS.txt(this, 14, 60, 'Das Briefing', { color: DS.COL.gelb }));
     L(DS.txt(this, 14, 74, k.brief, { maxWidth: 284, color: DS.COL.text }));
-    L(DS.txt(this, 14, 118, 'Drehort: Firmenzentrale, ein Drehtag, 5 Leute Crew.', { maxWidth: 284, color: DS.COL.hell }));
+    L(DS.txt(this, 14, 112, 'Drehort: Firmenzentrale, ein Drehtag, 5 Leute Crew.', { maxWidth: 284, color: DS.COL.hell }));
+    L(DS.txt(this, 14, 122, 'Bessere Crew (★) = schneller, schöner, teurer.', { maxWidth: 284, color: DS.COL.hgruen }));
     L(DS.txt(this, 14, 132, 'Spielregeln für den Tag:', { color: DS.COL.gelb }));
     L(DS.txt(this, 14, 144, '★ Chef: nur bis 13:00 Uhr am Set', { color: DS.COL.text }));
     L(DS.txt(this, 14, 155, '¤ Kantine: voll nur von 12:00 bis 13:30 Uhr', { color: DS.COL.text }));
@@ -129,15 +130,17 @@ DS.PlanScene = new Phaser.Class({
       L(DS.txt(this, 320, 88, 'Regenrisiko: ' + w.chance + ' %', { color: DS.COL.hell }));
       L(DS.txt(this, 320, 104, 'Der Wettergott ist heute gnädig. Vermutlich.', { maxWidth: 148, color: DS.COL.hell }));
     }
+    // Wertung am Ende: was ★ und ♥ bringen
     L(DS.panel(this, 312, 142, 162, 94));
-    L(DS.txt(this, 320, 148, 'Karriere', { color: DS.COL.gelb }));
-    var y = 162;
-    for (var i = 0; i < DS.STUFEN.length; i++) {
-      var st = DS.STUFEN[i];
-      var txt = (i + 1) + '. ' + st.name + (st.offen ? '' : (DS.save.ruf >= st.ruf ? ' (bald)' : ' (Ruf ' + st.ruf + ')'));
-      L(DS.txt(this, 320, y, txt, { color: st.offen ? DS.COL.hgruen : DS.COL.grau }));
-      y += 11;
-    }
+    L(DS.txt(this, 320, 147, 'Wertung am Ende', { color: DS.COL.gelb }));
+    var wz = [['★ Kunde zufrieden', '40 %', DS.COL.gelb], ['♥ Stimmung Crew', '20 %', DS.COL.rot], ['€ Budget übrig', '20 %', DS.COL.hgruen], ['⏰ pünktlich', '20 %', DS.COL.hblau]];
+    wz.forEach(function (z, i) {
+      L(DS.txt(self, 320, 159 + i * 10, z[0], { color: z[2] }));
+      L(DS.txt(self, 466, 159 + i * 10, z[1], { align: 'right', color: DS.COL.hell }));
+    });
+    L(DS.txt(this, 320, 201, '→ 1–5 Klappen: Geld + Ruf', { color: DS.COL.text }));
+    L(DS.txt(this, 320, 212, '♥ unter 40: Crew langsam!', { color: DS.COL.orange }));
+    L(DS.txt(this, 320, 222, 'Ruf 40: Werbespot (bald)', { color: DS.COL.grau }));
   },
 
   // ----- Crew -----
@@ -161,19 +164,45 @@ DS.PlanScene = new Phaser.Class({
     // Kandidaten
     var liste = DS.CREW[this.rolle];
     L(DS.panel(this, 162, 54, 312, 182));
+    // Was diese Rolle bewirkt
+    L(DS.txt(this, 168, 58, DS.ROLLEN_WIRKUNG[this.rolle], { color: DS.COL.hblau }));
+    // Drehtag-Dauer mit diesem Kandidaten (fehlende Rollen mit mittlerem Kandidaten geschaetzt)
+    function dauer(rolle, id) {
+      var crew = {};
+      DS.ROLLEN.forEach(function (r) { crew[r.id] = plan.crew[r.id] || DS.CREW[r.id][1].id; });
+      crew[rolle] = id;
+      var p2 = { kunde: plan.kunde, crew: crew, reihe: plan.reihe, start: plan.start, wetter: plan.wetter };
+      return DS.planSchaetzung(p2, self.kunde).ende - plan.start;
+    }
+    function std(m) { m = Math.round(m); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2) + ' Std.'; }
+    var aktuell = plan.crew[this.rolle];
+    var basis = aktuell ? dauer(this.rolle, aktuell) : null;
     liste.forEach(function (c, i) {
-      var y = 58 + i * 59;
+      var y = 70 + i * 55;
       var gesperrt = c.ruf && DS.save.ruf < c.ruf;
       var gewaehlt = plan.crew[self.rolle] === c.id;
-      L(DS.panel(self, 166, y, 304, 56, { fill: gewaehlt ? 0x29366f : 0x1f2338, rand: gewaehlt ? DS.COL.gelb : DS.COL.rand }));
+      L(DS.panel(self, 166, y, 304, 52, { fill: gewaehlt ? 0x29366f : 0x1f2338, rand: gewaehlt ? DS.COL.gelb : DS.COL.rand }));
       L(DS.txt(self, 172, y + 4, c.name, { color: gesperrt ? DS.COL.grau : DS.COL.text }));
       L(DS.txt(self, 172, y + 14, c.beruf, { color: DS.COL.hell }));
-      var st = L(DS.txt(self, 262, y + 14, '★★★★★', { color: 0x3a3f55 }));
+      L(DS.txt(self, 262, y + 14, '★★★★★', { color: 0x3a3f55 }));
       L(DS.txt(self, 262, y + 14, '★★★★★'.slice(0, c.staerke), { color: DS.COL.gelb }));
       L(DS.txt(self, 466, y + 4, 'Gage ' + DS.euro(c.gage), { align: 'right', color: DS.COL.hell }));
-      L(DS.txt(self, 172, y + 26, c.eigen, { maxWidth: 210, color: gesperrt ? DS.COL.grau : 0xc9d3dc }));
+      // Wirkung auf die Zeit
+      var wtxt, wcol = DS.COL.text;
+      if (self.rolle === 'runner') {
+        wtxt = '⏰ Probleme: ' + Math.round((1.4 - 0.2 * c.staerke) * 100) + ' % Zeit';
+      } else {
+        var d = dauer(self.rolle, c.id);
+        wtxt = '⏰ Drehtag ca. ' + std(d);
+        if (basis != null && !gewaehlt) {
+          var diff = Math.round(d - basis);
+          if (Math.abs(diff) >= 1) { wtxt += ' (' + (diff > 0 ? '+' : '–') + Math.abs(diff) + ')'; wcol = diff < 0 ? DS.COL.hgruen : DS.COL.orange; }
+        }
+      }
+      L(DS.txt(self, 466, y + 14, wtxt, { align: 'right', color: gesperrt ? DS.COL.grau : wcol }));
+      L(DS.txt(self, 172, y + 25, c.eigen, { maxWidth: 210, color: gesperrt ? DS.COL.grau : 0xc9d3dc }));
       var lbl = gesperrt ? 'ab Ruf ' + c.ruf : (gewaehlt ? '✓ dabei' : 'Buchen');
-      var btn = L(DS.button(self, 394, y + 34, 72, 16, lbl, function () {
+      var btn = L(DS.button(self, 394, y + 32, 72, 16, lbl, function () {
         plan.crew[self.rolle] = c.id;
         // naechste freie Rolle anwaehlen
         var frei = DS.ROLLEN.filter(function (r) { return !plan.crew[r.id]; });

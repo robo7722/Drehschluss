@@ -1,7 +1,7 @@
 // Drehschluss – eigene 5x7-Pixelschrift (von Claude gezeichnet), als RetroFont fuer Phaser
 var DS = window.DS || (window.DS = {});
 
-DS.FONT_CHARS = ' !"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzÄÖÜäöüß€„“…–·×★♥☂⏰♪▲▼▶◀✓✗⚠¤☰|';
+DS.FONT_CHARS = ' !"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzÄÖÜäöüß€„“…–·×★♥☂⏰♪▲▼▶◀✓✗⚠¤☰|→';
 
 (function () {
   var G = {};
@@ -119,6 +119,7 @@ DS.FONT_CHARS = ' !"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcd
   g('✓', '..... ....X ...X. X..X. .XX.. .X... .....');
   g('✗', '..... X...X .X.X. ..X.. .X.X. X...X .....');
   g('⚠', '..X.. .X.X. .X.X. X.X.X X...X X.X.X XXXXX');
+  g('→', '..... ..X.. ...X. XXXXX ...X. ..X.. .....');
   g('|', '..X.. ..X.. ..X.. ..X.. ..X.. ..X.. ..X..');
   g('☰', '..... XXXXX ..... XXXXX ..... XXXXX .....');
   g('¤', 'X.X.X X.X.X XXX.X .X.XX .X..X .X..X .X..X');

@@ -5,7 +5,7 @@ var DS = window.DS || (window.DS = {});
 DS.SLOTS = 3;
 DS.slotKey = function (n) { return 'drehschluss.platz' + n; };
 DS.neueKarriere = function () {
-  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, verlauf: [], plan: null, dreh: null, tippGesehen: false, zeit: null };
+  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, verlauf: [], plan: null, dreh: null, tippGesehen: false, zeit: null, evVerlauf: [] };
 };
 DS.pruefeStand = function (d) {
   if (!d || d.v !== 1 || typeof d.geld !== 'number' || typeof d.ruf !== 'number') return null;

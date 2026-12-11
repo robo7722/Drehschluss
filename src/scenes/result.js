@@ -38,10 +38,10 @@ DS.ResultScene = new Phaser.Class({
 
     DS.panel(this, 8, 28, 250, 172);
     var zeilen = [
-      ['★ Kunde', w.kunde, DS.COL.gelb, w.kunde + ' %'],
-      ['♥ Stimmung', w.stimm, DS.COL.rot, w.stimm + ' %'],
-      ['€ Budget', w.budget, DS.COL.hgruen, 'Gewinn ' + DS.euro(w.gewinn)],
-      ['⏰ Zeit', w.zeit, DS.COL.hblau, 'Schluss ' + DS.uhr(r.ende) + (w.ueber ? ' · ' + Math.round(w.ueber) + ' Min. Überstd.' : ' · vor Feierabend ✓')]
+      ['★ Kunde · zählt 40 %', w.kunde, DS.COL.gelb, w.kunde + ' %'],
+      ['♥ Stimmung · 20 %', w.stimm, DS.COL.rot, w.stimm + ' %'],
+      ['€ Budget · 20 %', w.budget, DS.COL.hgruen, 'Gewinn ' + DS.euro(w.gewinn)],
+      ['⏰ Zeit · 20 %', w.zeit, DS.COL.hblau, DS.uhr(r.ende) + (w.ueber ? ' · +' + Math.round(w.ueber) + ' Min. Überstd.' : ' · pünktlich ✓')]
     ];
     zeilen.forEach(function (z, i) {
       var y = 36 + i * 30;
@@ -65,7 +65,8 @@ DS.ResultScene = new Phaser.Class({
 
     // Gesamtnote mit Klappen
     DS.panel(this, 264, 28, 208, 172);
-    DS.txt(this, 368, 34, 'Gesamtnote', { align: 'center', color: DS.COL.gelb });
+    DS.txt(this, 368, 34, 'Gesamtnote: ' + w.gesamt + ' von 100', { align: 'center', color: DS.COL.gelb });
+
     for (var i = 0; i < 5; i++) {
       var kl = this.add.sprite(290 + i * 39, 62, 'klappe', 0).setAlpha(0.25).setTint(0x566c86);
       (function (spr, n) {

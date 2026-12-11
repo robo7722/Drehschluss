@@ -1,7 +1,7 @@
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.3.2';
+DS.VERSION = '0.3.3';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -10,6 +10,15 @@ DS.ROLLEN = [
   { id: 'licht', name: 'Licht' },
   { id: 'runner', name: 'Set-Runner' }
 ];
+
+// Was jede Rolle bewirkt (Anzeige im Crew-Reiter)
+DS.ROLLEN_WIRKUNG = {
+  regie: 'Regie: jede Szene. Mehr ★ = schneller und besser.',
+  kamera: 'Kamera: jede Szene. Mehr ★ = schneller, schönere Bilder.',
+  ton: 'Ton: schneller bei Ton-Szenen (Interview, Statement).',
+  licht: 'Licht: schnellerer Auf- und Umbau, Licht-Szenen.',
+  runner: 'Runner: löst Probleme schneller (Wege, Besorgungen).'
+};
 
 // staerke 1-5, gage in Euro, tempo = Faktor aufs Drehtempo (nur Regie), laune = Startstimmung
 DS.CREW = {

@@ -1,6 +1,6 @@
 // Misst alle Spieltexte mit der echten Pixelschrift und meldet, was nicht in seinen Platz passt
 global.window = global; global.Phaser = {};
-require('../src/font.js'); require('../src/data.js'); global.ImageData = function(){}; require('../src/art.js');
+require('../src/font.js'); require('../src/data.js'); require('../src/ereignisse.js'); global.ImageData = function(){}; require('../src/art.js');
 global.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 require('../src/core.js');
 const adv = {};
@@ -68,6 +68,14 @@ chk('Spielstand-Fenster Info', DS.platzInfo({ geld: -123456, ruf: 999, auftraege
  'Schritt 3/3 · 6 Zeilen mit ⚠ – umstellen oder drehen', 'Schritt 3/3 · Dispo passt ✓ Auf zum Drehtag!', 'Honorar 5.200 €  –  Gagen 4.050 €  =  1.150 €'].forEach(t => chk('Fusszeile Planung', t, 328));
 ['1 Briefing', '2 Crew', '3 Dispo'].forEach(t => chk('Reiter', t, 68));
 ['Weiter: Crew ▶', 'Weiter: Dispo ▶', 'Drehtag starten ▶'].forEach(t => chk('Hauptknopf', t, 126));
+Object.values(DS.ROLLEN_WIRKUNG).forEach(t => chk('Rollen-Wirkung', t, 300));
+['⏰ Drehtag ca. 10:45 Std. (+125)', '⏰ Probleme: 120 % Zeit'].forEach(t => chk('Crew-Zeit rechts (ab x 300)', t, 166));
+chk('Briefing Crew-Satz', 'Bessere Crew (★) = schneller, schöner, teurer.', 284);
+['♥ Stimmung: unter 40 dreht die Crew langsamer, über 80 schneller. 20 % der Wertung.', '★ Kunde zufrieden: 40 % der Wertung, bringt Ruf für größere Aufträge.', 'Tipp: ♥ und ★ oben antippen = Erklärung'].forEach(t => chk('Toast Erklaerung', t, 470));
+['→ 1–5 Klappen: Geld + Ruf', '♥ unter 40: Crew langsam!', 'Ruf 40: Werbespot (bald)', '★ Kunde zufrieden          ', '⏰ pünktlich'].forEach(t => chk('Briefing Wertung', t, 146));
+['Gesamtnote: 100 von 100'].forEach(t => chk('Ergebnis rechts', t, 196));
+['★ Kunde · zählt 40 %'].forEach(t => chk('Ergebnis Zeile', t, 120));
+['21:00 · +170 Min. Überstd.'].forEach(t => chk('Ergebnis Zeit rechts (neben Label)', t, 234 - 80));
 console.log(probleme.length ? probleme.join('\n') : 'Alle Texte passen.');
 console.log('(' + probleme.length + ' Probleme)');
 // Dispo-Erklaerung: alle Warnungen einer Zeile zusammen, Platz 2 Zeilen a 456px

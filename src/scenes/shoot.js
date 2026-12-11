@@ -53,6 +53,7 @@ DS.ShootScene = new Phaser.Class({
     else {
       this.status('Ankunft am Set. Aufbau läuft...');
       DS.toast(this, 'Drehtag! ' + this.kunde.firma, DS.COL.gelb);
+      if (!DS.save.auftraege) DS.toast(this, 'Tipp: ♥ und ★ oben antippen = Erklärung', DS.COL.hell);
     }
     this.naechstesAutoSave = Math.floor(this.st.clock / 30) * 30 + 30;
     if (DS.TEST) this.setSpeed(DS.TEST_SPEED || 30);
@@ -190,6 +191,15 @@ DS.ShootScene = new Phaser.Class({
     DS.txt(this, 162, 5, '★', { color: DS.COL.gelb, depth: D + 1 });
     this.hKunde = DS.bar(this, 170, 6, 44, 7, DS.COL.gelb); this.hKunde.g.setDepth(D + 1);
     this.hWetter = DS.txt(this, 220, 5, '', { color: DS.COL.hblau, depth: D + 1 });
+    // ♥ und ★ antippen = Erklaerung
+    var erkl = {
+      stimm: '♥ Stimmung: unter 40 dreht die Crew langsamer, über 80 schneller. 20 % der Wertung.',
+      kunde: '★ Kunde zufrieden: 40 % der Wertung, bringt Ruf für größere Aufträge.'
+    };
+    [['stimm', 100, 60], ['kunde', 158, 60]].forEach(function (z) {
+      var zone = self.add.zone(z[1], 0, z[2], 18).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(D + 2);
+      zone.on('pointerup', function () { DS.toast(self, erkl[z[0]], z[0] === 'stimm' ? DS.COL.rot : DS.COL.gelb); });
+    });
     DS.button(this, 300, 1, 48, 15, '☰ Menü', function () { self.oeffneMenue(); }, { color: DS.COL.panel2, depth: D + 2 });
     this.speedBtns = [];
     var defs = [[0, 'II'], [1, '▶'], [2, '▶▶'], [4, '▶▶▶']];
@@ -316,6 +326,7 @@ DS.ShootScene = new Phaser.Class({
       st: JSON.parse(JSON.stringify(o)),
       queue: this.queue.map(function (q) { return { id: q.ev.id, at: q.at, tries: q.tries }; }),
       blasen: this.bubbles.map(function (b) { return { id: b.ev.id, seit: b.seit }; }),
+      reserve: (this.reserve || []).map(function (e) { return e.id; }),
       leute: leute
     };
   },
@@ -338,24 +349,43 @@ DS.ShootScene = new Phaser.Class({
     if (st.regnet) { this.regenFx.emitting = true; this.regenTint.fillAlpha = 0.18; }
     if (st.item && (st.phase === 'szene' || st.phase === 'umbau')) this.stelleAuf(st.zone);
     if (st.phase === 'pause') this.geheZuPause();
+    this.laedt = true;
     w.blasen.forEach(function (b) { var ev = DS.eventById(b.id); if (ev) { self.zeigeBlase(ev); self.bubbles[self.bubbles.length - 1].seit = b.seit; } });
+    this.laedt = false;
+    if (w.reserve) this.reserve = w.reserve.map(DS.eventById).filter(Boolean);
     this.status('Weiter gehts! ' + (st.item ? st.item.titel : ''));
     DS.toast(this, 'Spielstand geladen – ' + DS.uhr(st.clock) + ' Uhr', DS.COL.hgruen);
   },
 
   // ---------- Ereignisse ----------
+  // Ereignisse fuer den Tag auswaehlen: zufaellig, aber lange nicht gesehene zuerst
   planeEvents: function () {
-    var cw = this.cw;
+    var cw = this.cw, verlauf = DS.save.evVerlauf || [];
+    function zuletzt(id) { var i = verlauf.lastIndexOf(id); return i < 0 ? -1 : i; } // -1 = noch nie gesehen
+    function frischeZuerst(liste) {
+      DS.shuffle(liste);
+      // nie gesehene zuerst, dann die am laengsten nicht gesehenen; etwas Zufall gegen feste Reihenfolge
+      return liste.map(function (e) { return { e: e, w: zuletzt(e.id) + Math.random() * 6 }; })
+        .sort(function (a, b) { return a.w - b.w; }).map(function (x) { return x.e; });
+    }
     var pool = DS.EVENTS.filter(function (e) { return !e.eso || cw.eso; });
-    var real = DS.shuffle(pool.filter(function (e) { return e.typ === 'real'; }));
-    var sk = DS.shuffle(pool.filter(function (e) { return e.typ === 'skurril'; }));
+    var real = frischeZuerst(pool.filter(function (e) { return e.typ === 'real'; }));
+    var sk = frischeZuerst(pool.filter(function (e) { return e.typ === 'skurril'; }));
     var n = 9 + Math.floor(Math.random() * 3);
-    var wahl = real.slice(0, Math.floor(n / 2)).concat(sk.slice(0, n - Math.floor(n / 2)));
+    var nReal = Math.floor(n / 2) - 1 + Math.floor(Math.random() * 3); // mal mehr echte, mal mehr skurrile
+    var wahl = real.slice(0, nReal).concat(sk.slice(0, n - nReal));
+    // Reserve, falls ein Ereignis wegen des Drehorts nicht passt
+    this.reserve = real.slice(nReal, nReal + 4).concat(sk.slice(n - nReal, n - nReal + 4));
     DS.shuffle(wahl);
     var est = DS.planSchaetzung(this.plan, this.kunde).ende;
-    var von = this.plan.start + 50, bis = Math.max(von + 300, est - 10);
+    var von = this.plan.start + 40, bis = Math.max(von + 300, est - 10);
     var schritt = (bis - von) / wahl.length;
-    this.queue = wahl.map(function (e, i) { return { ev: e, at: Math.round(von + schritt * i + Math.random() * schritt * 0.7), tries: 0 }; });
+    this.queue = wahl.map(function (e, i) { return { ev: e, at: Math.round(von + schritt * i + Math.random() * schritt * 0.8), tries: 0 }; });
+  },
+  merkeEvent: function (id) {
+    var v = DS.save.evVerlauf || (DS.save.evVerlauf = []);
+    v.push(id);
+    if (v.length > 120) v.splice(0, v.length - 120);
   },
   pruefeEvents: function () {
     var st = this.st;
@@ -366,7 +396,11 @@ DS.ShootScene = new Phaser.Class({
       var zoneOk = !q.ev.zone || (st.item && st.item.zone === q.ev.zone);
       if (!zoneOk) {
         q.tries++; q.at += 15;
-        if (q.tries > 6) { this.queue.splice(i, 1); i--; }
+        if (q.tries > 3) {
+          var ersatz = (this.reserve || []).filter(function (e) { return !e.zone || (st.item && st.item.zone === e.zone); })[0];
+          if (ersatz) { this.reserve.splice(this.reserve.indexOf(ersatz), 1); q.ev = ersatz; q.tries = 0; }
+          else { this.queue.splice(i, 1); i--; }
+        }
         continue;
       }
       this.queue.splice(i, 1);
@@ -395,6 +429,7 @@ DS.ShootScene = new Phaser.Class({
     b.basisY = o.spr.y - 26;
     b.setInteractive(new Phaser.Geom.Rectangle(-6, -6, 30, 28), Phaser.Geom.Rectangle.Contains);
     b.ev = ev; b.person = o; b.seit = this.st.clock;
+    if (!this.laedt) this.merkeEvent(ev.id);
     o.blase = b;
     b.on('pointerup', function () { self.oeffneDialog(b); });
     this.bubbles.push(b);
