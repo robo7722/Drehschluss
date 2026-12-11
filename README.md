@@ -26,6 +26,15 @@ Stufe 1 „Imagefilm“ ist komplett durchspielbar:
 
 Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Steuerkanzlei Dr. Pfennig.
 
+## Neu in 0.4.0 (Politur)
+- Neues UI: Panels mit Verlauf und Pixel-Ecken, 3D-Knöpfe mit Druck- und Hover-Effekt, glänzende Balken, Einblendungen als Karten, weiche Blenden zwischen allen Bildschirmen.
+- Neuer Titel: Nachtstadt mit Skyline, Mond, Suchscheinwerfern, Logo mit Farbverlauf und Glanz.
+- Jeder Auftraggeber hat eine eigene Umgebung: Kowalski im Gewerbegebiet (Hallen, Schlot, Tanks, Container), Krümel in der Altstadt (Giebelhäuser, Kirchturm, Pflaster), Pfennig im Bankenviertel (Glastürme, Plaza) – dazu eigene Innenfarben.
+- Drehtag: Titelkarte zum Start, Tageslicht (morgens warm, abends orange, nach Feierabend blau), Vignette.
+- Film-Transporter als richtiger Hochdach-Sprinter.
+- Iso-Tiefe der Figuren: Figuren werden je Objekt korrekt davor oder dahinter gezeichnet.
+- Musik (Titel, Planung, Drehtag) und Soundeffekte von ElevenLabs, Musik und Ton getrennt schaltbar.
+
 ## Aufbau
 | Datei | Inhalt |
 |---|---|

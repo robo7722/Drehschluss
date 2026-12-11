@@ -9,6 +9,12 @@ html = html.replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g, (m, src) =
   const code = fs.readFileSync(path.join(root, src), 'utf8').replace(/<\/script>/g, '<\\/script>');
   return '<script>/* ' + src + ' */\n' + code + '\n</script>';
 });
+// Musik und Klaenge als data:-Adressen einbetten (Einzeldatei braucht keine Nachbarn)
+const eingebettet = {};
+for (const ordner of ['ton', 'musik']) for (const f of fs.readdirSync(root + '/assets/' + ordner)) {
+  if (f.endsWith('.mp3')) eingebettet[ordner + '/' + f.slice(0, -4)] = 'data:audio/mpeg;base64,' + fs.readFileSync(root + '/assets/' + ordner + '/' + f).toString('base64');
+}
+html = html.replace('<script>/* lib/phaser.min.js */', '<script>window.DS = window.DS || {}; DS.EINGEBETTET = ' + JSON.stringify(eingebettet) + ';</script>\n<script>/* lib/phaser.min.js */');
 fs.mkdirSync(root + '/dist', { recursive: true });
 const out = root + '/dist/Drehschluss-' + ver + '.html';
 fs.writeFileSync(out, html);

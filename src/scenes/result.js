@@ -32,7 +32,7 @@ DS.ResultScene = new Phaser.Class({
     DS.letzteWertung = w;
 
     this.add.image(0, 0, 'planbg').setOrigin(0, 0);
-    this.cameras.main.fadeIn(300);
+    DS.einblenden(this, 'titel');
     DS.panel(this, 0, 0, 480, 22, { fill: 0x1a1c2c });
     DS.txt(this, 240, 6, 'DREHSCHLUSS · ' + k.firma, { align: 'center', color: DS.COL.gelb });
 
@@ -71,8 +71,10 @@ DS.ResultScene = new Phaser.Class({
       var kl = this.add.sprite(290 + i * 39, 62, 'klappe', 0).setAlpha(0.25).setTint(0x566c86);
       (function (spr, n) {
         if (n < w.klappen) self.time.delayedCall(1300 + n * 260, function () {
-          spr.setAlpha(1).clearTint().setFrame(1);
-          self.time.delayedCall(120, function () { spr.setFrame(0); DS.sfx('klappe'); });
+          spr.setAlpha(1).clearTint().setFrame(1).setScale(1.6);
+          self.tweens.add({ targets: spr, scale: 1, duration: 220, ease: 'Back.out' });
+          self.time.delayedCall(120, function () { spr.setFrame(0); DS.sfx('klappe'); DS.sfx('stern'); });
+          if (n === w.klappen - 1 && w.gewinn > 0) self.time.delayedCall(500, function () { DS.sfx('geld'); });
         });
       })(kl, i);
     }
@@ -92,11 +94,11 @@ DS.ResultScene = new Phaser.Class({
     DS.txt(this, 16, 222, 'Konto ' + DS.euro(s.geld) + ' · Ruf ' + s.ruf + ' · Aufträge ' + s.auftraege + ' · gespeichert ✓', { color: DS.COL.hell });
 
     var naechster = DS.KUNDEN[s.naechster];
-    DS.button(this, 8, 246, 150, 20, '◀ Titel', function () { self.scene.start('Titel'); }, { color: DS.COL.panel2 });
-    DS.button(this, 282, 246, 190, 20, 'Nächster Auftrag ▶', function () { self.scene.start('Plan'); }, { color: DS.COL.gruen });
+    DS.button(this, 8, 246, 150, 20, '◀ Titel', function () { DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
+    DS.button(this, 282, 246, 190, 20, 'Nächster Auftrag ▶', function () { DS.wechsel(self, 'Plan'); }, { color: DS.COL.gruen });
     DS.txt(this, 464, 216, 'Nächster Kunde:', { align: 'right', color: DS.COL.hell });
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
-    if (s.ruf >= 40) DS.txt(this, 220, 252, 'Werbespot kommt in v0.2', { align: 'center', color: DS.COL.grau });
+    if (s.ruf >= 40) DS.txt(this, 220, 252, 'Werbespot kommt bald', { align: 'center', color: DS.COL.grau });
     DS.sfx('ende');
   }
 });

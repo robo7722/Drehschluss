@@ -5,8 +5,9 @@ var DS = window.DS || (window.DS = {});
   var q = new URLSearchParams(location.search);
   DS.TEST = q.has('test');
   DS.TEST_SPEED = parseInt(q.get('speed') || '30', 10);
-  if (DS.TEST) { DS.save = DS.neueKarriere(); DS.save.ton = false; }
+  if (DS.TEST) { DS.save = DS.neueKarriere(); DS.save.ton = false; DS.save.musik = false; }
 
+  DS.ladeKlaenge();
   DS.updateCheck(function () {
   var boot = document.getElementById('boot'); if (boot) boot.remove();
   DS.game = new Phaser.Game({

@@ -18,6 +18,7 @@ DS.PlanScene = new Phaser.Class({
       DS.speichern();
     }
     this.plan = s.plan;
+    DS.einblenden(this, 'planung');
     if (!this.plan.schritt) this.plan.schritt = DS.crewWerte(this.plan).voll ? 3 : (Object.keys(this.plan.crew).length ? 2 : 1);
     this.kunde = DS.KUNDEN[this.plan.kunde];
     this.rolle = 'regie';
@@ -45,7 +46,7 @@ DS.PlanScene = new Phaser.Class({
     DS.button(this, 336, 34, 70, 16, 'Speichern', function () {
       DS.toast(self, DS.speichern() ? 'Gespeichert ✓ (Spielstand ' + DS.platz + ')' : 'Speichern nicht möglich!', DS.COL.hgruen);
     }, { color: DS.COL.panel2 });
-    this.titelBtn = DS.button(this, 410, 34, 64, 16, '◀ Titel', function () { DS.speichern(); self.scene.start('Titel'); }, { color: DS.COL.panel2 });
+    this.titelBtn = DS.button(this, 410, 34, 64, 16, '◀ Titel', function () { DS.speichern(); DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
     // Fusszeile
     DS.panel(this, 0, 240, 480, 30, { fill: 0x1a1c2c });
     this.fussText = DS.txt(this, 6, 244, '', { color: DS.COL.hell });
@@ -208,7 +209,7 @@ DS.PlanScene = new Phaser.Class({
         var frei = DS.ROLLEN.filter(function (r) { return !plan.crew[r.id]; });
         if (frei.length) self.rolle = frei[0].id;
         self.zeigeTab();
-      }, { color: DS.COL.gruen }));
+      }, { color: DS.COL.gruen, klang: 'geld' }));
       if (gesperrt || gewaehlt) btn.setEnabled(false);
       if (gewaehlt) btn.setActive2(true);
     });
@@ -319,8 +320,6 @@ DS.PlanScene = new Phaser.Class({
   starten: function () {
     if (this.tab !== 'dispo' || !DS.crewWerte(this.plan).voll) return;
     DS.speichern();
-    this.cameras.main.fadeOut(300, 0, 0, 0);
-    var self = this;
-    this.time.delayedCall(320, function () { self.scene.start('Dreh', { plan: self.plan }); });
+    DS.wechsel(this, 'Dreh', { plan: this.plan });
   }
 });

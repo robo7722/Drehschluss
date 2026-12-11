@@ -11,5 +11,11 @@
 ## Schrift
 - Eigene 5×7-Pixelschrift mit Umlauten und Symbolen (`src/font.js`), gezeichnet von Claude.
 
-## Klang
-- Alle Geräusche (Klick, Klappe, Ploppen) entstehen live per WebAudio im Code (`src/core.js`), keine Audiodateien.
+## Musik und Klang (ab 0.4.0)
+- **Musik** (`assets/musik/`): drei Stücke, erzeugt mit **ElevenLabs Music** (eleven_music_v2_5) im Konto des Projektinhabers für dieses Spiel:
+  - `titel.mp3` – Titelmusik (Chiptune, fröhlich)
+  - `planung.mp3` – ruhige Musik für die Planung am Vorabend
+  - `dreh.mp3` – flottere Musik für den Drehtag
+  Alle drei rein instrumental (per Spracherkennung geprüft), lautstärke-normalisiert, mit kurzem Ein- und Ausblenden für die Schleife.
+- **Soundeffekte** (`assets/ton/`): Klick, Sprechblase, Erfolg, Misserfolg, Fanfare, Kasse, Wisch, Warnung, Stern – erzeugt mit **ElevenLabs Sound Effects** (eleven_text_to_sound_v2), gekürzt und normalisiert.
+- Nutzung laut ElevenLabs-Bedingungen des zahlenden Kontos. Die Filmklappe und alle Ersatzklänge (wenn die Dateien fehlen, z. B. beim Öffnen per Doppelklick ohne Einzeldatei-Build) entstehen weiter live per WebAudio (`src/audio.js`).

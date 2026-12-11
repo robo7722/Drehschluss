@@ -106,6 +106,35 @@ PC.prototype.text = function (str, x, y, c, slope) {
     col += 6;
   }
 };
+// Halbtransparent ueber vorhandene Pixel legen
+PC.prototype.blend = function (x, y, c, al) {
+  x = Math.floor(x); y = Math.floor(y);
+  if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+  var a = rgba(c), i = (y * this.w + x) * 4, d = this.d;
+  d[i] = d[i] + (a[0] - d[i]) * al; d[i + 1] = d[i + 1] + (a[1] - d[i + 1]) * al; d[i + 2] = d[i + 2] + (a[2] - d[i + 2]) * al;
+  if (d[i + 3] === 0) { d[i + 3] = 255; }
+};
+// Farbverlauf mit 4x4-Bayer-Raster (Retro-Look): von c1 (oben) zu c2 (unten) in n Stufen
+var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+PC.prototype.grad = function (x, y, w, h, c1, c2, n) {
+  n = n || 8; var a = rgba(c1), b = rgba(c2), stufen = [];
+  for (var s = 0; s < n; s++) { var t = s / (n - 1); stufen.push([Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t), 255]); }
+  for (var j = 0; j < h; j++) {
+    var f = (h > 1 ? j / (h - 1) : 0) * (n - 1), base = Math.floor(f), fr = f - base;
+    for (var i = 0; i < w; i++) {
+      var th = (BAYER[((y + j) & 3) * 4 + ((x + i) & 3)] + 0.5) / 16;
+      this.px(x + i, y + j, stufen[Math.min(n - 1, base + (fr > th ? 1 : 0))]);
+    }
+  }
+};
+// Alles abdunkeln/einfaerben (fuer Hintergruende)
+PC.prototype.toene = function (f, tint, ta) {
+  var d = this.d, t = tint ? rgba(tint) : null;
+  for (var i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    for (var k = 0; k < 3; k++) { var v = d[i + k] * f; if (t) v = v + (t[k] - v) * ta; d[i + k] = v; }
+  }
+};
 PC.prototype.toTexture = function (scene, key) {
   if (scene.textures.exists(key)) scene.textures.remove(key);
   var tex = scene.textures.createCanvas(key, this.w, this.h);
@@ -354,15 +383,59 @@ function makeFurniture(scene) {
     pc.poly([a2, b2, c2, d2], 'db');
     pc.line(a2[0] + 2, a2[1] - 4, a2[0] + 8, a2[1] - 9, 'b');
   });
-  // Kamera-Van (2x1)
-  makeObj(scene, 'van', 2, 1, 30, function (pc, ax, ay, P) {
-    box(pc, ax, ay, 0.1, 0.1, 1.9, 0.9, 4, 22, 'w', 'gr', 'cr');
-    box(pc, ax, ay, 1.45, 0.1, 1.9, 0.9, 4, 14, 'w', 'gr', 'cr');
-    var a = P(1.9, 0.2, 12), b = P(1.9, 0.8, 12), c = P(1.9, 0.8, 24), d = P(1.9, 0.2, 24);
-    pc.poly([a, b, c, d], 'db');
-    var t = P(0.35, 0.9, 20); pc.text('FILM', t[0], t[1] - 2, 'r', 0.5);
-    var w1 = P(0.45, 0.9, 4), w2 = P(1.45, 0.9, 4);
-    pc.rect(w1[0] - 3, w1[1] - 4, 6, 6, 'k'); pc.rect(w2[0] - 3, w2[1] - 8, 6, 6, 'k');
+  // Film-Sprinter (2x1): Hochdach-Transporter mit Schiebetuer, Fahrerhaus, Motorhaube
+  makeObj(scene, 'van', 2, 1, 40, function (pc, ax, ay, P) {
+    function q(a, b, c, d, col) { pc.poly([a, b, c, d], col); }
+    var W = '#f4f4f4', S1 = '#d6dee6', S2 = '#b4c0cc', DUN = '#1a1c2c', GL = '#29366f', GL2 = '#3b5dc9';
+    // Schatten am Boden
+    q(P(0.0, 0.05, 0), P(2.0, 0.05, 0), P(2.0, 1.0, 0), P(0.0, 1.0, 0), [20, 22, 34, 120]);
+    // Raeder (hinten sichtbar unter der Karosserie)
+    function rad(x) { var c = P(x, 0.92, 4); pc.rect(c[0] - 4, c[1] - 4, 8, 8, DUN); pc.rect(c[0] - 3, c[1] - 5, 6, 10, DUN); pc.rect(c[0] - 2, c[1] - 2, 4, 4, '#94b0c2'); pc.px(c[0], c[1], '#566c86'); }
+    // Laderaum mit Hochdach
+    box(pc, ax, ay, 0.05, 0.1, 1.42, 0.9, 5, 25, W, S1, S2, '#ffffff');
+    // Fahrerhaus (hintere Haelfte gleich hoch)
+    box(pc, ax, ay, 1.42, 0.1, 1.6, 0.9, 5, 25, W, S1, S2, '#ffffff');
+    // schraege Frontscheibe
+    q(P(1.6, 0.1, 30), P(1.6, 0.9, 30), P(1.8, 0.9, 17), P(1.8, 0.1, 17), GL);
+    q(P(1.6, 0.9, 30), P(1.8, 0.9, 17), P(1.8, 0.9, 5), P(1.6, 0.9, 5), S1); // Seite unter der Scheibe
+    pc.line.apply(pc, P(1.62, 0.25, 29).concat(P(1.72, 0.25, 22)).concat(['#73eff7']));
+    pc.line.apply(pc, P(1.66, 0.35, 27).concat(P(1.74, 0.35, 21)).concat(['#41a6f6']));
+    // Motorhaube
+    box(pc, ax, ay, 1.8, 0.12, 1.97, 0.88, 5, 12, W, S1, S2, '#ffffff');
+    // Kuehlergrill, Scheinwerfer, Stossstange
+    q(P(1.97, 0.32, 8), P(1.97, 0.68, 8), P(1.97, 0.68, 14), P(1.97, 0.32, 14), DUN);
+    pc.line.apply(pc, P(1.97, 0.35, 11).concat(P(1.97, 0.65, 11)).concat(['#566c86']));
+    var l1 = P(1.97, 0.2, 13), l2 = P(1.97, 0.8, 13);
+    pc.rect(l1[0] - 1, l1[1] - 1, 3, 2, '#ffcd75'); pc.rect(l2[0] - 1, l2[1] - 1, 3, 2, '#ffcd75');
+    q(P(1.99, 0.1, 4), P(1.99, 0.9, 4), P(1.99, 0.9, 7), P(1.99, 0.1, 7), '#333c57');
+    q(P(0.05, 0.92, 4), P(1.99, 0.92, 4), P(1.99, 0.92, 7), P(0.05, 0.92, 7), '#333c57');
+    // Seitenfenster Fahrertuer
+    q(P(1.44, 0.9, 17), P(1.6, 0.9, 17), P(1.6, 0.9, 27), P(1.44, 0.9, 27), GL);
+    pc.line.apply(pc, P(1.46, 0.9, 26).concat(P(1.52, 0.9, 19)).concat(['#41a6f6']));
+    // Aussenspiegel
+    var sp = P(1.6, 0.97, 20); pc.rect(sp[0] - 1, sp[1] - 2, 3, 4, DUN);
+    // Tuerfugen: Fahrertuer und Schiebetuer mit Schiene
+    pc.line.apply(pc, P(1.42, 0.9, 6).concat(P(1.42, 0.9, 28)).concat([S2]));
+    pc.line.apply(pc, P(1.1, 0.9, 6).concat(P(1.1, 0.9, 28)).concat([S2]));
+    pc.line.apply(pc, P(1.38, 0.9, 6).concat(P(1.38, 0.9, 28)).concat([S2]));
+    pc.line.apply(pc, P(1.1, 0.9, 27).concat(P(1.38, 0.9, 27)).concat(['#94b0c2']));
+    var gr = P(1.14, 0.9, 16); pc.rect(gr[0], gr[1], 2, 1, '#566c86');
+    var gr2 = P(1.46, 0.9, 15); pc.rect(gr2[0], gr2[1], 2, 1, '#566c86');
+    // Beschriftung und Zierstreifen
+    q(P(0.05, 0.9, 9), P(0.98, 0.9, 9), P(0.98, 0.9, 11), P(0.05, 0.9, 11), '#b13e53');
+    q(P(0.05, 0.9, 11), P(0.98, 0.9, 11), P(0.98, 0.9, 12), P(0.05, 0.9, 12), '#ef7d57');
+    // Schriftzug FILM in schmaler Schrift, schraeg auf der Seitenwand
+    var mini = ['XXX.X.X...X...X', 'X...X.X...XX.XX', 'XX..X.X...X.X.X', 'X...X.X...X...X', 'X...X.XXX.X...X'];
+    var t0 = P(0.14, 0.9, 25);
+    for (var mr = 0; mr < mini.length; mr++) for (var mc = 0; mc < mini[mr].length; mc++) if (mini[mr][mc] === 'X') pc.px(t0[0] + mc, t0[1] + mr + Math.floor(mc / 2), '#b13e53');
+    // Radkaesten und Raeder
+    rad(0.38); rad(1.55);
+    // Dachreling mit Leiter
+    pc.line.apply(pc, P(0.15, 0.2, 31).concat(P(1.3, 0.2, 31)).concat(['#566c86']));
+    pc.line.apply(pc, P(0.15, 0.8, 31).concat(P(1.3, 0.8, 31)).concat(['#566c86']));
+    for (var r = 0.25; r < 1.3; r += 0.2) pc.line.apply(pc, P(r, 0.2, 31).concat(P(r, 0.8, 31)).concat(['#94b0c2']));
+    // Rueckleuchte
+    var rl = P(0.05, 0.85, 12); pc.rect(rl[0] - 1, rl[1] - 2, 2, 4, '#b13e53');
   });
   // Firmenschild
   makeObj(scene, 'schild', 1, 1, 36, function (pc, ax, ay, P) {
@@ -442,11 +515,38 @@ DS.makeBackground = function (scene, key, client) {
   var pc = new PC(W, H);
   var P = function (x, y, z) { return iso(ox, oy, x, y, z); };
   function rnd(i, j, s) { var n = Math.sin(i * 127.1 + j * 311.7 + (s || 0) * 74.7) * 43758.5453; return n - Math.floor(n); }
+  var env = DS.UMGEBUNG[client.id] || DS.UMGEBUNG.kowalski, inn = env.innen;
+  // --- Umgebung: Boden rund ums Gelaende ---
+  pc.rect(0, 0, W, H, '#30343f');
+  for (var ey = -16; ey < 28; ey++) for (var ex = -16; ex < 30; ex++) {
+    if (ex >= 0 && ex < DS.MAP_W && ey >= 0 && ey < DS.MAP_H) continue;
+    var q0 = P(ex, ey), qc = P(ex + 0.5, ey + 0.5);
+    if (qc[0] < -20 || qc[0] > W + 20 || qc[1] < -20 || qc[1] > H + 20) continue;
+    var ring = ex >= -1 && ex <= DS.MAP_W && ey >= -1 && ey <= DS.MAP_H;
+    var strasse = (ey === DS.MAP_H + 1 || ey === DS.MAP_H + 2) || (ex === DS.MAP_W + 1 || ex === DS.MAP_W + 2);
+    var ec = ring ? (((ex + ey) & 1) ? '#9aa1ab' : '#8f96a1') : (strasse ? '#3d414b' : env.feld(ex, ey, rnd(ex, ey, 3)));
+    pc.poly([P(ex, ey), P(ex + 1, ey), P(ex + 1, ey + 1), P(ex, ey + 1)], ec);
+    if (strasse && !ring) {
+      if (ey === DS.MAP_H + 1 && (ex & 1) && !(ex === DS.MAP_W + 1 || ex === DS.MAP_W + 2)) { var m1 = P(ex + 0.2, ey + 1), m2 = P(ex + 0.7, ey + 1); pc.line(m1[0], m1[1], m2[0], m2[1], '#d9d3c0'); }
+      if (ex === DS.MAP_W + 1 && (ey & 1) && !(ey === DS.MAP_H + 1 || ey === DS.MAP_H + 2)) { var m3 = P(ex + 1, ey + 0.2), m4 = P(ex + 1, ey + 0.7); pc.line(m3[0], m3[1], m4[0], m4[1], '#d9d3c0'); }
+    }
+    if (ring) { var k0 = P(ex, ey); pc.px(k0[0], k0[1], '#7d838d'); }
+  }
+  // Bordsteinkanten
+  (function () { var a = P(-1, DS.MAP_H + 1), b = P(DS.MAP_W + 1, DS.MAP_H + 1), c = P(DS.MAP_W + 1, -1);
+    pc.line(a[0], a[1], b[0], b[1], '#c9ccd2'); pc.line(b[0], b[1], c[0], c[1], '#c9ccd2'); })();
+  // Gebaeude (von hinten nach vorne)
+  env.bauten.slice().sort(function (a, b) { return (a.x0 + a.y0) - (b.x0 + b.y0); }).forEach(function (b) { bau(pc, P, b, rnd); });
+  // Umgebung zuruecknehmen: Gelaende selbst soll leuchten
+  pc.toene(0.74, '#29366f', 0.12);
+  // Schlagschatten des Gebaeudes nach rechts unten
+  for (var sy2 = 0; sy2 < 3; sy2++) { var s1 = P(-0.2, DS.MAP_H + 0.1 + sy2 * 0.25), s2 = P(DS.MAP_W + 0.1 + sy2 * 0.25, DS.MAP_H + 0.1 + sy2 * 0.25), s3 = P(DS.MAP_W + 0.1 + sy2 * 0.25, -0.2);
+    pc.line(s1[0], s1[1], s2[0], s2[1], [20, 22, 34, 255]); pc.line(s2[0], s2[1], s3[0], s3[1], [20, 22, 34, 255]); }
   for (var gy = 0; gy < DS.MAP_H; gy++) for (var gx = 0; gx < DS.MAP_W; gx++) {
     var z = DS.zoneAt(gx, gy), c;
     var even = (gx + gy) % 2 === 0;
-    if (z === 'buero') c = even ? '#5d6f8f' : '#58698a';
-    else if (z === 'foyer') c = even ? DS.PAL.st : DS.PAL.st2;
+    if (z === 'buero') c = even ? inn.buero[0] : inn.buero[1];
+    else if (z === 'foyer') c = even ? inn.foyer[0] : inn.foyer[1];
     else if (z === 'kantine') c = even ? DS.PAL.w : '#c9d3dc';
     else if (z === 'meeting') c = '#9c6b45';
     else if (z === 'flur') c = '#7f8796';
@@ -458,10 +558,10 @@ DS.makeBackground = function (scene, key, client) {
     for (var k = 0; k < 10; k++) {
       var u = rnd(gx, gy, k), v = rnd(gy, gx, k + 9);
       var p = P(gx + u, gy + v);
-      if (z === 'buero') pc.px(p[0], p[1], '#66789a');
+      if (z === 'buero') pc.px(p[0], p[1], inn.buero[2]);
       else if (z === 'aussen' && gx === 8) pc.px(p[0], p[1], k % 2 ? DS.PAL.lg : DS.PAL.gd);
       else if (z === 'aussen') { if (k < 3) pc.px(p[0], p[1], '#555b69'); }
-      else if (z === 'foyer' && k < 2) pc.px(p[0], p[1], '#c8c0b4');
+      else if (z === 'foyer' && k < 2) pc.px(p[0], p[1], inn.foyer[2]);
     }
     if (z === 'meeting') { // Holzdielen
       for (var s = 1; s < 4; s++) { var a = P(gx + s / 4, gy), b = P(gx + s / 4, gy + 1); pc.line(a[0], a[1], b[0], b[1], '#86593a'); }
@@ -486,7 +586,7 @@ DS.makeBackground = function (scene, key, client) {
   var WH = DS.WALL_H;
   for (var x = 0; x < 8; x++) {
     var A = P(x, 0, 0), B = P(x + 1, 0, 0), C = P(x + 1, 0, WH), D = P(x, 0, WH);
-    pc.poly([A, B, C, D], x >= 4 ? '#d9cbb5' : '#c9d1da');
+    pc.poly([A, B, C, D], x >= 4 ? inn.wandHinten[1] : inn.wandHinten[0]);
     if (x < 4 || x === 7) { // Fenster
       pc.poly([P(x + 0.2, 0, 12), P(x + 0.8, 0, 12), P(x + 0.8, 0, 30), P(x + 0.2, 0, 30)], 'lb');
       pc.poly([P(x + 0.2, 0, 22), P(x + 0.5, 0, 30), P(x + 0.35, 0, 30), P(x + 0.2, 0, 26)], 'c');
@@ -497,7 +597,7 @@ DS.makeBackground = function (scene, key, client) {
   }
   for (var y = 0; y < DS.MAP_H; y++) {
     var A2 = P(0, y, 0), B2 = P(0, y + 1, 0), C2 = P(0, y + 1, WH), D2 = P(0, y, WH);
-    pc.poly([A2, B2, C2, D2], y >= 6 ? '#e3e8ea' : '#aeb9c6');
+    pc.poly([A2, B2, C2, D2], y >= 6 ? inn.wandLinks[1] : inn.wandLinks[0]);
     if (y % 2 === 1 && y !== 5) {
       pc.poly([P(0, y + 0.2, 12), P(0, y + 0.8, 12), P(0, y + 0.8, 30), P(0, y + 0.2, 30)], 'lb');
       pc.poly([P(0, y + 0.55, 30), P(0, y + 0.8, 22), P(0, y + 0.8, 26), P(0, y + 0.7, 30)], 'c');
@@ -522,42 +622,206 @@ DS.makeBackground = function (scene, key, client) {
   return { ox: ox, oy: oy };
 };
 
-// Abend-Hintergrund fuer die Planung
+// Abend-Hintergrund fuer die Planung: Produktionsbuero bei Nacht, ruhig und dunkel
 function makePlanBg(scene) {
   var pc = new PC(480, 270);
-  for (var y = 0; y < 270; y++) {
-    var c = y < 90 ? '#1d2140' : '#202644';
-    pc.rect(0, y, 480, 1, c);
+  pc.grad(0, 0, 480, 270, '#232846', '#151829', 10);
+  // feines Rautenmuster
+  for (var y = 0; y < 270; y += 8) for (var x = (y / 8) % 2 ? 4 : 0; x < 480; x += 8) pc.blend(x, y, '#3a4370', 0.35);
+  // weiches Licht oben (Schreibtischlampe)
+  for (var j = 0; j < 120; j++) for (var i = 0; i < 480; i++) {
+    var dx = (i - 240) / 260, dy = j / 120, v = Math.max(0, 1 - dx * dx - dy) * 0.16;
+    if (v > 0 && ((i + j) & 1) === 0) pc.blend(i, j, '#ffcd75', v * 0.5);
   }
   pc.toTexture(scene, 'planbg');
 }
 
-// Titelbild: Iso-Kulisse mit Filmzeug
+// Titelbild: naechtliche Stadt mit Filmset
 function makeTitleBg(scene) {
-  var pc = new PC(480, 270);
-  for (var y = 0; y < 270; y++) {
-    var t = y / 270;
-    pc.rect(0, y, 480, 1, [Math.round(26 + t * 30), Math.round(28 + t * 10), Math.round(44 + t * 40), 255]);
-  }
+  var W = 480, H = 270, pc = new PC(W, H);
+  function rnd(i) { var n = Math.sin(i * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); }
+  // Himmel
+  pc.grad(0, 0, W, 150, '#0f1024', '#3d2252', 10);
+  pc.grad(0, 150, W, 60, '#3d2252', '#7a3a5a', 6);
   // Sterne
-  for (var i = 0; i < 70; i++) {
-    var x = Math.floor((Math.sin(i * 91.3) * 0.5 + 0.5) * 480), yy = Math.floor((Math.sin(i * 47.1) * 0.5 + 0.5) * 140);
-    pc.px(x, yy, i % 5 ? 'dg' : 'gr');
+  for (var i = 0; i < 120; i++) {
+    var x = Math.floor(rnd(i) * W), y = Math.floor(rnd(i + 500) * 130) + 16;
+    pc.px(x, y, i % 7 ? '#566c86' : (i % 3 ? '#94b0c2' : '#f4f4f4'));
   }
-  // Filmstreifen oben/unten
-  for (var s = 0; s < 2; s++) {
-    var y0 = s === 0 ? 0 : 254;
-    pc.rect(0, y0, 480, 16, 'k');
-    for (var x2 = 4; x2 < 480; x2 += 14) pc.rect(x2, y0 + 5, 7, 6, 'dk');
+  // Mond
+  for (var my = -9; my <= 9; my++) for (var mx = -9; mx <= 9; mx++) {
+    var d = mx * mx + my * my; if (d > 81) continue;
+    pc.px(410 + mx, 52 + my, d > 64 ? '#c9b98f' : ((mx + 3) * (mx + 3) + (my + 2) * (my + 2) < 6 ? '#d9c99f' : '#f4e6b8'));
   }
-  // Scheinwerferkegel
-  for (var y3 = 40; y3 < 254; y3++) {
-    var w = (y3 - 40) * 0.55;
-    for (var x3 = Math.floor(120 - w); x3 < 120 + w; x3++) if (((x3 + y3) % 3) === 0) pc.px(x3 + (y3 - 40) * 0.6, y3, [60, 64, 92, 255]);
+  for (var h = 0; h < 40; h++) for (var g = 0; g < 40; g++) { var dd = (g - 20) * (g - 20) + (h - 20) * (h - 20); if (dd > 100 && dd < 400 && ((g + h) & 1)) pc.blend(390 + g, 32 + h, '#f4e6b8', 0.06); }
+  // Skyline hinten
+  var x0 = 0, k = 0;
+  while (x0 < W) {
+    var bw = 14 + Math.floor(rnd(k + 40) * 26), bh = 30 + Math.floor(rnd(k + 80) * 60);
+    pc.rect(x0, 210 - bh, bw, bh, '#2a1f45');
+    for (var wy = 210 - bh + 5; wy < 205; wy += 6) for (var wx = x0 + 3; wx < x0 + bw - 3; wx += 5) if (rnd(wx * 3 + wy) > 0.72) pc.rect(wx, wy, 2, 3, '#5d4a7a');
+    x0 += bw + 2; k++;
+  }
+  // Skyline vorne
+  x0 = -10; k = 0;
+  while (x0 < W) {
+    var bw2 = 22 + Math.floor(rnd(k + 140) * 30), bh2 = 20 + Math.floor(rnd(k + 180) * 46);
+    pc.rect(x0, 220 - bh2, bw2, bh2, '#1b1530');
+    if (rnd(k + 9) > 0.6) { pc.rect(x0 + bw2 / 2 - 1, 220 - bh2 - 8, 2, 8, '#1b1530'); pc.px(x0 + bw2 / 2 - 1, 220 - bh2 - 9, '#b13e53'); }
+    for (var wy2 = 220 - bh2 + 4; wy2 < 214; wy2 += 7) for (var wx2 = x0 + 3; wx2 < x0 + bw2 - 3; wx2 += 6) if (rnd(wx2 * 7 + wy2 * 3) > 0.62) pc.rect(wx2, wy2, 3, 4, rnd(wx2 + wy2) > 0.5 ? '#ffcd75' : '#ef7d57');
+    x0 += bw2 + 3; k++;
+  }
+  // Boden: Studiogelaende
+  pc.grad(0, 220, W, 34, '#2c2440', '#1a1c2c', 5);
+  for (var lx = 0; lx < W; lx += 24) pc.rect(lx, 236, 12, 1, '#3a3256');
+  // Lichtkegel auf dem Boden (unter den Figuren)
+  for (var cy = 0; cy < 14; cy++) for (var cx = -90; cx <= 90; cx++) {
+    if ((cx * cx) / 8100 + ((cy - 7) * (cy - 7)) / 49 <= 1 && ((cx + cy) & 1) === 0) pc.blend(240 + cx, 240 + cy, '#ffcd75', 0.22);
+  }
+  // Filmstreifen oben/unten mit runden Loechern
+  for (var st = 0; st < 2; st++) {
+    var y0 = st === 0 ? 0 : 254;
+    pc.rect(0, y0, W, 16, '#0d0e18');
+    pc.rect(0, st === 0 ? 15 : 254, W, 1, '#333c57');
+    for (var x2 = 4; x2 < W; x2 += 14) { pc.rect(x2 + 1, y0 + 5, 5, 6, '#333c57'); pc.rect(x2, y0 + 6, 7, 4, '#333c57'); pc.rect(x2 + 1, y0 + 6, 5, 1, '#566c86'); }
   }
   pc.toTexture(scene, 'titelbg');
 }
 
+// ---------- Umgebung je Auftraggeber (rund um das Firmengelaende) ----------
+DS.UMGEBUNG = {
+  // Schraubenfabrik im Gewerbegebiet
+  kowalski: {
+    feld: function (gx, gy, r) { return r < 0.15 ? '#5a5f69' : ((gx + gy) % 2 ? '#62666f' : '#5d626b'); },
+    innen: { buero: ['#5d6f8f', '#58698a', '#66789a'], foyer: ['#b8b0a4', '#a69e92', '#c8c0b4'], wandHinten: ['#c9d1da', '#d9cbb5'], wandLinks: ['#aeb9c6', '#e3e8ea'] },
+    bauten: [
+      { x0: -9, y0: -1, x1: -3, y1: 5, h: 34, art: 'halle', farbe: '#7d8a99', dach: '#5f6b78', streifen: '#ef7d57' },
+      { x0: -9, y0: 6, x1: -4, y1: 10, h: 26, art: 'halle', farbe: '#8794a3', dach: '#66727f', streifen: '#3b5dc9' },
+      { x0: 0, y0: -8, x1: 7, y1: -2, h: 46, art: 'halle', farbe: '#7a8696', dach: '#5a6574', streifen: '#ef7d57' },
+      { x0: -3.6, y0: -4.6, x1: -2.6, y1: -3.6, h: 110, art: 'schlot' },
+      { x0: 9, y0: -6, x1: 11, y1: -4, h: 40, art: 'tank', farbe: '#b8c4cf' },
+      { x0: 12, y0: -6, x1: 14, y1: -4, h: 40, art: 'tank', farbe: '#a9b6c2' },
+      { x0: 16, y0: 1, x1: 19, y1: 2, h: 13, art: 'box', farbe: '#b13e53' },
+      { x0: 16, y0: 2.2, x1: 19, y1: 3.2, h: 13, art: 'box', farbe: '#3b5dc9' },
+      { x0: 16, y0: 1, x1: 19, y1: 2, h: 13, z: 13, art: 'box', farbe: '#38b764' }
+    ]
+  },
+  // Baeckerei in der Altstadt
+  kruemel: {
+    feld: function (gx, gy, r) { return (gx * 3 + gy * 5) % 7 === 0 ? '#9c8f80' : ((gx + gy) % 2 ? '#8e8274' : '#877b6e'); },
+    innen: { buero: ['#a87850', '#9e714b', '#b5855c'], foyer: ['#c77c5a', '#b86e4e', '#d48c6a'], wandHinten: ['#efe0c4', '#f2d9b0'], wandLinks: ['#e6d3b3', '#f1e6d2'] },
+    bauten: [
+      { x0: -7, y0: -1, x1: -3, y1: 2, h: 30, art: 'haus', farbe: '#e8c46a', dach: '#b13e53' },
+      { x0: -7, y0: 2.4, x1: -3, y1: 5.4, h: 36, art: 'haus', farbe: '#a7c7d9', dach: '#8a4030' },
+      { x0: -7, y0: 5.8, x1: -3, y1: 8.8, h: 28, art: 'haus', farbe: '#f2b8a0', dach: '#b13e53' },
+      { x0: -7, y0: 9.2, x1: -3, y1: 12, h: 32, art: 'haus', farbe: '#c9e3b0', dach: '#8a4030' },
+      { x0: -1, y0: -7, x1: 2, y1: -3, h: 34, art: 'haus', farbe: '#f4f4f4', dach: '#8a4030', quer: true },
+      { x0: 2.4, y0: -7, x1: 5.4, y1: -3, h: 30, art: 'haus', farbe: '#ffcd75', dach: '#b13e53', quer: true },
+      { x0: 5.8, y0: -7, x1: 8.4, y1: -3, h: 38, art: 'haus', farbe: '#e0a7c0', dach: '#8a4030', quer: true },
+      { x0: 9.5, y0: -9, x1: 11, y1: -7.5, h: 70, art: 'turm', farbe: '#d9cbb5', dach: '#257179' },
+      { x0: 13.5, y0: -2, x1: 14.5, y1: -1, h: 0, art: 'baum' }, { x0: 15.5, y0: 4, x1: 16.5, y1: 5, h: 0, art: 'baum' },
+      { x0: 2, y0: 15, x1: 3, y1: 16, h: 0, art: 'baum' }, { x0: 7, y0: 15, x1: 8, y1: 16, h: 0, art: 'baum' }
+    ]
+  },
+  // Steuerkanzlei im Bankenviertel
+  pfennig: {
+    feld: function (gx, gy, r) { var p = ((gx + 40) % 4 === 0 || (gy + 40) % 4 === 0); return p ? '#a69e92' : (r < 0.5 ? '#3f9a5a' : '#38904f'); },
+    innen: { buero: ['#6b7f76', '#647870', '#748a80'], foyer: ['#d8dde2', '#c9cfd6', '#eef1f4'], wandHinten: ['#d5e0dc', '#e4ebe8'], wandLinks: ['#b9cbc4', '#e9efed'] },
+    bauten: [
+      { x0: -8, y0: -1, x1: -3, y1: 4, h: 120, art: 'turm2', farbe: '#29366f', glas: '#41a6f6' },
+      { x0: -8, y0: 5, x1: -4, y1: 9, h: 70, art: 'turm2', farbe: '#257179', glas: '#73eff7' },
+      { x0: 0, y0: -9, x1: 5, y1: -3, h: 140, art: 'turm2', farbe: '#333c57', glas: '#94b0c2' },
+      { x0: 6, y0: -8, x1: 10, y1: -4, h: 90, art: 'turm2', farbe: '#29366f', glas: '#41a6f6' },
+      { x0: 12, y0: -7, x1: 15, y1: -4, h: 60, art: 'turm2', farbe: '#3b5dc9', glas: '#73eff7' },
+      { x0: 16, y0: 2, x1: 17, y1: 3, h: 0, art: 'baum' }, { x0: 16, y0: 6, x1: 17, y1: 7, h: 0, art: 'baum' },
+      { x0: 3, y0: 15, x1: 4, y1: 16, h: 0, art: 'baum' }
+    ]
+  }
+};
+
+// Gebaeude in Iso zeichnen
+function bau(pc, P, b, rnd) {
+  var f = b.farbe, z = b.z || 0;
+  function q(a, c, d, e, col) { pc.poly([a, c, d, e], col); }
+  if (b.art === 'baum') {
+    var c = P((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, 0);
+    pc.rect(c[0] - 1, c[1] - 14, 3, 14, '#5c3a28');
+    for (var y = -12; y <= 12; y++) for (var x = -10; x <= 10; x++) if ((x * x) / 100 + (y * y) / 144 <= 1) pc.px(c[0] + x, c[1] - 26 + y, ((x * 7 + y * 13) & 7) === 0 ? '#a7f070' : (x + y > 5 ? '#22663a' : '#2d8a4a'));
+    return;
+  }
+  if (b.art === 'schlot') {
+    var A = function (x, y, zz) { return P(x, y, zz); };
+    q(A(b.x0, b.y1, 0), A(b.x1, b.y1, 0), A(b.x1, b.y1, b.h), A(b.x0, b.y1, b.h), '#8a5a3c');
+    q(A(b.x1, b.y0, 0), A(b.x1, b.y1, 0), A(b.x1, b.y1, b.h), A(b.x1, b.y0, b.h), '#a86b48');
+    for (var r = 10; r < b.h; r += 12) { q(A(b.x0, b.y1, r), A(b.x1, b.y1, r), A(b.x1, b.y1, r + 2), A(b.x0, b.y1, r + 2), '#f4f4f4'); }
+    var t = A((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, b.h);
+    pc.rect(t[0] - 7, t[1] - 3, 14, 4, '#5c3a28');
+    // Rauch
+    var puffs = [[0, -8, 6], [5, -18, 8], [12, -30, 10], [22, -42, 12]];
+    puffs.forEach(function (p, i) { for (var yy = -p[2]; yy <= p[2]; yy++) for (var xx = -p[2]; xx <= p[2]; xx++) if (xx * xx + yy * yy <= p[2] * p[2]) pc.blend(t[0] + p[0] + xx, t[1] + p[1] + yy, '#c9d1da', 0.55 - i * 0.1); });
+    return;
+  }
+  var sf = shade(f, 0.78), rf = shade(f, 0.92);
+  // Wandflaechen
+  q(P(b.x0, b.y1, z), P(b.x1, b.y1, z), P(b.x1, b.y1, z + b.h), P(b.x0, b.y1, z + b.h), sf);
+  q(P(b.x1, b.y0, z), P(b.x1, b.y1, z), P(b.x1, b.y1, z + b.h), P(b.x1, b.y0, z + b.h), rf);
+  if (b.art !== 'haus') q(P(b.x0, b.y0, z + b.h), P(b.x1, b.y0, z + b.h), P(b.x1, b.y1, z + b.h), P(b.x0, b.y1, z + b.h), b.dach || shade(f, 1.08));
+  // Kanten
+  var e1 = P(b.x1, b.y1, z), e2 = P(b.x1, b.y1, z + b.h); pc.line(e1[0], e1[1], e2[0], e2[1], shade(f, 1.15));
+  if (b.art === 'box') { // Container mit Rippen
+    for (var cx = b.x0 + 0.2; cx < b.x1; cx += 0.25) { var c1 = P(cx, b.y1, z + 1), c2 = P(cx, b.y1, z + b.h - 1); pc.line(c1[0], c1[1], c2[0], c2[1], shade(f, 0.62)); }
+    return;
+  }
+  if (b.art === 'tank') {
+    for (var tz = 8; tz < b.h; tz += 10) { q(P(b.x0, b.y1, tz), P(b.x1, b.y1, tz), P(b.x1, b.y1, tz + 1), P(b.x0, b.y1, tz + 1), shade(f, 0.65)); q(P(b.x1, b.y0, tz), P(b.x1, b.y1, tz), P(b.x1, b.y1, tz + 1), P(b.x1, b.y0, tz + 1), shade(f, 0.75)); }
+    return;
+  }
+  // Fenster
+  function fensterreihe(seite) {
+    var len = seite === 'L' ? b.x1 - b.x0 : b.y1 - b.y0;
+    var sp = b.art === 'turm2' ? 0.5 : 0.75, fw = b.art === 'turm2' ? 0.36 : 0.35, zh = b.art === 'turm2' ? 7 : 9, zs = b.art === 'turm2' ? 9 : 13;
+    for (var u = 0.25; u + fw < len - 0.1; u += sp) for (var zz = 7; zz + zh < b.h - 4; zz += zs) {
+      var lit = rnd(u * 13 + zz, len + (seite === 'L' ? 1 : 7));
+      var col = b.art === 'turm2' ? (lit > 0.8 ? '#ffcd75' : (lit > 0.4 ? b.glas : shade(b.glas, 0.7))) : (lit > 0.75 ? '#ffcd75' : '#41a6f6');
+      if (b.art === 'halle' && zz > 7) continue;
+      var a1, a2, a3, a4;
+      if (seite === 'L') { a1 = P(b.x0 + u, b.y1, z + zz); a2 = P(b.x0 + u + fw, b.y1, z + zz); a3 = P(b.x0 + u + fw, b.y1, z + zz + zh); a4 = P(b.x0 + u, b.y1, z + zz + zh); }
+      else { a1 = P(b.x1, b.y0 + u, z + zz); a2 = P(b.x1, b.y0 + u + fw, z + zz); a3 = P(b.x1, b.y0 + u + fw, z + zz + zh); a4 = P(b.x1, b.y0 + u, z + zz + zh); }
+      q(a1, a2, a3, a4, col);
+    }
+  }
+  fensterreihe('L'); fensterreihe('R');
+  if (b.art === 'halle') { // Firmenstreifen und Rolltor
+    q(P(b.x0, b.y1, z + b.h - 6), P(b.x1, b.y1, z + b.h - 6), P(b.x1, b.y1, z + b.h - 3), P(b.x0, b.y1, z + b.h - 3), b.streifen);
+    q(P(b.x1, b.y0, z + b.h - 6), P(b.x1, b.y1, z + b.h - 6), P(b.x1, b.y1, z + b.h - 3), P(b.x1, b.y0, z + b.h - 3), shade(b.streifen, 0.9));
+    var tm = (b.y0 + b.y1) / 2;
+    q(P(b.x1, tm - 0.8, 0), P(b.x1, tm + 0.8, 0), P(b.x1, tm + 0.8, 18), P(b.x1, tm - 0.8, 18), '#566c86');
+    for (var rz = 2; rz < 18; rz += 3) { var r1 = P(b.x1, tm - 0.8, rz), r2 = P(b.x1, tm + 0.8, rz); pc.line(r1[0], r1[1], r2[0], r2[1], '#333c57'); }
+    // Sheddach-Zacken
+    for (var sx = b.x0; sx < b.x1 - 0.1; sx += 1) q(P(sx, b.y0, b.h), P(sx, b.y1, b.h), P(sx + 0.5, b.y1, b.h + 6), P(sx + 0.5, b.y0, b.h + 6), shade(b.dach, 1.2));
+  }
+  if (b.art === 'haus') { // Satteldach
+    var rh = 14;
+    if (!b.quer) { // First entlang x
+      var ym = (b.y0 + b.y1) / 2;
+      q(P(b.x0, b.y0, b.h), P(b.x1, b.y0, b.h), P(b.x1, ym, b.h + rh), P(b.x0, ym, b.h + rh), shade(b.dach, 0.7));
+      q(P(b.x0, b.y1, b.h), P(b.x1, b.y1, b.h), P(b.x1, ym, b.h + rh), P(b.x0, ym, b.h + rh), b.dach);
+      pc.poly([P(b.x1, b.y0, b.h), P(b.x1, b.y1, b.h), P(b.x1, ym, b.h + rh)], rf);
+    } else { // First entlang y
+      var xm = (b.x0 + b.x1) / 2;
+      q(P(b.x0, b.y0, b.h), P(b.x0, b.y1, b.h), P(xm, b.y1, b.h + rh), P(xm, b.y0, b.h + rh), shade(b.dach, 0.7));
+      q(P(b.x1, b.y0, b.h), P(b.x1, b.y1, b.h), P(xm, b.y1, b.h + rh), P(xm, b.y0, b.h + rh), b.dach);
+      pc.poly([P(b.x0, b.y1, b.h), P(b.x1, b.y1, b.h), P(xm, b.y1, b.h + rh)], sf);
+    }
+    var dm = P(b.x1, (b.y0 + b.y1) / 2, 0); pc.rect(dm[0] - 1, dm[1] - 11, 4, 11, '#5c3a28');
+  }
+  if (b.art === 'turm') {
+    var cx2 = (b.x0 + b.x1) / 2, cy2 = (b.y0 + b.y1) / 2, sp2 = P(cx2, cy2, b.h + 30);
+    pc.poly([P(b.x0, b.y1, b.h), P(b.x1, b.y1, b.h), sp2], b.dach);
+    pc.poly([P(b.x1, b.y0, b.h), P(b.x1, b.y1, b.h), sp2], shade(b.dach, 1.2));
+    var u2 = P(b.x1, cy2, b.h - 14); pc.rect(u2[0] - 3, u2[1] - 3, 6, 6, '#f4f4f4'); pc.px(u2[0], u2[1] - 2, '#1a1c2c'); pc.px(u2[0], u2[1] - 1, '#1a1c2c');
+  }
+}
 DS.makeAllArt = function (scene) {
   makeFurniture(scene);
   makeGoose(scene);

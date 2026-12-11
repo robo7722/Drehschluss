@@ -5,7 +5,7 @@ var DS = window.DS || (window.DS = {});
 DS.SLOTS = 3;
 DS.slotKey = function (n) { return 'drehschluss.platz' + n; };
 DS.neueKarriere = function () {
-  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, verlauf: [], plan: null, dreh: null, tippGesehen: false, zeit: null, evVerlauf: [] };
+  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, tippGesehen: false, zeit: null, evVerlauf: [] };
 };
 DS.pruefeStand = function (d) {
   if (!d || d.v !== 1 || typeof d.geld !== 'number' || typeof d.ruf !== 'number') return null;
@@ -124,14 +124,46 @@ DS.txt = function (scene, x, y, str, opt) {
   return t;
 };
 
+// ---------- Farb- und Zeichenhelfer fuer das UI ----------
+DS.mix = function (c1, c2, t) {
+  var r = ((c1 >> 16) & 255) + ((((c2 >> 16) & 255) - ((c1 >> 16) & 255)) * t),
+    g = ((c1 >> 8) & 255) + ((((c2 >> 8) & 255) - ((c1 >> 8) & 255)) * t),
+    b = (c1 & 255) + (((c2 & 255) - (c1 & 255)) * t);
+  return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b);
+};
+DS.hell = function (c, t) { return t >= 0 ? DS.mix(c, 0xffffff, t) : DS.mix(c, 0x000000, -t); };
+// Rechteck mit abgeschnittenen Pixel-Ecken (r = 1 oder 2)
+DS.rrect = function (g, x, y, w, h, col, a, r) {
+  r = r == null ? 2 : r;
+  g.fillStyle(col, a == null ? 1 : a);
+  if (w <= 2 * r || h <= 2 * r) { g.fillRect(x, y, w, h); return; }
+  if (r === 2) { g.fillRect(x + 2, y, w - 4, 1); g.fillRect(x + 1, y + 1, w - 2, 1); g.fillRect(x, y + 2, w, h - 4); g.fillRect(x + 1, y + h - 2, w - 2, 1); g.fillRect(x + 2, y + h - 1, w - 4, 1); }
+  else if (r === 1) { g.fillRect(x + 1, y, w - 2, h); g.fillRect(x, y + 1, 1, h - 2); g.fillRect(x + w - 1, y + 1, 1, h - 2); }
+  else g.fillRect(x, y, w, h);
+};
+// Verlauf von oben (c1) nach unten (c2) in 2-Pixel-Streifen
+DS.verlauf = function (g, x, y, w, h, c1, c2, a) {
+  for (var j = 0; j < h; j += 2) { g.fillStyle(DS.mix(c1, c2, h > 2 ? j / (h - 2) : 0), a == null ? 1 : a); g.fillRect(x, y + j, w, Math.min(2, h - j)); }
+};
+
 DS.panel = function (scene, x, y, w, h, opt) {
   opt = opt || {};
   var g = scene.add.graphics();
   var fill = opt.fill != null ? opt.fill : DS.COL.panel;
-  g.fillStyle(0x000000, 0.35); g.fillRect(x + 2, y + 2, w, h);
-  g.fillStyle(opt.rand != null ? opt.rand : DS.COL.rand, 1); g.fillRect(x, y, w, h);
-  g.fillStyle(fill, opt.alpha != null ? opt.alpha : 1); g.fillRect(x + 1, y + 1, w - 2, h - 2);
-  g.fillStyle(0xffffff, 0.06); g.fillRect(x + 1, y + 1, w - 2, 1);
+  var rand = opt.rand != null ? opt.rand : DS.COL.rand;
+  var al = opt.alpha != null ? opt.alpha : 1;
+  if (opt.schatten !== false) { DS.rrect(g, x + 1, y + 3, w, h, 0x000000, 0.28); DS.rrect(g, x, y + 2, w, h, 0x000000, 0.3); }
+  DS.rrect(g, x, y, w, h, 0x0d0e18, al);
+  DS.rrect(g, x + 1, y + 1, w - 2, h - 2, rand, al, 1);
+  // Inhalt mit leichtem Verlauf
+  var ix = x + 2, iy = y + 2, iw = w - 4, ih = h - 4;
+  if (iw > 0 && ih > 0) {
+    DS.verlauf(g, ix, iy, iw, ih, DS.hell(fill, 0.07), DS.hell(fill, -0.12), al);
+    g.fillStyle(0xffffff, 0.10 * al); g.fillRect(ix, iy, iw, 1);
+    g.fillStyle(0x000000, 0.18 * al); g.fillRect(ix, iy + ih - 1, iw, 1);
+  }
+  // Glanzecke oben links
+  g.fillStyle(0xffffff, 0.22 * al); g.fillRect(x + 2, y + 1, Math.min(10, w - 4), 1);
   if (opt.depth != null) g.setDepth(opt.depth);
   return g;
 };
@@ -142,35 +174,46 @@ DS.button = function (scene, x, y, w, h, label, cb, opt) {
   var c = scene.add.container(Math.round(x), Math.round(y));
   var g = scene.add.graphics();
   var col = opt.color != null ? opt.color : DS.COL.blau;
-  var t = scene.add.bitmapText(Math.round(w / 2), Math.round(h / 2) - 4, 'pix', DS.clean(label), 10).setOrigin(0.5, 0);
-  t.setTint(opt.textColor != null ? opt.textColor : DS.COL.text);
-  c.add([g, t]);
-  c.enabled = true; c.down = false; c.active2 = false;
+  var ts = scene.add.bitmapText(Math.round(w / 2), 0, 'pix', DS.clean(label), 10).setOrigin(0.5, 0).setTint(0x000000).setAlpha(0.45);
+  var t = scene.add.bitmapText(Math.round(w / 2), 0, 'pix', DS.clean(label), 10).setOrigin(0.5, 0);
+  c.add([g, ts, t]);
+  c.enabled = true; c.down = false; c.active2 = false; c.hover = false;
   function draw() {
     g.clear();
-    var base = c.enabled ? col : 0x3a3f55;
+    var base = c.enabled ? col : 0x353a52;
     if (c.active2) base = opt.activeColor != null ? opt.activeColor : DS.COL.gelb;
-    var dy = c.down ? 1 : 0;
-    g.fillStyle(0x000000, 0.5); g.fillRect(0, 2, w, h - 1);
-    g.fillStyle(base, 1); g.fillRect(0, dy, w, h - 1);
-    g.fillStyle(0xffffff, c.enabled ? 0.22 : 0.08); g.fillRect(1, dy + 1, w - 2, 1);
-    g.fillStyle(0x000000, 0.25); g.fillRect(1, dy + h - 3, w - 2, 1);
-    t.y = Math.round(h / 2) - 5 + dy;
-    t.setTint(c.active2 ? DS.COL.dunkel : (c.enabled ? (opt.textColor != null ? opt.textColor : DS.COL.text) : 0x777d93));
+    if (c.hover && c.enabled && !c.down) base = DS.hell(base, 0.1);
+    var lip = c.enabled ? 2 : 1, dy = c.down ? lip : 0, fh = h - lip;
+    // Schatten und Unterkante (3D)
+    DS.rrect(g, 0, 1, w, h, 0x000000, 0.35);
+    DS.rrect(g, 0, lip, w, fh, 0x0d0e18, 1);
+    DS.rrect(g, 1, lip, w - 2, fh - 1, DS.hell(base, -0.38), 1, 1);
+    // Flaeche
+    DS.rrect(g, 0, dy, w, fh, 0x0d0e18, 1);
+    DS.verlauf(g, 1, dy + 1, w - 2, fh - 2, DS.hell(base, 0.16), DS.hell(base, -0.1));
+    g.fillStyle(0xffffff, c.enabled ? 0.38 : 0.1); g.fillRect(2, dy + 1, w - 4, 1);
+    g.fillStyle(0xffffff, c.enabled ? 0.12 : 0.04); g.fillRect(1, dy + 2, 1, fh - 4);
+    g.fillStyle(0x000000, 0.18); g.fillRect(2, dy + fh - 2, w - 4, 1);
+    var ty = Math.round(fh / 2) - 4 + dy;
+    t.y = ty; ts.y = ty + 1;
+    var dunkelText = c.active2 || opt.dunkel;
+    t.setTint(dunkelText ? DS.COL.dunkel : (c.enabled ? (opt.textColor != null ? opt.textColor : DS.COL.text) : 0x7a809a));
+    ts.setVisible(c.enabled && !dunkelText);
   }
   draw();
   var zone = scene.add.zone(0, 0, w, h).setOrigin(0, 0).setInteractive({ useHandCursor: true });
   c.add(zone);
+  zone.on('pointerover', function (p) { if (p && p.wasTouch) return; c.hover = true; draw(); });
   zone.on('pointerdown', function () { if (!c.enabled) return; c.down = true; draw(); });
-  zone.on('pointerout', function () { if (c.down) { c.down = false; draw(); } });
+  zone.on('pointerout', function () { c.hover = false; if (c.down) c.down = false; draw(); });
   zone.on('pointerup', function () {
     if (!c.enabled) return;
     var was = c.down; c.down = false; draw();
-    if (was) { DS.sfx('klick'); cb && cb(); }
+    if (was) { DS.sfx(opt.klang || 'klick'); cb && cb(); }
   });
   c.setEnabled = function (v) { c.enabled = v; draw(); return c; };
   c.setActive2 = function (v) { c.active2 = v; draw(); return c; };
-  c.setLabel = function (v) { t.setText(DS.clean(v)); return c; };
+  c.setLabel = function (v) { t.setText(DS.clean(v)); ts.setText(DS.clean(v)); return c; };
   c.zone = zone; c.w = w; c.h = h;
   if (opt.depth != null) c.setDepth(opt.depth);
   return c;
@@ -181,11 +224,15 @@ DS.bar = function (scene, x, y, w, h, color) {
   var o = { g: g, v: 0 };
   o.set = function (v, col) {
     o.v = v; g.clear();
-    g.fillStyle(0x000000, 0.6); g.fillRect(x, y, w, h);
+    DS.rrect(g, x, y, w, h, 0x0d0e18, 0.9, 1);
+    g.fillStyle(0xffffff, 0.06); g.fillRect(x + 1, y + h - 2, w - 2, 1);
     var c = col != null ? col : color;
     var fw = Math.round((w - 2) * DS.clamp(v, 0, 1));
-    g.fillStyle(c, 1); g.fillRect(x + 1, y + 1, fw, h - 2);
-    g.fillStyle(0xffffff, 0.25); g.fillRect(x + 1, y + 1, fw, 1);
+    if (fw > 0) {
+      DS.verlauf(g, x + 1, y + 1, fw, h - 2, DS.hell(c, 0.2), DS.hell(c, -0.15));
+      g.fillStyle(0xffffff, 0.4); g.fillRect(x + 1, y + 1, fw, 1);
+      g.fillStyle(0xffffff, 0.7); g.fillRect(x + fw, y + 1, 1, h - 2);
+    }
     return o;
   };
   return o;
@@ -196,46 +243,48 @@ DS.toast = function (scene, str, color) {
   scene._tslots = scene._tslots || [];
   var slot = 0; while (scene._tslots[slot]) slot++;
   if (slot > 5) slot = 5;
-  var y = (scene._toastY || 22) + slot * 12;
+  var y = (scene._toastY || 22) + slot * 13;
   var t = DS.txt(scene, 240, y, str, { align: 'center', color: color || DS.COL.gelb, depth: 901 });
-  var bw = t.width + 8;
-  var bg = scene.add.rectangle(240, y - 2, bw, 11, 0x1a1c2c, 0.85).setOrigin(0.5, 0).setDepth(900);
+  var bw = Math.round(t.width) + 12;
+  var bg = scene.add.graphics().setDepth(900);
+  DS.rrect(bg, 240 - bw / 2, y - 3, bw, 13, 0x000000, 0.3);
+  DS.rrect(bg, 240 - bw / 2, y - 3, bw, 12, 0x0d0e18, 0.92);
+  DS.rrect(bg, 240 - bw / 2 + 1, y - 2, bw - 2, 10, 0x262b44, 0.95, 1);
+  bg.fillStyle(color || DS.COL.gelb, 1); bg.fillRect(240 - bw / 2 + 2, y - 2, 2, 10);
   scene._tslots[slot] = t;
+  t.alpha = 0; bg.alpha = 0;
+  scene.tweens.add({ targets: [t, bg], alpha: 1, duration: 140 });
   scene.tweens.add({ targets: [t, bg], alpha: 0, delay: 2600, duration: 500, onComplete: function () { if (scene._tslots[slot] === t) scene._tslots[slot] = null; t.destroy(); bg.destroy(); } });
   return t;
 };
 
-// ---------- Klang (per WebAudio erzeugt) ----------
-DS.audio = null;
-DS.sfx = function (art) {
-  if (!DS.save.ton) return;
-  try {
-    if (!DS.audio) DS.audio = new (window.AudioContext || window.webkitAudioContext)();
-    var a = DS.audio, t = a.currentTime;
-    if (a.state === 'suspended') a.resume();
-    var g = a.createGain(); g.connect(a.destination);
-    if (art === 'klappe') {
-      var len = Math.floor(a.sampleRate * 0.08), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
-      var src = a.createBufferSource(); src.buffer = buf;
-      var f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800;
-      src.connect(f); f.connect(g); g.gain.value = 0.9; src.start(t);
-      return;
+// ---------- Szenenwechsel mit Blende ----------
+DS.einblenden = function (scene, musik) {
+  scene.cameras.main.fadeIn(280, 13, 14, 24);
+  scene._wechselt = false;
+  if (musik) DS.musik(musik);
+};
+DS.wechsel = function (scene, key, data) {
+  if (scene._wechselt) return;
+  scene._wechselt = true;
+  DS.sfx('wisch');
+  scene.cameras.main.fadeOut(220, 13, 14, 24);
+  scene.time.delayedCall(240, function () { scene.scene.start(key, data); });
+};
+// Vignette: dunkle Raender fuer mehr Tiefe
+DS.vignette = function (scene, depth, staerke) {
+  if (!scene.textures.exists('vignette')) {
+    var cv = document.createElement('canvas'); cv.width = 480; cv.height = 270;
+    var x = cv.getContext('2d'), id = x.createImageData(480, 270), d = id.data;
+    for (var py = 0; py < 270; py++) for (var px = 0; px < 480; px++) {
+      var dx = (px - 240) / 240, dy = (py - 135) / 160, r = Math.sqrt(dx * dx + dy * dy);
+      var a = DS.clamp((r - 0.55) / 0.6, 0, 1); a = Math.round(a * a * 8) * 32; // in Stufen (Pixel-Look)
+      var i = (py * 480 + px) * 4; d[i] = 5; d[i + 1] = 6; d[i + 2] = 14; d[i + 3] = Math.min(255, a);
     }
-    var o = a.createOscillator(); o.connect(g);
-    o.type = 'square';
-    var tabelle = {
-      klick: [660, 0.04, 0.08], pop: [880, 0.08, 0.1], gut: [523, 0.12, 0.1], schlecht: [196, 0.18, 0.1], ende: [784, 0.3, 0.1]
-    };
-    var p = tabelle[art] || tabelle.klick;
-    o.frequency.setValueAtTime(p[0], t);
-    if (art === 'pop') o.frequency.exponentialRampToValueAtTime(1320, t + p[1]);
-    if (art === 'gut') { o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(784, t + 0.07); }
-    if (art === 'schlecht') o.frequency.exponentialRampToValueAtTime(110, t + p[1]);
-    if (art === 'ende') { o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(659, t + 0.1); o.frequency.setValueAtTime(784, t + 0.2); }
-    g.gain.setValueAtTime(p[2], t); g.gain.exponentialRampToValueAtTime(0.001, t + p[1] + 0.05);
-    o.start(t); o.stop(t + p[1] + 0.06);
-  } catch (e) { /* kein Ton */ }
+    x.putImageData(id, 0, 0);
+    scene.textures.addCanvas('vignette', cv);
+  }
+  return scene.add.image(0, 0, 'vignette').setOrigin(0, 0).setDepth(depth == null ? 50 : depth).setAlpha(staerke == null ? 0.6 : staerke);
 };
 
 // ---------- Planung berechnen (Schaetzung) ----------

@@ -15,7 +15,7 @@ DS.ShootScene = new Phaser.Class({
     this._toastY = 36;
     DS.makeBackground(this, 'bg_' + this.kunde.id, this.kunde);
     this.add.image(0, 18, 'bg_' + this.kunde.id).setOrigin(0, 0).setDepth(-10);
-    this.cameras.main.fadeIn(300);
+    DS.einblenden(this, 'dreh');
 
     // ----- Zustand -----
     var startLaune = DS.clamp(70 + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
@@ -39,6 +39,7 @@ DS.ShootScene = new Phaser.Class({
     this.baueMoebel();
     this.baueLeute();
     this.baueProps();
+    for (var lk in this.leute) this.leute[lk].spr.setDepth(this.tiefeFuer(this.leute[lk]));
     this.baueHud();
     this.planeEvents();
 
@@ -48,16 +49,49 @@ DS.ShootScene = new Phaser.Class({
       quantity: 3, frequency: 25, alpha: 0.8, emitting: false
     }).setDepth(800);
     this.regenTint = this.add.rectangle(0, 18, 480, 228, 0x29366f, 0).setOrigin(0, 0).setDepth(799);
+    // Tageslicht: morgens warm, abends orange, nach Feierabend blau
+    this.tageslicht = this.add.rectangle(0, 18, 480, 228, 0xef7d57, 0).setOrigin(0, 0).setDepth(798);
+    this.time.addEvent({ delay: 400, loop: true, callback: function () { self.licht(); } });
+    DS.vignette(this, 801, 0.55);
 
     if (data.weiter) this.wiederherstellen(data.weiter);
     else {
       this.status('Ankunft am Set. Aufbau läuft...');
-      DS.toast(this, 'Drehtag! ' + this.kunde.firma, DS.COL.gelb);
+      this.titelkarte();
       if (!DS.save.auftraege) DS.toast(this, 'Tipp: ♥ und ★ oben antippen = Erklärung', DS.COL.hell);
     }
+    this.licht();
     this.naechstesAutoSave = Math.floor(this.st.clock / 30) * 30 + 30;
     if (DS.TEST) this.setSpeed(DS.TEST_SPEED || 30);
     DS.aktiveSzene = this;
+  },
+
+  // Einblendung zum Drehbeginn
+  titelkarte: function () {
+    var self = this, D = 1050, items = [];
+    var c = this.add.container(0, 0).setDepth(D);
+    var g = this.add.graphics();
+    DS.rrect(g, 110, 66, 260, 60, 0x000000, 0.35);
+    var p = DS.panel(this, 110, 62, 260, 60, { fill: 0x29366f, rand: DS.COL.gelb });
+    var k = this.add.sprite(140, 92, 'klappe', 0).setScale(2);
+    var t1 = DS.txt(this, 256, 70, 'DREHTAG', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true });
+    var t2 = DS.txt(this, 256, 92, this.kunde.firma, { align: 'center', color: DS.COL.text, shadow: true });
+    var w = this.plan.wetter || {};
+    var t3 = DS.txt(this, 256, 106, (w.regen ? '☂ Regen ab ca. ' + DS.uhr(w.ab) : 'Sonne satt') + ' · Start ' + DS.uhr(this.plan.start), { align: 'center', color: DS.COL.hell });
+    [g, p, k, t1.schatten, t1, t2.schatten, t2, t3].forEach(function (o) { c.add(o); });
+    c.y = -140;
+    this.tweens.add({ targets: c, y: 0, duration: 420, ease: 'Back.out' });
+    this.time.delayedCall(500, function () { k.setFrame(1); });
+    this.time.delayedCall(760, function () { k.setFrame(0); DS.sfx('klappe'); self.cameras.main.shake(70, 0.004); });
+    this.tweens.add({ targets: c, y: -140, delay: DS.TEST ? 600 : 2600, duration: 360, ease: 'Back.in', onComplete: function () { c.destroy(true); } });
+  },
+  licht: function () {
+    if (!this.st || !this.tageslicht) return;
+    var c = this.st.clock, col = 0xef7d57, a = 0;
+    if (c < 540) a = 0.1 * DS.clamp((540 - c) / 120, 0, 1);
+    else if (c > 960 && c <= 1140) a = 0.13 * (c - 960) / 180;
+    else if (c > 1140) { col = DS.mix(0xef7d57, 0x1d2350, DS.clamp((c - 1140) / 90, 0, 1)); a = 0.13 + 0.22 * DS.clamp((c - 1140) / 120, 0, 1); }
+    this.tageslicht.fillColor = col; this.tageslicht.fillAlpha = a;
   },
 
   // ---------- Iso-Hilfen ----------
@@ -66,7 +100,28 @@ DS.ShootScene = new Phaser.Class({
     var d = DS.objDefs[key], p = this.iso(gx, gy);
     var img = this.add.image(p.x, p.y, key).setOrigin(d.ox, d.oy);
     img.setDepth(this.iso(gx + d.fw, gy + d.fd).y - 2);
+    this.tiefe = this.tiefe || [];
+    var e = { img: img, x0: gx, y0: gy, x1: gx + d.fw, y1: gy + d.fd };
+    e.b = img.getBounds(); img.tiefe = e;
+    this.tiefe.push(e);
     return img;
+  },
+  // Iso-Tiefe einer Figur: vor allem, was hinter ihr steht, hinter allem, was vor ihr steht
+  tiefeFuer: function (o) {
+    var base = this.iso(o.gx, o.gy).y, lo = -1e9, hi = 1e9;
+    var sx0 = o.spr.x - 8, sx1 = o.spr.x + 8, sy0 = o.spr.y - 22, sy1 = o.spr.y;
+    var liste = this.tiefe || [];
+    for (var i = 0; i < liste.length; i++) {
+      var e = liste[i], b = e.b;
+      if (b.right <= sx0 || b.x >= sx1 || b.bottom <= sy0 || b.y >= sy1) continue; // ueberlappt nicht
+      var d = e.img.depth;
+      if (o.gx >= e.x1 - 0.02 || o.gy >= e.y1 - 0.02) { if (d > lo) lo = d; }
+      else if (o.gx <= e.x0 + 0.02 || o.gy <= e.y0 + 0.02) { if (d < hi) hi = d; }
+    }
+    var z = base;
+    if (z <= lo) z = lo + 0.5;
+    if (z >= hi && hi > lo) z = Math.max(lo + 0.25, hi - 0.5);
+    return z;
   },
 
   baueMoebel: function () {
@@ -93,13 +148,13 @@ DS.ShootScene = new Phaser.Class({
   platziere: function (o) {
     var p = this.iso(o.gx, o.gy);
     o.spr.x = Math.round(p.x); o.spr.y = Math.round(p.y);
-    o.spr.setDepth(p.y);
+    o.spr.setDepth(this.tiefeFuer(o));
   },
   baueLeute: function () {
     var self = this, plan = this.plan;
     DS.ROLLEN.forEach(function (r, i) {
       var c = DS.crewById(r.id, plan.crew[r.id]);
-      self.neuePerson(r.id, r.id, 9.4 + (i % 3) * 0.5, 6.4 + Math.floor(i / 3) * 0.6 + (i % 2) * 0.2, c.name);
+      self.neuePerson(r.id, r.id, 8.7 + (i % 3) * 0.42, 6.4 + Math.floor(i / 3) * 0.6 + (i % 2) * 0.2, c.name);
     });
     this.neuePerson('kunde', 'kunde', 6.6, 2.8, this.kunde.marketing);
     this.neuePerson('chef', 'chef', 4.7, 1.4, this.kunde.chef);
@@ -119,7 +174,12 @@ DS.ShootScene = new Phaser.Class({
   },
   setzeProp: function (key, gx, gy) {
     var img = this.props[key], d = DS.objDefs[img.texture.key], p = this.iso(gx, gy);
-    this.tweens.add({ targets: img, x: p.x, y: p.y, duration: 500 });
+    var e = img.tiefe, self = this;
+    if (e) { e.x0 = gx; e.y0 = gy; e.x1 = gx + d.fw; e.y1 = gy + d.fd; }
+    this.tweens.add({ targets: img, x: p.x, y: p.y, duration: 500, onComplete: function () {
+      if (e) e.b = img.getBounds();
+      for (var k in self.leute) { var o = self.leute[k]; if (!o.weg) o.spr.setDepth(self.tiefeFuer(o)); }
+    } });
     img.setDepth(this.iso(gx + d.fw, gy + d.fd).y - 2);
   },
 
@@ -292,7 +352,9 @@ DS.ShootScene = new Phaser.Class({
       var b0 = this.bubbles[0], restMin = Math.max(0, Math.ceil(40 - (st.clock - b0.seit)));
       var blink = Math.floor(this.time.now / 400) % 2 === 0;
       this.hBanner.setVisible(true);
-      this.hBanner.bg.clear(); this.hBanner.bg.fillStyle(blink ? DS.COL.gelb : DS.COL.orange, 1); this.hBanner.bg.fillRect(0, 0, 480, 13);
+      var hb = this.hBanner.bg; hb.clear(); hb.fillStyle(0x000000, 0.35); hb.fillRect(0, 13, 480, 1);
+      DS.verlauf(hb, 0, 0, 480, 13, DS.hell(blink ? DS.COL.gelb : DS.COL.orange, 0.2), DS.hell(blink ? DS.COL.gelb : DS.COL.orange, -0.1));
+      hb.fillStyle(0xffffff, 0.35); hb.fillRect(0, 0, 480, 1);
       var mehr = this.bubbles.length > 1 ? ' (+' + (this.bubbles.length - 1) + ' weitere)' : '';
       this.hBanner.t.setText('! ' + b0.ev.titel + ' – hier oder Sprechblase antippen' + mehr + ' · noch ' + restMin + ' Min.');
     } else this.hBanner.setVisible(false);
@@ -312,7 +374,7 @@ DS.ShootScene = new Phaser.Class({
     L(DS.button(this, 165, 122, 150, 20, 'Speichern', function () {
       var ok = self.sichern(); self.schliesseDialog(); DS.toast(self, ok ? 'Gespeichert ✓ (Spielstand ' + DS.platz + ')' : 'Speichern nicht möglich!', DS.COL.hgruen);
     }, { color: DS.COL.blau, depth: D + 1 }));
-    L(DS.button(this, 165, 148, 150, 20, 'Speichern & zum Titel', function () { self.sichern(); self.scene.start('Titel'); }, { color: DS.COL.panel2, depth: D + 1 }));
+    L(DS.button(this, 165, 148, 150, 20, 'Speichern & zum Titel', function () { self.sichern(); DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2, depth: D + 1 }));
     L(DS.txt(this, 240, 176, 'Automatisch gespeichert wird', { align: 'center', color: DS.COL.grau, depth: D + 1 }));
     L(DS.txt(this, 240, 186, 'alle 30 Spielminuten.', { align: 'center', color: DS.COL.grau, depth: D + 1 }));
   },
@@ -636,7 +698,7 @@ DS.ShootScene = new Phaser.Class({
     if (st.phase === 'pause' && st.blocked <= 0) st.pausenMin += dm;
     // Ueberstunden: nach 10 Std. Arbeit (Pausen zaehlen nicht)
     if (!st.ueberGemeldet && this.arbeitMin() >= DS.ARBEITSZEIT) {
-      st.ueberGemeldet = true; DS.toast(this, '10 Std. Arbeit erreicht – ab jetzt Überstunden!', DS.COL.orange);
+      st.ueberGemeldet = true; DS.sfx('warnung'); DS.toast(this, '10 Std. Arbeit erreicht – ab jetzt Überstunden!', DS.COL.orange);
     }
     if (this.arbeitMin() >= st.ueberNext) {
       st.ueberNext += 30; st.kosten -= 150; st.stimm = DS.clamp(st.stimm - 4, 0, 100);
@@ -708,14 +770,13 @@ DS.ShootScene = new Phaser.Class({
     var t = DS.txt(this, 240, 160, 'DREHSCHLUSS!', { scale: 3, align: 'center', color: DS.COL.gelb, shadow: true, depth: D + 2 });
     this.time.delayedCall(400, function () { k.setFrame(0); DS.sfx('klappe'); self.cameras.main.shake(150, 0.006); });
     this.time.delayedCall(DS.TEST ? 300 : 2200, function () {
-      self.cameras.main.fadeOut(300);
-      self.time.delayedCall(320, function () {
-        self.scene.start('Ergebnis', {
+      (function () {
+        DS.wechsel(self, 'Ergebnis', {
           plan: self.plan, kunde: self.plan.kunde, ende: st.ende, stimm: st.stimm, kundeWert: st.kunde,
           kosten: st.kosten, gagen: self.cw.gagen, qual: st.qual, offen: offen.length, log: st.log, start: self.plan.start,
           ueberMin: Math.max(0, self.arbeitMin() - DS.ARBEITSZEIT), feierabend: self.plan.start + DS.ARBEITSZEIT + st.pausenMin
         });
-      });
+      })();
     });
   },
 

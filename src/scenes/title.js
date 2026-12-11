@@ -17,56 +17,91 @@ DS.TitleScene = new Phaser.Class({
   create: function () {
     var self = this;
     this.add.image(0, 0, 'titelbg').setOrigin(0, 0);
-    // Logo
-    var logo = DS.txt(this, 240, 46, 'DREHSCHLUSS', { scale: 4, align: 'center', color: DS.COL.gelb, shadow: 0x5d275d });
-    logo.schatten.y += 2; logo.schatten.x += 1;
-    DS.txt(this, 240, 92, 'Der Drehtag-Simulator', { align: 'center', color: DS.COL.hell });
+    DS.einblenden(this, 'titel');
+    // Suchscheinwerfer am Himmel
+    var strahl = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.13);
+    var winkel = { a: -0.5, b: 0.6 };
+    function zeichneStrahl() {
+      strahl.clear(); strahl.fillStyle(0xffe6a8, 1);
+      [[90, winkel.a], [390, winkel.b]].forEach(function (s) {
+        var x = s[0], y = 230, l = 260, w = 0.09;
+        strahl.fillTriangle(x, y, x + Math.sin(s[1] - w) * l, y - Math.cos(s[1] - w) * l, x + Math.sin(s[1] + w) * l, y - Math.cos(s[1] + w) * l);
+      });
+    }
+    this.tweens.add({ targets: winkel, a: 0.35, b: -0.3, duration: 5200, yoyo: true, repeat: -1, ease: 'Sine.inOut', onUpdate: zeichneStrahl });
+    zeichneStrahl();
+    // funkelnde Sterne
+    for (var st = 0; st < 10; st++) {
+      var sx = 20 + ((st * 97) % 440), sy = 22 + ((st * 53) % 110);
+      var stern = this.add.rectangle(sx, sy, 1, 1, 0xffffff).setAlpha(0);
+      this.tweens.add({ targets: stern, alpha: 1, duration: 600, yoyo: true, repeat: -1, delay: st * 470, repeatDelay: 2400 + st * 130 });
+    }
+    // Logo mit Umriss und Farbverlauf
+    var lx = 240, ly = 40, logoTeile = [];
+    [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, 2], [-2, 2], [2, -2]].forEach(function (o) {
+      logoTeile.push(self.add.bitmapText(lx + o[0], ly + o[1], 'pix', 'DREHSCHLUSS', 40).setOrigin(0.5, 0).setTint(0x1a1c2c));
+    });
+    logoTeile.push(this.add.bitmapText(lx, ly + 5, 'pix', 'DREHSCHLUSS', 40).setOrigin(0.5, 0).setTint(0x5d275d));
+    var logo = this.add.bitmapText(lx, ly, 'pix', 'DREHSCHLUSS', 40).setOrigin(0.5, 0);
+    logo.setTint(0xfff1b8, 0xfff1b8, 0xef7d57, 0xef7d57);
+    logoTeile.push(logo);
+    // Glanzstreifen ueber das Logo
+    var glanz = this.add.rectangle(-40, ly + 14, 10, 36, 0xffffff, 0.5).setAngle(20).setBlendMode(Phaser.BlendModes.ADD);
+    var maske = logo.createBitmapMask(); glanz.setMask(maske);
+    this.tweens.add({ targets: glanz, x: 520, duration: 1100, delay: 1200, repeat: -1, repeatDelay: 3800, ease: 'Sine.inOut' });
+    this.tweens.add({ targets: logoTeile.concat([glanz]), y: '-=2', duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    var unter = DS.txt(this, 240, 86, 'DER DREHTAG-SIMULATOR', { align: 'center', color: DS.COL.hell, shadow: true });
     // Klappe
-    var kl = this.add.sprite(78, 64, 'klappe', 0).setScale(2);
-    var kr = this.add.sprite(402, 64, 'klappe', 0).setScale(2).setFlipX(true);
-    this.time.addEvent({ delay: 2200, loop: true, callback: function () {
+    var kl = this.add.sprite(70, 58, 'klappe', 0).setScale(2);
+    var kr = this.add.sprite(410, 58, 'klappe', 0).setScale(2).setFlipX(true);
+    this.time.addEvent({ delay: 2600, loop: true, callback: function () {
       kl.setFrame(1); kr.setFrame(1);
-      self.time.delayedCall(260, function () { kl.setFrame(0); kr.setFrame(0); DS.sfx('klappe'); self.cameras.main.shake(60, 0.004); });
+      self.time.delayedCall(260, function () { kl.setFrame(0); kr.setFrame(0); self.cameras.main.shake(60, 0.003); });
     } });
     // Ein paar Figuren als Deko
     var deko = ['regie', 'kamera', 'ton', 'licht', 'runner'];
     for (var i = 0; i < deko.length; i++) {
-      var p = this.add.sprite(176 + i * 32, 252, 'p_' + deko[i], 0).setScale(2).setOrigin(0.5, 1);
+      var p = this.add.sprite(176 + i * 32, 250, 'p_' + deko[i], 0).setScale(2).setOrigin(0.5, 1);
       (function (spr, k) {
         self.time.addEvent({ delay: 220 + k * 13, loop: true, callback: function () { spr.setFrame(spr.frame.name === 1 ? 2 : 1); } });
         self.tweens.add({ targets: spr, x: spr.x + 6, yoyo: true, repeat: -1, duration: 900 + k * 120, ease: 'Sine.inOut', onYoyo: function () { spr.toggleFlipX(); }, onRepeat: function () { spr.toggleFlipX(); } });
       })(p, i);
     }
-    var gans = this.add.sprite(370, 250, 'gans', 0).setScale(2).setOrigin(0.5, 1);
+    var gans = this.add.sprite(372, 249, 'gans', 0).setScale(2).setOrigin(0.5, 1);
     this.time.addEvent({ delay: 300, loop: true, callback: function () { gans.setFrame(gans.frame.name === 0 ? 1 : 0); } });
 
     var s = DS.save;
     var hatSpiel = s.auftraege > 0 || s.plan || s.dreh;
-    var y = 108;
+    var y = 106;
+    var band = this.add.graphics(); DS.rrect(band, 70, y + 24, 340, 14, 0x0d0e18, 0.55);
     if (hatSpiel) {
-      DS.button(this, 165, y, 150, 20, 'Weiter ▶', function () { self.weiter(); }, { color: DS.COL.gruen });
-      DS.txt(this, 240, y + 24, 'Spielstand ' + DS.platz + ': ' + DS.platzInfo(s), { align: 'center', color: DS.COL.hell });
+      DS.button(this, 160, y, 160, 22, 'Weiter ▶', function () { self.weiter(); }, { color: DS.COL.gruen });
+      DS.txt(this, 240, y + 27, 'Spielstand ' + DS.platz + ': ' + DS.platzInfo(s), { align: 'center', color: DS.COL.hell, shadow: true });
     } else {
-      DS.button(this, 165, y, 150, 20, 'Neues Spiel ▶', function () { DS.save = DS.neueKarriere(); DS.speichern(); self.scene.start('Plan'); }, { color: DS.COL.gruen });
-      DS.txt(this, 240, y + 24, 'Du bist Aufnahmeleiter. Plane abends, rette tagsüber den Dreh.', { align: 'center', color: DS.COL.hell });
+      DS.button(this, 160, y, 160, 22, 'Neues Spiel ▶', function () { DS.save = DS.neueKarriere(); DS.speichern(); DS.wechsel(self, 'Plan'); }, { color: DS.COL.gruen });
+      DS.txt(this, 240, y + 27, 'Du bist Aufnahmeleiter. Plane abends, rette tagsüber den Dreh.', { align: 'center', color: DS.COL.hell, shadow: true });
     }
-    DS.button(this, 165, y + 38, 150, 16, 'Spielstände', function () { self.zeigeSpielstaende(); }, { color: DS.COL.blau });
-    var tonBtn = DS.button(this, 165, y + 58, 150, 16, 'Ton: ' + (s.ton ? 'an' : 'aus'), function () {
+    DS.button(this, 160, y + 41, 160, 17, 'Spielstände', function () { self.zeigeSpielstaende(); }, { color: DS.COL.blau });
+    var musikBtn = DS.button(this, 160, y + 62, 78, 17, '♪ Musik: ' + (s.musik ? 'an' : 'aus'), function () {
+      DS.save.musik = !DS.save.musik; DS.speichern(); musikBtn.setLabel('♪ Musik: ' + (DS.save.musik ? 'an' : 'aus')); DS.musikAktualisieren();
+    }, { color: DS.COL.panel2 });
+    var tonBtn = DS.button(this, 242, y + 62, 78, 17, 'Ton: ' + (s.ton ? 'an' : 'aus'), function () {
       DS.save.ton = !DS.save.ton; DS.speichern(); tonBtn.setLabel('Ton: ' + (DS.save.ton ? 'an' : 'aus')); DS.sfx('klick');
-    }, { color: DS.COL.rand });
+    }, { color: DS.COL.panel2 });
     if (DS.installEvent && !DS.istApp()) {
-      var ib = DS.button(this, 165, y + 78, 150, 16, '▼ Als App installieren', function () {
+      var ib = DS.button(this, 160, y + 83, 160, 17, '▼ Als App installieren', function () {
         DS.installieren(function (ok) { DS.toast(self, ok ? 'Wird installiert ✓' : 'Installation abgebrochen', ok ? DS.COL.hgruen : DS.COL.orange); ib.setVisible(false); });
       }, { color: DS.COL.lila });
     }
     if (DS.startHinweis) { DS.toast(this, DS.startHinweis, DS.COL.hblau); DS.startHinweis = null; }
-    DS.txt(this, 6, 257, 'v' + DS.VERSION + ' · Stufe 1: Imagefilm', { color: DS.COL.grau });
-    DS.txt(this, 474, 257, 'RONE', { align: 'right', color: DS.COL.grau });
+    var fb = this.add.graphics(); DS.rrect(fb, 2, 255, 132, 13, 0x0d0e18, 1); DS.rrect(fb, 444, 255, 34, 13, 0x0d0e18, 1);
+    DS.txt(this, 6, 258, 'v' + DS.VERSION + ' · Stufe 1: Imagefilm', { color: DS.COL.rand });
+    DS.txt(this, 474, 258, 'RONE', { align: 'right', color: DS.COL.rand });
   },
   weiter: function () {
     var s = DS.save;
-    if (s.dreh && s.plan) this.scene.start('Dreh', { plan: s.plan, weiter: s.dreh });
-    else this.scene.start('Plan');
+    if (s.dreh && s.plan) DS.wechsel(this, 'Dreh', { plan: s.plan, weiter: s.dreh });
+    else DS.wechsel(this, 'Plan');
   },
 
   // Fenster mit 3 Speicherplaetzen, Export und Import
@@ -89,7 +124,7 @@ DS.TitleScene = new Phaser.Class({
         L(DS.button(self, 386, y + 4, 52, 14, 'Löschen', function () { self.frageLoeschen(n); }, { color: DS.COL.rot, depth: 502 }));
       } else {
         L(DS.button(self, 330, y + 4, 108, 14, 'Neues Spiel', function () {
-          DS.platz = n; DS.save = DS.neueKarriere(); DS.speichern(); self.scene.start('Plan');
+          DS.platz = n; DS.save = DS.neueKarriere(); DS.speichern(); DS.wechsel(self, 'Plan');
         }, { color: DS.COL.gruen, depth: 502 }));
       }
     })(n);
