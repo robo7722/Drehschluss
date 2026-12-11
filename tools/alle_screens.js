@@ -15,10 +15,10 @@ const path = require('path');
     await go('Plan'); await shot('b_briefing_' + k);
     await p.evaluate(() => { const s = DS.game.scene.getScene('Plan'); s.plan.wetter = { regen: false, ab: 800, chance: 20 }; s.zeigeTab(); }); await shot('b_briefing_sonne_' + k);
     for (const r of ['regie', 'kamera', 'ton', 'licht', 'runner']) {
-      await p.evaluate((r) => { const s = DS.game.scene.getScene('Plan'); s.tab = 'crew'; s.rolle = r; s.zeigeTab(); }, r); await shot('c_crew_' + k + '_' + r);
+      await p.evaluate((r) => { const s = DS.game.scene.getScene('Plan'); s.plan.schritt = 2; s.tab = 'crew'; s.rolle = r; s.zeigeTab(); }, r); await shot('c_crew_' + k + '_' + r);
     }
     await p.evaluate(() => { const s = DS.game.scene.getScene('Plan'); s.plan.crew = { regie: 'fred', kamera: 'olaf', ton: 'kai', licht: 'tobi', runner: 'heinz' };
-      s.plan.wetter = { regen: true, ab: 720, chance: 90 }; s.plan.reihe = ['s2', 's3', 's4', 's1', 's5', 'pause']; s.plan.start = 570; s.tab = 'dispo'; s.zeigeTab(); });
+      s.plan.wetter = { regen: true, ab: 720, chance: 90 }; s.plan.reihe = ['s2', 's3', 's4', 's1', 's5', 'pause']; s.plan.start = 570; s.plan.schritt = 3; s.tab = 'dispo'; s.zeigeTab(); });
     for (let i = 0; i < 6; i++) { await p.evaluate((i) => { const s = DS.game.scene.getScene('Plan'); s.sel = i; s.zeigeTab(); }, i); await shot('d_dispo_' + k + '_zeile' + i); }
     await p.evaluate(() => { const s = DS.game.scene.getScene('Plan'); s.plan.start = 420; s.sel = 0; s.zeigeTab(); }); await shot('d_dispo_' + k + '_frueh');
   }

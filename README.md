@@ -5,7 +5,7 @@ Browserspiel mit Phaser 3, 480×270 Pixel-Art, Deutsch, läuft auf dem Handy (qu
 
 ## Starten
 - **Als App (Handy/PC):** https://robo7722.github.io/Drehschluss/ öffnen → im Titel „▼ Als App installieren“ (oder Browser-Menü „App installieren“ / „Zum Startbildschirm“). Läuft danach offline im Vollbild.
-- **Einfach:** `dist/Drehschluss-0.3.1.html` doppelklicken (eine Datei, alles drin, läuft offline).
+- **Einfach:** `dist/Drehschluss-0.3.2.html` doppelklicken (eine Datei, alles drin, läuft offline).
 - **Entwicklung:** `index.html` im Browser öffnen (lädt `lib/` und `src/` einzeln).
 - **Einzeldatei neu bauen:** `node tools/build.js`
 

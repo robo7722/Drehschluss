@@ -18,10 +18,11 @@ DS.PlanScene = new Phaser.Class({
       DS.speichern();
     }
     this.plan = s.plan;
+    if (!this.plan.schritt) this.plan.schritt = DS.crewWerte(this.plan).voll ? 3 : (Object.keys(this.plan.crew).length ? 2 : 1);
     this.kunde = DS.KUNDEN[this.plan.kunde];
     this.rolle = 'regie';
     this.sel = 0;
-    this.tab = 'briefing';
+    this.tab = this.plan.schritt >= 3 ? 'dispo' : (this.plan.schritt === 2 ? 'crew' : 'briefing');
     this.add.image(0, 0, 'planbg').setOrigin(0, 0);
     this.layer = [];
     this.baueKopf();
@@ -36,9 +37,10 @@ DS.PlanScene = new Phaser.Class({
     DS.txt(this, 6, 16, k.firma, { color: DS.COL.hell });
     DS.txt(this, 474, 16, 'Konto ' + DS.euro(DS.save.geld) + ' · Ruf ' + DS.save.ruf, { align: 'right', color: DS.COL.hell });
     this.tabs = {};
-    var defs = [['briefing', 'Briefing'], ['crew', 'Crew'], ['dispo', 'Dispo']];
+    var defs = [['briefing', '1 Briefing'], ['crew', '2 Crew'], ['dispo', '3 Dispo']];
     defs.forEach(function (d, i) {
-      self.tabs[d[0]] = DS.button(self, 6 + i * 74, 34, 70, 16, d[1], function () { self.tab = d[0]; self.zeigeTab(); }, { color: DS.COL.panel2 });
+      self.tabs[d[0]] = DS.button(self, 6 + i * 78, 34, 74, 16, d[1], function () { if (self.offen(d[0])) { self.tab = d[0]; self.zeigeTab(); } }, { color: DS.COL.panel2 });
+      if (i < 2) DS.txt(self, 6 + i * 78 + 75, 38, '▶', { color: DS.COL.grau });
     });
     DS.button(this, 336, 34, 70, 16, 'Speichern', function () {
       DS.toast(self, DS.speichern() ? 'Gespeichert ✓ (Spielstand ' + DS.platz + ')' : 'Speichern nicht möglich!', DS.COL.hgruen);
@@ -48,19 +50,46 @@ DS.PlanScene = new Phaser.Class({
     DS.panel(this, 0, 240, 480, 30, { fill: 0x1a1c2c });
     this.fussText = DS.txt(this, 6, 244, '', { color: DS.COL.hell });
     this.fussText2 = DS.txt(this, 6, 256, '', { color: DS.COL.hell });
-    this.startBtn = DS.button(this, 350, 245, 124, 20, 'Drehtag starten ▶', function () { self.starten(); }, { color: DS.COL.gruen });
+    this.startBtn = DS.button(this, 340, 245, 134, 20, '', function () { self.weiter(); }, { color: DS.COL.gruen });
     this.aktualisiereFuss();
   },
 
+  // Welcher Schritt ist schon freigeschaltet?
+  offen: function (tab) {
+    if (tab === 'briefing') return true;
+    if (tab === 'crew') return this.plan.schritt >= 2;
+    return this.plan.schritt >= 3 && DS.crewWerte(this.plan).voll;
+  },
+  // Hauptknopf unten rechts: fuehrt Schritt fuer Schritt durch die Planung
+  weiter: function () {
+    var voll = DS.crewWerte(this.plan).voll;
+    if (this.tab === 'briefing') { this.plan.schritt = Math.max(this.plan.schritt, 2); this.tab = 'crew'; }
+    else if (this.tab === 'crew') { if (!voll) return; this.plan.schritt = 3; this.tab = 'dispo'; this.sel = 0; }
+    else if (this.tab === 'dispo') { this.starten(); return; }
+    this.zeigeTab();
+  },
   aktualisiereFuss: function () {
     var cw = DS.crewWerte(this.plan), k = this.kunde;
     var rest = k.honorar - cw.gagen;
     this.fussText.setText('Honorar ' + DS.euro(k.honorar) + '  –  Gagen ' + DS.euro(cw.gagen) + '  =  ' + DS.euro(rest));
     var fehlt = DS.ROLLEN.filter(function (r) { return !this.plan.crew[r.id]; }, this).map(function (r) { return r.name; });
-    this.fussText2.setText(fehlt.length ? 'Es fehlt noch: ' + fehlt.join(', ') : 'Crew komplett. Rest ist Puffer für Probleme.');
-    this.fussText2.setTint(fehlt.length ? DS.COL.orange : DS.COL.hgruen);
-    this.startBtn.setEnabled(cw.voll);
-    for (var t in this.tabs) this.tabs[t].setActive2(t === this.tab);
+    var hinweis, farbe = DS.COL.hell;
+    if (this.tab === 'briefing') {
+      hinweis = 'Schritt 1/3: Briefing lesen, dann Crew buchen.';
+      this.startBtn.setLabel('Weiter: Crew ▶'); this.startBtn.setEnabled(true);
+    } else if (this.tab === 'crew') {
+      hinweis = fehlt.length ? 'Noch buchen: ' + fehlt.join(', ') : 'Schritt 2/3 · Crew komplett ✓ Weiter zur Dispo.';
+      farbe = fehlt.length ? DS.COL.orange : DS.COL.hgruen;
+      this.startBtn.setLabel('Weiter: Dispo ▶'); this.startBtn.setEnabled(cw.voll);
+    } else {
+      var sch = DS.planSchaetzung(this.plan, k);
+      var n = sch.rows.filter(function (r) { return r.warn.length; }).length;
+      hinweis = n ? 'Schritt 3/3 · ' + n + ' Zeilen mit ⚠ – umstellen oder drehen' : 'Schritt 3/3 · Dispo passt ✓ Auf zum Drehtag!';
+      farbe = n ? DS.COL.orange : DS.COL.hgruen;
+      this.startBtn.setLabel('Drehtag starten ▶'); this.startBtn.setEnabled(cw.voll);
+    }
+    this.fussText2.setText(hinweis); this.fussText2.setTint(farbe);
+    for (var t in this.tabs) { this.tabs[t].setEnabled(this.offen(t)); this.tabs[t].setActive2(t === this.tab); }
   },
 
   leere: function () { this.layer.forEach(function (o) { o.destroy(); }); this.layer = []; },
@@ -259,7 +288,7 @@ DS.PlanScene = new Phaser.Class({
   },
 
   starten: function () {
-    if (!DS.crewWerte(this.plan).voll) return;
+    if (this.tab !== 'dispo' || !DS.crewWerte(this.plan).voll) return;
     DS.speichern();
     this.cameras.main.fadeOut(300, 0, 0, 0);
     var self = this;

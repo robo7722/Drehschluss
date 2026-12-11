@@ -17,15 +17,21 @@ const path = require('path');
   await click(240, 122); // Neue Karriere
   await p.waitForTimeout(300);
   await p.screenshot({ path: out + '/2_briefing.png' });
-  await click(80, 42); // Crew
+  // Dispo darf vor der Crew nicht anwaehlbar sein
+  await click(162, 42);
+  const tabVorher = await p.evaluate(() => DS.game.scene.getScene('Plan').tab);
+  console.log('Dispo vor Crew anwaehlbar?', tabVorher === 'dispo' ? 'JA (FEHLER)' : 'nein ✓');
+  await click(407, 255); // Weiter: Crew
   await p.screenshot({ path: out + '/3_crew_leer.png' });
+  await click(407, 255); // Weiter: Dispo darf ohne volle Crew nichts tun
+  console.log('Weiter ohne volle Crew?', (await p.evaluate(() => DS.game.scene.getScene('Plan').tab)) === 'crew' ? 'blockiert ✓' : 'FEHLER');
   // je Rolle den mittleren Kandidaten buchen
   for (let i = 0; i < 5; i++) { await click(430, 58 + 59 + 42); }
   await p.screenshot({ path: out + '/4_crew_voll.png' });
-  await click(154, 42); // Dispo
+  await click(407, 255); // Weiter: Dispo
   await p.screenshot({ path: out + '/5_dispo.png' });
-  await click(29 + 7, 84 + 2 + 8); // Zeile 1 runter
-  await click(412 + 20, 410 / 410 * 62); // Drehbeginn rechts
+  await click(36, 120); // Zeile 1 runter
+  await click(132, 62); // Drehbeginn spaeter
   await p.screenshot({ path: out + '/5b_dispo.png' });
   await click(412, 255); // Start
   await p.waitForTimeout(1500);

@@ -63,6 +63,11 @@ if (146 + W('früh: ♥-') + 6 > 468 - kenn) probleme.push(`Dispo-Kopf: Kennzahl
 // Titel / Spielstaende
 chk('Titel Spielstand-Zeile', 'Spielstand 3: ' + DS.platzInfo({ geld: -123456, ruf: 999, auftraege: 99, dreh: { st: { clock: 700 } }, zeit: new Date().toISOString() }), 470);
 chk('Spielstand-Fenster Info', DS.platzInfo({ geld: -123456, ruf: 999, auftraege: 99, dreh: { st: { clock: 700 } }, zeit: new Date().toISOString() }), 390);
+// Fusszeile Planung: links Platz bis zum Knopf (x 340)
+['Schritt 1/3: Briefing lesen, dann Crew buchen.', 'Noch buchen: Regie, Kamera, Ton, Licht, Set-Runner', 'Schritt 2/3 · Crew komplett ✓ Weiter zur Dispo.',
+ 'Schritt 3/3 · 6 Zeilen mit ⚠ – umstellen oder drehen', 'Schritt 3/3 · Dispo passt ✓ Auf zum Drehtag!', 'Honorar 5.200 €  –  Gagen 4.050 €  =  1.150 €'].forEach(t => chk('Fusszeile Planung', t, 328));
+['1 Briefing', '2 Crew', '3 Dispo'].forEach(t => chk('Reiter', t, 68));
+['Weiter: Crew ▶', 'Weiter: Dispo ▶', 'Drehtag starten ▶'].forEach(t => chk('Hauptknopf', t, 126));
 console.log(probleme.length ? probleme.join('\n') : 'Alle Texte passen.');
 console.log('(' + probleme.length + ' Probleme)');
 // Dispo-Erklaerung: alle Warnungen einer Zeile zusammen, Platz 2 Zeilen a 456px
