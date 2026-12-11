@@ -1,0 +1,731 @@
+// Drehschluss – Live-Phase: der Drehtag im isometrischen Set
+var DS = window.DS || (window.DS = {});
+
+DS.ShootScene = new Phaser.Class({
+  Extends: Phaser.Scene,
+  initialize: function () { Phaser.Scene.call(this, { key: 'Dreh' }); },
+
+  create: function (data) {
+    var self = this;
+    this.plan = data.plan;
+    this.kunde = DS.KUNDEN[this.plan.kunde];
+    this.cw = DS.crewWerte(this.plan);
+    this.OX = 232; this.OY = 58;
+    this._toasts = 0;
+    this._toastY = 36;
+    DS.makeBackground(this, 'bg_' + this.kunde.id, this.kunde);
+    this.add.image(0, 18, 'bg_' + this.kunde.id).setOrigin(0, 0).setDepth(-10);
+    this.cameras.main.fadeIn(300);
+
+    // ----- Zustand -----
+    var startLaune = DS.clamp(70 + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
+    var w = this.plan.wetter;
+    var regnet = Math.random() * 100 < w.chance;
+    this.st = {
+      clock: this.plan.start, phase: 'aufbau', timer: DS.aufbauZeit(this.cw), pausenMin: 0, ueberNext: DS.ARBEITSZEIT + 30,
+      idx: -1, item: null, zone: 'aussen', progress: 0, need: 0, blocked: 0, qualMod: 0,
+      kosten: 0, stimm: startLaune, kunde: 60, arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
+      regenAb: regnet ? w.ab + Math.round((Math.random() - 0.5) * 60) : 99999, regnet: false, regenEvent: false,
+      chefDa: true, chefBleibt: false, chefEvent: false,
+      fertig: {}, qual: {}, log: [], ende: null, kantineBonus: null
+    };
+    this.soll = DS.planSchaetzung(this.plan, this.kunde);
+    this.speed = 1;
+    this.dialog = null;
+    this.bubbles = [];
+    this.leute = {};
+    this.spawns = [];
+
+    this.baueMoebel();
+    this.baueLeute();
+    this.baueProps();
+    this.baueHud();
+    this.planeEvents();
+
+    // Regen
+    this.regenFx = this.add.particles(0, 0, 'tropfen', {
+      x: { min: 0, max: 480 }, y: 10, lifespan: 900, speedY: { min: 220, max: 280 }, speedX: -40,
+      quantity: 3, frequency: 25, alpha: 0.8, emitting: false
+    }).setDepth(800);
+    this.regenTint = this.add.rectangle(0, 18, 480, 228, 0x29366f, 0).setOrigin(0, 0).setDepth(799);
+
+    if (data.weiter) this.wiederherstellen(data.weiter);
+    else {
+      this.status('Ankunft am Set. Aufbau läuft...');
+      DS.toast(this, 'Drehtag! ' + this.kunde.firma, DS.COL.gelb);
+    }
+    this.naechstesAutoSave = Math.floor(this.st.clock / 30) * 30 + 30;
+    if (DS.TEST) this.setSpeed(DS.TEST_SPEED || 30);
+    DS.aktiveSzene = this;
+  },
+
+  // ---------- Iso-Hilfen ----------
+  iso: function (gx, gy) { return { x: this.OX + (gx - gy) * 16, y: this.OY + (gx + gy) * 8 }; },
+  setzeObj: function (key, gx, gy) {
+    var d = DS.objDefs[key], p = this.iso(gx, gy);
+    var img = this.add.image(p.x, p.y, key).setOrigin(d.ox, d.oy);
+    img.setDepth(this.iso(gx + d.fw, gy + d.fd).y - 2);
+    return img;
+  },
+
+  baueMoebel: function () {
+    var M = [
+      ['tisch', 0, 0], ['stuhl', 0, 1], ['tisch', 2, 0], ['stuhl', 2, 1], ['tisch', 0, 3], ['drucker', 3, 0], ['pflanze', 3, 4], ['stuhl', 1, 3],
+      ['pflanze', 4, 0], ['tresen', 6, 1], ['sofa', 6, 3], ['wasser', 4, 4], ['pflanze', 7, 0],
+      ['theke', 0, 6], ['automat', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 8], ['ktisch', 0, 10],
+      ['ctisch', 5, 7], ['stuhl', 5, 6], ['stuhl', 6, 6], ['flip', 7, 6], ['tv', 4, 8], ['pflanze', 7, 10],
+      ['schild', 9, 1], ['van', 10, 6], ['baum', 11, 0], ['hecke', 9, 0], ['hecke', 10, 0], ['baum', 8, 9], ['bank', 11, 3], ['hecke', 11, 10]
+    ];
+    var self = this;
+    M.forEach(function (m) { self.setzeObj(m[0], m[1], m[2]); });
+  },
+
+  // ---------- Figuren ----------
+  neuePerson: function (id, look, gx, gy, name) {
+    var p = this.iso(gx, gy);
+    var spr = this.add.sprite(p.x, p.y, 'p_' + look, 0).setOrigin(0.5, 1);
+    var o = { id: id, spr: spr, gx: gx, gy: gy, pfad: [], name: name, anim: 0, idle: Math.random() * 3000 };
+    this.leute[id] = o;
+    this.platziere(o);
+    return o;
+  },
+  platziere: function (o) {
+    var p = this.iso(o.gx, o.gy);
+    o.spr.x = Math.round(p.x); o.spr.y = Math.round(p.y);
+    o.spr.setDepth(p.y);
+  },
+  baueLeute: function () {
+    var self = this, plan = this.plan;
+    DS.ROLLEN.forEach(function (r, i) {
+      var c = DS.crewById(r.id, plan.crew[r.id]);
+      self.neuePerson(r.id, r.id, 9.4 + (i % 3) * 0.5, 6.4 + Math.floor(i / 3) * 0.6 + (i % 2) * 0.2, c.name);
+    });
+    this.neuePerson('kunde', 'kunde', 6.6, 2.8, this.kunde.marketing);
+    this.neuePerson('chef', 'chef', 4.7, 1.4, this.kunde.chef);
+    this.neuePerson('darst', 'darst', 2.6, 1.6, 'Hauptdarstellerin');
+    this.neuePerson('ma1', 'ma1', 0.6, 1.5, 'Mitarbeiter');
+    this.neuePerson('ma2', 'ma2', 2.5, 1.4, 'Mitarbeiterin');
+    this.neuePerson('ma3', 'ma3', 1.6, 3.5, 'Mitarbeiter');
+    this.leute.ma1.fest = this.leute.ma2.fest = this.leute.ma3.fest = true;
+  },
+  baueProps: function () {
+    this.props = {
+      kamera: this.setzeObj('kamera', 9.0, 7.6),
+      lampe: this.setzeObj('lampe', 8.6, 8.3),
+      monitor: this.setzeObj('monitor', 10.3, 8.2),
+      stuhl: this.setzeObj('regiestuhl', 10.8, 8.6)
+    };
+  },
+  setzeProp: function (key, gx, gy) {
+    var img = this.props[key], d = DS.objDefs[img.texture.key], p = this.iso(gx, gy);
+    this.tweens.add({ targets: img, x: p.x, y: p.y, duration: 500 });
+    img.setDepth(this.iso(gx + d.fw, gy + d.fd).y - 2);
+  },
+
+  // Weg ueber Tueren und Flur
+  route: function (o, zx, zy) {
+    var von = DS.zoneAt(Math.floor(o.gx), Math.floor(o.gy)), nach = DS.zoneAt(Math.floor(zx), Math.floor(zy));
+    var pfad = [];
+    function tuer(z) { var d = DS.ZONES[z].door; return [d[0] + 0.5, d[1] + 0.5]; }
+    function flur(z) { var d = DS.ZONES[z].door; return [z === 'aussen' ? 7.5 : d[0] + 0.5, 5.5]; }
+    if (von !== nach) {
+      if (von !== 'flur') { pfad.push(tuer(von)); pfad.push(flur(von)); }
+      if (nach !== 'flur') { pfad.push(flur(nach)); pfad.push(tuer(nach)); }
+    }
+    pfad.push([zx, zy]);
+    o.pfad = pfad;
+  },
+  geheZu: function (id, zx, zy) {
+    var o = this.leute[id]; if (!o) return;
+    zx = DS.clamp(zx, 0.3, DS.MAP_W - 0.3); zy = DS.clamp(zy, 0.3, DS.MAP_H - 0.3);
+    this.route(o, zx, zy);
+  },
+  bewege: function (dm) {
+    var v = 0.6 * dm;
+    for (var id in this.leute) {
+      var o = this.leute[id];
+      if (o.pfad.length) {
+        var z = o.pfad[0], dx = z[0] - o.gx, dy = z[1] - o.gy, d = Math.sqrt(dx * dx + dy * dy);
+        if (d <= v) { o.gx = z[0]; o.gy = z[1]; o.pfad.shift(); }
+        else { o.gx += dx / d * v; o.gy += dy / d * v; }
+        var sx = dx - dy;
+        if (Math.abs(sx) > 0.01) o.spr.setFlipX(sx < 0);
+        o.anim += dm;
+        if (!o.gans) o.spr.setFrame(Math.floor(o.anim * 3) % 2 ? 1 : 2);
+        this.platziere(o);
+      } else if (!o.gans && o.spr.frame.name !== 0) {
+        o.spr.setFrame(0);
+      }
+      if (o.blase) { o.blase.x = o.spr.x; o.blase.basisY = o.spr.y - 26; }
+    }
+  },
+
+  // Crew an den Drehort stellen
+  stelleAuf: function (zone) {
+    var s = DS.ZONES[zone].spot, x = s[0], y = s[1];
+    var subj = (this.st.item && this.st.item.chef && this.st.chefDa) ? 'chef' : 'darst';
+    var pos = {
+      kamera: [x + 1.3, y + 0.9], licht: [x - 0.9, y + 1.2], ton: [x + 0.3, y - 0.9],
+      regie: [x + 2.0, y + 0.2], runner: [x + 1.6, y + 1.6], kunde: [x + 2.4, y - 0.5]
+    };
+    if (zone === 'meeting' || zone === 'kantine') { pos.licht = [x - 1.0, y - 0.6]; pos.runner = [x - 0.6, y + 0.8]; }
+    for (var id in pos) if (!(id === 'kunde' && this.leute.kunde.weg)) this.geheZu(id, pos[id][0], pos[id][1]);
+    this.geheZu(subj, x, y);
+    if (subj === 'chef') this.geheZu('darst', x - 1.4, y - 1.2);
+    this.setzeProp('kamera', DS.clamp(x + 0.6, 0, 11.5), DS.clamp(y + 0.3, 0, 10.5));
+    this.setzeProp('lampe', DS.clamp(x - 1.4, 0, 11.5), DS.clamp(y + 0.6, 0, 10.5));
+    this.setzeProp('monitor', DS.clamp(x + 2.4, 0, 11.4), DS.clamp(y + 0.8, 0, 10.4));
+    this.setzeProp('stuhl', DS.clamp(x + 2.6, 0, 11.4), DS.clamp(y + 1.4, 0, 10.4));
+    if (zone === 'kantine') { this.geheZu('ma1', 0.7, 8.7); this.geheZu('ma2', 1.4, 8.3); this.geheZu('ma3', 2.6, 8.6); }
+  },
+
+  // ---------- HUD ----------
+  baueHud: function () {
+    var self = this, D = 950;
+    DS.panel(this, 0, 0, 480, 18, { fill: 0x1a1c2c, depth: D });
+    this.hUhr = DS.txt(this, 5, 5, '', { color: DS.COL.text, depth: D + 1 });
+    this.hGeld = DS.txt(this, 48, 5, '', { color: DS.COL.hgruen, depth: D + 1 });
+    DS.txt(this, 104, 5, '♥', { color: DS.COL.rot, depth: D + 1 });
+    this.hStimm = DS.bar(this, 112, 6, 44, 7, DS.COL.rot); this.hStimm.g.setDepth(D + 1);
+    DS.txt(this, 162, 5, '★', { color: DS.COL.gelb, depth: D + 1 });
+    this.hKunde = DS.bar(this, 170, 6, 44, 7, DS.COL.gelb); this.hKunde.g.setDepth(D + 1);
+    this.hWetter = DS.txt(this, 220, 5, '', { color: DS.COL.hblau, depth: D + 1 });
+    DS.button(this, 300, 1, 48, 15, '☰ Menü', function () { self.oeffneMenue(); }, { color: DS.COL.panel2, depth: D + 2 });
+    this.speedBtns = [];
+    var defs = [[0, 'II'], [1, '▶'], [2, '▶▶'], [4, '▶▶▶']];
+    defs.forEach(function (d, i) {
+      var b = DS.button(self, 352 + i * 31, 1, 29, 15, d[1], function () { self.setSpeed(d[0]); }, { color: DS.COL.panel2, depth: D + 2 });
+      b.speed = d[0]; self.speedBtns.push(b);
+    });
+    // Hinweisbalken fuer offene Probleme (antippbar)
+    this.hBanner = this.add.container(0, 19).setDepth(D + 3).setVisible(false);
+    var bg = this.add.graphics();
+    var bt = DS.txt(this, 240, 3, '', { align: 'center', color: DS.COL.dunkel });
+    var bz = this.add.zone(0, 0, 480, 13).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    bz.on('pointerup', function () { if (self.bubbles.length && !self.dialog) self.oeffneDialog(self.bubbles[0]); });
+    this.hBanner.add([bg, bt, bz]); this.hBanner.bg = bg; this.hBanner.t = bt;
+    // Fusszeile
+    DS.panel(this, 0, 244, 480, 26, { fill: 0x1a1c2c, depth: D });
+    this.hStatus = DS.txt(this, 5, 247, '', { color: DS.COL.text, depth: D + 1 });
+    this.hInfo = DS.txt(this, 5, 258, '', { color: DS.COL.hell, depth: D + 1 });
+    this.hPlan = DS.txt(this, 475, 258, '', { align: 'right', color: DS.COL.hgruen, depth: D + 1 });
+    this.hBar = DS.bar(this, 410, 248, 65, 6, DS.COL.hblau); this.hBar.g.setDepth(D + 1);
+    this.hDots = this.add.graphics().setDepth(D + 1);
+    this.setSpeed(1);
+  },
+  setSpeed: function (v) {
+    this.speed = v;
+    if (this.speedBtns) this.speedBtns.forEach(function (b) { b.setActive2(b.speed === v); });
+  },
+  status: function (t) { this.hStatus.setText(t); },
+  arbeitMin: function () { return this.st.clock - this.plan.start - this.st.pausenMin; },
+
+  // Wie gut liegen wir in der Zeit? Vergleich mit der Dispo vom Vorabend
+  prognose: function () {
+    var st = this.st, cw = this.cw, plan = this.plan, t = st.clock + st.blocked, sollEnde, idx = st.idx + 1, zone = st.zone;
+    if (st.phase === 'aufbau') { t += Math.max(0, st.timer); sollEnde = plan.start + this.soll.aufbau; idx = 0; }
+    else if (st.phase === 'pause') { t += Math.max(0, st.timer); sollEnde = this.sollBis(st.idx); }
+    else if (st.phase === 'umbau') { t += Math.max(0, st.timer) + st.item.dauer / DS.szeneTempo(st.item, cw, st.stimm); sollEnde = this.sollBis(st.idx); }
+    else if (st.phase === 'szene') { t += Math.max(0, st.need - st.progress) / DS.szeneTempo(st.item, cw, st.stimm); sollEnde = this.sollBis(st.idx); }
+    else return null;
+    var rest = DS.zeitplan(plan, this.kunde, cw, { t: t, zone: zone, idx: idx, arbeitSeit: st.arbeitSeit, pauseDone: st.pauseDone, pausenMin: st.pausenMin, stimm: st.stimm });
+    return { verzug: sollEnde != null ? Math.round(t - sollEnde) : 0, ende: rest.ende, feierabend: rest.feierabend };
+  },
+  sollBis: function (idx) {
+    var r = this.soll.rows.filter(function (x) { return x.idx === idx; })[0];
+    return r ? r.bis : null;
+  },
+  planText: function (p) {
+    if (!p) return { t: '', c: DS.COL.hell };
+    var v = p.verzug, t, c;
+    if (Math.abs(v) < 5) { t = '✓ im Zeitplan'; c = DS.COL.hgruen; }
+    else if (v > 0) { t = '⚠ ' + v + ' Min. Verzug'; c = v > 30 ? DS.COL.rot : DS.COL.orange; }
+    else { t = '▲ ' + (-v) + ' Min. Vorlauf'; c = DS.COL.hgruen; }
+    var puffer = p.feierabend - p.ende;
+    var rest = ' · fertig ' + DS.uhr(p.ende) + (puffer >= 0 ? ' · Feierabend ' + DS.uhr(p.feierabend) : ' · ' + Math.round(-puffer) + ' Min. Überstd.');
+    if (puffer < 0 && c === DS.COL.hgruen) c = DS.COL.orange;
+    return { t: t + rest, c: c, kurz: t };
+  },
+  aktualisiereHud: function () {
+    var st = this.st, rest = this.kunde.honorar - this.cw.gagen + st.kosten;
+    this.hUhr.setText('⏰' + DS.uhr(st.clock));
+    this.hGeld.setText(DS.euro(rest));
+    this.hGeld.setTint(rest < 0 ? DS.COL.rot : DS.COL.hgruen);
+    this.hStimm.set(st.stimm / 100, st.stimm < 30 ? DS.COL.orange : DS.COL.rot);
+    this.hKunde.set(st.kunde / 100);
+    var ueber = this.arbeitMin() > DS.ARBEITSZEIT;
+    this.hWetter.setText(ueber ? '⚠ Überstd.' : (st.regnet ? '☂ Regen' : ''));
+    this.hWetter.setTint(ueber ? DS.COL.orange : DS.COL.hblau);
+    // Fortschritt
+    var info = '', v = 0;
+    var gesamt = this.kunde.szenen.length, fertig = Object.keys(st.fertig).length;
+    if (st.blocked > 0) info = '⚠ Problem: noch ' + Math.ceil(st.blocked) + ' Min.';
+    else if (st.phase === 'szene') { v = st.progress / st.need; info = 'Dreh läuft ' + Math.floor(v * 100) + ' %'; }
+    else if (st.phase === 'umbau') { v = 1 - st.timer / st.timerMax; info = 'Umbau: noch ' + Math.ceil(st.timer) + ' Min.'; }
+    else if (st.phase === 'aufbau') info = 'Aufbau: noch ' + Math.ceil(st.timer) + ' Min.';
+    else if (st.phase === 'pause') info = 'Pause: noch ' + Math.ceil(st.timer) + ' Min.';
+    this.hInfo.setText(info);
+    this.hInfo.setTint(st.blocked > 0 ? DS.COL.orange : DS.COL.hell);
+    this.hBar.set(st.phase === 'szene' || st.phase === 'umbau' ? v : 0);
+    this.prog = this.prognose();
+    var pt = this.planText(this.prog);
+    this.hPlan.setText(pt.t); this.hPlan.setTint(pt.c);
+    // Punkte fuer Szenen
+    var g = this.hDots; g.clear();
+    for (var i = 0; i < gesamt; i++) {
+      var id = this.kunde.szenen[i].id;
+      g.fillStyle(st.fertig[id] ? DS.COL.hgruen : (st.item && st.item.id === id ? DS.COL.gelb : DS.COL.grau), 1);
+      g.fillRect(352 + i * 10, 248, 7, 6);
+    }
+    // Hinweisbalken
+    if (this.bubbles.length && !this.dialog) {
+      var b0 = this.bubbles[0], restMin = Math.max(0, Math.ceil(40 - (st.clock - b0.seit)));
+      var blink = Math.floor(this.time.now / 400) % 2 === 0;
+      this.hBanner.setVisible(true);
+      this.hBanner.bg.clear(); this.hBanner.bg.fillStyle(blink ? DS.COL.gelb : DS.COL.orange, 1); this.hBanner.bg.fillRect(0, 0, 480, 13);
+      var mehr = this.bubbles.length > 1 ? ' (+' + (this.bubbles.length - 1) + ' weitere)' : '';
+      this.hBanner.t.setText('! ' + b0.ev.titel + ' – hier oder Sprechblase antippen' + mehr + ' · noch ' + restMin + ' Min.');
+    } else this.hBanner.setVisible(false);
+  },
+
+  // ---------- Menue und Speichern ----------
+  oeffneMenue: function () {
+    if (this.dialog || this.st.phase === 'ende') return;
+    var self = this, D = 1000, objs = [];
+    this.dialog = objs;
+    function L(o) { objs.push(o); return o; }
+    L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.6).setOrigin(0, 0).setDepth(D).setInteractive());
+    L(DS.panel(this, 150, 60, 180, 140, { depth: D }));
+    L(DS.txt(this, 240, 68, 'Pause – Menü', { align: 'center', color: DS.COL.gelb, depth: D + 1 }));
+    L(DS.txt(this, 240, 80, 'Spielstand ' + DS.platz, { align: 'center', color: DS.COL.hell, depth: D + 1 }));
+    L(DS.button(this, 165, 96, 150, 20, 'Weiterspielen ▶', function () { self.schliesseDialog(); }, { color: DS.COL.gruen, depth: D + 1 }));
+    L(DS.button(this, 165, 122, 150, 20, 'Speichern', function () {
+      var ok = self.sichern(); self.schliesseDialog(); DS.toast(self, ok ? 'Gespeichert ✓ (Spielstand ' + DS.platz + ')' : 'Speichern nicht möglich!', DS.COL.hgruen);
+    }, { color: DS.COL.blau, depth: D + 1 }));
+    L(DS.button(this, 165, 148, 150, 20, 'Speichern & zum Titel', function () { self.sichern(); self.scene.start('Titel'); }, { color: DS.COL.panel2, depth: D + 1 }));
+    L(DS.txt(this, 240, 176, 'Automatisch gespeichert wird', { align: 'center', color: DS.COL.grau, depth: D + 1 }));
+    L(DS.txt(this, 240, 186, 'alle 30 Spielminuten.', { align: 'center', color: DS.COL.grau, depth: D + 1 }));
+  },
+  schnappschuss: function () {
+    var st = this.st, o = {};
+    for (var k in st) o[k] = st[k];
+    o.item = st.item ? st.item.id : null;
+    var leute = {};
+    for (var id in this.leute) { var p = this.leute[id]; if (!p.temp) leute[id] = { gx: p.gx, gy: p.gy, weg: !!p.weg }; }
+    return {
+      st: JSON.parse(JSON.stringify(o)),
+      queue: this.queue.map(function (q) { return { id: q.ev.id, at: q.at, tries: q.tries }; }),
+      blasen: this.bubbles.map(function (b) { return { id: b.ev.id, seit: b.seit }; }),
+      leute: leute
+    };
+  },
+  sichern: function () {
+    if (DS.TEST || this.st.phase === 'ende') return false;
+    DS.save.plan = this.plan;
+    DS.save.dreh = this.schnappschuss();
+    return DS.speichern();
+  },
+  wiederherstellen: function (w) {
+    var self = this, st = w.st;
+    st.item = st.item ? DS.szeneById(this.kunde, st.item) : null;
+    this.st = st;
+    this.queue = w.queue.map(function (q) { return { ev: DS.eventById(q.id), at: q.at, tries: q.tries }; }).filter(function (q) { return q.ev; });
+    for (var id in w.leute) {
+      var p = this.leute[id], d = w.leute[id]; if (!p) continue;
+      p.gx = d.gx; p.gy = d.gy; p.pfad = []; this.platziere(p);
+      if (d.weg) { p.weg = true; p.spr.setVisible(false); }
+    }
+    if (st.regnet) { this.regenFx.emitting = true; this.regenTint.fillAlpha = 0.18; }
+    if (st.item && (st.phase === 'szene' || st.phase === 'umbau')) this.stelleAuf(st.zone);
+    if (st.phase === 'pause') this.geheZuPause();
+    w.blasen.forEach(function (b) { var ev = DS.eventById(b.id); if (ev) { self.zeigeBlase(ev); self.bubbles[self.bubbles.length - 1].seit = b.seit; } });
+    this.status('Weiter gehts! ' + (st.item ? st.item.titel : ''));
+    DS.toast(this, 'Spielstand geladen – ' + DS.uhr(st.clock) + ' Uhr', DS.COL.hgruen);
+  },
+
+  // ---------- Ereignisse ----------
+  planeEvents: function () {
+    var cw = this.cw;
+    var pool = DS.EVENTS.filter(function (e) { return !e.eso || cw.eso; });
+    var real = DS.shuffle(pool.filter(function (e) { return e.typ === 'real'; }));
+    var sk = DS.shuffle(pool.filter(function (e) { return e.typ === 'skurril'; }));
+    var n = 9 + Math.floor(Math.random() * 3);
+    var wahl = real.slice(0, Math.floor(n / 2)).concat(sk.slice(0, n - Math.floor(n / 2)));
+    DS.shuffle(wahl);
+    var est = DS.planSchaetzung(this.plan, this.kunde).ende;
+    var von = this.plan.start + 50, bis = Math.max(von + 300, est - 10);
+    var schritt = (bis - von) / wahl.length;
+    this.queue = wahl.map(function (e, i) { return { ev: e, at: Math.round(von + schritt * i + Math.random() * schritt * 0.7), tries: 0 }; });
+  },
+  pruefeEvents: function () {
+    var st = this.st;
+    if (this.bubbles.length >= 2) return;
+    for (var i = 0; i < this.queue.length; i++) {
+      var q = this.queue[i];
+      if (st.clock < q.at) continue;
+      var zoneOk = !q.ev.zone || (st.item && st.item.zone === q.ev.zone);
+      if (!zoneOk) {
+        q.tries++; q.at += 15;
+        if (q.tries > 6) { this.queue.splice(i, 1); i--; }
+        continue;
+      }
+      this.queue.splice(i, 1);
+      this.zeigeBlase(q.ev);
+      return;
+    }
+  },
+  zeigeBlase: function (ev) {
+    var self = this, an = ev.an;
+    // Zusaetzliche Figur auftauchen lassen
+    if (ev.spawn) {
+      var ziel = this.leute.darst, sx = DS.clamp(ziel.gx + 1.0, 0.3, 11.5), sy = DS.clamp(ziel.gy + 0.8, 0.3, 10.5);
+      var key = ev.spawn === 'gans' ? 'gans' : 'p_' + ev.spawn;
+      var p = this.neuePerson('spawn_' + ev.id, ev.spawn === 'gans' ? 'regie' : ev.spawn, 8.5, 5.5, ev.titel);
+      if (ev.spawn === 'gans') { p.spr.setTexture('gans', 0); p.gans = true; }
+      p.temp = true;
+      this.geheZu(p.id, sx, sy);
+      this.spawns.push(p.id);
+      an = p.id;
+    }
+    if (an === 'chef' && (!this.st.chefDa)) an = 'kunde';
+    if (an === 'kunde' && this.leute.kunde.weg) an = 'runner';
+    var o = this.leute[an] || this.leute.runner;
+    if (o.blase) o = this.leute.runner.blase ? this.leute.regie : this.leute.runner;
+    var b = this.add.sprite(o.spr.x, o.spr.y - 26, 'blase', ev.typ === 'skurril' ? 1 : 0).setDepth(900);
+    b.basisY = o.spr.y - 26;
+    b.setInteractive(new Phaser.Geom.Rectangle(-6, -6, 30, 28), Phaser.Geom.Rectangle.Contains);
+    b.ev = ev; b.person = o; b.seit = this.st.clock;
+    o.blase = b;
+    b.on('pointerup', function () { self.oeffneDialog(b); });
+    this.bubbles.push(b);
+    DS.sfx('pop');
+    this.tweens.add({ targets: b, scale: { from: 0.2, to: 1 }, duration: 200, ease: 'Back.out' });
+    b.label = DS.txt(this, b.x, b.y - 16, 'tippen!', { align: 'center', color: DS.COL.gelb, shadow: true, depth: 901 });
+    if (DS.TEST) this.time.delayedCall(50, function () { if (b.active && !self.dialog) self.oeffneDialog(b); });
+    else if (!DS.save.tippGesehen) this.time.delayedCall(400, function () { if (b.active && !self.dialog) self.erklaereBlase(b); });
+  },
+  erklaereBlase: function (b) {
+    var self = this, D = 1000, objs = [];
+    this.dialog = objs;
+    function L(o) { objs.push(o); return o; }
+    L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.35).setOrigin(0, 0).setDepth(D).setInteractive());
+    var ring = L(this.add.circle(b.x, b.y, 16).setStrokeStyle(2, DS.COL.gelb).setDepth(D + 1));
+    this.tweens.add({ targets: ring, scale: 1.4, alpha: 0.3, yoyo: true, repeat: -1, duration: 400 });
+    var py = b.y < 135 ? 140 : 30;
+    L(DS.panel(this, 90, py, 300, 82, { depth: D + 1 }));
+    L(DS.txt(this, 100, py + 7, 'Ein Problem am Set! Probleme erscheinen als Sprechblase ! über einer Person. Tippe die Blase (oder den gelben Balken oben) an, um zu entscheiden. Wartest du zu lange, regelt es sich von selbst – meistens schlecht.', { maxWidth: 280, color: DS.COL.text, depth: D + 2 }));
+    L(DS.button(this, 290, py + 60, 90, 16, 'Verstanden', function () {
+      DS.save.tippGesehen = true; DS.speichern(); self.schliesseDialog(); if (b.active) self.oeffneDialog(b);
+    }, { color: DS.COL.gruen, depth: D + 2 }));
+  },
+  entferneBlase: function (b) {
+    var i = this.bubbles.indexOf(b); if (i >= 0) this.bubbles.splice(i, 1);
+    if (b.label) b.label.destroy();
+    if (b.person && b.person.blase === b) b.person.blase = null;
+    b.destroy();
+    var ev = b.ev, self = this;
+    if (ev.spawn) {
+      var id = 'spawn_' + ev.id, o = this.leute[id];
+      if (o) { this.geheZu(id, 8.5, 5.5); o.pfad.push([11.6, 5.5]); o.weg = true; }
+    }
+  },
+  pruefeBlasen: function () {
+    for (var i = this.bubbles.length - 1; i >= 0; i--) {
+      var b = this.bubbles[i];
+      if (this.st.clock - b.seit > 40) {
+        var info = this.wende(b.ev.ignor || {}, null);
+        this.st.log.push({ t: this.st.clock, titel: b.ev.titel, wahl: 'ignoriert', info: b.ev.ignor && b.ev.ignor.info });
+        DS.toast(this, 'Ignoriert: ' + b.ev.titel + ' (' + info + ')', DS.COL.orange);
+        DS.sfx('schlecht');
+        this.entferneBlase(b);
+      }
+    }
+  },
+
+  effZeit: function (o) {
+    var z = o.zeit || 0;
+    if (o.skill && z > 0) z = Math.max(0, Math.round(z * (1.4 - 0.2 * (this.cw.staerke[o.skill] || 1))));
+    return z;
+  },
+  wende: function (e, opt) {
+    var st = this.st, teile = [];
+    var zeit = opt ? this.effZeit(Object.assign({}, e, { skill: opt.skill })) : (e.zeit || 0);
+    if (e.geld) { st.kosten += e.geld; teile.push((e.geld > 0 ? '+' : '') + DS.euro(e.geld)); }
+    if (zeit) { st.blocked += zeit; teile.push('+' + zeit + ' Min.'); }
+    if (e.stimm) { st.stimm = DS.clamp(st.stimm + e.stimm, 0, 100); teile.push('♥' + (e.stimm > 0 ? '+' : '') + e.stimm); }
+    if (e.kunde) { st.kunde = DS.clamp(st.kunde + e.kunde, 0, 100); teile.push('★' + (e.kunde > 0 ? '+' : '') + e.kunde); }
+    if (e.qual) { st.qualMod += e.qual; teile.push('Qualität ' + (e.qual > 0 ? '+' : '') + e.qual); }
+    if (e.pause) { st.pauseDone = true; st.arbeitSeit = st.clock + zeit; st.pausenMin += zeit; this.geheZuPause(); }
+    return teile.length ? teile.join('  ') : 'keine Folgen';
+  },
+  geheZuPause: function () {
+    var self = this;
+    DS.ROLLEN.forEach(function (r, i) { self.geheZu(r.id, 0.8 + (i % 3) * 0.9, 7.3 + Math.floor(i / 3) * 1.6); });
+  },
+
+  oeffneDialog: function (b) {
+    if (this.dialog) return;
+    var self = this, ev = b.ev, D = 1000, objs = [];
+    this.dialog = objs;
+    function L(o) { objs.push(o); return o; }
+    L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.55).setOrigin(0, 0).setDepth(D).setInteractive());
+    var x = 40, w = 400;
+    var probe = DS.txt(this, 0, 0, ev.text, { maxWidth: w - 16 });
+    var th = probe.getTextBounds().local.height; probe.destroy();
+    var pt = this.planText(this.prognose());
+    var restGeld = this.kunde.honorar - this.cw.gagen + this.st.kosten;
+    var lageTxt = 'Lage: ' + (pt.t || '') + ' · Budget ' + DS.euro(restGeld).replace(' ', '');
+    var probe2 = DS.txt(this, 0, 0, lageTxt, { maxWidth: w - 16 });
+    var lh = probe2.getTextBounds().local.height; probe2.destroy();
+    var h = 22 + th + 6 + lh + 10 + ev.opt.length * 28 + 18;
+    var y = Math.max(22, Math.round(135 - h / 2));
+    L(DS.panel(this, x, y, w, h, { depth: D, rand: ev.typ === 'skurril' ? DS.COL.lila : DS.COL.rand }));
+    L(DS.panel(this, x, y, w, 16, { depth: D, fill: ev.typ === 'skurril' ? 0x5d275d : 0x29366f }));
+    L(DS.txt(this, x + 6, y + 4, (ev.typ === 'skurril' ? '!? ' : '⚠ ') + ev.titel, { color: DS.COL.gelb, depth: D + 1 }));
+    L(DS.txt(this, x + w - 6, y + 4, DS.uhr(this.st.clock), { align: 'right', color: DS.COL.hell, depth: D + 1 }));
+    L(DS.txt(this, x + 8, y + 22, ev.text, { maxWidth: w - 16, color: DS.COL.text, depth: D + 1 }));
+    L(DS.txt(this, x + 8, y + 22 + th + 6, lageTxt, { maxWidth: w - 16, color: pt.c, depth: D + 1 }));
+    var oy = y + 22 + th + 6 + lh + 8;
+    ev.opt.forEach(function (o, i) {
+      var z = self.effZeit(o);
+      var kosten = [];
+      if (o.geld) kosten.push(DS.euro(o.geld));
+      if (z) kosten.push(z + ' Min.');
+      if (o.risiko) kosten.push('Risiko!');
+      var by = oy + i * 28;
+      L(DS.button(self, x + 8, by, w - 16, 25, '', function () { self.waehle(b, o); }, { color: DS.COL.panel2, depth: D + 1 }));
+      L(DS.txt(self, x + 14, by + 3, (i + 1) + '. ' + o.t, { color: DS.COL.text, depth: D + 2 }));
+      var hint = kosten.join(' · ');
+      if (o.skill) hint += (hint ? ' · ' : '') + DS.ROLLEN.filter(function (r) { return r.id === o.skill; })[0].name + ' ' + '★★★★★'.slice(0, self.cw.staerke[o.skill]);
+      L(DS.txt(self, x + 20, by + 13, hint || 'kostet nichts. Vermutlich.', { color: DS.COL.hell, depth: D + 2 }));
+    });
+    L(DS.txt(this, x + 8, y + h - 13, 'Ohne Entscheidung regelt sich das von selbst. Meistens schlecht.', { color: DS.COL.grau, depth: D + 1 }));
+    if (DS.TEST) this.time.delayedCall(30, function () { if (self.dialog === objs) self.waehle(b, DS.pick(ev.opt)); });
+  },
+  schliesseDialog: function () {
+    if (!this.dialog) return;
+    this.dialog.forEach(function (o) { o.destroy(); });
+    this.dialog = null;
+  },
+  waehle: function (b, o) {
+    var self = this, st = this.st, e = o, extra = '';
+    if (o.risiko) {
+      var gut = Math.random() < o.risiko.p;
+      // Grundkosten der Option plus Ergebnis
+      this.wende({ geld: o.geld, zeit: o.zeit, stimm: o.stimm, kunde: o.kunde, qual: o.qual }, o);
+      e = gut ? o.risiko.gut : o.risiko.schlecht;
+      extra = gut ? '✓ Hat geklappt! ' : '✗ Ging schief. ';
+      DS.sfx(gut ? 'gut' : 'schlecht');
+    } else DS.sfx('gut');
+    var folgen = this.wende(e, o.risiko ? null : o);
+    if (b.ev.id === 'chefweg' && o.risiko && e === o.risiko.gut) st.chefBleibt = true;
+    st.log.push({ t: st.clock, titel: b.ev.titel, wahl: o.t, info: e.info });
+    this.entferneBlase(b);
+    this.schliesseDialog();
+    // Ergebnis zeigen
+    var D = 1000, objs = [];
+    this.dialog = objs;
+    function L(x) { objs.push(x); return x; }
+    L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.4).setOrigin(0, 0).setDepth(D).setInteractive());
+    L(DS.panel(this, 70, 90, 340, 80, { depth: D }));
+    L(DS.txt(this, 80, 98, extra + (e.info || o.info || 'Erledigt.'), { maxWidth: 320, color: DS.COL.text, depth: D + 1 }));
+    L(DS.txt(this, 80, 128, 'Folgen: ' + folgen, { maxWidth: 320, color: DS.COL.gelb, depth: D + 1 }));
+    L(DS.button(this, 300, 146, 100, 18, 'Weiter ▶', function () { self.schliesseDialog(); }, { color: DS.COL.gruen, depth: D + 1 }));
+    if (DS.TEST) this.time.delayedCall(30, function () { if (self.dialog === objs) self.schliesseDialog(); });
+  },
+
+  // ---------- Ablauf ----------
+  naechstes: function () {
+    var st = this.st;
+    st.idx++;
+    if (st.idx >= this.plan.reihe.length) { this.drehschluss(); return; }
+    var id = this.plan.reihe[st.idx];
+    if (id === 'pause') {
+      if (st.pauseDone && st.clock - st.arbeitSeit < 60) { this.naechstes(); return; } // gerade erst Pause gemacht
+      st.phase = 'pause'; st.timer = DS.PAUSE_DAUER; st.item = null;
+      st.stimm = DS.clamp(st.stimm + 10, 0, 100); st.pauseDone = true; st.arbeitSeit = st.clock + DS.PAUSE_DAUER;
+      this.geheZuPause();
+      this.status('Mittagspause in der Kantine. ♥+10');
+      DS.toast(this, 'Mittagspause! Die Crew stürmt die Kantine.', DS.COL.hgruen);
+      return;
+    }
+    var sz = this.kunde.szenen.filter(function (z) { return z.id === id; })[0];
+    st.item = sz; st.qualMod = 0;
+    st.phase = 'umbau';
+    st.timer = st.timerMax = DS.umbauZeit(st.zone, sz.zone, this.cw);
+    st.zone = sz.zone;
+    this.stelleAuf(sz.zone);
+    this.status('Umbau: ' + DS.ZONES[sz.zone].name + ' · ' + sz.titel);
+  },
+  szeneStart: function () {
+    var st = this.st, sz = st.item, self = this;
+    st.phase = 'szene'; st.progress = 0; st.need = sz.dauer;
+    var nr = Object.keys(st.fertig).length + 1;
+    this.status('Szene ' + nr + ': ' + sz.titel);
+    this.klappe('Szene ' + nr + ', Klappe 1 – und bitte!');
+    if (sz.kantine) {
+      if (st.clock >= DS.KANTINE_VON && st.clock <= DS.KANTINE_BIS) {
+        st.kunde = DS.clamp(st.kunde + 8, 0, 100); DS.toast(this, 'Kantine voll! Echte Stimmung. ★+8', DS.COL.hgruen);
+      } else {
+        st.kunde = DS.clamp(st.kunde - 6, 0, 100); st.qualMod -= 1;
+        DS.toast(this, 'Kantine leer. Statisten aus der Buchhaltung. ★-6', DS.COL.orange);
+      }
+    }
+    if (sz.chef && !st.chefDa) { DS.toast(this, 'Ohne Chef. Die Hauptdarstellerin liest seinen Text vor.', DS.COL.orange); }
+  },
+  szeneFertig: function () {
+    var st = this.st, sz = st.item, cw = this.cw;
+    var basis = (cw.staerke.regie + cw.staerke.kamera + (cw.staerke[sz.skill] || 1)) / 3;
+    var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.5), 1, 5);
+    if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
+    st.fertig[sz.id] = true; st.qual[sz.id] = q;
+    st.kunde = DS.clamp(st.kunde + (q - 3) * 3, 0, 100);
+    DS.toast(this, 'Im Kasten: ' + sz.titel + '  ' + '★★★★★'.slice(0, q), DS.COL.hgruen);
+    DS.sfx('gut');
+    st.item = null;
+    this.naechstes();
+  },
+
+  klappe: function (txt) {
+    var self = this;
+    DS.sfx('klappe');
+    var k = this.add.sprite(240, 196, 'klappe', 1).setScale(1.5).setDepth(980);
+    var t = DS.txt(this, 240, 222, txt, { align: 'center', color: DS.COL.text, shadow: true, depth: 981 });
+    this.time.delayedCall(250, function () { k.setFrame(0); self.cameras.main.shake(80, 0.003); });
+    this.tweens.add({ targets: [k, t, t.schatten], alpha: 0, delay: 900, duration: 400, onComplete: function () { k.destroy(); t.destroy(); } });
+  },
+
+  sim: function (dm) {
+    var st = this.st;
+    st.clock += dm;
+    if (st.phase === 'pause' && st.blocked <= 0) st.pausenMin += dm;
+    // Ueberstunden: nach 10 Std. Arbeit (Pausen zaehlen nicht)
+    if (!st.ueberGemeldet && this.arbeitMin() >= DS.ARBEITSZEIT) {
+      st.ueberGemeldet = true; DS.toast(this, '10 Std. Arbeit erreicht – ab jetzt Überstunden!', DS.COL.orange);
+    }
+    if (this.arbeitMin() >= st.ueberNext) {
+      st.ueberNext += 30; st.kosten -= 150; st.stimm = DS.clamp(st.stimm - 4, 0, 100);
+      DS.toast(this, 'Überstunden: -150 € · ♥-4', DS.COL.orange);
+    }
+    // Automatisch speichern
+    if (st.clock >= this.naechstesAutoSave) { this.naechstesAutoSave += 30; this.sichern(); }
+    // Regen
+    if (!st.regnet && st.clock >= st.regenAb) {
+      st.regnet = true; this.regenFx.emitting = true;
+      this.tweens.add({ targets: this.regenTint, fillAlpha: 0.18, duration: 1500 });
+      DS.toast(this, '☂ Es fängt an zu regnen.', DS.COL.hblau);
+    }
+    if (st.regnet && !st.regenEvent && st.item && st.item.aussen && st.phase === 'szene') {
+      st.regenEvent = true; this.zeigeBlase(DS.SPECIAL.regen);
+    }
+    // Chef muss weg
+    var chefSz = this.kunde.szenen.filter(function (z) { return z.chef; })[0];
+    if (st.chefDa && !st.chefBleibt && st.clock >= DS.CHEF_BIS) {
+      if (!st.fertig[chefSz.id] && !st.chefEvent) { st.chefEvent = true; this.zeigeBlase(DS.SPECIAL.chefweg); }
+      else if (st.fertig[chefSz.id] || !this.offeneBlase('chefweg')) {
+        st.chefDa = false; var c = this.leute.chef; c.blase && this.entferneBlase(c.blase);
+        this.geheZu('chef', 8.5, 5.5); c.pfad.push([11.6, 5.2]); c.weg = true;
+        DS.toast(this, this.kunde.chef + ' fährt zum Golf.', DS.COL.hell);
+      }
+    }
+    if (st.chefBleibt && st.fertig[chefSz.id]) st.chefBleibt = false;
+    // Pausenregel
+    if (!st.pauseWarned && st.phase !== 'pause' && st.clock - st.arbeitSeit >= DS.PAUSE_NACH) {
+      st.pauseWarned = true; this.zeigeBlase(DS.SPECIAL.pause);
+    }
+    if (st.pauseDone && st.pauseWarned && st.clock - st.arbeitSeit < DS.PAUSE_NACH) { /* ok */ }
+    // Lange Tage druecken die Laune
+    if (st.clock - this.plan.start > 600 && Math.floor(st.clock) % 30 === 0 && !st._lm) { st._lm = true; st.stimm = DS.clamp(st.stimm - 1, 0, 100); }
+    if (Math.floor(st.clock) % 30 !== 0) st._lm = false;
+
+    this.pruefeEvents();
+    this.pruefeBlasen();
+
+    // Fortschritt
+    if (st.blocked > 0) { st.blocked = Math.max(0, st.blocked - dm); return; }
+    if (st.phase === 'aufbau' || st.phase === 'umbau' || st.phase === 'pause') {
+      st.timer -= dm;
+      if (st.timer <= 0) {
+        if (st.phase === 'umbau') this.szeneStart(); else this.naechstes();
+      }
+    } else if (st.phase === 'szene') {
+      st.progress += dm * DS.szeneTempo(st.item, this.cw, st.stimm);
+      if (st.progress >= st.need) this.szeneFertig();
+    }
+    if (st.clock >= DS.ABBRUCH && st.phase !== 'ende') this.drehschluss();
+  },
+  offeneBlase: function (id) { return this.bubbles.some(function (b) { return b.ev.id === id; }); },
+
+  drehschluss: function () {
+    var st = this.st, self = this;
+    if (st.phase === 'ende') return;
+    st.phase = 'ende'; st.ende = st.clock;
+    DS.save.dreh = null; DS.speichern();
+    this.bubbles.slice().forEach(function (b) { self.entferneBlase(b); });
+    this.schliesseDialog();
+    var offen = this.kunde.szenen.filter(function (z) { return !st.fertig[z.id]; });
+    offen.forEach(function () { st.kunde = DS.clamp(st.kunde - 20, 0, 100); });
+    this.status(offen.length ? 'Abbruch! ' + offen.length + ' Szene(n) nicht gedreht.' : 'Alles im Kasten!');
+    DS.sfx('ende');
+    var D = 1100;
+    this.add.rectangle(0, 0, 480, 270, 0x000000, 0.5).setOrigin(0, 0).setDepth(D);
+    var k = this.add.sprite(240, 110, 'klappe', 1).setScale(4).setDepth(D + 1);
+    var t = DS.txt(this, 240, 160, 'DREHSCHLUSS!', { scale: 3, align: 'center', color: DS.COL.gelb, shadow: true, depth: D + 2 });
+    this.time.delayedCall(400, function () { k.setFrame(0); DS.sfx('klappe'); self.cameras.main.shake(150, 0.006); });
+    this.time.delayedCall(DS.TEST ? 300 : 2200, function () {
+      self.cameras.main.fadeOut(300);
+      self.time.delayedCall(320, function () {
+        self.scene.start('Ergebnis', {
+          plan: self.plan, kunde: self.plan.kunde, ende: st.ende, stimm: st.stimm, kundeWert: st.kunde,
+          kosten: st.kosten, gagen: self.cw.gagen, qual: st.qual, offen: offen.length, log: st.log, start: self.plan.start,
+          ueberMin: Math.max(0, self.arbeitMin() - DS.ARBEITSZEIT), feierabend: self.plan.start + DS.ARBEITSZEIT + st.pausenMin
+        });
+      });
+    });
+  },
+
+  update: function (time, delta) {
+    if (!this.st || this.st.phase === 'ende') return;
+    var t = this.time.now;
+    // Blasen wippen
+    for (var i = 0; i < this.bubbles.length; i++) {
+      var b = this.bubbles[i]; b.y = Math.round(b.basisY + Math.sin(t / 180 + i) * 1.5);
+      if (b.label) { b.label.x = b.x; b.label.y = b.y - 18; if (b.label.schatten) { b.label.schatten.x = b.x + 1; b.label.schatten.y = b.y - 17; } b.label.setVisible(Math.floor(t / 350) % 2 === 0); }
+    }
+    if (this.dialog || this.speed === 0) { this.aktualisiereHud(); return; }
+    var dm = Math.min(delta, 100) / 1000 * 2 * this.speed;
+    while (dm > 0 && this.st.phase !== 'ende') {
+      var s = Math.min(dm, 1);
+      this.sim(s);
+      this.bewege(s);
+      dm -= s;
+      if (this.dialog) break;
+    }
+    // temporaere Figuren aufraeumen
+    for (var id in this.leute) {
+      var o = this.leute[id];
+      if (o.weg && !o.pfad.length) {
+        if (o.temp) { o.spr.destroy(); delete this.leute[id]; } else { o.spr.setVisible(false); }
+      }
+    }
+    // Gans folgt der Hauptdarstellerin
+    var g = this.leute.spawn_gans;
+    if (g && !g.weg && !g.pfad.length) {
+      var d = this.leute.darst;
+      var dx = d.gx + 0.7 - g.gx, dy = d.gy + 0.5 - g.gy;
+      if (dx * dx + dy * dy > 1.2) this.geheZu('spawn_gans', d.gx + 0.7, d.gy + 0.5);
+    }
+    if (g) g.spr.setFrame(Math.floor(t / 250) % 2);
+    // Leerlauf: kleine Bewegungen
+    if (Math.random() < 0.004) {
+      var ids = ['ma1', 'ma2', 'ma3'];
+      var m = this.leute[DS.pick(ids)];
+      if (m && !m.pfad.length && this.st.phase !== 'pause' && !(this.st.item && this.st.item.kantine)) {
+        var homes = { ma1: [0.6, 1.5], ma2: [2.5, 1.4], ma3: [1.6, 3.5] };
+        var h = homes[m.id];
+        this.geheZu(m.id, h[0] + (Math.random() - 0.5) * 0.6, h[1] + (Math.random() - 0.5) * 0.6);
+      }
+    }
+    this.aktualisiereHud();
+  }
+});

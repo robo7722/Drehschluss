@@ -1,0 +1,45 @@
+# Drehschluss – Der Drehtag-Simulator
+
+Tycoon-Spiel mit Humor: Du bist Aufnahmeleiter. Abends planst du, am Drehtag rettest du live den Dreh.
+Browserspiel mit Phaser 3, 480×270 Pixel-Art, Deutsch, läuft auf dem Handy (quer, Touch) und am PC.
+
+## Starten
+- **Einfach:** `dist/Drehschluss-0.2.1.html` doppelklicken (eine Datei, alles drin, läuft offline).
+- **Entwicklung:** `index.html` im Browser öffnen (lädt `lib/` und `src/` einzeln).
+- **Einzeldatei neu bauen:** `node tools/build.js`
+
+## Stand: Version 0.1 (Meilenstein 1)
+Stufe 1 „Imagefilm“ ist komplett durchspielbar:
+1. Titelbildschirm mit Karriere-Stand, Ton an/aus, Karriere löschen
+2. Planung am Vorabend: Briefing mit Wetterbericht, Crew wählen (5 Rollen × 3 Kandidaten mit Stärke, Gage und Eigenheit, Top-Leute erst ab bestimmtem Ruf), Dispo per ▲▼ ordnen (5 Szenen + Mittagspause), Drehbeginn 07:00–09:30, Live-Schätzung mit Warnungen
+3. Drehtag: isometrisches Firmengebäude (Büro, Foyer, Kantine, Meetingraum, Außen), Crew läuft zu den Motiven, Uhr mit Tempo II / ▶ / ▶▶ / ▶▶▶, 9–11 zufällige Ereignisse (halb realistisch, halb skurril) als Sprechblasen mit je 3 Lösungen, dazu Sonderereignisse (Regen bei Außenszene, Chef muss um 13 Uhr weg, 6 Stunden ohne Pause)
+4. Drehschluss: Wertung nach Kunde, Stimmung, Budget, Zeit → 1–5 Klappen mit witzigem Kommentar → Geld und Ruf für die Karriere
+5. Speichern im Browser (`localStorage`)
+
+## Neu in 0.2
+- Dispo mit Zeitstrahl (07–21 Uhr), Zeitfenstern für Chef, Kantine, Regen und Feierabend-Linie, klaren Warnungen pro Zeile und Erklärung zur gewählten Zeile
+- Überstunden nach 10 Std. Arbeit ab Drehbeginn (Pausen zählen nicht) statt pauschal ab 18 Uhr
+- Live-Zeitplan am Drehtag: Vorlauf/Verzug gegenüber der Dispo, voraussichtliches Ende, Feierabend; auch im Ereignis-Dialog
+- Probleme deutlich: blinkendes „tippen!“ über der Blase, gelber antippbarer Balken oben mit Restzeit, einmalige Erklärung beim ersten Problem
+- Speichersystem: 3 Spielstände, Speichern jederzeit (auch mitten im Drehtag, Menü ☰), Autospeichern alle 30 Spielminuten, Export/Import als Datei
+
+Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Steuerkanzlei Dr. Pfennig.
+
+## Aufbau
+| Datei | Inhalt |
+|---|---|
+| `src/font.js` | Pixelschrift (Proportionalschrift aus 5×7-Glyphen) |
+| `src/art.js` | alle Grafiken per Code, Iso-Hilfen, Raumaufteilung |
+| `src/data.js` | Crew, Kunden/Szenen, 23 Ereignisse, Sonderereignisse, Kommentare |
+| `src/core.js` | Speichern, UI-Bausteine, Klang, Dispo-Schätzung |
+| `src/scenes/*.js` | Titel, Planung, Drehtag, Ergebnis |
+| `tools/test.js` | automatischer Durchlauf mit Screenshots (`?test=1`) |
+| `tools/zeichencheck.js` | prüft, ob alle Texte nur Zeichen der Pixelschrift nutzen |
+
+## Testmodus
+`index.html?test=1&speed=40` spielt automatisch (zufällige Entscheidungen, schnelle Uhr, Speicherstand wird nicht angefasst).
+
+## Prüfwerkzeuge
+- `node tools/textcheck.js` misst jeden Spieltext mit der Pixelschrift gegen seinen Platz (Überlauf, Zeilenzahl)
+- `node tools/alle_screens.js <ordner>` fotografiert jeden Bildschirm, alle Ereignisse und Ergebnisse zur Sichtprüfung
+- `node tools/speichertest.js <ordner>` prüft Speichern und Fortsetzen mitten im Drehtag

@@ -1,0 +1,268 @@
+// Drehschluss – Planungsphase am Vorabend: Briefing, Crew, Dispo
+var DS = window.DS || (window.DS = {});
+
+DS.PlanScene = new Phaser.Class({
+  Extends: Phaser.Scene,
+  initialize: function () { Phaser.Scene.call(this, { key: 'Plan' }); },
+
+  create: function () {
+    var s = DS.save;
+    // Plan anlegen oder fortsetzen
+    if (!s.plan || s.plan.kunde !== s.naechster % DS.KUNDEN.length) {
+      var k = DS.KUNDEN[s.naechster % DS.KUNDEN.length];
+      s.plan = {
+        kunde: s.naechster % DS.KUNDEN.length, crew: {},
+        reihe: k.szenen.map(function (z) { return z.id; }).concat(['pause']),
+        start: 8 * 60, wetter: DS.neuesWetter()
+      };
+      DS.speichern();
+    }
+    this.plan = s.plan;
+    this.kunde = DS.KUNDEN[this.plan.kunde];
+    this.rolle = 'regie';
+    this.sel = 0;
+    this.tab = 'briefing';
+    this.add.image(0, 0, 'planbg').setOrigin(0, 0);
+    this.layer = [];
+    this.baueKopf();
+    this.zeigeTab();
+  },
+
+  // ----- feste Kopfzeile, Reiter, Fusszeile -----
+  baueKopf: function () {
+    var self = this, k = this.kunde;
+    DS.panel(this, 0, 0, 480, 30, { fill: 0x1a1c2c });
+    DS.txt(this, 6, 4, 'VORABEND · Auftrag: Imagefilm ' + k.titel, { color: DS.COL.gelb });
+    DS.txt(this, 6, 16, k.firma, { color: DS.COL.hell });
+    DS.txt(this, 474, 16, 'Konto ' + DS.euro(DS.save.geld) + ' · Ruf ' + DS.save.ruf, { align: 'right', color: DS.COL.hell });
+    this.tabs = {};
+    var defs = [['briefing', 'Briefing'], ['crew', 'Crew'], ['dispo', 'Dispo']];
+    defs.forEach(function (d, i) {
+      self.tabs[d[0]] = DS.button(self, 6 + i * 74, 34, 70, 16, d[1], function () { self.tab = d[0]; self.zeigeTab(); }, { color: DS.COL.panel2 });
+    });
+    DS.button(this, 336, 34, 70, 16, 'Speichern', function () {
+      DS.toast(self, DS.speichern() ? 'Gespeichert ✓ (Spielstand ' + DS.platz + ')' : 'Speichern nicht möglich!', DS.COL.hgruen);
+    }, { color: DS.COL.panel2 });
+    this.titelBtn = DS.button(this, 410, 34, 64, 16, '◀ Titel', function () { DS.speichern(); self.scene.start('Titel'); }, { color: DS.COL.panel2 });
+    // Fusszeile
+    DS.panel(this, 0, 240, 480, 30, { fill: 0x1a1c2c });
+    this.fussText = DS.txt(this, 6, 244, '', { color: DS.COL.hell });
+    this.fussText2 = DS.txt(this, 6, 256, '', { color: DS.COL.hell });
+    this.startBtn = DS.button(this, 350, 245, 124, 20, 'Drehtag starten ▶', function () { self.starten(); }, { color: DS.COL.gruen });
+    this.aktualisiereFuss();
+  },
+
+  aktualisiereFuss: function () {
+    var cw = DS.crewWerte(this.plan), k = this.kunde;
+    var rest = k.honorar - cw.gagen;
+    this.fussText.setText('Honorar ' + DS.euro(k.honorar) + '  –  Gagen ' + DS.euro(cw.gagen) + '  =  ' + DS.euro(rest));
+    var fehlt = DS.ROLLEN.filter(function (r) { return !this.plan.crew[r.id]; }, this).map(function (r) { return r.name; });
+    this.fussText2.setText(fehlt.length ? 'Es fehlt noch: ' + fehlt.join(', ') : 'Crew komplett. Rest ist Puffer für Probleme.');
+    this.fussText2.setTint(fehlt.length ? DS.COL.orange : DS.COL.hgruen);
+    this.startBtn.setEnabled(cw.voll);
+    for (var t in this.tabs) this.tabs[t].setActive2(t === this.tab);
+  },
+
+  leere: function () { this.layer.forEach(function (o) { o.destroy(); }); this.layer = []; },
+  L: function (o) { this.layer.push(o); return o; },
+
+  zeigeTab: function () {
+    this.leere();
+    if (this.tab === 'briefing') this.zeigeBriefing();
+    if (this.tab === 'crew') this.zeigeCrew();
+    if (this.tab === 'dispo') this.zeigeDispo();
+    this.aktualisiereFuss();
+    DS.speichern();
+  },
+
+  // ----- Briefing -----
+  zeigeBriefing: function () {
+    var k = this.kunde, w = this.plan.wetter, L = this.L.bind(this);
+    L(DS.panel(this, 6, 54, 300, 182));
+    L(DS.txt(this, 14, 60, 'Das Briefing', { color: DS.COL.gelb }));
+    L(DS.txt(this, 14, 74, k.brief, { maxWidth: 284, color: DS.COL.text }));
+    L(DS.txt(this, 14, 118, 'Drehort: Firmenzentrale, ein Drehtag, 5 Leute Crew.', { maxWidth: 284, color: DS.COL.hell }));
+    L(DS.txt(this, 14, 132, 'Spielregeln für den Tag:', { color: DS.COL.gelb }));
+    L(DS.txt(this, 14, 144, '★ Chef: nur bis 13:00 Uhr am Set', { color: DS.COL.text }));
+    L(DS.txt(this, 14, 155, '¤ Kantine: voll nur von 12:00 bis 13:30 Uhr', { color: DS.COL.text }));
+    L(DS.txt(this, 14, 166, '⏰ Pause: spätestens 6 Std. nach Drehbeginn', { color: DS.COL.text }));
+    L(DS.txt(this, 14, 177, '⚠ Überstunden: nach 10 Std. Arbeit (ohne Pause)', { color: DS.COL.text }));
+    L(DS.txt(this, 14, 194, 'Am Drehtag ploppen Probleme als Sprechblasen ! auf. Antippen und entscheiden – sonst regelt es sich von selbst, meist schlecht.', { maxWidth: 284, color: DS.COL.hell }));
+    // Wetter
+    L(DS.panel(this, 312, 54, 162, 84));
+    L(DS.txt(this, 320, 60, 'Wetterbericht', { color: DS.COL.gelb }));
+    if (w.regen) {
+      L(DS.txt(this, 320, 76, '☂ Regen ab ca. ' + DS.uhr(w.ab), { color: DS.COL.hblau }));
+      L(DS.txt(this, 320, 88, 'Wahrscheinlichkeit: ' + w.chance + ' %', { color: DS.COL.hell }));
+      L(DS.txt(this, 320, 104, 'Außenszene lieber vorher drehen.', { maxWidth: 148, color: DS.COL.hell }));
+    } else {
+      L(DS.txt(this, 320, 76, 'Sonnig, leicht bewölkt.', { color: DS.COL.gelb }));
+      L(DS.txt(this, 320, 88, 'Regenrisiko: ' + w.chance + ' %', { color: DS.COL.hell }));
+      L(DS.txt(this, 320, 104, 'Der Wettergott ist heute gnädig. Vermutlich.', { maxWidth: 148, color: DS.COL.hell }));
+    }
+    L(DS.panel(this, 312, 142, 162, 94));
+    L(DS.txt(this, 320, 148, 'Karriere', { color: DS.COL.gelb }));
+    var y = 162;
+    for (var i = 0; i < DS.STUFEN.length; i++) {
+      var st = DS.STUFEN[i];
+      var txt = (i + 1) + '. ' + st.name + (st.offen ? '' : (DS.save.ruf >= st.ruf ? ' (bald)' : ' (Ruf ' + st.ruf + ')'));
+      L(DS.txt(this, 320, y, txt, { color: st.offen ? DS.COL.hgruen : DS.COL.grau }));
+      y += 11;
+    }
+  },
+
+  // ----- Crew -----
+  zeigeCrew: function () {
+    var self = this, L = this.L.bind(this), plan = this.plan;
+    L(DS.panel(this, 6, 54, 150, 182));
+    DS.ROLLEN.forEach(function (r, i) {
+      var y = 58 + i * 35;
+      var c = plan.crew[r.id] ? DS.crewById(r.id, plan.crew[r.id]) : null;
+      var b = L(DS.button(self, 10, y, 142, 32, '', function () { self.rolle = r.id; self.zeigeTab(); }, { color: self.rolle === r.id ? DS.COL.blau : DS.COL.panel2 }));
+      L(self.add.sprite(22, y + 30, 'p_' + r.id, 0).setOrigin(0.5, 1));
+      L(DS.txt(self, 34, y + 3, r.name, { color: DS.COL.gelb }));
+      if (c) {
+        L(DS.txt(self, 34, y + 13, c.name, { color: DS.COL.text }));
+        L(DS.txt(self, 34, y + 22, DS.sterne(c.staerke).slice(0, c.staerke), { color: DS.COL.gelb }));
+        L(DS.txt(self, 148, y + 22, DS.euro(c.gage), { align: 'right', color: DS.COL.hell }));
+      } else {
+        L(DS.txt(self, 34, y + 15, '– noch frei –', { color: DS.COL.orange }));
+      }
+    });
+    // Kandidaten
+    var liste = DS.CREW[this.rolle];
+    L(DS.panel(this, 162, 54, 312, 182));
+    liste.forEach(function (c, i) {
+      var y = 58 + i * 59;
+      var gesperrt = c.ruf && DS.save.ruf < c.ruf;
+      var gewaehlt = plan.crew[self.rolle] === c.id;
+      L(DS.panel(self, 166, y, 304, 56, { fill: gewaehlt ? 0x29366f : 0x1f2338, rand: gewaehlt ? DS.COL.gelb : DS.COL.rand }));
+      L(DS.txt(self, 172, y + 4, c.name, { color: gesperrt ? DS.COL.grau : DS.COL.text }));
+      L(DS.txt(self, 172, y + 14, c.beruf, { color: DS.COL.hell }));
+      var st = L(DS.txt(self, 262, y + 14, '★★★★★', { color: 0x3a3f55 }));
+      L(DS.txt(self, 262, y + 14, '★★★★★'.slice(0, c.staerke), { color: DS.COL.gelb }));
+      L(DS.txt(self, 466, y + 4, 'Gage ' + DS.euro(c.gage), { align: 'right', color: DS.COL.hell }));
+      L(DS.txt(self, 172, y + 26, c.eigen, { maxWidth: 210, color: gesperrt ? DS.COL.grau : 0xc9d3dc }));
+      var lbl = gesperrt ? 'ab Ruf ' + c.ruf : (gewaehlt ? '✓ dabei' : 'Buchen');
+      var btn = L(DS.button(self, 394, y + 34, 72, 16, lbl, function () {
+        plan.crew[self.rolle] = c.id;
+        // naechste freie Rolle anwaehlen
+        var frei = DS.ROLLEN.filter(function (r) { return !plan.crew[r.id]; });
+        if (frei.length) self.rolle = frei[0].id;
+        self.zeigeTab();
+      }, { color: DS.COL.gruen }));
+      if (gesperrt || gewaehlt) btn.setEnabled(false);
+      if (gewaehlt) btn.setActive2(true);
+    });
+  },
+
+  // ----- Dispo -----
+  zeigeDispo: function () {
+    var self = this, L = this.L.bind(this), plan = this.plan, k = this.kunde;
+    var sch = DS.planSchaetzung(plan, k), rows = sch.rows, voll = sch.cw.voll;
+    L(DS.panel(this, 6, 54, 468, 182));
+    // Drehbeginn und Kennzahlen
+    L(DS.txt(this, 12, 59, 'Drehbeginn', { color: DS.COL.gelb }));
+    var startIdx = DS.STARTZEITEN.indexOf(plan.start);
+    var bL = L(DS.button(this, 74, 56, 16, 14, '◀', function () { plan.start = DS.STARTZEITEN[Math.max(0, startIdx - 1)]; self.zeigeTab(); }, { color: DS.COL.panel2 }));
+    L(DS.txt(this, 107, 59, DS.uhr(plan.start), { align: 'center', color: DS.COL.text }));
+    var bR = L(DS.button(this, 124, 56, 16, 14, '▶', function () { plan.start = DS.STARTZEITEN[Math.min(DS.STARTZEITEN.length - 1, startIdx + 1)]; self.zeigeTab(); }, { color: DS.COL.panel2 }));
+    bL.setEnabled(startIdx > 0); bR.setEnabled(startIdx < DS.STARTZEITEN.length - 1);
+    var puffer = sch.feierabend - sch.ende;
+    var kenn = 'Feierabend ' + DS.uhr(sch.feierabend) + ' · fertig ' + DS.uhr(sch.ende) + ' · ';
+    kenn += puffer >= 0 ? '✓ ' + Math.floor(puffer / 60) + ':' + ('0' + Math.round(puffer % 60)).slice(-2) + ' Std. Puffer' : '⚠ ' + Math.round(-puffer) + ' Min. Überstd.';
+    L(DS.txt(this, 468, 59, kenn, { align: 'right', color: puffer >= 0 ? DS.COL.hgruen : DS.COL.orange }));
+    if (plan.start < 8 * 60) L(DS.txt(this, 146, 59, 'früh: ♥-', { color: DS.COL.orange }));
+
+    // ---- Zeitstrahl 07:00 - 21:00 ----
+    var X0 = 14, X1 = 466, T0 = 7 * 60, T1 = 21 * 60;
+    function X(t) { return Math.round(X0 + (DS.clamp(t, T0, T1) - T0) / (T1 - T0) * (X1 - X0)); }
+    var g = L(this.add.graphics());
+    var BY = 80, BH = 9;
+    // Legende (nacheinander gesetzt, ueberlappt nichts)
+    var lx = X0, leg = [['★ Chef da', DS.COL.gelb], ['¤ Kantine voll', DS.COL.orange]];
+    if (plan.wetter.regen) leg.push(['☂ Regen', DS.COL.hblau]);
+    leg.push(['| Feierabend', DS.COL.rot], ['– Szene mit Problem', DS.COL.rot]);
+    leg.forEach(function (e) { var t = L(DS.txt(self, lx, 69, e[0], { color: e[1] })); lx += t.width + 12; });
+    g.fillStyle(0x000000, 0.5); g.fillRect(X0, BY, X1 - X0, BH);
+    var ZF = { buero: 0x3b5dc9, foyer: 0xffcd75, kantine: 0xf4f4f4, meeting: 0xb07040, aussen: 0x38b764 };
+    g.fillStyle(0x94b0c2, 0.5); g.fillRect(X(plan.start), BY, X(plan.start + sch.aufbau) - X(plan.start), BH);
+    rows.forEach(function (r, i) {
+      if (r.id === 'pause') { g.fillStyle(DS.COL.hgruen, 1); g.fillRect(X(r.von), BY, Math.max(1, X(r.bis) - X(r.von)), BH); return; }
+      g.fillStyle(0x566c86, 1); g.fillRect(X(r.von - r.umbau), BY + 3, X(r.von) - X(r.von - r.umbau), 3);
+      g.fillStyle(ZF[r.sz.zone], 1); g.fillRect(X(r.von), BY, Math.max(1, X(r.bis) - X(r.von) - 1), BH);
+      if (r.warn.length) { g.fillStyle(DS.COL.rot, 1); g.fillRect(X(r.von), BY - 2, Math.max(1, X(r.bis) - X(r.von) - 1), 2); }
+      if (self.sel === i) { g.lineStyle(1, 0xffffff, 1); g.strokeRect(X(r.von) - 0.5, BY - 0.5, X(r.bis) - X(r.von), BH + 1); }
+    });
+    // Zeitfenster unter dem Balken
+    g.fillStyle(DS.COL.gelb, 1); g.fillRect(X(plan.start), BY + BH + 1, X(DS.CHEF_BIS) - X(plan.start), 2);
+    g.fillStyle(DS.COL.orange, 1); g.fillRect(X(DS.KANTINE_VON), BY + BH + 4, X(DS.KANTINE_BIS) - X(DS.KANTINE_VON), 2);
+    if (plan.wetter.regen) { g.fillStyle(DS.COL.hblau, 1); g.fillRect(X(plan.wetter.ab), BY + BH + 7, X1 - X(plan.wetter.ab), 2); }
+    // Feierabend-Linie
+    g.fillStyle(DS.COL.rot, 1); g.fillRect(X(sch.feierabend), BY - 3, 1, BH + 13);
+    // Stunden
+    for (var h = 7; h <= 21; h += 2) {
+      L(DS.txt(this, DS.clamp(X(h * 60), X0 + 3, X1 - 5), BY + BH + 10, String(h), { align: 'center', color: DS.COL.grau }));
+    }
+
+    // ---- Liste ----
+    var LY = 112, RH = 17;
+    rows.forEach(function (row, i) {
+      var y = LY + i * RH;
+      var isP = row.id === 'pause', sel = self.sel === i, warn = row.warn.length > 0;
+      L(DS.panel(self, 10, y, 460, RH - 1, { fill: sel ? 0x29366f : (isP ? 0x22324a : 0x1f2338), rand: sel ? DS.COL.gelb : (warn ? DS.COL.orange : DS.COL.rand) }));
+      var hit = L(self.add.zone(46, y, 424, RH - 1).setOrigin(0, 0).setInteractive({ useHandCursor: true }));
+      hit.on('pointerup', function () { self.sel = i; self.zeigeTab(); });
+      var up = L(DS.button(self, 12, y + 1, 16, 15, '▲', function () { self.verschiebe(i, -1); }, { color: DS.COL.panel2 }));
+      var dn = L(DS.button(self, 29, y + 1, 16, 15, '▼', function () { self.verschiebe(i, 1); }, { color: DS.COL.panel2 }));
+      up.setEnabled(i > 0); dn.setEnabled(i < rows.length - 1);
+      L(DS.txt(self, 50, y + 5, DS.uhr(row.von) + '–' + DS.uhr(row.bis), { color: DS.COL.hell }));
+      if (isP) {
+        L(DS.txt(self, 112, y + 5, 'Pause', { color: DS.COL.hgruen }));
+        L(DS.txt(self, 180, y + 5, 'Mittagspause, 30 Min. (Laune +)', { color: DS.COL.hgruen }));
+      } else {
+        var sq = L(self.add.rectangle(112, y + 6, 5, 5, ZF[row.sz.zone]).setOrigin(0, 0));
+        L(DS.txt(self, 120, y + 5, DS.ZONES[row.sz.zone].name, { color: DS.COL.gelb }));
+        L(DS.txt(self, 180, y + 5, row.sz.titel, { color: DS.COL.text }));
+      }
+      var stat = warn ? '⚠ ' + row.warn[0].kurz : '✓';
+      L(DS.txt(self, 466, y + 5, stat, { align: 'right', color: warn ? DS.COL.orange : DS.COL.hgruen }));
+    });
+
+    // ---- Erklaerung zur gewaehlten Zeile ----
+    var row = rows[this.sel], txt = '', col = DS.COL.hell;
+    if (row) {
+      if (row.warn.length) {
+        txt = '⚠ ' + row.warn.slice(0, 2).map(function (w) { return w.lang; }).join(' ');
+        if (row.warn.length > 2) txt += ' (+' + (row.warn.length - 2) + ' weiteres Problem)';
+        else if (row.warn.length === 1) txt += ' Mit ▲▼ verschieben.';
+        col = DS.COL.orange;
+      }
+      else if (row.id === 'pause') txt = '✓ Pause passt. Die Crew isst in der Kantine, danach ist die Laune besser.';
+      else {
+        var wichtig = DS.ROLLEN.filter(function (r) { return r.id === row.sz.skill; })[0].name;
+        txt = '✓ Passt. Umbau ' + row.umbau + ' Min., Dreh ca. ' + row.dauer + ' Min. Wichtig für diese Szene: ' + wichtig + '.';
+        if (row.sz.chef) txt += ' Mit Chef (bis 13 Uhr).';
+        if (row.sz.kantine) txt += ' Kantine ist dann voll.';
+      }
+    }
+    if (!voll) txt = 'Tipp: Erst die Crew komplett buchen, dann stimmen die Zeiten. ' + txt;
+    L(DS.txt(this, 12, LY + rows.length * RH + 2, txt, { maxWidth: 456, color: col }));
+  },
+
+  verschiebe: function (i, d) {
+    var r = this.plan.reihe, j = i + d;
+    if (j < 0 || j >= r.length) return;
+    var t = r[i]; r[i] = r[j]; r[j] = t;
+    this.sel = j;
+    this.zeigeTab();
+  },
+
+  starten: function () {
+    if (!DS.crewWerte(this.plan).voll) return;
+    DS.speichern();
+    this.cameras.main.fadeOut(300, 0, 0, 0);
+    var self = this;
+    this.time.delayedCall(320, function () { self.scene.start('Dreh', { plan: self.plan }); });
+  }
+});

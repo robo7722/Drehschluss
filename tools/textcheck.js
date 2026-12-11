@@ -1,0 +1,73 @@
+// Misst alle Spieltexte mit der echten Pixelschrift und meldet, was nicht in seinen Platz passt
+global.window = global; global.Phaser = {};
+require('../src/font.js'); require('../src/data.js'); global.ImageData = function(){}; require('../src/art.js');
+global.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+require('../src/core.js');
+const adv = {};
+for (const c of DS.FONT_CHARS) {
+  const g = DS.GLYPHS[c]; if (!g) { adv[c] = 4; continue; }
+  let mi = 9, ma = -1; g.forEach(r => [...r].forEach((ch, x) => { if (ch === 'X') { mi = Math.min(mi, x); ma = Math.max(ma, x); } }));
+  adv[c] = ma < 0 ? 4 : ma - mi + 2;
+}
+const W = s => { s = DS.clean(s); let w = 0; for (const c of s) w += adv[c] || 4; return Math.max(0, w - 1); };
+const zeilen = (s, max) => { const ws = DS.clean(s).split(' '); let n = 1, cur = ''; for (const w of ws) { const t = cur ? cur + ' ' + w : w; if (W(t) > max && cur) { n++; cur = w; } else cur = t; } return n; };
+const probleme = [];
+const chk = (wo, s, max) => { const w = W(s); if (w > max) probleme.push(`${wo}: ${w}px > ${max}px  „${s}“`); };
+const chkL = (wo, s, max, maxZ) => { const z = zeilen(s, max); if (z > maxZ) probleme.push(`${wo}: ${z} Zeilen > ${maxZ}  „${s.slice(0, 70)}…“`); };
+
+// Ereignisse
+const alle = DS.EVENTS.concat(Object.values(DS.SPECIAL));
+for (const e of alle) {
+  chk('Dialog-Titel ' + e.id, '!? ' + e.titel, 330);
+  chk('Banner ' + e.id, '! ' + e.titel + ' – hier oder Sprechblase antippen (+1 weitere) · noch 40 Min.', 474);
+  const tz = zeilen(e.text, 384);
+  const h = 22 + tz * 11 + 26 + e.opt.length * 28 + 18; if (h > 248) probleme.push(`Dialog zu hoch ${e.id}: ${h}`);
+  e.opt.forEach((o, i) => {
+    chk('Antwort ' + e.id, (i + 1) + '. ' + o.t, 372);
+    const infos = [o.info, o.risiko && o.risiko.gut.info, o.risiko && o.risiko.schlecht.info].filter(Boolean);
+    infos.forEach(t => chkL('Ergebnistext ' + e.id, '✗ Ging schief. ' + t, 320, 2));
+  });
+  if (e.ignor && e.ignor.info) chk('Toast ignoriert ' + e.id, 'Ignoriert: ' + e.titel + ' (+45 Min.  ♥-12  ★-20  Qualität -1)', 470);
+}
+// Crew
+for (const r in DS.CREW) DS.CREW[r].forEach(c => {
+  chk('Crew-Name links ' + c.id, c.name, 112);
+  chk('Crew-Name Karte ' + c.id, c.name, 200);
+  chk('Beruf ' + c.id, c.beruf, 86);
+  chkL('Eigenheit ' + c.id, c.eigen, 210, 2);
+});
+// Kunden
+DS.KUNDEN.forEach(k => {
+  chk('Kopfzeile ' + k.id, 'VORABEND · Auftrag: Imagefilm ' + k.titel, 466);
+  chkL('Briefing ' + k.id, k.brief, 284, 4);
+  chk('Ergebnis-Kopf ' + k.id, 'DREHSCHLUSS · ' + k.firma, 466);
+  chk('Chef-Toast ' + k.id, k.chef + ' fährt zum Golf.', 470);
+  k.szenen.forEach(sz => {
+    chk('Dispo-Titel ' + k.id + '/' + sz.id, sz.titel, 466 - 180 - W('⚠ Überstunden') - 6);
+    chk('Statuszeile Umbau ' + sz.id, 'Umbau: ' + DS.ZONES[sz.zone].name + ' · ' + sz.titel, 345);
+    chk('Statuszeile Szene ' + sz.id, 'Szene 5: ' + sz.titel, 345);
+    chk('Toast Im Kasten ' + sz.id, 'Im Kasten: ' + sz.titel + '  ★★★★★', 470);
+  });
+});
+// Kommentare (Ergebnis: Breite 190, Platz bis y150 => 6 Zeilen)
+for (const n in DS.KOMMENTARE) DS.KOMMENTARE[n].forEach(t => chkL('Kommentar ' + n, '„' + t + '“', 190, 5));
+// Fusszeile Drehtag: Info links + Plan rechts teilen sich eine Zeile
+const infoMax = W('⚠ Problem: noch 145 Min.');
+const planMax = W('⚠ 125 Min. Verzug · fertig 20:40 · 130 Min. Überstd.');
+if (infoMax + planMax + 10 > 470) probleme.push(`Fusszeile Drehtag: Info ${infoMax}px + Plan ${planMax}px überlappen`);
+// Dialog-Lage
+chkL('Dialog Lage', 'Lage: ⚠ 125 Min. Verzug · fertig 20:40 · 130 Min. Überstd. · Budget -1.250 €', 384, 2);
+// Dispo-Kopf
+const kenn = W('Feierabend 18:30 · fertig 20:45 · ⚠ 135 Min. Überstd.');
+if (146 + W('früh: ♥-') + 6 > 468 - kenn) probleme.push(`Dispo-Kopf: Kennzahlen (${kenn}px) überlappen Drehbeginn`);
+// Titel / Spielstaende
+chk('Titel Spielstand-Zeile', 'Spielstand 3: ' + DS.platzInfo({ geld: -123456, ruf: 999, auftraege: 99, dreh: { st: { clock: 700 } }, zeit: new Date().toISOString() }), 470);
+chk('Spielstand-Fenster Info', DS.platzInfo({ geld: -123456, ruf: 999, auftraege: 99, dreh: { st: { clock: 700 } }, zeit: new Date().toISOString() }), 390);
+console.log(probleme.length ? probleme.join('\n') : 'Alle Texte passen.');
+console.log('(' + probleme.length + ' Probleme)');
+// Dispo-Erklaerung: alle Warnungen einer Zeile zusammen, Platz 2 Zeilen a 456px
+const lang = ['Chef geht um 13:00, Szene endet erst 13:24.', 'Kantine ist nur 12:00–13:30 voll, Szene beginnt 13:49 (schon leer).',
+ 'Regen ab ca. 14:30 (90 %), Außenszene endet 16:02.', 'Über 6 Std. ohne Pause – Pause davor legen.', 'Endet nach Feierabend (18:30): je halbe Std. 150 € und Laune.'];
+for (const a of lang) for (const b of lang) if (a !== b) { const z = zeilen('⚠ ' + a + ' ' + b + ' (+1 weiteres Problem)', 456); if (z > 2) console.log('Dispo-Erklaerung zu lang:', a, b); }
+for (const a of lang) if (zeilen('⚠ ' + a + ' Mit ▲▼ verschieben.', 456) > 2) console.log('zu lang:', a);
+console.log('Dispo-Erklaerung geprueft.');

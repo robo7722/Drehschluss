@@ -1,0 +1,30 @@
+const { chromium } = require('playwright');
+const path = require('path');
+(async () => {
+  const out = process.argv[2];
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 960, height: 540 } });
+  const errors = []; p.on('pageerror', e => errors.push(e.message));
+  await p.goto('file://' + path.resolve(__dirname, '../index.html'));
+  await p.waitForTimeout(600);
+  await p.evaluate(() => {
+    DS.save = DS.neueKarriere(); DS.save.ton = false;
+    const k = DS.KUNDEN[0];
+    const plan = { kunde: 0, crew: { regie: 'svenja', kamera: 'jacky', ton: 'bernd', licht: 'uwe', runner: 'mia' }, reihe: ['s5','s1','s2','pause','s4','s3'], start: 480, wetter: { regen: true, ab: 600, chance: 100 } };
+    DS.save.plan = plan;
+    DS.game.scene.getScenes(true)[0].scene.start('Dreh', { plan });
+  });
+  await p.waitForTimeout(1500);
+  await p.evaluate(() => { const s = DS.aktiveSzene; s.setSpeed(4); });
+  await p.waitForTimeout(6000);
+  await p.screenshot({ path: out + '/d1_dreh.png' });
+  await p.evaluate(() => { const s = DS.aktiveSzene; s.queue = []; s.zeigeBlase(DS.EVENTS.find(e => e.id === 'gans')); });
+  await p.waitForTimeout(1500);
+  await p.screenshot({ path: out + '/d2_blase.png' });
+  await p.evaluate(() => { const s = DS.aktiveSzene; s.oeffneDialog(s.bubbles[0]); });
+  await p.waitForTimeout(300);
+  await p.screenshot({ path: out + '/d3_dialog.png' });
+  await p.mouse.click(240 * 2, (126 + 26 + 8) * 2); await p.waitForTimeout(300);
+  await p.screenshot({ path: out + '/d4_ergebnis_dialog.png' });
+  console.log('Fehler:', errors.join('\n') || 'keine');
+  await b.close();
+})();
