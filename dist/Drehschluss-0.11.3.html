@@ -2200,7 +2200,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.11.2';
+DS.VERSION = '0.11.3';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -4134,7 +4134,7 @@ DS.crewBedarf = function (k) {
   DS.ROLLEN.forEach(function (r) { var x = b[r.id], jede = r.id === 'regie' || r.id === 'kamera';
     x.empfehlung = x.anzahl >= 2 ? '★4+ lohnt sich' : (x.anzahl === 1 ? '★3+ empfohlen' : (jede ? '★3 solide' : '★2 reicht oft'));
     var teile = Object.keys(x.heraus).map(function (h) { return x.heraus[h] + '× ' + DS.HERAUS[h].icon + ' ' + DS.HERAUS[h].name; });
-    x.text = r.name + (jede ? ' (jede Szene)' : '') + ': ' + (teile.length ? teile.join(', ') : x.szenen + ' Szene' + (x.szenen === 1 ? '' : 'n') + ' mit Schwerpunkt') + ' – ' + x.empfehlung;
+    x.text = r.name + ': ' + (teile.length ? teile.join(', ') : (jede ? 'zählt bei jeder Szene' : !x.szenen ? 'keine besonderen Szenen' : x.szenen + ' Szene' + (x.szenen === 1 ? '' : 'n') + ' mit Schwerpunkt')) + ' – ' + x.empfehlung;
   });
   return b;
 };
@@ -5564,8 +5564,16 @@ DS.PlanScene = new Phaser.Class({
     if (this.tab === 'dispo') this.zeigeDispo();
     var self = this;
     if (this.tab === 'briefing') DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 });
-    if (this.tab === 'crew') DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = besser, aber teurer. Links bei jeder Rolle stehen die Szenen-Symbole, für die sie zählt (✸ Kamera, ☺ Regie, ▣ Licht, ♪ Ton, ♞ Runner), oben rechts die Empfehlung. Investiere, wo der Auftrag es braucht.', { ziel: [162, 54, 312, 182], y: 60, h: 88 });
-    if (this.tab === 'dispo') DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Mit ▲▼ änderst du die Reihenfolge, mit ◀▶ oben den Drehbeginn. ⚠ zeigt ein Problem: ★ Star nur zu bestimmten Zeiten, Zeitfenster ¤ Betrieb, ☀ Morgen-, ☾ Abendlicht, ☂ Regen, Pause nach 6 Std. Tippe eine Szene an: unten steht, was ihr Symbol bedeutet.', { ziel: [6, 54, 468, 182], y: 140, h: 96 });
+    if (this.tab === 'crew') {
+      var self2 = this, bed = DS.crewBedarf(DS.KUNDEN[this.plan.kunde]), mitBedarf = DS.ROLLEN.some(function (r) { return bed[r.id].anzahl; });
+      var bedTut = function () { if (mitBedarf) DS.tutorial(self2, 'crewbedarf', 'Besondere Szenen', 'Dieser Auftrag hat besondere Szenen. Links bei jeder Rolle stehen ihre Symbole (✸ Kamera, ☺ Regie, ▣ Licht, ♪ Ton, ♞ Runner), oben rechts die Empfehlung. Bei mehreren Drehtagen zählen alle Tage.', { ziel: [6, 54, 150, 182], y: 140, h: 88 }); };
+      if (!DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = schneller und schönere Bilder, aber teurer. Regie und Kamera zählen bei jeder Szene. Oben rechts steht, was die Rolle bringt.', { ziel: [162, 54, 312, 182], y: 140, h: 80, danach: bedTut })) bedTut();
+    }
+    if (this.tab === 'dispo') {
+      var self3 = this, fenster = (this.kunde.szenen || []).some(function (sz) { return (sz.h || []).some(function (h) { return DS.FENSTER.indexOf(h) >= 0; }); });
+      var fTut = function () { if (fenster) DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (Mittag), ☀ Morgen- und ☾ Abendlicht. Die Balken unter der Zeitleiste zeigen, wann. Plane diese Szenen in ihr Fenster.', { ziel: [6, 54, 468, 182], y: 140, h: 88 }); };
+      if (!DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Mit ▲▼ änderst du die Reihenfolge, mit ◀▶ oben den Drehbeginn. ⚠ zeigt ein Problem, z. B. wenn der ★ Star nicht da ist, ☂ Regen droht oder die Pause nach 6 Std. fehlt. Tippe eine Szene an: unten steht, was zu beachten ist.', { ziel: [6, 54, 468, 182], y: 140, h: 96, danach: fTut })) fTut();
+    }
     this.aktualisiereFuss();
     DS.speichern();
   },

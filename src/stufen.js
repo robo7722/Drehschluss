@@ -1039,7 +1039,7 @@ DS.crewBedarf = function (k) {
   DS.ROLLEN.forEach(function (r) { var x = b[r.id], jede = r.id === 'regie' || r.id === 'kamera';
     x.empfehlung = x.anzahl >= 2 ? '★4+ lohnt sich' : (x.anzahl === 1 ? '★3+ empfohlen' : (jede ? '★3 solide' : '★2 reicht oft'));
     var teile = Object.keys(x.heraus).map(function (h) { return x.heraus[h] + '× ' + DS.HERAUS[h].icon + ' ' + DS.HERAUS[h].name; });
-    x.text = r.name + (jede ? ' (jede Szene)' : '') + ': ' + (teile.length ? teile.join(', ') : x.szenen + ' Szene' + (x.szenen === 1 ? '' : 'n') + ' mit Schwerpunkt') + ' – ' + x.empfehlung;
+    x.text = r.name + ': ' + (teile.length ? teile.join(', ') : (jede ? 'zählt bei jeder Szene' : !x.szenen ? 'keine besonderen Szenen' : x.szenen + ' Szene' + (x.szenen === 1 ? '' : 'n') + ' mit Schwerpunkt')) + ' – ' + x.empfehlung;
   });
   return b;
 };
