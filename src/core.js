@@ -480,4 +480,4 @@ DS.mitSaat = function (saat, fn) {
   Math.random = function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   try { return fn(); } finally { Math.random = alt; }
 };
-DS.schnellMod = function () { return (DS.save && DS.save.schnell && DS.save.schnellMod) || {}; };
+DS.schnellMod = DS.schnellMod || function () { return (DS.save && DS.save.schnell && DS.save.schnellMod) || {}; }; // nur Ersatz: die volle Fassung (Schnellspiel + Wendungen) steht in stufen.js

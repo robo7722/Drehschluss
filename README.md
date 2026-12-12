@@ -35,6 +35,12 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.8
+
+- **Fehler behoben: Wendungen wirkten nicht.** Seit 0.14.0 wurden Karriere-Wendungen nur angezeigt – eine zweite, später geladene Fassung von `DS.schnellMod` (nur Schnellspiel) überschrieb die richtige. Jetzt gelten Honorar-Zuschläge, müde oder gut gelaunte Crew, skeptische oder glückliche Kunden, mehr Ereignisse und der verkürzte Star-Termin wirklich. Das Schnellspiel ist unverändert.
+- **Wendungen passend zur Auftragsart:** „Firmenjubiläum“ nur noch bei Imagefilm und Werbespot. „Tag der offenen Tür“ heißt jetzt „Schulklasse zu Besuch“ und passt überall.
+- Alle 23 Briefings mit der längsten Wendung geprüft (keine Überlappung); Drehort „Gesperrte Autobahn“ gekürzt. Mit Star-Termin 11–14 Uhr bleiben alle 44 Drehtage machbar (`WENDUNG=kurzerstar node tools/machbarkeit.js`).
+
 ## Neu in 0.16.7
 
 - **Drehort je Auftrag:** Vorher kam der Drehort aus der Auftragsart (alle Dokus „Sonnenhof (Bauernhof)“, alle Serien „Studio Babelsdorf“ …). Jetzt steht der richtige Ort da, z. B. „Spaßbad „Rutschenparadies““, „Bienenwiese am Feldrand“, „Gesperrte Autobahn hinterm Studio“ (`DS.ORTE`).

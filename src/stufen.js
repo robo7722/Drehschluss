@@ -1854,7 +1854,15 @@ DS.chefwegFuer = (function (alt) {
 DS.ORTE = {
   knusper: 'Werbestudio, Halle 2', blubb: 'Kunstschnee-Winterwald', blechwolf: 'Industrieruine am Stadtrand', luna: 'TV-Studio mit Showtreppe',
   kartoffel: 'Hinterhof in der Stadt', bienen: 'Bienenwiese am Feldrand', kaese: 'Spaßbad „Rutschenparadies“', klinik: 'Krankenhaus-Kulisse',
-  wg: 'Altbau-WG in Bottrop', kobra: 'Gesperrte Autobahn hinterm Studio', sternen: 'Wüstenplanet im Steinbruch', western: 'Grünes Hügelland',
+  wg: 'Altbau-WG in Bottrop', kobra: 'Gesperrte Autobahn', sternen: 'Wüstenplanet im Steinbruch', western: 'Grünes Hügelland',
   amour: 'Casino-Kulisse mit Heliport', furios: 'Rennstrecke im Gewerbegebiet', matratze: 'Dächer der Kulissenstadt', zeitreise: 'Kleinstadt-Kulisse 1955',
   jurassic: 'Dschungel auf dem Parkplatz'
 };
+
+// Wendungen, die nur zu Firmenkunden passen (0.16.8)
+(function () {
+  DS.WENDUNGEN.forEach(function (w) {
+    if (w.id === 'jubilaeum') w.art = ['imagefilm', 'werbespot'];
+    if (w.id === 'praktikum') { w.titel = 'Schulklasse zu Besuch'; w.text = '30 Schulkinder schauen beim Dreh zu. Sie stellen Fragen. Viele Fragen. Der Kunde zahlt 10 % für die gute PR.'; }
+  });
+})();

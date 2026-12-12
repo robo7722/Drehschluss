@@ -8,10 +8,10 @@ const path = require('path');
   const b = await chromium.launch(); const p = await b.newPage(); const fehler = [];
   p.on('pageerror', e => fehler.push(e.message));
   await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?test=1'); await p.waitForTimeout(2000);
-  const erg = await p.evaluate(() => {
+  const erg = await p.evaluate((W) => {
     function perms(a) { if (a.length <= 1) return [a]; const r = []; a.forEach((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).forEach(q => r.push([x].concat(q)))); return r; }
     function crewMit(st) { const c = {}; DS.ROLLEN.forEach(r => { const l = DS.CREW[r.id].slice().sort((a, b) => Math.abs(a.staerke - st) - Math.abs(b.staerke - st)); c[r.id] = l[0].id; }); return c; }
-    DS.save = DS.neueKarriere(); const out = [];
+    DS.save = DS.neueKarriere(); if (W) DS.save.plan = { wendung: W }; const out = [];
     DS.KUNDEN.forEach((k, ki) => {
       const tage = DS.tageVon(k);
       for (let tag = 1; tag <= tage; tag++) {
@@ -34,7 +34,7 @@ const path = require('path');
       }
     });
     return out;
-  });
+  }, process.env.WENDUNG || '');
   let probleme = 0;
   erg.forEach(r => {
     const m3 = r.e[3].gut, m2 = r.e[2].gut;

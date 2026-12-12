@@ -18,7 +18,7 @@ DS.PlanScene = new Phaser.Class({
       s.plan.angebot = DS.crewAngebot(k, s.letzteCrew);
       // Wendung: ab dem zweiten Auftrag bei etwa 40 %, nie zweimal dieselbe hintereinander
       if (!s.schnell && s.auftraege >= 1 && Math.random() < 0.4) {
-        var wl = DS.WENDUNGEN.filter(function (x) { return x.id !== s.letzteWendung; }), wd = wl[Math.floor(Math.random() * wl.length)];
+        var art = k.stufe || 'imagefilm', wl = DS.WENDUNGEN.filter(function (x) { return x.id !== s.letzteWendung && (!x.art || x.art.indexOf(art) >= 0); }), wd = wl[Math.floor(Math.random() * wl.length)];
         s.plan.wendung = wd.id; s.letzteWendung = wd.id;
         if (wd.mod.wetter) s.plan.wetter = Object.assign({}, wd.mod.wetter);
       }
