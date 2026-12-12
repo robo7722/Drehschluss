@@ -2333,7 +2333,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.14.3';
+DS.VERSION = '0.14.4';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -6517,14 +6517,17 @@ DS.PlanScene = new Phaser.Class({
     var liste = (plan.angebot[this.rolle] || []).map(function (id) { return DS.crewById(self.rolle, id); }).filter(Boolean);
     L(DS.panel(this, 162, 54, 312, 182));
     // Was diese Rolle bewirkt
-    L(DS.txt(this, 168, 58, this.tag > 1 ? 'Die Crew ist für alle ' + this.tage + ' Drehtage gebucht.' : bedarf[this.rolle].text, { color: this.tag > 1 ? DS.COL.gelb : (bedarf[this.rolle].anzahl ? DS.COL.gelb : DS.COL.hblau) }));
+    // nur noch Hinweise mit Gewicht (Mehrtagesdreh, besondere Szenen); die blaue Allgemein-Empfehlung entfaellt
+    if (this.tag > 1 || bedarf[this.rolle].anzahl) L(DS.txt(this, 168, 58, this.tag > 1 ? 'Die Crew ist für alle ' + this.tage + ' Drehtage gebucht.' : bedarf[this.rolle].text, { color: DS.COL.gelb }));
     // Drehtag-Dauer mit diesem Kandidaten (fehlende Rollen mit mittlerem Kandidaten geschaetzt)
     function dauer(rolle, id) {
       var crew = {};
       DS.ROLLEN.forEach(function (r) { var a = plan.angebot[r.id] || []; crew[r.id] = plan.crew[r.id] || a[1] || a[0]; });
       crew[rolle] = id;
       var p2 = { kunde: plan.kunde, crew: crew, reihe: plan.reihe, start: plan.start, wetter: plan.wetter };
-      return DS.planSchaetzung(p2, self.kunde).ende - plan.start;
+      // reine Arbeitszeit ohne Wartezeiten: sonst schluckt das Warten auf Star oder Zeitfenster jeden Tempo-Unterschied
+      var z = DS.planSchaetzung(p2, self.kunde);
+      return z.ende - plan.start - z.rows.reduce(function (a, r) { return a + (r.warte || 0); }, 0);
     }
     function std(m) { m = Math.round(m); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2) + ' Std.'; }
     var aktuell = plan.crew[this.rolle];
@@ -6546,7 +6549,7 @@ DS.PlanScene = new Phaser.Class({
         wtxt = '⏰ Probleme: ' + Math.round((1.4 - 0.2 * c.staerke) * 100) + ' % Zeit';
       } else {
         var d = dauer(self.rolle, c.id);
-        wtxt = '⏰ Drehtag ca. ' + std(d);
+        wtxt = '⏰ Arbeit ca. ' + std(d);
         if (basis != null && !gewaehlt) {
           var diff = Math.round(d - basis);
           if (Math.abs(diff) >= 1) { wtxt += ' (' + (diff > 0 ? '+' : '–') + Math.abs(diff) + ')'; wcol = diff < 0 ? DS.COL.hgruen : DS.COL.orange; }

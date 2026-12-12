@@ -35,6 +35,11 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.14.4
+
+- Crew-Auswahl: Statt „Drehtag ca.“ steht jetzt „Arbeit ca.“ – die reine Arbeitszeit ohne Warten auf Star oder Zeitfenster. Vorher schluckte die Wartezeit jeden Unterschied, alle Kandidaten zeigten dasselbe Drehende. Jetzt sieht man, wie viel Puffer bessere Leute bringen (z. B. Licht ★5: –39 Min.).
+- Die blaue allgemeine Empfehlung über den Kandidaten ist weg. Gelbe Hinweise (besondere Szenen, Mehrtagesdreh) bleiben.
+
 ## Neu in 0.14.3
 
 - Titelbild: Die Suchscheinwerfer stehen jetzt hinter der Häuserzeile und strahlen darüber in den Himmel (vorher leuchteten sie von der Straße aus). Die vordere Skyline ist dafür eine eigene Ebene.

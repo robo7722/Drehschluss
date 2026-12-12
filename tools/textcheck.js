@@ -92,7 +92,7 @@ chk('Spielstand-Fenster Info', DS.platzInfo({ geld: -123456, ruf: 999, auftraege
 ['1 Briefing', '2 Crew', '3 Dispo'].forEach(t => chk('Reiter', t, 68));
 ['Weiter: Crew ▶', 'Weiter: Dispo ▶', 'Drehtag starten ▶'].forEach(t => chk('Hauptknopf', t, 126));
 Object.values(DS.ROLLEN_WIRKUNG).forEach(t => chk('Rollen-Wirkung', t, 300));
-['⏰ Drehtag ca. 10:45 Std. (+125)', '⏰ Probleme: 120 % Zeit'].forEach(t => chk('Crew-Zeit rechts (ab x 300)', t, 166));
+['⏰ Arbeit ca. 10:45 Std. (+125)', '⏰ Probleme: 120 % Zeit'].forEach(t => chk('Crew-Zeit rechts (ab x 300)', t, 166));
 chk('Briefing Crew-Satz', 'Bessere Crew (★) = schneller, schöner, teurer.', 284);
 ['♥ Stimmung: unter 40 dreht die Crew langsamer, über 80 schneller. 20 % der Wertung.', '★ Kunde zufrieden: 40 % der Wertung, bringt Ruf für größere Aufträge.', 'Tipp: ♥ und ★ oben antippen = Erklärung'].forEach(t => chk('Toast Erklaerung', t, 470));
 ['→ 1–5 Klappen: Geld + Ruf', '♥ unter 40: Crew langsam!', 'Ruf 40: Werbespot (bald)', '★ Kunde zufrieden          ', '⏰ pünktlich'].forEach(t => chk('Briefing Wertung', t, 146));
