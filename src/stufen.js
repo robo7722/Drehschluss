@@ -1611,6 +1611,7 @@ DS.EVENTS = DS.EVENTS.concat([{"id":"sh3_berta","art":["doku"],"kunde":["sonnenh
 })();
 
 // Geld in Ereignissen waechst mit der Auftragsgroesse (Imagefilm 1x, Doku ca. 5x, Kino bis 12x)
+DS.EV_ZEIT = 1.35; // Zeitkosten in Ereignissen
 DS.evFaktor = function (k) { return DS.clamp(Math.round(DS.honorar(k) / 5500 * 10) / 10, 1, 12); };
 
 // Diva-Ereignisse: nur wenn eine ★5-Person gebucht ist; {name} wird durch ihren Namen ersetzt
@@ -1655,3 +1656,44 @@ DS.firmenkosten = function (k) {
   var miete = DS.MIETE[DS.kundeStufe(k)] || 0, vers = Math.round(DS.honorar(k) * 0.03 / 10) * 10, wart = Math.round(DS.ausWertGesamt() * 0.03 / 10) * 10;
   return { miete: miete, versicherung: vers, wartung: wart, summe: miete + vers + wart };
 };
+
+// Tageszeit-Pruefung aller Meldungen (0.15.4): Anreise-Probleme nur kurz nach Drehbeginn, „seit einer Stunde“ erst nach einer Stunde usw.
+(function () {
+  var H = function (h, m) { return h * 60 + (m || 0); };
+  function e(id, f) { var x = DS.evSuche(id); if (x) f(x); }
+  e('stau', function (x) { x.frueh = 90; });
+  e('parkplatz', function (x) { x.frueh = 60; });
+  e('al3_umleitung', function (x) { x.frueh = 45; });
+  e('dv_verschlafen', function (x) { x.frueh = 60; });
+  e('if3_drehkreuz', function (x) { x.frueh = 300; }); // „gerade um“: zwischen 4 und 5 Std. Drehzeit
+  e('mettigel', function (x) { x.vorPause = true; });
+  e('catering_mitarbeiter', function (x) { x.vorPause = true; });
+  e('yoga', function (x) { x.zeitVon = H(11, 30); x.zeitBis = H(14); });
+  e('koch_dj', function (x) { x.zeitVon = H(11, 30); x.zeitBis = H(14); });
+  e('sw', function (x) { x.seit = 60; });
+  e('ws_jingle', function (x) { x.seit = 60; });
+  e('dk_kuh', function (x) { x.seit = 60; });
+  e('ki_wohnwagen', function (x) { x.seit = 40; });
+  e('bn3_elsa', function (x) { x.seit = 40; });
+  e('mx3_rave', function (x) { x.seit = 360; });
+  e('dk_wetter', function (x) { x.zeitVon = H(16); });
+  e('sh3_traktor', function (x) { x.zeitVon = H(16); });
+  e('ki_explosion', function (x) { x.zeitBis = H(14); });
+  e('ki2_komparsen', function (x) { x.zeitBis = H(13); });
+  e('glanz', function (x) { x.text = 'Die Maske hat den Puder am anderen Set liegen lassen. Die Stirn des Chefs glänzt wie eine frisch polierte Bowlingkugel.'; });
+  e('pf3_zug_frueh', function (x) { x.text = 'Szene: Der Zug fährt pünktlich ein. Der Zug fährt ein. Zehn Minuten zu früh. Die Kamera steht noch auf dem anderen Bahnsteig.'; });
+  e('mx3_sonnenbrille', function (x) { x.titel = 'Sonnenbrille auf dem Dach'; x.text = 'Nemo trägt auf dem Dach seine schwarze Sonnenbrille. Er sieht nichts. Die Dachkante sieht er auch nicht.'; });
+  e('al3_schluessel', function (x) { x.text = 'Der Schlüssel für den Technik-Van ist weg. Im Van liegen das Ersatzlicht und alle Akkus. Alle klopfen ihre Jackentaschen ab.'; });
+  e('dk3_nebel', function (x) { x.opt[0].info = 'Gegen Mittag kommt die Sonne. Der Anschluss stimmt wieder.'; });
+  e('kn3_buffet', function (x) { x.opt[0].info = 'Das Buffet ist voll. Die Crew hat keine Snacks mehr.'; });
+  e('dv_wohnwagen', function (x) { x.opt[2].t = 'Ohne {name} weitermachen'; });
+  e('zr_uhr', function (x) { x.opt[2].t = 'Warten, bis die Zeiger passen'; x.opt[2].info = 'Um 10:04 sieht die Uhr aus wie um 22:04. Bis dahin wartet die Crew.'; });
+})();
+// „Der Chef muss weg“ (Firmen): echte Uhrzeit statt fest „13 Uhr“
+DS.chefwegFuer = (function (alt) {
+  return function (k) {
+    var ev = alt(k); if (k.chefGeht) return ev;
+    var x = JSON.parse(JSON.stringify(ev)), bis = ((DS.starFenster && DS.starFenster(k)) || {}).bis || 780;
+    x.text = x.text.replace(/Es ist \d+ Uhr\./, 'Es ist ' + DS.uhr(bis) + ' Uhr.'); return x;
+  };
+})(DS.chefwegFuer);

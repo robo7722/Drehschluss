@@ -2333,7 +2333,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.15.3';
+DS.VERSION = '0.15.4';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -4839,6 +4839,7 @@ DS.EVENTS = DS.EVENTS.concat([{"id":"sh3_berta","art":["doku"],"kunde":["sonnenh
 })();
 
 // Geld in Ereignissen waechst mit der Auftragsgroesse (Imagefilm 1x, Doku ca. 5x, Kino bis 12x)
+DS.EV_ZEIT = 1.35; // Zeitkosten in Ereignissen
 DS.evFaktor = function (k) { return DS.clamp(Math.round(DS.honorar(k) / 5500 * 10) / 10, 1, 12); };
 
 // Diva-Ereignisse: nur wenn eine ★5-Person gebucht ist; {name} wird durch ihren Namen ersetzt
@@ -4883,6 +4884,47 @@ DS.firmenkosten = function (k) {
   var miete = DS.MIETE[DS.kundeStufe(k)] || 0, vers = Math.round(DS.honorar(k) * 0.03 / 10) * 10, wart = Math.round(DS.ausWertGesamt() * 0.03 / 10) * 10;
   return { miete: miete, versicherung: vers, wartung: wart, summe: miete + vers + wart };
 };
+
+// Tageszeit-Pruefung aller Meldungen (0.15.4): Anreise-Probleme nur kurz nach Drehbeginn, „seit einer Stunde“ erst nach einer Stunde usw.
+(function () {
+  var H = function (h, m) { return h * 60 + (m || 0); };
+  function e(id, f) { var x = DS.evSuche(id); if (x) f(x); }
+  e('stau', function (x) { x.frueh = 90; });
+  e('parkplatz', function (x) { x.frueh = 60; });
+  e('al3_umleitung', function (x) { x.frueh = 45; });
+  e('dv_verschlafen', function (x) { x.frueh = 60; });
+  e('if3_drehkreuz', function (x) { x.frueh = 300; }); // „gerade um“: zwischen 4 und 5 Std. Drehzeit
+  e('mettigel', function (x) { x.vorPause = true; });
+  e('catering_mitarbeiter', function (x) { x.vorPause = true; });
+  e('yoga', function (x) { x.zeitVon = H(11, 30); x.zeitBis = H(14); });
+  e('koch_dj', function (x) { x.zeitVon = H(11, 30); x.zeitBis = H(14); });
+  e('sw', function (x) { x.seit = 60; });
+  e('ws_jingle', function (x) { x.seit = 60; });
+  e('dk_kuh', function (x) { x.seit = 60; });
+  e('ki_wohnwagen', function (x) { x.seit = 40; });
+  e('bn3_elsa', function (x) { x.seit = 40; });
+  e('mx3_rave', function (x) { x.seit = 360; });
+  e('dk_wetter', function (x) { x.zeitVon = H(16); });
+  e('sh3_traktor', function (x) { x.zeitVon = H(16); });
+  e('ki_explosion', function (x) { x.zeitBis = H(14); });
+  e('ki2_komparsen', function (x) { x.zeitBis = H(13); });
+  e('glanz', function (x) { x.text = 'Die Maske hat den Puder am anderen Set liegen lassen. Die Stirn des Chefs glänzt wie eine frisch polierte Bowlingkugel.'; });
+  e('pf3_zug_frueh', function (x) { x.text = 'Szene: Der Zug fährt pünktlich ein. Der Zug fährt ein. Zehn Minuten zu früh. Die Kamera steht noch auf dem anderen Bahnsteig.'; });
+  e('mx3_sonnenbrille', function (x) { x.titel = 'Sonnenbrille auf dem Dach'; x.text = 'Nemo trägt auf dem Dach seine schwarze Sonnenbrille. Er sieht nichts. Die Dachkante sieht er auch nicht.'; });
+  e('al3_schluessel', function (x) { x.text = 'Der Schlüssel für den Technik-Van ist weg. Im Van liegen das Ersatzlicht und alle Akkus. Alle klopfen ihre Jackentaschen ab.'; });
+  e('dk3_nebel', function (x) { x.opt[0].info = 'Gegen Mittag kommt die Sonne. Der Anschluss stimmt wieder.'; });
+  e('kn3_buffet', function (x) { x.opt[0].info = 'Das Buffet ist voll. Die Crew hat keine Snacks mehr.'; });
+  e('dv_wohnwagen', function (x) { x.opt[2].t = 'Ohne {name} weitermachen'; });
+  e('zr_uhr', function (x) { x.opt[2].t = 'Warten, bis die Zeiger passen'; x.opt[2].info = 'Um 10:04 sieht die Uhr aus wie um 22:04. Bis dahin wartet die Crew.'; });
+})();
+// „Der Chef muss weg“ (Firmen): echte Uhrzeit statt fest „13 Uhr“
+DS.chefwegFuer = (function (alt) {
+  return function (k) {
+    var ev = alt(k); if (k.chefGeht) return ev;
+    var x = JSON.parse(JSON.stringify(ev)), bis = ((DS.starFenster && DS.starFenster(k)) || {}).bis || 780;
+    x.text = x.text.replace(/Es ist \d+ Uhr\./, 'Es ist ' + DS.uhr(bis) + ' Uhr.'); return x;
+  };
+})(DS.chefwegFuer);
 
 </script>
 <script>/* src/sets.js */
@@ -7542,6 +7584,16 @@ DS.ShootScene = new Phaser.Class({
     // Stars mit Allueren: pro ★5-Person ein Diva-Ereignis (hoechstens zwei)
     var divaEv = frischeZuerst(DS.EVENTS.filter(function (e) { return e.diva; }));
     for (var dv = 0; dv < Math.min(2, (cw.divas || []).length) && dv < divaEv.length; dv++) this.queue.push({ ev: divaEv[dv], at: Math.round(von + Math.random() * (bis - von)), tries: 0 });
+    // Ereignisse mit Zeitregel gleich in ihr Fenster legen, statt sie spaeter zu verwerfen
+    var start = this.plan.start;
+    this.queue.forEach(function (q) {
+      var e = q.ev, lo = von, hi = bis;
+      if (e.frueh != null) { lo = start + 15; hi = start + e.frueh - 5; }
+      if (e.seit != null) lo = Math.max(lo, start + e.seit);
+      if (e.zeitVon != null) lo = Math.max(lo, e.zeitVon);
+      if (e.zeitBis != null) hi = Math.min(hi, e.zeitBis - 5);
+      if (q.at < lo || q.at > hi) q.at = hi > lo ? Math.round(lo + Math.random() * (hi - lo)) : lo;
+    });
     this.queue.sort(function (a, b) { return a.at - b.at; });
   },
   merkeEvent: function (id) {
@@ -7564,7 +7616,8 @@ DS.ShootScene = new Phaser.Class({
         if (e.nachPause && !st.pauseDone) return false;
         if (e.zeitVon != null && st.clock < e.zeitVon) return false; // feste Uhrzeit im Text (z. B. Mittagslaeuten)
         if (e.zeitBis != null && st.clock > e.zeitBis) return false;
-        if (e.seit != null && st.clock - start < e.seit) return false; // „seit Stunden“: erst nach so vielen Minuten Drehtag
+        if (e.seit != null && st.clock - start < e.seit) return false;
+        if (e.frueh != null && st.clock - start > e.frueh) return false; // nur kurz nach Drehbeginn (Anreise, Aufbau) // „seit Stunden“: erst nach so vielen Minuten Drehtag
         if (e.offen && !szeneOffen(e.offen)) return false; // nur solange diese Szene noch nicht gedreht ist
         return true;
       };
@@ -7591,8 +7644,10 @@ DS.ShootScene = new Phaser.Class({
     var x = JSON.parse(JSON.stringify(ev)); x._skaliert = true;
     function geld(o) { if (o && o.geld) o.geld = Math.round(o.geld * f / 10) * 10; }
     function hart(o, m) { if (!o) return; ['stimm', 'kunde', 'zeit'].forEach(function (k) { if (k === 'zeit' ? o[k] > 0 : o[k] < 0) o[k] = Math.round(o[k] * m); }); if (o.geld < 0) o.geld = Math.round(o.geld * m / 10) * 10; }
-    (x.opt || []).forEach(function (o) { geld(o); if (o.risiko) { geld(o.risiko.gut); geld(o.risiko.schlecht); hart(o.risiko.schlecht, 1.4); } });
-    geld(x.ignor); hart(x.ignor, 1.5);
+    // Zeit kostet mehr: jede Minute in Optionen und Folgen x1,35 (Fehlschlag und Ignorieren zusaetzlich haerter)
+    function zeit(o) { if (o && o.zeit > 0) o.zeit = Math.round(o.zeit * DS.EV_ZEIT); }
+    (x.opt || []).forEach(function (o) { geld(o); zeit(o); if (o.risiko) { geld(o.risiko.gut); geld(o.risiko.schlecht); zeit(o.risiko.gut); zeit(o.risiko.schlecht); hart(o.risiko.schlecht, 1.4); } });
+    geld(x.ignor); zeit(x.ignor); hart(x.ignor, 1.5);
     if (x.diva) {
       var rollen = (cw.divas || []), r = rollen.length ? rollen[(x.id.length + (plan.kunde || 0)) % rollen.length] : 'regie';
       var c = DS.crewById(r, plan.crew[r]), name = c ? c.name : 'Der Star';

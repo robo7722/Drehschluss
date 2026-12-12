@@ -35,6 +35,16 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.15.4
+
+- **Höhere Zeitstrafen:** Alle Zeitkosten in Ereignissen ×1,35. Fehlschläge (×1,4) und Ignorieren (×1,5) kommen obendrauf. Beispiel Stadtlauf: Equipment zu Fuß holen 20 → 27 Min., ignoriert 30 → 62 Min.
+- **Alle Meldungen auf Tageszeit geprüft** (438 inkl. Spezial-Ereignisse), 27 korrigiert:
+  - Neue Regel `frueh`: Anreise-Probleme nur kurz nach Drehbeginn (Stadtlauf, Stau, Chef-Parkplatz, Star verschlafen).
+  - „Seit einer Stunde/40 Minuten/sechs Stunden“ erst nach entsprechender Drehzeit; Mittags-Yoga und DJ-Koch nur mittags; Catering-Lieferungen nur vor der Pause; Abendlicht und Sonnenuntergang erst ab 16 Uhr.
+  - Texte umgeschrieben, wo eine Zeitregel nicht passt (z. B. „Maske ist nicht gekommen“, „Kamera noch nicht ausgepackt“, „nachts auf dem Dach“).
+  - „Der Chef muss weg“ nennt die echte Uhrzeit statt fest „13 Uhr“.
+- Ereignisse mit Zeitregel werden direkt in ihr Zeitfenster geplant.
+
 ## Neu in 0.15.3
 
 - Crew-Auswahl: Regie-Leute mit Qualitätsbonus sind mit „+Qualität“ markiert. Vorher war nur das Tempo sichtbar – ein schneller, günstiger Regisseur ohne Bonus wirkte dadurch einfach besser als ein langsamer mit schöneren Bildern.

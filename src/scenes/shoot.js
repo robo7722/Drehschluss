@@ -701,6 +701,16 @@ DS.ShootScene = new Phaser.Class({
     // Stars mit Allueren: pro ★5-Person ein Diva-Ereignis (hoechstens zwei)
     var divaEv = frischeZuerst(DS.EVENTS.filter(function (e) { return e.diva; }));
     for (var dv = 0; dv < Math.min(2, (cw.divas || []).length) && dv < divaEv.length; dv++) this.queue.push({ ev: divaEv[dv], at: Math.round(von + Math.random() * (bis - von)), tries: 0 });
+    // Ereignisse mit Zeitregel gleich in ihr Fenster legen, statt sie spaeter zu verwerfen
+    var start = this.plan.start;
+    this.queue.forEach(function (q) {
+      var e = q.ev, lo = von, hi = bis;
+      if (e.frueh != null) { lo = start + 15; hi = start + e.frueh - 5; }
+      if (e.seit != null) lo = Math.max(lo, start + e.seit);
+      if (e.zeitVon != null) lo = Math.max(lo, e.zeitVon);
+      if (e.zeitBis != null) hi = Math.min(hi, e.zeitBis - 5);
+      if (q.at < lo || q.at > hi) q.at = hi > lo ? Math.round(lo + Math.random() * (hi - lo)) : lo;
+    });
     this.queue.sort(function (a, b) { return a.at - b.at; });
   },
   merkeEvent: function (id) {
@@ -723,7 +733,8 @@ DS.ShootScene = new Phaser.Class({
         if (e.nachPause && !st.pauseDone) return false;
         if (e.zeitVon != null && st.clock < e.zeitVon) return false; // feste Uhrzeit im Text (z. B. Mittagslaeuten)
         if (e.zeitBis != null && st.clock > e.zeitBis) return false;
-        if (e.seit != null && st.clock - start < e.seit) return false; // „seit Stunden“: erst nach so vielen Minuten Drehtag
+        if (e.seit != null && st.clock - start < e.seit) return false;
+        if (e.frueh != null && st.clock - start > e.frueh) return false; // nur kurz nach Drehbeginn (Anreise, Aufbau) // „seit Stunden“: erst nach so vielen Minuten Drehtag
         if (e.offen && !szeneOffen(e.offen)) return false; // nur solange diese Szene noch nicht gedreht ist
         return true;
       };
@@ -750,8 +761,10 @@ DS.ShootScene = new Phaser.Class({
     var x = JSON.parse(JSON.stringify(ev)); x._skaliert = true;
     function geld(o) { if (o && o.geld) o.geld = Math.round(o.geld * f / 10) * 10; }
     function hart(o, m) { if (!o) return; ['stimm', 'kunde', 'zeit'].forEach(function (k) { if (k === 'zeit' ? o[k] > 0 : o[k] < 0) o[k] = Math.round(o[k] * m); }); if (o.geld < 0) o.geld = Math.round(o.geld * m / 10) * 10; }
-    (x.opt || []).forEach(function (o) { geld(o); if (o.risiko) { geld(o.risiko.gut); geld(o.risiko.schlecht); hart(o.risiko.schlecht, 1.4); } });
-    geld(x.ignor); hart(x.ignor, 1.5);
+    // Zeit kostet mehr: jede Minute in Optionen und Folgen x1,35 (Fehlschlag und Ignorieren zusaetzlich haerter)
+    function zeit(o) { if (o && o.zeit > 0) o.zeit = Math.round(o.zeit * DS.EV_ZEIT); }
+    (x.opt || []).forEach(function (o) { geld(o); zeit(o); if (o.risiko) { geld(o.risiko.gut); geld(o.risiko.schlecht); zeit(o.risiko.gut); zeit(o.risiko.schlecht); hart(o.risiko.schlecht, 1.4); } });
+    geld(x.ignor); zeit(x.ignor); hart(x.ignor, 1.5);
     if (x.diva) {
       var rollen = (cw.divas || []), r = rollen.length ? rollen[(x.id.length + (plan.kunde || 0)) % rollen.length] : 'regie';
       var c = DS.crewById(r, plan.crew[r]), name = c ? c.name : 'Der Star';
