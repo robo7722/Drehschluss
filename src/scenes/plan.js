@@ -154,7 +154,7 @@ DS.PlanScene = new Phaser.Class({
     }
     if (this.tab === 'dispo') {
       var self3 = this, fenster = (this.kunde.szenen || []).some(function (sz) { return (sz.h || []).some(function (h) { return DS.FENSTER.indexOf(h) >= 0; }); });
-      var fTut = function () { if (fenster) DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (pink), ☀ Morgenlicht (orange), ☾ Abendlicht (lila). Die Striche unter der Zeitleiste zeigen, wann. Plane diese Szenen in ihr Fenster.', { ziel: [6, 54, 468, 182], y: 140, h: 88 }); };
+      var fTut = function () { if (fenster) DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (türkis), ☀ Morgenlicht (orange), ☾ Abendlicht (lila). Die Striche unter der Zeitleiste zeigen, wann. Plane diese Szenen in ihr Fenster.', { ziel: [6, 54, 468, 182], y: 140, h: 88 }); };
       var farbTut = function () { if (!DS.tutorial(self3, 'dispofarben', 'Die Zeitleiste', 'Graue Blöcke sind deine Szenen, grün ist die Pause. Die Striche darunter: gelb = Star da, blau = Regen (gestrichelt = nur möglich). Rot = Feierabend; ein roter Strich über einer Szene heißt Problem.', { ziel: [6, 66, 468, 44], y: 140, h: 88, danach: fTut })) fTut(); };
       if (!DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Halte eine Zeile gedrückt und zieh sie an eine neue Stelle (oder ▲▼). Mit ◀▶ oben stellst du den Drehbeginn ein. ⚠ zeigt ein Problem, z. B. Star nicht da, Regen oder Pause fehlt. Tippe eine Szene an: unten steht, was zu beachten ist.', { ziel: [6, 54, 468, 182], y: 140, h: 96, danach: farbTut })) farbTut();
     }

@@ -122,7 +122,7 @@ DS.FONT_CHARS = ' !"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcd
   g('→', '..... ..X.. ...X. XXXXX ...X. ..X.. .....');
   g('|', '..X.. ..X.. ..X.. ..X.. ..X.. ..X.. ..X..');
   g('☰', '..... XXXXX ..... XXXXX ..... XXXXX .....');
-  g('¤', 'X.X.X X.X.X XXX.X .X.XX .X..X .X..X .X..X');
+  g('¤', 'X.X.X ..... XXXXX XXXXX X.X.X ..... .....'); // Betrieb: Menschenmenge
   g('½', 'X.... X..X. X.X.. ..XX. .X..X X..X. ...XX');
   g('☀', 'X.X.X .XXX. XXXXX .XXX. X.X.X ..... .....');
   g('☾', '.XXX. XX... X.... X.... XX... .XXX. .....');
