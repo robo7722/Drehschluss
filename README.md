@@ -32,6 +32,12 @@ Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Ste
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.12.1
+
+- **Regen in der Dispo:** Das Risiko wird jetzt immer angezeigt, als Prozent in der Legende. Durchgehender Strich = wahrscheinlich, gestrichelt = nur möglich. Der Strich beginnt ab der frühestmöglichen Zeit (30 Min. vor der Vorhersage). Vorher fehlte der Regen bei sonnig gemeldeten Tagen ganz, obwohl er trotzdem kommen konnte.
+- Drehtag-Start, Briefing und Warnung nennen dasselbe Zeitfenster.
+- Dispo-Legende gekürzt, damit sie auch bei mehreren Zeitfenstern passt.
+
 ## Neu in 0.12.0 (Economy)
 
 - **Honorar nach Ergebnis:** 5 Klappen +15 %, 4 Klappen +5 %, 3 Klappen 100 %, 2 Klappen −15 %, 1 Klappe −30 %.

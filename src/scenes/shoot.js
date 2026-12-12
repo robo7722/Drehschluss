@@ -84,7 +84,7 @@ DS.ShootScene = new Phaser.Class({
     var t1 = DS.txt(this, 270, 72, this.tage > 1 ? 'DREHTAG ' + this.tag + '/' + this.tage : 'DREHTAG', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true });
     var t2 = DS.txt(this, 270, 94, this.kunde.firma, { align: 'center', color: DS.COL.text, shadow: true });
     var w = this.plan.wetter || {};
-    var t3 = DS.txt(this, 270, 108, (w.regen ? '☂ Regen ab ca. ' + DS.uhr(w.ab) : 'Sonne satt') + ' · Start ' + DS.uhr(this.plan.start), { align: 'center', color: DS.COL.hell });
+    var t3 = DS.txt(this, 270, 108, (w.regen ? '☂ Regen ab ca. ' + DS.uhr(w.ab - 30) + ' (' + w.chance + ' %)' : 'Meist sonnig, Regen ' + w.chance + ' %') + ' · Start ' + DS.uhr(this.plan.start), { align: 'center', color: DS.COL.hell });
     [g, p, k, t1.schatten, t1, t2.schatten, t2, t3].forEach(function (o) { c.add(o); });
     c.y = -140;
     this.tweens.add({ targets: c, y: 0, duration: 420, ease: 'Back.out' });

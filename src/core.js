@@ -395,7 +395,7 @@ DS.zeitplan = function (plan, kunde, cw, ab) {
     if (sf && sf.von && von < sf.von) wr.push({ kurz: '★ noch nicht da', lang: kunde.chef + ' kommt erst um ' + DS.uhr(sf.von) + ', Szene beginnt ' + DS.uhr(von) + '.' });
     (sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; if (!H.von || (von >= H.von && von <= H.bis - 20)) return;
       wr.push({ kurz: H.icon + (von < H.von ? ' zu früh' : ' vorbei'), lang: H.icon + ' ' + H.name + ' nur ' + DS.uhr(H.von) + '–' + DS.uhr(H.bis) + ', Szene beginnt ' + DS.uhr(von) + '.' }); });
-    if (sz.aussen && w && w.regen && bis > w.ab - 30) wr.push({ kurz: 'Regengefahr', lang: 'Regen ab ca. ' + DS.uhr(w.ab) + ' (' + w.chance + ' %), Außenszene endet ' + DS.uhr(bis) + '.' });
+    if (sz.aussen && w && w.regen && bis > w.ab - 30) wr.push({ kurz: 'Regengefahr', lang: 'Regen ab ca. ' + DS.uhr(w.ab - 30) + ' (' + w.chance + ' %), Außenszene endet ' + DS.uhr(bis) + '.' });
     if (!pause && bis - arbeitSeit > DS.PAUSE_NACH) wr.push({ kurz: 'Pause fehlt', lang: 'Über 6 Std. ohne Pause – Pause davor legen.' });
     if (bis > feierabend) wr.push({ kurz: 'Überstunden', lang: 'Endet nach Feierabend (' + DS.uhr(feierabend) + '): je halbe Std. 150 € und Laune.' });
     rows.push({ id: id, idx: i, sz: sz, umbau: umbau, von: von, bis: bis, dauer: dauer, warn: wr });
