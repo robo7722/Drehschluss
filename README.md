@@ -32,6 +32,12 @@ Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Ste
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.12.6
+
+- **Fairere Gagen:** Veteranen aus früheren Stufen verlangen mindestens den Marktpreis der aktuellen Stufe (Euro pro Stern). Vorher behielten sie ihre alte Gage und waren oft billiger als Schwächere. Jetzt gibt es in keinem möglichen Angebot mehr jemanden mit mehr Sternen zum gleichen oder niedrigeren Preis.
+- Gagen-Faktoren neu abgestimmt (1 / 0,85 / 0,9 / 1,57 / 1,35 / 1,19), damit eine Crew im Schnitt so viel kostet wie in 0.12.0.
+- Bauer Jupp: 680 € statt 600 €.
+
 ## Neu in 0.12.5
 
 - Symbol „Betrieb“ ¤: Menschenmenge statt Besteck, denn es gilt für Kassen, Bar, Gäste usw., nicht nur für die Kantine.
