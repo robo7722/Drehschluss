@@ -439,12 +439,12 @@ DS.ShootScene = new Phaser.Class({
       }
       if (laeuft) {
         z[0].setText(DS.uhr(r ? r.von : (ist[id] ? ist[id].von : st.clock))); z[0].setTint(DS.COL.gelb); z[1].setText(t2); z[1].setTint(DS.COL.gelb);
-        if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else { z[2].setText(dtxt + (st.phase === 'umbau' ? 'Umbau' : (st.phase === 'pause' ? 'Pause' : 'läuft'))); z[2].setTint(DS.COL.gelb); }
+        if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else { z[2].setText(dtxt + (st.phase === 'umbau' ? 'Umbau' : (st.phase === 'warten' ? 'wartet' : (st.phase === 'pause' ? 'Pause' : 'läuft')))); z[2].setTint(DS.COL.gelb); }
         return;
       }
       z[0].setText(r ? DS.uhr(r.von) : '–'); z[0].setTint(DS.COL.hell);
       z[1].setText(t2); z[1].setTint(id === 'pause' ? DS.COL.hgruen : DS.COL.text);
-      if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else { z[2].setText(dtxt + '✓'); z[2].setTint(diff >= 5 ? DS.COL.gelb : DS.COL.hgruen); }
+      if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else if (r && r.warte >= 5) { z[2].setText('wartet ' + r.warte + ' Min.'); z[2].setTint(DS.COL.hblau); } else { z[2].setText(dtxt + '✓'); z[2].setTint(diff >= 5 ? DS.COL.gelb : DS.COL.hgruen); }
     });
   },
   setSpeed: function (v) {
@@ -459,7 +459,7 @@ DS.ShootScene = new Phaser.Class({
     var st = this.st, cw = this.cw, plan = this.plan, t = st.clock + st.blocked, sollEnde, idx = st.idx + 1, zone = st.zone;
     if (st.phase === 'aufbau') { t += Math.max(0, st.timer); sollEnde = plan.start + this.soll.aufbau; idx = 0; }
     else if (st.phase === 'pause') { t += Math.max(0, st.timer); sollEnde = this.sollBis(st.idx); }
-    else if (st.phase === 'umbau') { t += Math.max(0, st.timer) + st.item.dauer / DS.szeneTempo(st.item, cw, st.stimm); sollEnde = this.sollBis(st.idx); }
+    else if (st.phase === 'umbau' || st.phase === 'warten') { t += Math.max(0, st.timer) + st.item.dauer / DS.szeneTempo(st.item, cw, st.stimm); sollEnde = this.sollBis(st.idx); }
     else if (st.phase === 'szene') { t += Math.max(0, st.need - st.progress) / DS.szeneTempo(st.item, cw, st.stimm); sollEnde = this.sollBis(st.idx); }
     else return null;
     var rest = DS.zeitplan(plan, this.kunde, cw, { t: t, zone: zone, idx: idx, arbeitSeit: st.arbeitSeit, pauseDone: st.pauseDone, pausenMin: st.pausenMin, stimm: st.stimm });
@@ -467,8 +467,9 @@ DS.ShootScene = new Phaser.Class({
     var pause = st.phase === 'pause' ? { jetzt: true } : (st.pauseDone ? { fertig: true } : { von: pr ? pr.von : null, spaet: plan.start + DS.PAUSE_NACH + st.pausenMin });
     // Laufende Szene (Umbau oder Dreh) ebenfalls pruefen: verpasst sie durch Verzug etwas?
     var aktuell = null;
-    if (st.item && (st.phase === 'umbau' || st.phase === 'szene')) {
-      var t0 = st.phase === 'umbau' ? st.clock + st.blocked + Math.max(0, st.timer) : (st.ist && st.ist[st.item.id] ? st.ist[st.item.id].von : st.clock);
+    if (st.item && (st.phase === 'umbau' || st.phase === 'warten' || st.phase === 'szene')) {
+      var t0 = st.phase === 'umbau' || st.phase === 'warten' ? st.clock + st.blocked + Math.max(0, st.timer) : (st.ist && st.ist[st.item.id] ? st.ist[st.item.id].von : st.clock);
+      if (st.phase !== 'szene') t0 -= DS.umbauZeit(st.item.zone, st.item.zone, cw); // Umbau ist schon erledigt bzw. laeuft: nicht doppelt rechnen
       var akt = DS.zeitplan({ reihe: [st.item.id], start: plan.start, wetter: plan.wetter }, this.kunde, cw, { t: t0, zone: st.item.zone, idx: 0, arbeitSeit: st.arbeitSeit, pauseDone: true, pausenMin: st.pausenMin, stimm: st.stimm });
       aktuell = akt.rows[0] || null;
       if (aktuell && st.phase === 'szene') { aktuell.bis = t; aktuell.warn = aktuell.warn.filter(function (w) { return !/zu früh|noch nicht/.test(w.kurz); }); }
@@ -535,6 +536,7 @@ DS.ShootScene = new Phaser.Class({
     if (st.blocked > 0) info = '⚠ Problem: noch ' + Math.ceil(st.blocked) + ' Min.';
     else if (st.phase === 'szene') { v = st.progress / st.need; info = 'Dreh läuft ' + Math.floor(v * 100) + ' %'; }
     else if (st.phase === 'umbau') { v = 1 - st.timer / st.timerMax; info = 'Umbau: noch ' + Math.ceil(st.timer) + ' Min.'; }
+    else if (st.phase === 'warten') info = 'Warten auf ' + (st.warteGrund || 'Zeitfenster') + ': noch ' + Math.ceil(st.timer) + ' Min.';
     else if (st.phase === 'aufbau') info = 'Aufbau: noch ' + Math.ceil(st.timer) + ' Min.';
     else if (st.phase === 'pause') info = 'Pause: noch ' + Math.ceil(st.timer) + ' Min.';
     this.hInfo.setText(info);
@@ -631,7 +633,7 @@ DS.ShootScene = new Phaser.Class({
       if (d.weg) { p.weg = true; p.spr.setVisible(false); }
     }
     if (st.regnet) { this.regenFx.emitting = true; this.regenTint.fillAlpha = 0.18; }
-    if (st.item && (st.phase === 'szene' || st.phase === 'umbau')) this.stelleAuf(st.zone);
+    if (st.item && (st.phase === 'szene' || st.phase === 'umbau' || st.phase === 'warten')) this.stelleAuf(st.zone);
     if (st.phase === 'pause') this.geheZuPause();
     this.laedt = true;
     w.blasen.forEach(function (b) { var ev = DS.eventById(b.id); if (ev) { self.zeigeBlase(ev); self.bubbles[self.bubbles.length - 1].seit = b.seit; } });
@@ -1011,10 +1013,15 @@ DS.ShootScene = new Phaser.Class({
     // Fortschritt
     if (st.blocked > 0) { st.blocked = Math.max(0, st.blocked - dm); return; }
     if (st.gutschrift > 0 && (st.phase === 'umbau' || st.phase === 'szene')) { var gs = st.gutschrift; st.gutschrift = 0; this.spareZeit(gs); st.gespart -= gs; }
-    if (st.phase === 'aufbau' || st.phase === 'umbau' || st.phase === 'pause') {
+    if (st.phase === 'aufbau' || st.phase === 'umbau' || st.phase === 'pause' || st.phase === 'warten') {
       st.timer -= dm;
       if (st.timer <= 0) {
-        if (st.phase === 'umbau') this.szeneStart(); else this.naechstes();
+        if (st.phase === 'umbau' || st.phase === 'warten') {
+          // zu frueh fuers Zeitfenster bzw. Star noch nicht da: die Crew wartet
+          var fs = st.phase === 'umbau' && DS.fruehesterStart(st.item, this.kunde);
+          if (fs && st.clock < fs.t - 1) { st.phase = 'warten'; st.timer = fs.t - st.clock; st.warteGrund = fs.grund; this.status('Warten auf ' + fs.grund + ' (ab ' + DS.uhr(fs.t) + ') · ' + st.item.titel); DS.toast(this, 'Zu früh dran: Die Crew wartet bis ' + DS.uhr(fs.t) + ' (' + fs.grund + ').', DS.COL.hblau); }
+          else this.szeneStart();
+        } else this.naechstes();
       }
     } else if (st.phase === 'szene') {
       st.progress += dm * DS.szeneTempo(st.item, this.cw, st.stimm);

@@ -1,7 +1,7 @@
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.13.2';
+DS.VERSION = '0.13.3';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -99,7 +99,7 @@ DS.KANTINE_BIS = 13 * 60 + 30;
 DS.PAUSE_NACH = 6 * 60;         // Pause spaetestens nach 6 Stunden
 DS.ARBEITSZEIT = 10 * 60;      // danach Ueberstunden (Pausen zaehlen nicht)
 DS.ABBRUCH = 21 * 60;           // spaetestens dann ist Schluss
-DS.STARTZEITEN = [7 * 60, 7 * 60 + 30, 8 * 60, 8 * 60 + 30, 9 * 60, 9 * 60 + 30];
+DS.STARTZEITEN = [7 * 60, 7 * 60 + 30, 8 * 60, 8 * 60 + 30, 9 * 60, 9 * 60 + 30, 10 * 60]; // 10:00 noch mit Luft bis zum Abbruch um 21 Uhr
 DS.AUFBAU = 30;
 DS.PAUSE_DAUER = 30;
 

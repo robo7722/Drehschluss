@@ -2330,7 +2330,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.13.2';
+DS.VERSION = '0.13.3';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -2428,7 +2428,7 @@ DS.KANTINE_BIS = 13 * 60 + 30;
 DS.PAUSE_NACH = 6 * 60;         // Pause spaetestens nach 6 Stunden
 DS.ARBEITSZEIT = 10 * 60;      // danach Ueberstunden (Pausen zaehlen nicht)
 DS.ABBRUCH = 21 * 60;           // spaetestens dann ist Schluss
-DS.STARTZEITEN = [7 * 60, 7 * 60 + 30, 8 * 60, 8 * 60 + 30, 9 * 60, 9 * 60 + 30];
+DS.STARTZEITEN = [7 * 60, 7 * 60 + 30, 8 * 60, 8 * 60 + 30, 9 * 60, 9 * 60 + 30, 10 * 60]; // 10:00 noch mit Luft bis zum Abbruch um 21 Uhr
 DS.AUFBAU = 30;
 DS.PAUSE_DAUER = 30;
 
@@ -5423,6 +5423,9 @@ DS.zeitplan = function (plan, kunde, cw, ab) {
     var umbau = DS.umbauZeit(zone, sz.zone, cw);
     var von = t + umbau, dauer = Math.round(sz.dauer / DS.szeneTempo(sz, cw, ab.stimm != null ? ab.stimm : 70)), bis = von + dauer;
     if (sz.h && sz.h.indexOf('tiere') >= 0) { dauer += Math.round(10 * (1.4 - 0.2 * ((cw && cw.staerke && cw.staerke.runner) || 1))); bis = von + dauer; } // Tiere: im Schnitt laenger
+    // Zu frueh dran? Die Crew wartet, bis das Zeitfenster aufgeht bzw. der Star da ist
+    var fs = DS.fruehesterStart(sz, kunde), warte = 0;
+    if (fs && von < fs.t) { warte = fs.t - von; von = fs.t; bis = von + dauer; }
     var wr = [];
     var sf = sz.chef && DS.starFenster(kunde);
     if (sf && sf.bis && bis > sf.bis) wr.push({ kurz: '★ ist weg', lang: kunde.chef + ' geht um ' + DS.uhr(sf.bis) + ', Szene endet erst ' + DS.uhr(bis) + '.' });
@@ -5432,10 +5435,18 @@ DS.zeitplan = function (plan, kunde, cw, ab) {
     if (sz.aussen && w && w.regen && bis > w.ab - 30) wr.push({ kurz: 'Regengefahr', lang: 'Regen ab ca. ' + DS.uhr(w.ab - 30) + ' (' + w.chance + ' %), Außenszene endet ' + DS.uhr(bis) + '.' });
     if (!pause && bis - arbeitSeit > DS.PAUSE_NACH) wr.push({ kurz: 'Pause fehlt', lang: 'Über 6 Std. ohne Pause – Pause davor legen.' });
     if (bis > feierabend) wr.push({ kurz: 'Überstunden', lang: 'Endet nach Feierabend (' + DS.uhr(feierabend) + '): je halbe Std. 150 € und Laune.' });
-    rows.push({ id: id, idx: i, sz: sz, umbau: umbau, von: von, bis: bis, dauer: dauer, warn: wr });
+    rows.push({ id: id, idx: i, sz: sz, umbau: umbau, von: von, bis: bis, dauer: dauer, warn: wr, warte: warte, warteGrund: warte ? fs.grund : '' });
     t = bis; zone = sz.zone;
   }
   return { rows: rows, ende: t, feierabend: feierabend };
+};
+// Fruehester sinnvoller Drehbeginn einer Szene: Zeitfenster (Betrieb, Abendlicht) und Star-Ankunft
+DS.fruehesterStart = function (sz, kunde) {
+  var t = 0, grund = '';
+  var sf = sz.chef && DS.starFenster && DS.starFenster(kunde);
+  if (sf && sf.von && sf.von > t) { t = sf.von; grund = '★ ' + (DS.motivVon(kunde).chefKurz || 'Star'); }
+  (sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; if (H && H.von && H.von > 7 * 60 && H.von > t) { t = H.von; grund = H.icon + ' ' + H.name; } });
+  return t ? { t: t, grund: grund } : null;
 };
 DS.planSchaetzung = function (plan, kunde) {
   var cw = DS.crewWerte(plan), aufbau = DS.aufbauZeit(cw);
@@ -6028,7 +6039,7 @@ DS.PlanScene = new Phaser.Class({
     }
     if (this.tab === 'dispo') {
       var self3 = this, fenster = (this.kunde.szenen || []).some(function (sz) { return (sz.h || []).some(function (h) { return DS.FENSTER.indexOf(h) >= 0; }); });
-      var fTut = function () { if (fenster) DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (türkis), ☀ Morgenlicht (orange), ☾ Abendlicht (lila). Die Striche unter der Zeitleiste zeigen, wann. Plane diese Szenen in ihr Fenster.', { ziel: [6, 54, 468, 182], y: 140, h: 88 }); };
+      var fTut = function () { if (fenster) DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (türkis), ☀ Morgenlicht (orange), ☾ Abendlicht (lila). Die Striche unter der Zeitleiste zeigen, wann. Bist du zu früh, wartet die Crew – das kostet nur Zeit.', { ziel: [6, 54, 468, 182], y: 140, h: 88 }); };
       var farbTut = function () { if (!DS.tutorial(self3, 'dispofarben', 'Die Zeitleiste', 'Graue Blöcke sind deine Szenen, grün ist die Pause. Die Striche darunter: gelb = Star da, blau = Regen (gestrichelt = nur möglich). Rot = Feierabend; ein roter Strich über einer Szene heißt Problem.', { ziel: [6, 66, 468, 44], y: 140, h: 88, danach: fTut })) fTut(); };
       if (!DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Halte eine Zeile gedrückt und zieh sie an eine neue Stelle (oder ▲▼). Mit ◀▶ oben stellst du den Drehbeginn ein. ⚠ zeigt ein Problem, z. B. Star nicht da, Regen oder Pause fehlt. Tippe eine Szene an: unten steht, was zu beachten ist.', { ziel: [6, 54, 468, 182], y: 140, h: 96, danach: farbTut })) farbTut();
     }
@@ -6249,8 +6260,8 @@ DS.PlanScene = new Phaser.Class({
         DS.szeneIcons(row.sz).split('').forEach(function (ch) { var it = L(DS.txt(self, ix, y + 5, ch, { color: DS.iconFarbe(ch) })); ix += it.width + 1; });
         L(DS.txt(self, ix + (ix > 180 ? 4 : 0), y + 5, row.sz.titel, { color: DS.COL.text }));
       }
-      var stat = warn ? '⚠ ' + row.warn[0].kurz : '✓';
-      L(DS.txt(self, 466, y + 5, stat, { align: 'right', color: warn ? DS.COL.orange : DS.COL.hgruen }));
+      var wartet = !warn && row.warte >= 5, stat = warn ? '⚠ ' + row.warn[0].kurz : (wartet ? '⏰ wartet ' + row.warte + ' Min.' : '✓');
+      L(DS.txt(self, 466, y + 5, stat, { align: 'right', color: warn ? DS.COL.orange : (wartet ? DS.COL.hblau : DS.COL.hgruen) }));
     });
 
     // ---- Erklaerung zur gewaehlten Zeile ----
@@ -6265,7 +6276,7 @@ DS.PlanScene = new Phaser.Class({
       else if (row.id === 'pause') txt = '✓ Pause passt. Die Crew isst, danach ist die Laune besser.';
       else {
         var wichtig = DS.ROLLEN.filter(function (r) { return r.id === row.sz.skill; })[0].name;
-        txt = '✓ Passt. Umbau ' + row.umbau + ' Min., Dreh ca. ' + row.dauer + ' Min. Wichtig für diese Szene: ' + wichtig + '.';
+        txt = (row.warte >= 5 ? '⏰ Zu früh: Die Crew wartet ' + row.warte + ' Min. auf ' + row.warteGrund + '. Kostet nur Zeit. ' : '✓ Passt. ') + 'Umbau ' + row.umbau + ' Min., Dreh ca. ' + row.dauer + ' Min. Wichtig: ' + wichtig + '.';
         if (row.sz.chef) txt += ' Mit ' + DS.motivVon(self.kunde).chefKurz + ' (' + DS.starText(self.kunde) + ').';
         (row.sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; txt += ' ' + H.icon + ' ' + (H.von ? H.name + ' passt.' : H.info + '.'); });
       }
@@ -6746,12 +6757,12 @@ DS.ShootScene = new Phaser.Class({
       }
       if (laeuft) {
         z[0].setText(DS.uhr(r ? r.von : (ist[id] ? ist[id].von : st.clock))); z[0].setTint(DS.COL.gelb); z[1].setText(t2); z[1].setTint(DS.COL.gelb);
-        if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else { z[2].setText(dtxt + (st.phase === 'umbau' ? 'Umbau' : (st.phase === 'pause' ? 'Pause' : 'läuft'))); z[2].setTint(DS.COL.gelb); }
+        if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else { z[2].setText(dtxt + (st.phase === 'umbau' ? 'Umbau' : (st.phase === 'warten' ? 'wartet' : (st.phase === 'pause' ? 'Pause' : 'läuft')))); z[2].setTint(DS.COL.gelb); }
         return;
       }
       z[0].setText(r ? DS.uhr(r.von) : '–'); z[0].setTint(DS.COL.hell);
       z[1].setText(t2); z[1].setTint(id === 'pause' ? DS.COL.hgruen : DS.COL.text);
-      if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else { z[2].setText(dtxt + '✓'); z[2].setTint(diff >= 5 ? DS.COL.gelb : DS.COL.hgruen); }
+      if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else if (r && r.warte >= 5) { z[2].setText('wartet ' + r.warte + ' Min.'); z[2].setTint(DS.COL.hblau); } else { z[2].setText(dtxt + '✓'); z[2].setTint(diff >= 5 ? DS.COL.gelb : DS.COL.hgruen); }
     });
   },
   setSpeed: function (v) {
@@ -6766,7 +6777,7 @@ DS.ShootScene = new Phaser.Class({
     var st = this.st, cw = this.cw, plan = this.plan, t = st.clock + st.blocked, sollEnde, idx = st.idx + 1, zone = st.zone;
     if (st.phase === 'aufbau') { t += Math.max(0, st.timer); sollEnde = plan.start + this.soll.aufbau; idx = 0; }
     else if (st.phase === 'pause') { t += Math.max(0, st.timer); sollEnde = this.sollBis(st.idx); }
-    else if (st.phase === 'umbau') { t += Math.max(0, st.timer) + st.item.dauer / DS.szeneTempo(st.item, cw, st.stimm); sollEnde = this.sollBis(st.idx); }
+    else if (st.phase === 'umbau' || st.phase === 'warten') { t += Math.max(0, st.timer) + st.item.dauer / DS.szeneTempo(st.item, cw, st.stimm); sollEnde = this.sollBis(st.idx); }
     else if (st.phase === 'szene') { t += Math.max(0, st.need - st.progress) / DS.szeneTempo(st.item, cw, st.stimm); sollEnde = this.sollBis(st.idx); }
     else return null;
     var rest = DS.zeitplan(plan, this.kunde, cw, { t: t, zone: zone, idx: idx, arbeitSeit: st.arbeitSeit, pauseDone: st.pauseDone, pausenMin: st.pausenMin, stimm: st.stimm });
@@ -6774,8 +6785,9 @@ DS.ShootScene = new Phaser.Class({
     var pause = st.phase === 'pause' ? { jetzt: true } : (st.pauseDone ? { fertig: true } : { von: pr ? pr.von : null, spaet: plan.start + DS.PAUSE_NACH + st.pausenMin });
     // Laufende Szene (Umbau oder Dreh) ebenfalls pruefen: verpasst sie durch Verzug etwas?
     var aktuell = null;
-    if (st.item && (st.phase === 'umbau' || st.phase === 'szene')) {
-      var t0 = st.phase === 'umbau' ? st.clock + st.blocked + Math.max(0, st.timer) : (st.ist && st.ist[st.item.id] ? st.ist[st.item.id].von : st.clock);
+    if (st.item && (st.phase === 'umbau' || st.phase === 'warten' || st.phase === 'szene')) {
+      var t0 = st.phase === 'umbau' || st.phase === 'warten' ? st.clock + st.blocked + Math.max(0, st.timer) : (st.ist && st.ist[st.item.id] ? st.ist[st.item.id].von : st.clock);
+      if (st.phase !== 'szene') t0 -= DS.umbauZeit(st.item.zone, st.item.zone, cw); // Umbau ist schon erledigt bzw. laeuft: nicht doppelt rechnen
       var akt = DS.zeitplan({ reihe: [st.item.id], start: plan.start, wetter: plan.wetter }, this.kunde, cw, { t: t0, zone: st.item.zone, idx: 0, arbeitSeit: st.arbeitSeit, pauseDone: true, pausenMin: st.pausenMin, stimm: st.stimm });
       aktuell = akt.rows[0] || null;
       if (aktuell && st.phase === 'szene') { aktuell.bis = t; aktuell.warn = aktuell.warn.filter(function (w) { return !/zu früh|noch nicht/.test(w.kurz); }); }
@@ -6842,6 +6854,7 @@ DS.ShootScene = new Phaser.Class({
     if (st.blocked > 0) info = '⚠ Problem: noch ' + Math.ceil(st.blocked) + ' Min.';
     else if (st.phase === 'szene') { v = st.progress / st.need; info = 'Dreh läuft ' + Math.floor(v * 100) + ' %'; }
     else if (st.phase === 'umbau') { v = 1 - st.timer / st.timerMax; info = 'Umbau: noch ' + Math.ceil(st.timer) + ' Min.'; }
+    else if (st.phase === 'warten') info = 'Warten auf ' + (st.warteGrund || 'Zeitfenster') + ': noch ' + Math.ceil(st.timer) + ' Min.';
     else if (st.phase === 'aufbau') info = 'Aufbau: noch ' + Math.ceil(st.timer) + ' Min.';
     else if (st.phase === 'pause') info = 'Pause: noch ' + Math.ceil(st.timer) + ' Min.';
     this.hInfo.setText(info);
@@ -6938,7 +6951,7 @@ DS.ShootScene = new Phaser.Class({
       if (d.weg) { p.weg = true; p.spr.setVisible(false); }
     }
     if (st.regnet) { this.regenFx.emitting = true; this.regenTint.fillAlpha = 0.18; }
-    if (st.item && (st.phase === 'szene' || st.phase === 'umbau')) this.stelleAuf(st.zone);
+    if (st.item && (st.phase === 'szene' || st.phase === 'umbau' || st.phase === 'warten')) this.stelleAuf(st.zone);
     if (st.phase === 'pause') this.geheZuPause();
     this.laedt = true;
     w.blasen.forEach(function (b) { var ev = DS.eventById(b.id); if (ev) { self.zeigeBlase(ev); self.bubbles[self.bubbles.length - 1].seit = b.seit; } });
@@ -7318,10 +7331,15 @@ DS.ShootScene = new Phaser.Class({
     // Fortschritt
     if (st.blocked > 0) { st.blocked = Math.max(0, st.blocked - dm); return; }
     if (st.gutschrift > 0 && (st.phase === 'umbau' || st.phase === 'szene')) { var gs = st.gutschrift; st.gutschrift = 0; this.spareZeit(gs); st.gespart -= gs; }
-    if (st.phase === 'aufbau' || st.phase === 'umbau' || st.phase === 'pause') {
+    if (st.phase === 'aufbau' || st.phase === 'umbau' || st.phase === 'pause' || st.phase === 'warten') {
       st.timer -= dm;
       if (st.timer <= 0) {
-        if (st.phase === 'umbau') this.szeneStart(); else this.naechstes();
+        if (st.phase === 'umbau' || st.phase === 'warten') {
+          // zu frueh fuers Zeitfenster bzw. Star noch nicht da: die Crew wartet
+          var fs = st.phase === 'umbau' && DS.fruehesterStart(st.item, this.kunde);
+          if (fs && st.clock < fs.t - 1) { st.phase = 'warten'; st.timer = fs.t - st.clock; st.warteGrund = fs.grund; this.status('Warten auf ' + fs.grund + ' (ab ' + DS.uhr(fs.t) + ') · ' + st.item.titel); DS.toast(this, 'Zu früh dran: Die Crew wartet bis ' + DS.uhr(fs.t) + ' (' + fs.grund + ').', DS.COL.hblau); }
+          else this.szeneStart();
+        } else this.naechstes();
       }
     } else if (st.phase === 'szene') {
       st.progress += dm * DS.szeneTempo(st.item, this.cw, st.stimm);

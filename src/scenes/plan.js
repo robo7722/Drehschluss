@@ -154,7 +154,7 @@ DS.PlanScene = new Phaser.Class({
     }
     if (this.tab === 'dispo') {
       var self3 = this, fenster = (this.kunde.szenen || []).some(function (sz) { return (sz.h || []).some(function (h) { return DS.FENSTER.indexOf(h) >= 0; }); });
-      var fTut = function () { if (fenster) DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (türkis), ☀ Morgenlicht (orange), ☾ Abendlicht (lila). Die Striche unter der Zeitleiste zeigen, wann. Plane diese Szenen in ihr Fenster.', { ziel: [6, 54, 468, 182], y: 140, h: 88 }); };
+      var fTut = function () { if (fenster) DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (türkis), ☀ Morgenlicht (orange), ☾ Abendlicht (lila). Die Striche unter der Zeitleiste zeigen, wann. Bist du zu früh, wartet die Crew – das kostet nur Zeit.', { ziel: [6, 54, 468, 182], y: 140, h: 88 }); };
       var farbTut = function () { if (!DS.tutorial(self3, 'dispofarben', 'Die Zeitleiste', 'Graue Blöcke sind deine Szenen, grün ist die Pause. Die Striche darunter: gelb = Star da, blau = Regen (gestrichelt = nur möglich). Rot = Feierabend; ein roter Strich über einer Szene heißt Problem.', { ziel: [6, 66, 468, 44], y: 140, h: 88, danach: fTut })) fTut(); };
       if (!DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Halte eine Zeile gedrückt und zieh sie an eine neue Stelle (oder ▲▼). Mit ◀▶ oben stellst du den Drehbeginn ein. ⚠ zeigt ein Problem, z. B. Star nicht da, Regen oder Pause fehlt. Tippe eine Szene an: unten steht, was zu beachten ist.', { ziel: [6, 54, 468, 182], y: 140, h: 96, danach: farbTut })) farbTut();
     }
@@ -375,8 +375,8 @@ DS.PlanScene = new Phaser.Class({
         DS.szeneIcons(row.sz).split('').forEach(function (ch) { var it = L(DS.txt(self, ix, y + 5, ch, { color: DS.iconFarbe(ch) })); ix += it.width + 1; });
         L(DS.txt(self, ix + (ix > 180 ? 4 : 0), y + 5, row.sz.titel, { color: DS.COL.text }));
       }
-      var stat = warn ? '⚠ ' + row.warn[0].kurz : '✓';
-      L(DS.txt(self, 466, y + 5, stat, { align: 'right', color: warn ? DS.COL.orange : DS.COL.hgruen }));
+      var wartet = !warn && row.warte >= 5, stat = warn ? '⚠ ' + row.warn[0].kurz : (wartet ? '⏰ wartet ' + row.warte + ' Min.' : '✓');
+      L(DS.txt(self, 466, y + 5, stat, { align: 'right', color: warn ? DS.COL.orange : (wartet ? DS.COL.hblau : DS.COL.hgruen) }));
     });
 
     // ---- Erklaerung zur gewaehlten Zeile ----
@@ -391,7 +391,7 @@ DS.PlanScene = new Phaser.Class({
       else if (row.id === 'pause') txt = '✓ Pause passt. Die Crew isst, danach ist die Laune besser.';
       else {
         var wichtig = DS.ROLLEN.filter(function (r) { return r.id === row.sz.skill; })[0].name;
-        txt = '✓ Passt. Umbau ' + row.umbau + ' Min., Dreh ca. ' + row.dauer + ' Min. Wichtig für diese Szene: ' + wichtig + '.';
+        txt = (row.warte >= 5 ? '⏰ Zu früh: Die Crew wartet ' + row.warte + ' Min. auf ' + row.warteGrund + '. Kostet nur Zeit. ' : '✓ Passt. ') + 'Umbau ' + row.umbau + ' Min., Dreh ca. ' + row.dauer + ' Min. Wichtig: ' + wichtig + '.';
         if (row.sz.chef) txt += ' Mit ' + DS.motivVon(self.kunde).chefKurz + ' (' + DS.starText(self.kunde) + ').';
         (row.sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; txt += ' ' + H.icon + ' ' + (H.von ? H.name + ' passt.' : H.info + '.'); });
       }

@@ -389,6 +389,9 @@ DS.zeitplan = function (plan, kunde, cw, ab) {
     var umbau = DS.umbauZeit(zone, sz.zone, cw);
     var von = t + umbau, dauer = Math.round(sz.dauer / DS.szeneTempo(sz, cw, ab.stimm != null ? ab.stimm : 70)), bis = von + dauer;
     if (sz.h && sz.h.indexOf('tiere') >= 0) { dauer += Math.round(10 * (1.4 - 0.2 * ((cw && cw.staerke && cw.staerke.runner) || 1))); bis = von + dauer; } // Tiere: im Schnitt laenger
+    // Zu frueh dran? Die Crew wartet, bis das Zeitfenster aufgeht bzw. der Star da ist
+    var fs = DS.fruehesterStart(sz, kunde), warte = 0;
+    if (fs && von < fs.t) { warte = fs.t - von; von = fs.t; bis = von + dauer; }
     var wr = [];
     var sf = sz.chef && DS.starFenster(kunde);
     if (sf && sf.bis && bis > sf.bis) wr.push({ kurz: '★ ist weg', lang: kunde.chef + ' geht um ' + DS.uhr(sf.bis) + ', Szene endet erst ' + DS.uhr(bis) + '.' });
@@ -398,10 +401,18 @@ DS.zeitplan = function (plan, kunde, cw, ab) {
     if (sz.aussen && w && w.regen && bis > w.ab - 30) wr.push({ kurz: 'Regengefahr', lang: 'Regen ab ca. ' + DS.uhr(w.ab - 30) + ' (' + w.chance + ' %), Außenszene endet ' + DS.uhr(bis) + '.' });
     if (!pause && bis - arbeitSeit > DS.PAUSE_NACH) wr.push({ kurz: 'Pause fehlt', lang: 'Über 6 Std. ohne Pause – Pause davor legen.' });
     if (bis > feierabend) wr.push({ kurz: 'Überstunden', lang: 'Endet nach Feierabend (' + DS.uhr(feierabend) + '): je halbe Std. 150 € und Laune.' });
-    rows.push({ id: id, idx: i, sz: sz, umbau: umbau, von: von, bis: bis, dauer: dauer, warn: wr });
+    rows.push({ id: id, idx: i, sz: sz, umbau: umbau, von: von, bis: bis, dauer: dauer, warn: wr, warte: warte, warteGrund: warte ? fs.grund : '' });
     t = bis; zone = sz.zone;
   }
   return { rows: rows, ende: t, feierabend: feierabend };
+};
+// Fruehester sinnvoller Drehbeginn einer Szene: Zeitfenster (Betrieb, Abendlicht) und Star-Ankunft
+DS.fruehesterStart = function (sz, kunde) {
+  var t = 0, grund = '';
+  var sf = sz.chef && DS.starFenster && DS.starFenster(kunde);
+  if (sf && sf.von && sf.von > t) { t = sf.von; grund = '★ ' + (DS.motivVon(kunde).chefKurz || 'Star'); }
+  (sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; if (H && H.von && H.von > 7 * 60 && H.von > t) { t = H.von; grund = H.icon + ' ' + H.name; } });
+  return t ? { t: t, grund: grund } : null;
 };
 DS.planSchaetzung = function (plan, kunde) {
   var cw = DS.crewWerte(plan), aufbau = DS.aufbauZeit(cw);

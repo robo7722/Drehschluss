@@ -35,6 +35,14 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.13.3
+
+- **Zu früh ist kein Fehler mehr:** Ist eine Szene zu früh dran (Betrieb ab 12:00, Abendlicht ab 16:30, Star kommt später), wartet die Crew nach dem Umbau, bis es passt. Das kostet nur Zeit, also Achtung bei Überstunden und Pause.
+  - Planungs-Dispo: „⏰ wartet 35 Min.“ und die Erklärung zur Zeile.
+  - Drehtag: Phase „Warten auf ☾ Abendlicht: noch … Min.“, Einblendung, Dispo live zeigt „wartet“.
+- Drehbeginn jetzt bis 10:00 möglich, damit ein schneller Tag nach hinten rutschen kann.
+- Zeitfenster-Tutorial erklärt das Warten.
+
 ## Neu in 0.13.2
 
 - **Ereignisse passen zum Drehort:**
