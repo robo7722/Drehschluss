@@ -47,7 +47,7 @@ const path = require('path');
     if (haengt) { console.log('HÄNGT bei Auftrag', job, plan.kunde); break; }
     const r = await p.evaluate(() => ({ w: DS.letzteWertung, ruf: DS.save.ruf, geld: DS.save.geld, stufe: DS.save.stufe, gold: DS.save.goldeneKlappe,
       naechster: DS.KUNDEN[DS.save.naechster].id, overlay: DS.game.scene.getScene('Ergebnis').children.list.some(o => o.type === 'Container' && o.depth >= 1200) }));
-    log.push(job + 1 + '. ' + plan.kunde.padEnd(10) + ' St.' + (plan.stufe + 1) + ' Tage ' + tagLog.join('+') + ' → ' + r.w.klappen + ' Klappen, Note ' + r.w.gesamt + ', Ruf ' + (r.w.ruf >= 0 ? '+' : '') + r.w.ruf + ' = ' + r.ruf + ', Konto ' + r.geld + (r.overlay ? '  [Einblendung]' : '') + ' → nächster ' + r.naechster);
+    log.push(job + 1 + '. ' + plan.kunde.padEnd(10) + ' St.' + (plan.stufe + 1) + ' Tage ' + tagLog.join('+') + ' → ' + r.w.klappen + ' Klappen, Note ' + r.w.gesamt + ' [K' + r.w.kunde + ' S' + r.w.stimm + ' B' + r.w.budget + ' Z' + r.w.zeit + ']' + ', Ruf ' + (r.w.ruf >= 0 ? '+' : '') + r.w.ruf + ' = ' + r.ruf + ', Konto ' + r.geld + (r.overlay ? '  [Einblendung]' : '') + ' → nächster ' + r.naechster);
     if (r.stufe > plan.stufe) aufstiege.push('Aufstieg nach ' + (job + 1) + ' Aufträgen auf Stufe ' + (r.stufe + 1) + ' (Ruf ' + r.ruf + ')' + (r.overlay ? ' ✓ Einblendung' : ' ✗ KEINE Einblendung'));
     if (r.gold) { finale = true; break; }
   }
