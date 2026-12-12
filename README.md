@@ -35,6 +35,11 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.3
+
+- **5 Klappen auf jeder Stufe erreichbar:** Der Stufenzuschlag der Klappen-Schwellen ist kleiner (+0,6 statt +2 Punkte je Stufe). 5 Klappen ab 84 (Imagefilm) bis 87 Punkten (Kino), 4 ab 70–73, 3 ab 55–58, 2 ab 42. Vorher brauchte das Kino 96 Punkte – praktisch unerreichbar.
+- Bot-Test mit kluger Spielweise und Top-Crew: Imagefilm bis Note 87, Doku bis 78, Kino bis 80. Damit sind 4 Klappen solide und 5 Klappen mit sehr gutem Spiel drin.
+
 ## Neu in 0.16.2
 
 - **10 weitere Gallileo-Ereignisse** rund ums Sendungsformat: Wie viele Fußballfelder?, Die Off-Stimme, Der Selbstversuch, Melone auf der Rutsche, Wie warm ist das Wasser?, Die 3D-Animation, Die Besserwisser, Der Beitragstitel, Experiment Schwimmnudel, Wir haben es getestet.
