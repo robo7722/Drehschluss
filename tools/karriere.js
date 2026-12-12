@@ -19,7 +19,7 @@ const path = require('path');
     // Planung: beste nicht gesperrte Crew, Dispo-Reihenfolge mit den wenigsten Warnungen
     const plan = await p.evaluate(() => {
       const s = DS.game.scene.getScene('Plan'), pl = s.plan, k = DS.KUNDEN[pl.kunde];
-      DS.ROLLEN.forEach(r => { const l = pl.angebot[r.id].map(id => DS.crewById(r.id, id)).filter(c => !(c.ruf && DS.save.ruf < c.ruf)); if (DS.TEST_CREW === 'billig') l.sort((a, b) => a.gage - b.gage); else l.sort((a, b) => b.staerke - a.staerke || a.gage - b.gage); pl.crew[r.id] = l[0].id; });
+      DS.ROLLEN.forEach(r => { const l = pl.angebot[r.id].map(id => DS.crewById(r.id, id)).filter(c => !(c.ruf && DS.save.ruf < c.ruf)); if (DS.TEST_CREW === 'billig') l.sort((a, b) => a.gage - b.gage); else if (DS.TEST_CREW === 'mittel') l.sort((a, b) => (Math.abs(a.staerke - 4) - Math.abs(b.staerke - 4)) || a.gage - b.gage); else l.sort((a, b) => b.staerke - a.staerke || a.gage - b.gage); pl.crew[r.id] = l[0].id; });
       const ids = k.szenen.map(z => z.id); let best = null, bestW = 1e9;
       function perm(a, n) { if (n <= 1) { for (let pi = 0; pi <= a.length; pi++) { const r = a.slice(); r.splice(pi, 0, 'pause'); pl.reihe = r;
         const z = DS.planSchaetzung(pl, k); const w = z.rows.reduce((x, row) => x + row.warn.length, 0) * 100 + Math.max(0, z.ende - z.feierabend); if (w < bestW) { bestW = w; best = r; } } return; }

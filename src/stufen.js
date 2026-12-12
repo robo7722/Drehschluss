@@ -1074,7 +1074,7 @@ DS.stuntKosten = function (k) { return Math.round(k.honorar * 0.03 / 10) * 10; }
     bienen: [[['Kalle erklärt den Bienenstock', 'foyer', 65, 'ton', 'chef'], ['Bienen schwärmen aus', 'buero', 70, 'runner', 'tiere'], ['Kuh Elsa gibt ein Interview', 'meeting', 65, 'ton', 'tiere'], ['Honigbrot-Picknick', 'kantine', 55, 'regie', 'mittag'], ['Der Honigwagen fährt heim', 'aussen', 60, 'kamera', 'aussen', 'abend']],
       [['„Klingt komisch, ist aber so“', 'foyer', 65, 'ton', 'chef'], ['Wachs schmelzen am Kasten', 'buero', 65, 'licht'], ['Kuh Elsa schnuppert am Honig', 'meeting', 75, 'kamera', 'tiere'], ['Honigverkostung mit Nachbarn', 'kantine', 55, 'regie', 'statisten'], ['Blüten, so weit das Auge reicht', 'aussen', 60, 'kamera', 'aussen', 'morgen']]],
     kaese: [[['Bodo erklärt die Baderegeln', 'foyer', 70, 'ton', 'chef'], ['Testfahrt mit Lichtschranke', 'buero', 70, 'kamera', 'stunt'], ['Herr Fakt misst nach', 'meeting', 65, 'licht'], ['Pommes-Test: Wie viel Fett?', 'kantine', 55, 'ton', 'mittag'], ['Badegäste als Testrutscher', 'aussen', 60, 'regie', 'aussen', 'statisten']],
-      [['Bodo rutscht selbst', 'buero', 70, 'kamera', 'chef', 'stunt'], ['Ansturm an der Kasse', 'foyer', 60, 'regie', 'statisten'], ['Die große Grafik: 42 km/h!', 'meeting', 65, 'licht', 'green'], ['Pommes für alle Tester', 'kantine', 55, 'ton', 'leise'], ['Sonnenuntergang über dem Becken', 'aussen', 55, 'kamera', 'aussen', 'abend']]],
+      [['Bodo rutscht selbst', 'buero', 70, 'kamera', 'chef'], ['Ansturm an der Kasse', 'foyer', 60, 'regie'], ['Die große Grafik: 42 km/h!', 'meeting', 65, 'licht', 'green'], ['Pommes für alle Tester', 'kantine', 55, 'ton', 'leise'], ['Sonnenuntergang über dem Becken', 'aussen', 55, 'kamera', 'aussen', 'abend']]],
     tatort: [[['„Wo waren Sie um 20 Uhr?“', 'foyer', 70, 'ton', 'chef'], ['Fallbesprechung an der Pinnwand', 'buero', 70, 'licht'], ['Die Leiche darf nicht atmen', 'meeting', 60, 'ton', 'leise'], ['Zeugen in der Kantine', 'kantine', 60, 'regie', 'mittag'], ['Absperrband und Blaulicht', 'aussen', 55, 'kamera', 'aussen', 'abend']],
       [['Das Geständnis', 'foyer', 70, 'ton', 'chef'], ['Spurensicherung mit Lupe', 'buero', 65, 'licht'], ['Die zweite Leiche', 'meeting', 60, 'licht'], ['Kommissare streiten beim Kaffee', 'kantine', 55, 'ton', 'leise'], ['Verfolgung über den Bauzaun', 'aussen', 65, 'kamera', 'aussen', 'stunt']]],
     klinik: [[['Dr. Schmalz gesteht seine Liebe', 'foyer', 70, 'ton', 'chef'], ['Visite am Krankenbett', 'buero', 70, 'licht'], ['Not-OP mit Herzmonitor', 'meeting', 60, 'ton', 'leise'], ['Klatsch beim Mittagstablett', 'kantine', 60, 'regie', 'mittag'], ['Rettungswagen mit Blaulicht', 'aussen', 55, 'kamera', 'aussen', 'stunt']],
@@ -1613,6 +1613,8 @@ DS.EVENTS = DS.EVENTS.concat([{"id":"sh3_berta","art":["doku"],"kunde":["sonnenh
 
 // Geld in Ereignissen waechst mit der Auftragsgroesse (Imagefilm 1x, Doku ca. 5x, Kino bis 12x)
 DS.EV_ZEIT = 1.35; // Zeitkosten in Ereignissen
+// Kundenerwartung je Stufe: so viel Klappen ueber ★3 braucht eine Szene, bevor der Kunde zufriedener wird (mehrtaegige Drehs etwas milder)
+DS.KUNDEN_ERWARTUNG = [0, 0.2, 0.4, 0.3, 0.5, 0.5];
 DS.evFaktor = function (k) { return DS.clamp(Math.round(DS.honorar(k) / 8000 * 10) / 10, 1, 8); }; // Doku ca. 3,5x, Serie ca. 4,5x, Kino bis 8x
 
 // Diva-Ereignisse: nur wenn eine ★5-Person gebucht ist; {name} wird durch ihren Namen ersetzt
