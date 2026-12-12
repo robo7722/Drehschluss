@@ -345,7 +345,49 @@ DS.ShootScene = new Phaser.Class({
       self.zeitZu = !self.zeitZu; self.zeitPanel.setVisible(!self.zeitZu); self.zeitKlein.setVisible(self.zeitZu);
       zz.setSize(126, self.zeitZu ? 12 : 66);
     });
+    // Live-Dispo unter der Zeiten-Uebersicht: zeigt, ob durch Verzug etwas verpasst wird (antippen = ein-/ausklappen)
+    var dy = zy + 69, n = this.plan.reihe.length, dh = 14 + n * 10;
+    this.dispoPanel = this.add.container(0, 0).setDepth(ZD);
+    this.dispoPanel.add(DS.panel(this, zx, dy, 126, dh, { fill: 0x1a1c2c, alpha: 0.92 }));
+    this.dispoKopf = DS.txt(this, zx + 5, dy + 3, 'Dispo live', { color: DS.COL.gelb }); this.dispoKopf.setDepth(ZD + 1);
+    this.dispoZeilen = [];
+    for (var di = 0; di < n; di++) {
+      var dz1 = DS.txt(self, zx + 5, dy + 13 + di * 10, '', { color: DS.COL.hell }), dz2 = DS.txt(self, zx + 32, dy + 13 + di * 10, '', { color: DS.COL.text });
+      self.dispoPanel.add([dz1, dz2]); self.dispoZeilen.push([dz1, dz2]);
+    }
+    var dzz = this.add.zone(zx, dy, 126, dh).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(ZD + 1);
+    dzz.on('pointerup', function () {
+      self.dispoZu = !self.dispoZu; self.dispoPanel.setVisible(!self.dispoZu);
+      dzz.setSize(126, self.dispoZu ? 12 : dh); self.zeigeDispo(self.prog);
+    });
     this.setSpeed(2);
+  },
+  // Live-Dispo: gedreht ✓, laeuft ▶, kommt noch mit Prognose-Uhrzeit; ⚠ wenn durch Verzug etwas verpasst wird
+  zeigeDispo: function (p) {
+    if (!this.dispoZeilen) return;
+    var self = this, st = this.st, rows = (p && p.rows) || [], probleme = 0;
+    function kurz(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+    this.plan.reihe.forEach(function (id, i) {
+      var z = self.dispoZeilen[i], r = rows.filter(function (x) { return x.id === id || (x.sz && x.sz.id === id); })[0];
+      var sz = id === 'pause' ? null : DS.szeneById(self.kunde, id), titel = sz ? sz.titel : 'Pause';
+      var ico = sz ? DS.szeneIcons(sz) : '';
+      if (id === 'pause' ? st.pauseDone : st.fertig[id]) { z[0].setText('✓'); z[0].setTint(DS.COL.hgruen); z[1].setText(kurz(titel, 16)); z[1].setTint(DS.COL.grau); return; }
+      if ((id === 'pause' && st.phase === 'pause') || (st.item && st.item.id === id)) { z[0].setText('▶'); z[0].setTint(DS.COL.gelb); z[1].setText(kurz((ico ? ico + ' ' : '') + titel, 16)); z[1].setTint(DS.COL.gelb); return; }
+      z[0].setText(r ? DS.uhr(r.von) : '–'); z[0].setTint(DS.COL.hell);
+      if (r && r.warn.length) { probleme++; z[1].setText(kurz('⚠ ' + r.warn[0].kurz, 16)); z[1].setTint(DS.COL.orange); }
+      else { z[1].setText(kurz((ico ? ico + ' ' : '') + titel, 16)); z[1].setTint(id === 'pause' ? DS.COL.hgruen : DS.COL.text); }
+    });
+    this.dispoKopf.setText(this.dispoZu ? (probleme ? 'Dispo ⚠ ' + probleme + ' ▼' : 'Dispo ✓ ▼') : (probleme ? 'Dispo live · ⚠ ' + probleme : 'Dispo live · alles ✓'));
+    this.dispoKopf.setTint(probleme ? DS.COL.orange : DS.COL.gelb);
+    // Neue Warnungen (durch Verzug entstanden) einmal einblenden
+    var jetzt = {};
+    rows.forEach(function (r) { if (r.warn.length) jetzt[(r.id === 'pause' ? 'pause' : r.sz.id) + '|' + r.warn[0].kurz] = r; });
+    if (this._dispoWarn) {
+      var neu = Object.keys(jetzt).filter(function (k) { return !self._dispoWarn[k]; });
+      if (neu.length === 1) { var r2 = jetzt[neu[0]]; DS.toast(this, '⚠ Durch Verzug: ' + (r2.id === 'pause' ? 'Pause' : r2.sz.titel) + ' – ' + r2.warn[0].kurz, DS.COL.orange); }
+      else if (neu.length > 1) DS.toast(this, '⚠ Durch Verzug: ' + neu.length + ' neue Probleme – siehe Dispo rechts', DS.COL.orange);
+    }
+    this._dispoWarn = jetzt;
   },
   setSpeed: function (v) {
     this.speed = v;
@@ -365,7 +407,7 @@ DS.ShootScene = new Phaser.Class({
     var rest = DS.zeitplan(plan, this.kunde, cw, { t: t, zone: zone, idx: idx, arbeitSeit: st.arbeitSeit, pauseDone: st.pauseDone, pausenMin: st.pausenMin, stimm: st.stimm });
     var pr = rest.rows.filter(function (x) { return x.id === 'pause'; })[0];
     var pause = st.phase === 'pause' ? { jetzt: true } : (st.pauseDone ? { fertig: true } : { von: pr ? pr.von : null, spaet: plan.start + DS.PAUSE_NACH + st.pausenMin });
-    return { verzug: sollEnde != null ? Math.round(t - sollEnde) : 0, ende: rest.ende, feierabend: rest.feierabend, pause: pause };
+    return { verzug: sollEnde != null ? Math.round(t - sollEnde) : 0, ende: rest.ende, feierabend: rest.feierabend, pause: pause, rows: rest.rows };
   },
   sollBis: function (idx) {
     var r = this.soll.rows.filter(function (x) { return x.idx === idx; })[0];
@@ -436,6 +478,7 @@ DS.ShootScene = new Phaser.Class({
     var pt = this.planText(this.prog);
     this.hPlan.setText(pt.kurz || ''); this.hPlan.setTint(pt.c);
     this.zeigeZeiten(this.prog);
+    this.zeigeDispo(this.prog);
     // Punkte fuer Szenen
     // Szenen in Dispo-Reihenfolge: gruen = im Kasten, gelb (blinkt) = laeuft, grau = kommt noch, Strich = Pause
     var g = this.hDots; g.clear();
@@ -550,6 +593,7 @@ DS.ShootScene = new Phaser.Class({
     var real = frischeZuerst(pool.filter(function (e) { return e.typ === 'real'; }));
     var sk = frischeZuerst(pool.filter(function (e) { return e.typ === 'skurril'; }));
     var n = 9 + Math.floor(Math.random() * 3) + Math.floor(DS.kundeStufe(this.kunde) * 0.8);
+    if (DS.kundeStufe(this.kunde) === 0 && DS.save && DS.save.auftraege > 0) n += 1; // erste Stufe nach dem Lern-Auftrag etwas fordernder
     var nReal = Math.floor(n / 2) - 1 + Math.floor(Math.random() * 3); // mal mehr echte, mal mehr skurrile
     var wahl = real.slice(0, nReal).concat(sk.slice(0, n - nReal));
     // Reserve, falls ein Ereignis wegen des Drehorts nicht passt

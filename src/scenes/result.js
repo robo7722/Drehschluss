@@ -12,6 +12,7 @@ DS.wertung = function (r) {
   var gesamt = Math.round((G.kunde * kunde + G.stimm * stimm + G.budget * budget + G.zeit * zeit) / 100);
   if (r.offen) gesamt = Math.min(gesamt, 50);
   var hart = DS.kundeStufe(k) * 2; // hoehere Stufen: anspruchsvollere Kunden
+  if (hart === 0 && DS.save && DS.save.auftraege > 0) hart = 2; // erste Stufe: nur der allererste Auftrag ist ein Lern-Auftrag
   var klappen = gesamt >= 82 + hart ? 5 : gesamt >= 68 + hart ? 4 : gesamt >= 54 + hart ? 3 : gesamt >= 40 + hart / 2 ? 2 : 1;
   var ruf = [-3, 1, 5, 9, 14][klappen - 1] + DS.ausWert('buero', [0, 2, 4]);
   // Honorar nach Ergebnis: guter Dreh bringt mehr Geld, schlechter weniger

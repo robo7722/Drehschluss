@@ -24,28 +24,28 @@ DS.ROLLEN_WIRKUNG = {
 DS.CREW = {
   regie: [
     { id: 'fred', name: 'Fred Kowalczyk', beruf: 'Regisseur', staerke: 2, gage: 450, tempo: 0.9, qual: 1, eigen: 'Dreht jeden Take „noch einmal für die Sicherheit“. Langsam, aber gründlich.' },
-    { id: 'svenja', name: 'Svenja Lindqvist', beruf: 'Regisseurin', staerke: 4, gage: 900, tempo: 1.1, eigen: 'Spricht nur in Filmzitaten. Meistens falsch zitiert.' },
-    { id: 'konstantin', name: 'Konstantin v. Hagen', beruf: 'Regisseur', staerke: 5, gage: 1400, tempo: 1.15, laune: -6, ruf: 25, eigen: 'War mal in Cannes. Als Zuschauer. Erzählt es jedem. Stimmung -6.' }
+    { id: 'svenja', name: 'Svenja Lindqvist', beruf: 'Regisseurin', staerke: 4, gage: 1000, tempo: 1.1, eigen: 'Spricht nur in Filmzitaten. Meistens falsch zitiert.' },
+    { id: 'konstantin', name: 'Konstantin v. Hagen', beruf: 'Regisseur', staerke: 5, gage: 1500, tempo: 1.15, laune: -6, ruf: 25, eigen: 'War mal in Cannes. Als Zuschauer. Erzählt es jedem. Stimmung -6.' }
   ],
   kamera: [
     { id: 'olaf', name: 'Olaf Pietsch', beruf: 'Kameramann', staerke: 2, gage: 380, eigen: 'Bringt seine eigene Kamera mit. Baujahr 2009. Er nennt sie „die Gute“.' },
     { id: 'jacky', name: 'Jacky Brandt', beruf: 'Kamerafrau', staerke: 3, gage: 600, eigen: 'Filmt auch Interviews in Zeitlupe. „Wirkt hochwertiger.“' },
-    { id: 'mehmet', name: 'Mehmet Aydin', beruf: 'Kameramann', staerke: 5, gage: 1100, ruf: 15, eigen: 'Hat ein Gimbal, das er Günther nennt. Günther hat schlechte Tage.' }
+    { id: 'mehmet', name: 'Mehmet Aydin', beruf: 'Kameramann', staerke: 5, gage: 1250, ruf: 15, eigen: 'Hat ein Gimbal, das er Günther nennt. Günther hat schlechte Tage.' }
   ],
   ton: [
     { id: 'kai', name: 'Kai „Kabel“ Schulz', beruf: 'Tonmann', staerke: 1, gage: 200, eigen: 'Verwechselt gelegentlich Mikro und Taschenlampe.' },
     { id: 'lisa', name: 'Lisa Fröhlich', beruf: 'Tonfrau', staerke: 3, gage: 450, laune: 6, eigen: 'Hat immer Gummibärchen dabei. Stimmung +6.' },
-    { id: 'bernd', name: 'Bernd Huber', beruf: 'Tonmann', staerke: 4, gage: 550, eigen: 'Hört Geräusche, die sonst keiner hört. Auch welche, die es nicht gibt.' }
+    { id: 'bernd', name: 'Bernd Huber', beruf: 'Tonmann', staerke: 4, gage: 650, eigen: 'Hört Geräusche, die sonst keiner hört. Auch welche, die es nicht gibt.' }
   ],
   licht: [
     { id: 'tobi', name: 'Tobi Licht', beruf: 'Praktikant', staerke: 1, gage: 150, eigen: 'Heißt wirklich so. Kann sonst wenig. Strahlt trotzdem.' },
     { id: 'dragana', name: 'Dragana Petrovic', beruf: 'Beleuchterin', staerke: 3, gage: 500, eigen: 'Trägt 40 kg Stative allein. Lehnt jede Hilfe ab.' },
-    { id: 'uwe', name: 'Uwe Strahl', beruf: 'Oberbeleuchter', staerke: 4, gage: 650, eso: true, eigen: 'Glaubt an Flüche. Und an 5600 Kelvin.' }
+    { id: 'uwe', name: 'Uwe Strahl', beruf: 'Oberbeleuchter', staerke: 4, gage: 750, eso: true, eigen: 'Glaubt an Flüche. Und an 5600 Kelvin.' }
   ],
   runner: [
     { id: 'heinz', name: 'Onkel Heinz', beruf: 'Rentner-Runner', staerke: 2, gage: 100, laune: -3, eigen: 'Hilft gern. Erzählt dabei vom Krieg. Also vom Kalten. Stimmung -3.' },
     { id: 'paul', name: 'Paul Eilig', beruf: 'Set-Runner', staerke: 3, gage: 250, eigen: 'Fährt jede Strecke in 8 Minuten. Egal wohin.' },
-    { id: 'mia', name: 'Mia Kunze', beruf: 'Set-Runnerin', staerke: 4, gage: 320, eigen: 'Hat für jedes Problem eine Telefonnummer. Für manche zwei.' }
+    { id: 'mia', name: 'Mia Kunze', beruf: 'Set-Runnerin', staerke: 4, gage: 380, eigen: 'Hat für jedes Problem eine Telefonnummer. Für manche zwei.' }
   ]
 };
 
