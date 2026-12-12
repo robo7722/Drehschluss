@@ -14,8 +14,10 @@ DS.BootScene = new Phaser.Class({
 DS.TitleScene = new Phaser.Class({
   Extends: Phaser.Scene,
   initialize: function () { Phaser.Scene.call(this, { key: 'Titel' }); },
-  create: function () {
+  create: function (data) {
     var self = this;
+    DS.beendeSchnell(); // aus dem Schnellspiel zurueck: Karriere wieder aktiv
+    if (data && data.schnellMenue) this.time.delayedCall(350, function () { self.zeigeSchnell(); });
     this.add.image(0, 0, 'titelbg').setOrigin(0, 0);
     DS.einblenden(this, 'titel');
     // Suchscheinwerfer am Himmel
@@ -81,7 +83,8 @@ DS.TitleScene = new Phaser.Class({
       DS.button(this, 160, y, 160, 22, 'Neues Spiel ▶', function () { DS.save = DS.neueKarriere(); DS.speichern(); DS.wechsel(self, 'Plan'); }, { color: DS.COL.gruen });
       DS.txt(this, 240, y + 27, 'Du bist Aufnahmeleiter. Plane abends, rette tagsüber den Dreh.', { align: 'center', color: DS.COL.hell, shadow: true });
     }
-    DS.button(this, 160, y + 41, 160, 17, 'Spielstände', function () { self.zeigeSpielstaende(); }, { color: DS.COL.blau });
+    DS.button(this, 160, y + 41, 78, 17, 'Spielstände', function () { self.zeigeSpielstaende(); }, { color: DS.COL.blau });
+    DS.button(this, 242, y + 41, 78, 17, '▶▶ Schnell', function () { self.zeigeSchnell(); }, { color: DS.COL.lila });
     var musikBtn = DS.button(this, 160, y + 62, 78, 17, '♪ Musik: ' + (s.musik ? 'an' : 'aus'), function () {
       DS.save.musik = !DS.save.musik; DS.speichern(); musikBtn.setLabel('♪ Musik: ' + (DS.save.musik ? 'an' : 'aus')); DS.musikAktualisieren();
     }, { color: DS.COL.panel2 });
@@ -105,6 +108,42 @@ DS.TitleScene = new Phaser.Class({
   },
 
   // Fenster mit 3 Speicherplaetzen, Export und Import
+  // Schnellspiel: geschaffte Auftraege nochmal spielen, mit Rekord
+  zeigeSchnell: function (reiter) {
+    var self = this, D = 500, items = [];
+    reiter = reiter || 'auftraege';
+    function L(o) { items.push(o); return o; }
+    function zu() { items.forEach(function (o) { o.destroy(); }); }
+    L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.7).setOrigin(0, 0).setDepth(D).setInteractive());
+    L(DS.panel(this, 14, 6, 452, 258, { depth: D }));
+    L(DS.txt(this, 22, 12, '▶▶ Schnellspiel', { color: DS.COL.gelb, depth: D + 1 }));
+    var r1 = L(DS.button(this, 250, 9, 100, 14, 'Aufträge', function () { zu(); self.zeigeSchnell('auftraege'); }, { color: DS.COL.panel2, depth: D + 1 }));
+    var r2 = L(DS.button(this, 354, 9, 104, 14, 'Sonder-Szenarien', function () { zu(); self.zeigeSchnell('sonder'); }, { color: DS.COL.lila, depth: D + 1 }));
+    (reiter === 'sonder' ? r2 : r1).setActive2(true);
+    L(DS.txt(this, 22, 26, 'Gleiches Budget, Crew-Angebot und Wetter für alle. Zählt nicht für die Karriere.', { color: DS.COL.hell, depth: D + 1 }));
+    var frei = DS.schnellFrei(), rek = DS.rekorde();
+    function zeile(x, y, w, titel, offen, r, start) {
+      var b = L(DS.button(self, x, y, w, 15, '', function () { if (offen) { zu(); start(); } }, { color: offen ? DS.COL.panel2 : 0x262b44, depth: D + 1 }));
+      if (!offen) b.setEnabled(false);
+      L(DS.txt(self, x + 4, y + 3, titel, { color: offen ? DS.COL.text : DS.COL.grau, depth: D + 2 }));
+      L(DS.txt(self, x + w - 4, y + 3, offen ? (r ? '★ ' + r.note : 'neu') : '–', { align: 'right', color: r ? DS.COL.gelb : DS.COL.hell, depth: D + 2 }));
+    }
+    if (reiter === 'auftraege') {
+      if (!frei.length) L(DS.txt(this, 240, 120, 'Noch nichts freigeschaltet: Schaffe zuerst Aufträge in der Karriere.', { align: 'center', color: DS.COL.orange, depth: D + 1 }));
+      DS.KUNDEN.forEach(function (k, i) {
+        var spalte = i < 12 ? 0 : 1, z = i < 12 ? i : i - 12;
+        var name = k.firma.replace(/^(Kino|Serie|Doku|Krimi|Sitcom) /, ''); if (name.length > 24) name = name.slice(0, 23) + '…';
+        zeile(20 + spalte * 222, 38 + z * 16, 216, (DS.tageVon(k) > 1 ? DS.tageVon(k) + 'T ' : '') + name, frei.indexOf(i) >= 0, rek[k.id], function () { DS.starteSchnell(self, i); });
+      });
+    } else {
+      DS.SONDER.forEach(function (so, i) {
+        var ki = DS.KUNDEN.findIndex(function (k) { return k.id === so.basis; }), offen = frei.indexOf(ki) >= 0, y = 38 + i * 19;
+        zeile(20, y, 440, so.titel, offen, rek['sonder:' + so.id], function () { DS.starteSchnell(self, ki, so.id); });
+        L(DS.txt(self, 160, y + 3, offen ? DS.KUNDEN[ki].firma : 'frei nach: ' + DS.KUNDEN[ki].firma, { color: DS.COL.hell, depth: D + 2 }));
+      });
+    }
+    L(DS.button(this, 190, 244, 100, 16, 'Schließen', function () { zu(); }, { color: DS.COL.panel2, depth: D + 1 }));
+  },
   zeigeSpielstaende: function (meldung) {
     var self = this;
     if (this.menue) this.menue.forEach(function (o) { o.destroy(); });

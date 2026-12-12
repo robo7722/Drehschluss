@@ -22,12 +22,13 @@ DS.ShootScene = new Phaser.Class({
     // ----- Zustand -----
     var startLaune = DS.clamp(70 + DS.ausWert('kaffee', [0, 8, 14]) + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
     if (this.plan.stimmVortag != null) startLaune = Math.round((startLaune + this.plan.stimmVortag) / 2); // Laune vom Vortag wirkt nach
+    var smod = DS.schnellMod(); if (smod.laune && !(this.plan.tag > 1)) startLaune = smod.laune; // Sonder-Szenario
     var w = this.plan.wetter;
     var regnet = Math.random() * 100 < w.chance;
     this.st = {
       clock: this.plan.start, phase: 'aufbau', timer: DS.aufbauZeit(this.cw), pausenMin: 0, ueberNext: DS.ARBEITSZEIT + 30,
       idx: -1, item: null, zone: 'aussen', progress: 0, need: 0, blocked: 0, qualMod: 0,
-      kosten: 0, stimm: startLaune, kunde: (DS.kundeStufe(this.kunde) === 0 && DS.save && DS.save.auftraege > 0 ? 54 : 60 - 3 * DS.kundeStufe(this.kunde)), arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
+      kosten: 0, stimm: startLaune, kunde: (smod.kunde || (DS.kundeStufe(this.kunde) === 0 && DS.save && DS.save.auftraege > 0 ? 54 : 60 - 3 * DS.kundeStufe(this.kunde))), arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
       regenAb: regnet ? w.ab + Math.round((Math.random() - 0.5) * 60) : 99999, regnet: false, regenEvent: false,
       chefDa: true, chefBleibt: false, chefEvent: false,
       fertig: {}, qual: {}, ist: {}, posten: DS.leerePosten(), log: [], ende: null, kantineBonus: null
@@ -684,6 +685,7 @@ DS.ShootScene = new Phaser.Class({
     var sk = frischeZuerst(pool.filter(function (e) { return e.typ === 'skurril'; }));
     var n = 9 + Math.floor(Math.random() * 3) + Math.floor(DS.kundeStufe(this.kunde) * 0.8);
     if (DS.kundeStufe(this.kunde) === 0 && DS.save && DS.save.auftraege > 0) n += 1; // erste Stufe nach dem Lern-Auftrag etwas fordernder
+    n = Math.round(n * (DS.schnellMod().ereignisse || 1)); // Sonder-Szenario
     var nReal = Math.floor(n / 2) - 1 + Math.floor(Math.random() * 3); // mal mehr echte, mal mehr skurrile
     var wahl = real.slice(0, nReal).concat(sk.slice(0, n - nReal));
     // Reserve, falls ein Ereignis wegen des Drehorts nicht passt
@@ -697,7 +699,7 @@ DS.ShootScene = new Phaser.Class({
   merkeEvent: function (id) {
     var v = DS.save.evVerlauf || (DS.save.evVerlauf = []);
     v.push(id);
-    if (v.length > 120) v.splice(0, v.length - 120);
+    if (v.length > 400) v.splice(0, v.length - 400); // langes Gedaechtnis gegen Wiederholungen
   },
   pruefeEvents: function () {
     var st = this.st;

@@ -36,6 +36,8 @@ for (const k of DS.KUNDEN) for (let t = 1; t <= DS.tageVon(k); t++) {
   const b = leg.reduce((a, e) => a + W(e[0]) + 6, 0) - 6;
   if (b > 288) probleme.push(`Dispo-Legende ${k.id} Tag ${t}: ${b}px > 288px`);
 }
+// Wendungen und Sonder-Szenarien: Briefing-Text (max. 3 Zeilen à 284 px)
+(DS.WENDUNGEN || []).concat(DS.SONDER || []).forEach(w => chkL('Briefing ' + w.id, '▶▶ ' + w.titel + ': ' + w.text, 284, 3));
 // Ereignisse
 const alle = DS.EVENTS.concat(Object.values(DS.SPECIAL));
 for (const e of alle) {

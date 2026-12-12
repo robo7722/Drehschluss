@@ -16,6 +16,22 @@ DS.PlanScene = new Phaser.Class({
         start: 8 * 60, wetter: DS.neuesWetter()
       };
       s.plan.angebot = DS.crewAngebot(k, s.letzteCrew);
+      // Wendung: ab dem zweiten Auftrag bei etwa 40 %, nie zweimal dieselbe hintereinander
+      if (!s.schnell && s.auftraege >= 1 && Math.random() < 0.4) {
+        var wl = DS.WENDUNGEN.filter(function (x) { return x.id !== s.letzteWendung; }), wd = wl[Math.floor(Math.random() * wl.length)];
+        s.plan.wendung = wd.id; s.letzteWendung = wd.id;
+        if (wd.mod.wetter) s.plan.wetter = Object.assign({}, wd.mod.wetter);
+      }
+      if (s.schnell) { // Schnellspiel: gleiches Wetter und Crew-Angebot fuer alle, Sonder-Regeln
+        var mod = s.schnellMod || {};
+        DS.mitSaat(s.schnellId || k.id, function () {
+          s.plan.wetter = mod.wetter ? Object.assign({}, mod.wetter) : DS.neuesWetter();
+          s.plan.angebot = DS.crewAngebot(k, {});
+          if (mod.maxSterne) DS.ROLLEN.forEach(function (r) {
+            s.plan.angebot[r.id] = DS.shuffle(DS.CREW[r.id].filter(function (c) { return c.staerke <= mod.maxSterne; })).slice(0, 3).sort(function (a, b) { return a.gage - b.gage; }).map(function (c) { return c.id; });
+          });
+        });
+      }
       DS.speichern();
     }
     this.plan = s.plan;
@@ -42,7 +58,7 @@ DS.PlanScene = new Phaser.Class({
     DS.txt(this, 6, 16, k.firma + (this.tage > 1 ? ' · Drehtag ' + this.tag + '/' + this.tage : ''), { color: this.tage > 1 ? DS.COL.hblau : DS.COL.hell });
     this.kontoTxt = DS.txt(this, 474, 4, 'Konto ' + DS.euro(DS.save.geld), { align: 'right', color: DS.COL.hell });
     this.kontoTxt.setText = (function (o) { return function (v) { return o(v + ' · Ruf ' + DS.save.ruf); }; })(this.kontoTxt.setText.bind(this.kontoTxt)); this.kontoTxt.setText('Konto ' + DS.euro(DS.save.geld));
-    DS.rufBalken(this, 330, 16, 144);
+    if (!DS.save.schnell) DS.rufBalken(this, 330, 16, 144);
     this.tabs = {};
     var defs = [['briefing', '1 Briefing'], ['crew', '2 Crew'], ['dispo', '3 Dispo']];
     defs.forEach(function (d, i) {
@@ -51,17 +67,24 @@ DS.PlanScene = new Phaser.Class({
     });
     this.shopBtn = DS.button(this, 244, 34, 88, 16, '€ Ausrüstung', function () { self.zeigeShop(); }, { color: DS.COL.lila });
     var kaufbar = DS.ausAngebote().filter(function (a) { return DS.save.geld >= a.preis; });
+    var wend = DS.wendungVon(this.plan);
+    if (wend && !DS.save.schnell) this.time.delayedCall(800, function () { DS.toast(self, '▶▶ Wendung: ' + wend.titel + ' – siehe Briefing', DS.COL.gelb); });
+    if (DS.save.schnell) { // Schnellspiel: kein Einkauf, kein Speichern, Rekord oben rechts
+      this.shopBtn.setVisible(false); kaufbar = [];
+      var rk = DS.rekorde()[DS.save.schnellId || k.id];
+      this.kontoTxt.setVisible(false); DS.txt(this, 474, 4, '▶▶ Schnellspiel' + (rk ? ' · Rekord ' + rk.note : ''), { align: 'right', color: DS.COL.gelb });
+      this.time.delayedCall(700, function () { DS.toast(self, '▶▶ Schnellspiel: zählt nur für den Rekord, nicht für die Karriere.', DS.COL.gelb); });
+    }
     if (kaufbar.length) this.time.delayedCall(600, function () { DS.toast(self, 'Genug Geld auf dem Konto: Ausrüstung kaufen oder ausbauen? (€ Ausrüstung)', DS.COL.hgruen); });
-    DS.button(this, 336, 34, 70, 16, 'Speichern', function () {
+    if (!DS.save.schnell) DS.button(this, 336, 34, 70, 16, 'Speichern', function () {
       DS.toast(self, DS.speichern() ? 'Gespeichert ✓ (Spielstand ' + DS.platz + ')' : 'Speichern nicht möglich!', DS.COL.hgruen);
     }, { color: DS.COL.panel2 });
     this.titelBtn = DS.button(this, 410, 34, 64, 16, '◀ Titel', function () { DS.speichern(); DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
     // Fusszeile
     DS.panel(this, 0, 240, 480, 30, { fill: 0x1a1c2c });
-    this.fussText = DS.txt(this, 6, 244, '', { color: DS.COL.hell });
-    this.fussText2 = DS.txt(this, 6, 256, '', { color: DS.COL.hell });
-    var fz = this.add.zone(0, 240, 336, 14).setOrigin(0, 0).setInteractive({ useHandCursor: true });
-    fz.on('pointerup', function () { DS.zeigeKostenFenster(self, 'Voraussichtliche Kosten', self.kostenPrognose(), 'Voraussichtlicher Gewinn'); });
+    // Geldzeile als gut sichtbarer Knopf: oeffnet die Kostenaufstellung
+    this.fussText = DS.button(this, 4, 242, 330, 14, '', function () { DS.zeigeKostenFenster(self, 'Voraussichtliche Kosten', self.kostenPrognose(), 'Voraussichtlicher Gewinn'); }, { color: DS.COL.blau });
+    this.fussText2 = DS.txt(this, 6, 258, '', { color: DS.COL.hell });
     this.startBtn = DS.button(this, 340, 245, 134, 20, '', function () { self.weiter(); }, { color: DS.COL.gruen });
     this.aktualisiereFuss();
   },
@@ -119,7 +142,7 @@ DS.PlanScene = new Phaser.Class({
   aktualisiereFuss: function () {
     var cw = DS.crewWerte(this.plan), k = this.kunde;
     var kz = this.kostenPrognose(), rest = kz.summe, kosten = DS.honorar(k) - rest;
-    this.fussText.setText('Honorar ' + DS.euro(DS.honorar(k)) + '  –  Kosten ' + DS.euro(kosten) + '  =  ' + DS.euro(rest) + '  Details ▶');
+    this.fussText.setLabel('€ Honorar ' + DS.euro(DS.honorar(k)) + ' – Kosten ' + DS.euro(kosten) + ' = ' + DS.euro(rest) + '  · Details ▶');
     var fehlt = DS.ROLLEN.filter(function (r) { return !this.plan.crew[r.id]; }, this).map(function (r) { return r.name; });
     var hinweis, farbe = DS.COL.hell;
     if (this.tab === 'briefing') {
@@ -177,7 +200,8 @@ DS.PlanScene = new Phaser.Class({
     // Auftrag
     L(DS.panel(this, 6, 54, 300, 182));
     L(DS.txt(this, 14, 60, 'Der Auftrag', { color: DS.COL.gelb }));
-    L(DS.txt(this, 14, 74, this.tag > 1 ? DS.rueckblick(this.plan) : k.brief, { maxWidth: 284, color: DS.COL.text }));
+    var so = (DS.save.schnellSonder && DS.SONDER.filter(function (x) { return x.id === DS.save.schnellSonder; })[0]) || DS.wendungVon(this.plan);
+    L(DS.txt(this, 14, 74, this.tag > 1 ? DS.rueckblick(this.plan) : (so ? '▶▶ ' + so.titel + ': ' + so.text : k.brief), { maxWidth: 284, color: so && this.tag <= 1 ? DS.COL.gelb : DS.COL.text }));
     L(DS.txt(this, 14, 116, 'Drehort: ' + m.ort + (this.tage > 1 ? ' · Drehtag ' + this.tag + ' von ' + this.tage : ''), { maxWidth: 284, color: this.tage > 1 ? DS.COL.hblau : DS.COL.hell }));
     // Regeln des Tages: kurz und knapp
     var g = L(this.add.graphics()); g.fillStyle(0x566c86, 0.5); g.fillRect(14, 132, 284, 1);
@@ -224,13 +248,13 @@ DS.PlanScene = new Phaser.Class({
       var c = plan.crew[r.id] ? DS.crewById(r.id, plan.crew[r.id]) : null;
       var b = L(DS.button(self, 10, y, 142, 32, '', function () { self.rolle = r.id; self.zeigeTab(); }, { color: self.rolle === r.id ? DS.COL.blau : DS.COL.panel2 }));
       if (c) L(self.add.sprite(22, y + 30, 'p_' + DS.crewKey(r.id, c.id), 0).setOrigin(0.5, 1));
-      L(DS.txt(self, 34, y + 3, r.name, { color: DS.COL.gelb }));
+      L(DS.txt(self, 34, y + 2, r.name, { color: DS.COL.gelb }));
       var bed = bedarf[r.id];
-      if (bed.icons) L(DS.txt(self, 148, y + 3, bed.icons.length > 4 ? bed.icons.slice(0, 3) + '+' : bed.icons, { align: 'right', color: DS.COL.gelb }));
+      if (bed.icons) L(DS.txt(self, 148, y + 2, bed.icons.length > 4 ? bed.icons.slice(0, 3) + '+' : bed.icons, { align: 'right', color: DS.COL.gelb }));
       if (c) {
-        L(DS.txt(self, 34, y + 12, c.name, { color: DS.COL.text }));
-        L(DS.txt(self, 34, y + 20, DS.sterne(c.staerke).slice(0, c.staerke), { color: DS.COL.gelb }));
-        L(DS.txt(self, 148, y + 20, DS.euro(DS.gageVon(c, DS.KUNDEN[plan.kunde])), { align: 'right', color: DS.COL.hell }));
+        L(DS.txt(self, 34, y + 11, c.name, { color: DS.COL.text }));
+        L(DS.txt(self, 34, y + 21, DS.sterne(c.staerke).slice(0, c.staerke), { color: DS.COL.gelb }));
+        L(DS.txt(self, 148, y + 21, DS.euro(DS.gageVon(c, DS.KUNDEN[plan.kunde])), { align: 'right', color: DS.COL.hell }));
       } else {
         L(DS.txt(self, 34, y + 14, '– noch frei –', { color: DS.COL.orange }));
       }

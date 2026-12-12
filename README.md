@@ -35,6 +35,18 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.14.0
+
+- **Schnellspiel** (Titel → „▶▶ Schnell“): Jeder in irgendeinem Spielstand geschaffte Auftrag lässt sich nochmal spielen, mit Rekord (Gesamtnote, bei Gleichstand Gewinn), gemeinsam für alle Spielstände.
+  - Faire Bedingungen: festes Budget (Honorar ohne Ausrüstung), alle Leute buchbar, gleiches Crew-Angebot und Wetter pro Szenario. Ereignisse bleiben zufällig.
+  - Die Karriere bleibt unberührt, nichts wird gespeichert. Am Ende: „Nochmal“ oder „◀ Schnellspiel“.
+- **10 Sonder-Szenarien** im Schnellspiel, freigeschaltet mit dem Grund-Auftrag: Sparfuchs-Woche, Die Diva hat Migräne, Monsun im Winterwald, Praktikanten-Tag, Montagmorgen, Alles brennt, Der Kritiker ist da, Zwei Stunden Vorstand, Hitzefrei, Der T-Rex ist echt.
+- **12 Wendungen in der Karriere** (etwa 40 % der Aufträge ab dem zweiten, nie zweimal hintereinander): z. B. Montagmorgen, Der Kritiker, Vollmond, Unwetterwarnung, Sternekoch am Catering, Firmenjubiläum. Schwerere Wendungen bringen mehr Honorar. Sie stehen im Briefing.
+- **40 weitere Ereignisse** (je 6 pro Auftragsart, 10 allgemeine), insgesamt 213, pro Auftrag 65–92. Das Gedächtnis gegen Wiederholungen umfasst jetzt 400 Ereignisse.
+- **Geldzeile der Planung** als großer Knopf „€ Honorar … – Kosten … = … · Details ▶“.
+- Korrekturen: Crew-Knöpfe mit gebuchter Person überlappten; Einblendungen rutschten nach einem Szenen-Neustart aus dem Bild; Kostenfenster-Text zu lang.
+- Neues Prüfwerkzeug `tools/clipcheck_neu.js` (gezielt: Schnellspiel, Sonder-Szenarien, Wendungen, Kostenfenster). Der Textcheck prüft Wendungs- und Szenario-Texte.
+
 ## Neu in 0.13.6
 
 - **Neue Tutorials auch bei bestehenden Spielständen:** jeweils genau einmal, selbst wenn früher „Tutorial aus“ gedrückt wurde. Erneutes „Tutorial aus“ beendet auch die neuen. Technisch: `DS.TUTORIAL_NEU` mit Stand je Tutorial, `tutorial.neuAus` im Spielstand. Künftige Tutorials bekommen einen höheren Stand und erscheinen dann wieder einmal.

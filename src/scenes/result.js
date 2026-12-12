@@ -133,6 +133,7 @@ DS.ResultScene = new Phaser.Class({
     this.tweens.add({ targets: ktxt, alpha: 1, delay: 2600, duration: 400 });
     if (extra.length) { var et = DS.txt(this, 274, 140, extra[0], { maxWidth: 190, color: DS.COL.orange }); et.setAlpha(0); this.tweens.add({ targets: et, alpha: 1, delay: 2900, duration: 400 }); }
 
+    if (s.schnell) { this.schnellEnde(r, k, w, tage); return; }
     // Sparziel: naechste Ausruestung
     var ziel = DS.ausAngebote().sort(function (a, b) { return a.preis - b.preis; })[0];
     if (ziel) {
@@ -163,6 +164,23 @@ DS.ResultScene = new Phaser.Class({
     if (!geschafft) this.time.delayedCall(2400, function () { DS.sfx('schlecht'); DS.toast(self, 'Unter ' + DS.MIN_KLAPPEN + ' Klappen: Der Dreh wird wiederholt!', DS.COL.orange); });
     DS.sfx('ende');
     if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Mehr Klappen = mehr Honorar: 5 Klappen bringen +15 %, unter 3 gibt es Abzug. Jede Auftragsart wertet etwas anders (siehe Briefing). Guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf.', { ziel: [8, 204, 464, 34], y: 70, h: 104, danach: function () { DS.tutorial(self, 'abrechnung', 'Die Abrechnung', '„€ Abrechnung“ unten zeigt, woraus dein Gewinn besteht: Honorar, Bonus für die Klappen, Gagen und alle Extras. So siehst du, wo du beim nächsten Mal sparen kannst.', { ziel: [164, 246, 112, 20], y: 90, h: 80 }); } }); });
+  },
+  // Schnellspiel: Rekord statt Karriere
+  schnellEnde: function (r, k, w, tage) {
+    var self = this, rek = DS.rekordSetzen(DS.save.schnellId || k.id, w);
+    DS.panel(this, 8, 204, 464, 34, { fill: 0x29366f });
+    DS.txt(this, 16, 209, '▶▶ Schnellspiel · Note ' + w.gesamt + ' · ' + w.klappen + ' Klappen · Gewinn ' + DS.euro(w.gewinn), { color: DS.COL.gelb });
+    DS.txt(this, 16, 223, rek.besser ? (rek.alt ? 'Neuer Rekord! Vorher: Note ' + rek.alt.note : 'Erster Rekord für diesen Auftrag!') : 'Rekord: Note ' + rek.alt.note + ' · ' + DS.euro(rek.alt.gewinn), { color: rek.besser ? DS.COL.hgruen : DS.COL.hell });
+    if (rek.besser) this.time.delayedCall(2200, function () { DS.sfx('stern'); DS.toast(self, '★ Neuer Rekord!', DS.COL.hgruen); });
+    DS.button(this, 8, 246, 150, 20, '◀ Schnellspiel', function () { DS.wechsel(self, 'Titel', { schnellMenue: true }); }, { color: DS.COL.panel2 });
+    DS.button(this, 164, 246, 112, 20, '€ Abrechnung', function () {
+      var pl = Object.assign({}, r.plan || {}, { kostenBisher: 0, postenBisher: null });
+      var kz = DS.kostenZeilen({ k: k, plan: pl, cw: { gagen: (r.gagen || 0) / tage }, tage: tage, posten: r.posten || DS.leerePosten(), bonus: w.bonus, fertig: true });
+      var diff = w.gewinn - kz.summe; if (Math.abs(diff) >= 1) { kz.rows.push({ l: 'Sonstiges', b: diff, i: 'Weitere Kosten des Drehs', c: DS.COL.text }); kz.summe += diff; }
+      DS.zeigeKostenFenster(self, 'Abrechnung', kz, 'Gewinn');
+    }, { color: DS.COL.blau });
+    DS.button(this, 282, 246, 190, 20, 'Nochmal ▶', function () { DS.starteSchnell(self, DS.schnell ? DS.schnell.kunde : r.kunde, DS.schnell ? DS.schnell.sonder : null); }, { color: DS.COL.gruen });
+    DS.sfx('ende');
   },
   // Zwischenstand nach einem Drehtag einer mehrtaegigen Produktion
   zwischenTag: function (r, k, tag, tage) {

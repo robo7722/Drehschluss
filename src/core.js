@@ -20,6 +20,7 @@ DS.ladePlatz = function (n) {
 };
 DS.speichern = function () {
   if (DS.TEST) return true;
+  if (DS.save && DS.save.schnell) return true; // Schnellspiel wird nie gespeichert
   try {
     DS.save.zeit = new Date().toISOString();
     localStorage.setItem(DS.slotKey(DS.platz), JSON.stringify(DS.save));
@@ -243,7 +244,7 @@ DS.bar = function (scene, x, y, w, h, color) {
 
 // Kurze Einblendung (stapelt sich sauber untereinander)
 DS.toast = function (scene, str, color) {
-  scene._tslots = scene._tslots || [];
+  scene._tslots = (scene._tslots || []).map(function (t) { return t && t.active ? t : null; }); // Plaetze von zerstoerten Einblendungen (z. B. nach Szenen-Neustart) freigeben
   var slot = 0; while (scene._tslots[slot]) slot++;
   if (slot > 4) { // voll: aelteste Einblendung sofort entfernen, alle ruecken nach
     var alt = scene._tslots[0]; if (alt && alt._weg) alt._weg();
@@ -430,3 +431,44 @@ DS.neuesWetter = function () {
   var ab = (12 + Math.floor(Math.random() * 5)) * 60 + (Math.random() < 0.5 ? 0 : 30);
   return { regen: regen, ab: ab, chance: regen ? 60 + Math.floor(Math.random() * 4) * 10 : 10 + Math.floor(Math.random() * 3) * 10 };
 };
+
+// ---------- Schnellspiel: bereits gespielte Auftraege fuer Highscores, ohne Einfluss auf die Karriere ----------
+DS.REKORD_KEY = 'drehschluss.rekorde';
+DS.rekorde = function () { try { return JSON.parse(localStorage.getItem(DS.REKORD_KEY) || '{}') || {}; } catch (e) { return {}; } };
+// Rekord: hoechste Gesamtnote, bei Gleichstand mehr Gewinn
+DS.rekordSetzen = function (id, w) {
+  var r = DS.rekorde(), alt = r[id], neu = { note: w.gesamt, klappen: w.klappen, gewinn: w.gewinn, datum: new Date().toISOString().slice(0, 10) };
+  var besser = !alt || neu.note > alt.note || (neu.note === alt.note && neu.gewinn > alt.gewinn);
+  if (besser && !DS.TEST) { r[id] = neu; try { localStorage.setItem(DS.REKORD_KEY, JSON.stringify(r)); } catch (e) {} }
+  return { besser: besser, alt: alt };
+};
+// Freigeschaltet: in irgendeinem Spielstand schon geschafft
+DS.schnellFrei = function () {
+  var frei = {};
+  [1, 2, 3].forEach(function (n) { var s = n === DS.platz && DS.save && !DS.save.schnell ? DS.save : DS.ladePlatz(n); if (s && s.erledigt) for (var id in s.erledigt) frei[id] = true; });
+  if (DS.schnell && DS.schnell.karriere.erledigt) for (var id2 in DS.schnell.karriere.erledigt) frei[id2] = true;
+  return DS.KUNDEN.map(function (k, i) { return frei[k.id] ? i : -1; }).filter(function (i) { return i >= 0; });
+};
+DS.starteSchnell = function (scene, kundeIdx, sonderId) {
+  var karriere = DS.schnell ? DS.schnell.karriere : DS.save;
+  var temp = JSON.parse(JSON.stringify(karriere)); // Wegwerf-Kopie, wird nie gespeichert
+  var so = sonderId ? DS.SONDER.filter(function (x) { return x.id === sonderId; })[0] : null;
+  if (so) kundeIdx = DS.KUNDEN.findIndex(function (k) { return k.id === so.basis; });
+  temp.schnell = true; temp.plan = null; temp.dreh = null; temp.naechster = kundeIdx;
+  // Faire Bedingungen: festes Budget (Honorar ohne Ausruestung), alle Leute buchbar, gleiche Saat
+  temp.ausruestung = {}; temp.ruf = 999; temp.letzteCrew = {};
+  temp.schnellId = so ? 'sonder:' + so.id : DS.KUNDEN[kundeIdx].id; temp.schnellMod = so ? so.mod : {}; temp.schnellSonder = so ? so.id : null;
+  temp.tutorial = Object.assign({}, temp.tutorial, { aus: true, neuAus: DS.TUTORIAL_STAND });
+  DS.schnell = { karriere: karriere, kunde: kundeIdx, sonder: sonderId || null };
+  DS.save = temp;
+  DS.wechsel(scene, 'Plan');
+};
+DS.beendeSchnell = function () { if (DS.schnell) { DS.save = DS.schnell.karriere; DS.schnell = null; } };
+// Fester Zufall (fuer faire Rekorde): gleiche Saat = gleiches Crew-Angebot und Wetter
+DS.mitSaat = function (saat, fn) {
+  var a = 0; for (var i = 0; i < saat.length; i++) a = (a * 31 + saat.charCodeAt(i)) | 0;
+  var alt = Math.random;
+  Math.random = function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  try { return fn(); } finally { Math.random = alt; }
+};
+DS.schnellMod = function () { return (DS.save && DS.save.schnell && DS.save.schnellMod) || {}; };

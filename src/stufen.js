@@ -756,7 +756,7 @@ DS.ausStufenGesamt = function () { return DS.AUSRUESTUNG.reduce(function (s, a) 
 DS.ausStufenGekauft = function () { return DS.AUSRUESTUNG.reduce(function (s, a) { return s + DS.aus(a.id); }, 0); };
 // Wirkungen je Ausbaustufe
 DS.ausWert = function (id, werte) { return werte[Math.min(DS.aus(id), werte.length - 1)]; };
-DS.honorar = function (k) { return Math.round(k.honorar * DS.ausWert('website', [1, 1.1, 1.2])); };
+DS.honorar = function (k) { var m = DS.schnellMod && DS.schnellMod(); return Math.round(k.honorar * DS.ausWert('website', [1, 1.1, 1.2]) * (m && m.budget || 1)); };
 // Gagen: groessere Produktionen zahlen hoehere Tagessaetze (haelt die Marge bei 40-50 %)
 DS.GAGE_FAKTOR = [1, 0.85, 0.9, 1.57, 1.35, 1.19]; // mit Veteranen-Marktpreis abgestimmt (Ø Crewkosten wie 0.12.0)
 // Veteranen aus frueheren Stufen verlangen mindestens den Marktpreis der aktuellen Stufe:
@@ -1125,7 +1125,7 @@ DS.STARZEIT = {
   matratze: ['ab14', 'mitte', 'bis1130'], zeitreise: ['frei', 'ab11', 'bis13'], jurassic: ['bis1130', 'ab14', 'mitte']
 };
 // Fenster des Stars fuer diesen Auftrag/Drehtag: { von?, bis? } oder null (den ganzen Tag da)
-DS.starFenster = function (k) { var l = DS.STARZEIT[k.id] || ['bis13']; return DS.STAR_ARTEN[l[Math.min(l.length, k.starTag || 1) - 1]] || null; };
+DS.starFenster = function (k) { var m = DS.schnellMod && DS.schnellMod(); if (m && m.star) return m.star; var l = DS.STARZEIT[k.id] || ['bis13']; return DS.STAR_ARTEN[l[Math.min(l.length, k.starTag || 1) - 1]] || null; };
 DS.starText = function (k) { var f = DS.starFenster(k); if (!f) return 'den ganzen Tag da';
   if (f.von && f.bis) return 'nur ' + DS.uhr(f.von) + '–' + DS.uhr(f.bis) + ' da'; return f.von ? 'erst ab ' + DS.uhr(f.von) + ' da' : 'nur bis ' + DS.uhr(f.bis) + ' da'; };
 (function () { var alt = DS.tagKunde; DS.tagKunde = function (k, tag) { var t = alt(k, tag); if (t === k) { t = Object.create(k); t.szenen = k.szenen; } t.starTag = tag || 1; return t; }; })();
@@ -1379,7 +1379,7 @@ DS.kostenZeilen = function (o) {
   var voraus = !o.fertig && (nStat || nStunt || ueberTotal > -p.ueberstd) ? ' (inkl. Prognose)' : '';
   function jeSzene(h, proz) {
     var basis = h === 'stunt' ? DS.stuntKosten(k) : DS.statistenKosten(k), rolle = DS.ROLLEN.filter(function (r) { return r.id === DS.TAKE_ROLLE[h]; })[0].name;
-    return DS.euro(basis) + ' (' + proz + ' %) bei 3 Takes · gute ' + rolle + ' = weniger Takes';
+    return DS.euro(basis) + ' je Szene bei 3 Takes · gute ' + rolle + ' spart';
   }
   if (stat) z(DS.POSTEN.statisten[0], stat, jeSzene('statisten', 2), DS.COL.gelb);
   if (stunt) z(DS.POSTEN.stunt[0], stunt, jeSzene('stunt', 3), DS.COL.gelb);
@@ -1416,3 +1416,135 @@ DS.TAKE_ROLLE = { statisten: 'regie', stunt: 'kamera' };
 DS.takesErwartet = function (h, cw) { var st = (cw && cw.staerke && cw.staerke[DS.TAKE_ROLLE[h]]) || 3; return 4.2 - 0.4 * st; };
 DS.takesWuerfeln = function (h, cw) { return DS.clamp(Math.round(DS.takesErwartet(h, cw) + (Math.random() * 2 - 1)), 1, 6); };
 DS.extraKosten = function (h, k, takes) { var basis = h === 'stunt' ? DS.stuntKosten(k) : DS.statistenKosten(k); return Math.round(basis * takes / 3 / 10) * 10; };
+
+// ---------- Weitere Ereignisse je Auftragsart und allgemein (0.13.7): mehr Abwechslung ----------
+(function () {
+  function E(art, id, typ, an, titel, text, opt, ignor, extra) { var e = { id: id, art: art, typ: typ, an: an, titel: titel, text: text, opt: opt, ignor: ignor }; for (var k in (extra || {})) e[k] = extra[k]; DS.EVENTS.push(e); }
+  var WS = ['werbespot'], MV = ['musikvideo'], DK = ['doku'], SE = ['serie'], KI = ['kino'];
+  // Werbespot
+  E(WS, 'ws2_claim', 'skurril', 'kunde', 'Neuer Claim', 'Der Kunde hat nachts einen neuen Slogan erfunden. Er reimt sich nicht. Er soll trotzdem in jede Szene.',
+    [{ t: 'Claim einbauen', zeit: 15, kunde: 6, info: 'Er strahlt. Die Agentur weniger.' }, { t: 'Als Bonus-Version drehen', zeit: 10, geld: -60, info: 'Zwei Versionen. Beide glücklich.' }, { t: 'Höflich ablehnen', skill: 'regie', risiko: { p: 0.5, gut: { info: 'Er sieht es ein. Fast.' }, schlecht: { kunde: -10, info: 'Er schreibt eine lange E-Mail.' } } }], { kunde: -8, info: 'Der Claim fehlt. Der Kunde merkt es.' });
+  E(WS, 'ws2_produkt', 'real', 'runner', 'Falsches Produkt', 'Die Requisite hat die alte Verpackung geliefert. Seit Montag gibt es ein neues Design. Mit Stern.',
+    [{ t: 'Neue Packungen holen', zeit: 20, geld: -40, info: 'Frisch aus dem Lager. Mit Stern.' }, { t: 'Etikett nachdrucken', skill: 'runner', zeit: 10, info: 'Aufkleber drüber. Sieht echt aus.' }, { t: 'Packung nur von hinten zeigen', qual: -1, info: 'Kreativ. Aber wenig verkaufsfördernd.' }], { kunde: -12, info: 'Im Spot sieht man das alte Design.' });
+  E(WS, 'ws2_lacher', 'skurril', 'regie', 'Lachkrampf', 'Die Darstellerin muss beim Satz „Jetzt neu mit noch mehr!“ jedes Mal lachen. Take 11. Die Crew lacht mit.',
+    [{ t: 'Pause und Wasser', zeit: 10, stimm: 4, info: 'Danach klappt es. Fast ernst.' }, { t: 'Lachen einbauen', skill: 'regie', kunde: 5, info: 'Es wirkt sympathisch. Die Agentur liebt es.' }, { t: 'Text umschreiben', zeit: 5, kunde: -3, info: '„Jetzt neu!“ Kürzer, ernster, langweiliger.' }], { zeit: 20, info: 'Take 25. Immer noch Kichern.' });
+  E(WS, 'ws2_logo', 'real', 'licht', 'Logo spiegelt', 'Das glänzende Logo spiegelt jede Lampe. Auf dem Monitor sieht man statt der Marke nur einen weißen Fleck.',
+    [{ t: 'Mattspray drauf', zeit: 5, geld: -20, info: 'Matt. Lesbar. Die Agentur atmet auf.' }, { t: 'Licht umbauen', skill: 'licht', zeit: 10, info: 'Mit einer Fahne weg von der Spiegelung.' }, { t: 'In der Nachbearbeitung retten', geld: -150, info: 'Der Grafiker zeichnet das Logo nach.' }], { qual: -1, kunde: -6, info: 'Das Logo ist ein heller Klecks.' });
+  E(WS, 'ws2_freigabe', 'real', 'kunde', 'Rechtsabteilung', 'Die Rechtsabteilung des Kunden ruft an: Das Wort „unschlagbar“ ist nicht erlaubt. Es kommt in drei Szenen vor.',
+    [{ t: 'Neu drehen mit „richtig gut“', zeit: 20, info: 'Juristisch sauber. Emotional so mittel.' }, { t: 'Wort später stumm schalten', skill: 'ton', zeit: 5, info: 'Ein kleines Piep. Wie beim Fernsehen.' }, { t: 'Diskutieren', risiko: { p: 0.3, gut: { info: 'Die Rechtsabteilung gibt nach.' }, schlecht: { zeit: 25, kunde: -5, info: 'Eine Stunde Telefonkonferenz.' } } }], { kunde: -10, info: 'Der Spot muss später teuer geändert werden.' });
+  E(WS, 'ws2_influencer', 'skurril', 'kunde', 'Influencer-Cameo', 'Der Kunde hat einen Influencer bestellt, der „kurz“ ins Bild soll. Er braucht 40 Minuten für sein Make-up.',
+    [{ t: 'Warten', zeit: 25, kunde: 6, info: 'Er postet den Dreh. Reichweite!' }, { t: 'Ohne ihn anfangen', stimm: 2, kunde: -5, info: 'Er kommt beleidigt zur letzten Szene.' }, { t: 'Er spielt einen Kunden im Hintergrund', skill: 'regie', zeit: 5, info: 'Er merkt es nicht. Alle anderen schon.' }], { zeit: 30, info: 'Alle warten auf den Influencer.' });
+  // Musikvideo
+  E(MV, 'mv2_outfit', 'real', 'runner', 'Outfit gerissen', 'Die Glitzerhose des Stars ist beim Probetanzen gerissen. Hinten. Großflächig.',
+    [{ t: 'Nähen lassen', zeit: 15, info: 'Hält. Solange keiner springt.' }, { t: 'Neues Outfit kaufen', geld: -120, zeit: 10, info: 'Noch mehr Glitzer. Der Star ist begeistert.' }, { t: 'Nur von vorne filmen', skill: 'kamera', qual: -1, info: 'Statisch, aber sicher.' }], { stimm: -6, qual: -1, info: 'Alle wissen es. Der Star auch.' });
+  E(MV, 'mv2_label', 'skurril', 'kunde', 'Plattenfirma am Telefon', 'Die Plattenfirma will den Refrain kürzer. Und den Song umbenennen. Und ein anderes Video. Bis heute Abend.',
+    [{ t: 'Neue Version zusätzlich drehen', zeit: 25, kunde: 8, info: 'Zwei Videos zum Preis von Überstunden.' }, { t: 'Manager vorschieben', skill: 'regie', zeit: 5, info: 'Der Manager telefoniert. Ihr dreht weiter.' }, { t: 'Ignorieren', kunde: -8, info: 'Die Plattenfirma ist sauer. Der Song bleibt.' }], { kunde: -12, info: 'Nachdreh droht.' });
+  E(MV, 'mv2_konfetti', 'real', 'licht', 'Konfetti-Kanone', 'Die Konfetti-Kanone hat ausgelöst. Vor dem Take. Jetzt liegt überall Glitzer. Auch in der Kamera.',
+    [{ t: 'Aufräumen und neu laden', zeit: 20, geld: -50, info: 'Zweiter Schuss, diesmal im Take.' }, { t: 'Konfetti am Boden als Look', skill: 'licht', kunde: 5, info: 'Funkelnder Boden. Sieht gewollt aus.' }, { t: 'Ohne Konfetti weiter', qual: -1, info: 'Etwas weniger Party.' }], { qual: -1, info: 'Glitzer im Objektiv. Bis zum Schluss.' });
+  E(MV, 'mv2_stimme', 'skurril', 'ton', 'Stimme weg', 'Der Star hat sich beim Einsingen heiser geschrien. Er flüstert nur noch. Das Playback ist laut, aber die Lippen müssen passen.',
+    [{ t: 'Tee mit Honig, Pause', zeit: 15, stimm: 3, info: 'Die Stimme kommt halb zurück.' }, { t: 'Nur Playback, er bewegt die Lippen', skill: 'ton', info: 'Lippensynchron. Niemand merkt es.' }, { t: 'Close-ups streichen', qual: -1, info: 'Mehr Totale, weniger Gesicht.' }], { qual: -1, info: 'Die Lippen hinken dem Song hinterher.' });
+  E(MV, 'mv2_tourbus', 'skurril', 'runner', 'Falscher Tourbus', 'Ein fremder Tourbus parkt direkt vor dem Set. Eine Polka-Band steigt aus und baut auf.',
+    [{ t: 'Polka-Band in den Clip', risiko: { p: 0.4, gut: { kunde: 10, info: 'Polka trifft Beat. Viral!' }, schlecht: { kunde: -8, info: 'Die Plattenfirma versteht es nicht.' } } }, { t: 'Freundlich umparken lassen', zeit: 15, info: 'Sie parken. Und spielen trotzdem.' }, { t: 'Mittagessen spendieren, dafür Ruhe', geld: -80, stimm: 3, info: 'Polka-Band satt und still.' }], { zeit: 20, info: 'Polka im Hintergrund. Den ganzen Tag.' });
+  E(MV, 'mv2_tanzboden', 'real', 'kamera', 'Rutschiger Boden', 'Nach der Nebelmaschine ist der Boden feucht. Die Tänzer rutschen in der Drehung aus.',
+    [{ t: 'Boden trocknen', zeit: 15, info: 'Wischen, föhnen, weiter.' }, { t: 'Choreo ohne Drehungen', skill: 'regie', zeit: 5, info: 'Weniger spektakulär, keiner fällt.' }, { t: 'In Zeitlupe filmen', skill: 'kamera', kunde: 4, info: 'Selbst das Rutschen sieht elegant aus.' }], { stimm: -6, zeit: 15, info: 'Ein Tänzer landet im Catering.' });
+  // Doku
+  E(DK, 'dk2_protagonist', 'real', 'regie', 'Kamerascheu', 'Die Hauptperson der Doku redet vor der Kamera plötzlich nur noch in ganzen Sätzen. Wie ein Nachrichtensprecher.',
+    [{ t: 'Kamera weg, einfach plaudern', skill: 'regie', zeit: 10, info: 'Nach fünf Minuten ist alles wieder echt.' }, { t: 'Mit versteckter Kamera', skill: 'kamera', kunde: 5, info: 'Ehrliche Momente. Mit Einverständnis.' }, { t: 'So lassen', kunde: -6, info: 'Wirkt steif. Die Redaktion seufzt.' }], { qual: -1, info: 'Die Doku klingt wie eine Behördenansage.' });
+  E(DK, 'dk2_redaktion', 'skurril', 'kunde', 'Redakteurin ruft an', 'Die Redakteurin hätte gern „mehr Emotion“. Und eine Träne. Am liebsten eine echte. Von irgendwem.',
+    [{ t: 'Einfühlsames Interview', skill: 'regie', zeit: 15, kunde: 6, info: 'Eine echte Träne. Ganz ohne Druck.' }, { t: 'Zwiebeln schneiden lassen', risiko: { p: 0.5, gut: { kunde: 4, info: 'Tränen! Echte Zwiebeltränen.' }, schlecht: { kunde: -6, info: 'Man sieht die Zwiebel im Bild.' } } }, { t: 'Ehrlich bleiben', kunde: -3, stimm: 3, info: 'Die Crew findet es richtig.' }], { kunde: -8, info: 'Die Redaktion ist enttäuscht.' });
+  E(DK, 'dk2_wespe', 'real', 'runner', 'Wespennest', 'Unter dem Tisch für das Interview hängt ein Wespennest. Die Wespen finden das Mikrofon interessant.',
+    [{ t: 'Platz wechseln', zeit: 15, info: 'Neuer Platz, neues Licht, keine Wespen.' }, { t: 'Zuckerwasser als Ablenkung', geld: -5, zeit: 5, info: 'Die Wespen trinken. Ihr dreht.' }, { t: 'Durchziehen', risiko: { p: 0.5, gut: { info: 'Die Wespen bleiben friedlich.' }, schlecht: { stimm: -10, zeit: 15, info: 'Der Ton wird gestochen.' } } }], { stimm: -8, info: 'Alle wedeln. Die ganze Zeit.' });
+  E(DK, 'dk2_gewitter', 'real', 'licht', 'Gewitterwolken', 'Über dem Hof türmen sich schwarze Wolken. Das Licht wechselt alle zwei Minuten von hell zu dunkel.',
+    [{ t: 'Licht fest setzen', skill: 'licht', zeit: 10, info: 'Mit Lampen ausgeglichen. Gleichmäßig.' }, { t: 'Dramatische Wolken mitnehmen', skill: 'kamera', kunde: 6, info: 'Großartige Stimmungsbilder.' }, { t: 'Unterstellen und warten', zeit: 25, info: 'Das Gewitter zieht vorbei.' }], { qual: -1, info: 'Jede Einstellung hat ein anderes Licht.' });
+  E(DK, 'dk2_mueller', 'skurril', 'kunde', 'Der Nachbar erzählt', 'Ein Nachbar kommt vorbei und erzählt die Geschichte des Hofes. Von 1743 an. Er ist erst bei 1801.',
+    [{ t: 'Zuhören und filmen', zeit: 20, kunde: 6, info: 'Er ist ein Schatz. Die Redaktion will mehr.' }, { t: 'Termin für später machen', skill: 'runner', info: 'Er kommt morgen wieder. Mit Fotos.' }, { t: 'Höflich unterbrechen', stimm: -2, info: 'Er geht. Beim Jahr 1802.' }], { zeit: 25, info: 'Wir sind bei 1866. Weiter geht es.' });
+  E(DK, 'dk2_drohne', 'real', 'kamera', 'Drohnenverbot', 'Ein Schild: Naturschutzgebiet, Drohnen verboten. Die Drohne ist schon in der Luft.',
+    [{ t: 'Sofort landen', zeit: 5, qual: -1, info: 'Brav. Die Luftbilder fehlen.' }, { t: 'Genehmigung beim Amt erfragen', zeit: 20, info: 'Der Förster erlaubt fünf Minuten.' }, { t: 'Schnell fertig fliegen', risiko: { p: 0.5, gut: { kunde: 6, info: 'Grandiose Bilder. Niemand hat es gesehen.' }, schlecht: { geld: -300, info: 'Der Förster hat es gesehen. Bußgeld.' } } }], { geld: -200, info: 'Bußgeld vom Förster.' });
+  // Serie
+  E(SE, 'se2_garderobe', 'skurril', 'runner', 'Doppelter Pullover', 'Zwei Darsteller tragen zufällig denselben Pullover. In derselben Szene. Sie sind verfeindet.',
+    [{ t: 'Einer zieht sich um', zeit: 10, info: 'Der Kostümfundus hat genug Pullover.' }, { t: 'Ins Drehbuch: Sie hassen auch den Pullover', skill: 'regie', kunde: 5, info: 'Ein Running Gag ist geboren.' }, { t: 'Jacke drüber', zeit: 3, qual: -1, info: 'Bei 28 Grad. Man sieht es.' }], { kunde: -6, info: 'Die Zuschauer schreiben Kommentare.' });
+  E(SE, 'se2_text', 'real', 'regie', 'Textschwäche', 'Der Gaststar hat seinen Text nicht gelernt. Er liest ihn von Zetteln ab, die überall im Set kleben.',
+    [{ t: 'Zettel geschickt verstecken', skill: 'kamera', zeit: 10, info: 'Man sieht keinen Zettel. Fast keinen.' }, { t: 'Kurze Sätze, viele Schnitte', skill: 'regie', zeit: 15, info: 'Funktioniert. Mehr Arbeit im Schnitt.' }, { t: 'Teleprompter mieten', geld: -150, zeit: 10, info: 'Er liest jetzt professionell ab.' }], { qual: -1, info: 'Die Augen wandern sichtbar zum Zettel.' });
+  E(SE, 'se2_quote', 'skurril', 'kunde', 'Quote fällt', 'Die Quote der letzten Folge war schlecht. Der Sender will jetzt mehr Action. In dieser Folge. Ab sofort.',
+    [{ t: 'Eine Explosion einbauen', geld: -200, kunde: 8, info: 'Ein Mülleimer explodiert. Der Sender ist glücklich.' }, { t: 'Spannendere Schnitte', skill: 'kamera', kunde: 4, info: 'Schneller, enger, aufregender.' }, { t: 'Freundlich auf das Konzept verweisen', kunde: -5, info: 'Der Sender ist skeptisch.' }], { kunde: -10, info: 'Der Sender droht mit Absetzung.' });
+  E(SE, 'se2_kunstregen', 'real', 'licht', 'Kunstregen', 'Die Regenmaschine regnet nur auf eine Seite des Sets. Die andere Hälfte ist trocken. Und sonnig.',
+    [{ t: 'Maschine umstellen', zeit: 15, info: 'Jetzt regnet es überall. Auch auf die Crew.' }, { t: 'Nur die nasse Hälfte filmen', skill: 'kamera', zeit: 5, info: 'Enge Einstellungen, nasser Look.' }, { t: 'Mit Gartenschlauch nachhelfen', stimm: 3, geld: -10, info: 'Der Runner gibt alles. Sehr nass.' }], { qual: -1, info: 'Halb Regen, halb Sonne. Wetterchaos.' });
+  E(SE, 'se2_statist', 'skurril', 'kamera', 'Der Dauerstatist', 'Ein Statist spielt in jeder Szene mit. Mal als Arzt, mal als Polizist, mal als Passant. Immer derselbe.',
+    [{ t: 'Neue Statisten holen', zeit: 15, geld: -80, info: 'Endlich neue Gesichter.' }, { t: 'Mit Hut und Bart tarnen', skill: 'runner', zeit: 5, info: 'Jetzt ist er unerkennbar. Fast.' }, { t: 'Lassen, es fällt keinem auf', risiko: { p: 0.5, gut: { info: 'Niemand merkt es.' }, schlecht: { kunde: -8, info: 'Die Fans machen ein Meme daraus.' } } }], { kunde: -5, info: 'Er ist jetzt Kult. Leider.' });
+  E(SE, 'se2_kaffeefleck', 'real', 'runner', 'Kaffeefleck', 'Der Hauptdarsteller hat Kaffee auf sein Hemd gekippt. Das Hemd ist für drei Folgen festgelegt. Es gibt nur eins.',
+    [{ t: 'Fleck auswaschen und föhnen', zeit: 20, info: 'Sauber. Und knitterig.' }, { t: 'Fleck ins Drehbuch einbauen', skill: 'regie', kunde: 4, info: 'Er hatte einen harten Morgen. Glaubwürdig.' }, { t: 'Seitlich filmen', skill: 'kamera', qual: -1, info: 'Man sieht ihn nur im Profil.' }], { qual: -1, kunde: -4, info: 'Der Fleck spielt mit.' });
+  // Kino
+  E(KI, 'ki2_regen', 'real', 'licht', 'Echter Regen', 'Für die Szene ist Sonne geplant. Es regnet. Echt. Die Kunstsonne verliert gegen das Wetter.',
+    [{ t: 'Regen-Version der Szene', skill: 'regie', kunde: 6, zeit: 10, info: 'Dramatischer als geplant. Der Produzent liebt es.' }, { t: 'Zelt über das Set', zeit: 20, geld: -150, info: 'Trocken unter Plane, mit Lampen-Sonne.' }, { t: 'Warten', zeit: 30, info: 'Nach einer halben Stunde reißt es auf.' }], { qual: -1, zeit: 20, info: 'Nasse Technik, nasse Stimmung.' });
+  E(KI, 'ki2_star', 'skurril', 'regie', 'Methode', 'Der Hauptdarsteller lebt seine Rolle. Seit drei Wochen. Er antwortet nur noch als seine Figur.',
+    [{ t: 'Mitspielen', skill: 'regie', zeit: 5, kunde: 5, info: 'Ihr redet ihn mit Rollennamen an. Er spielt großartig.' }, { t: 'Agent anrufen', zeit: 15, info: 'Der Agent spricht mit ihm. In der Rolle.' }, { t: 'Ignorieren', stimm: -5, info: 'Die Crew ist genervt. Er bleibt in der Rolle.' }], { stimm: -8, info: 'Er gibt Regieanweisungen. In der Rolle.' });
+  E(KI, 'ki2_vfx', 'real', 'kamera', 'Tracking-Marker fehlen', 'Für die Effekte braucht der Greenscreen Tracking-Punkte. Die Marker liegen im anderen Studio.',
+    [{ t: 'Marker aus Klebeband basteln', skill: 'kamera', zeit: 10, info: 'Selbstgemacht. Funktioniert.' }, { t: 'Marker holen lassen', zeit: 25, info: 'Ein Fahrer bringt sie. Durch den Stau.' }, { t: 'Ohne drehen, später retten', geld: -300, info: 'Die Effektfirma stellt eine dicke Rechnung.' }], { geld: -250, qual: -1, info: 'Die Effekte wackeln.' });
+  E(KI, 'ki2_komparsen', 'skurril', 'runner', '200 Komparsen', 'Für die Massenszene sind 200 Komparsen gebucht. Es kommen 40. Und ein Hund.',
+    [{ t: 'Mit Kameratricks vervielfachen', skill: 'kamera', zeit: 15, info: 'Gleiche Leute, fünf Positionen. Wirkt wie 200.' }, { t: 'Crew als Komparsen', stimm: 4, zeit: 10, qual: -1, info: 'Die Crew hat Spaß. Man erkennt den Ton.' }, { t: 'Nachbuchen', geld: -400, zeit: 30, info: 'Der Bus mit 160 Leuten kommt am Nachmittag.' }], { qual: -1, kunde: -6, info: 'Die Massenszene ist eine Gruppe.' });
+  E(KI, 'ki2_premiere', 'real', 'kunde', 'Trailer-Termin', 'Der Verleih will einen Teaser für ein Festival. Er braucht heute eine Einstellung. Die beste. Sofort.',
+    [{ t: 'Beste Einstellung exportieren', zeit: 15, kunde: 8, info: 'Der Teaser ist großartig. Der Verleih jubelt.' }, { t: 'Auf morgen vertrösten', kunde: -6, info: 'Der Verleih ist enttäuscht.' }, { t: 'Assistent kümmert sich', skill: 'runner', zeit: 5, kunde: 3, info: 'Läuft nebenbei. Nicht die beste, aber gut.' }], { kunde: -10, info: 'Der Teaser fehlt beim Festival.' });
+  E(KI, 'ki2_drache', 'skurril', 'licht', 'Animatronik streikt', 'Die teure Animatronik-Figur bewegt sich nur noch in Zeitlupe. Die Technik sucht den Fehler. Mit Taschenlampe.',
+    [{ t: 'Zeitlupe als Stil', skill: 'kamera', kunde: 4, info: 'Bedrohlich langsam. Wirkt größer.' }, { t: 'Puppenspieler mit Stangen', zeit: 15, geld: -100, info: 'Handarbeit. Sieht charmant aus.' }, { t: 'Warten auf die Technik', zeit: 30, info: 'Ein Kabel war locker.' }], { zeit: 25, qual: -1, info: 'Die Figur steht still. Die Szene auch.' });
+  // Allgemein (passen drinnen und draussen)
+  var AL = null;
+  E(AL, 'al_wespe', 'real', 'runner', 'Wespe am Catering', 'Eine Wespe hat das Catering entdeckt. Sie hat Freunde eingeladen. Viele Freunde.',
+    [{ t: 'Catering abdecken', zeit: 5, stimm: -2, info: 'Die Crew isst jetzt unter Folie.' }, { t: 'Lockfalle mit Saft', geld: -5, zeit: 5, info: 'Die Wespen haben eine Party. Woanders.' }, { t: 'Ignorieren', risiko: { p: 0.5, gut: { info: 'Sie ziehen weiter.' }, schlecht: { stimm: -8, info: 'Der Kameramann wird gestochen.' } } }], { stimm: -6, info: 'Alle essen mit einer Hand und wedeln mit der anderen.' });
+  E(AL, 'al_schuhe', 'skurril', 'ton', 'Quietschende Schuhe', 'Die neuen Schuhe der Darstellerin quietschen bei jedem Schritt. Der Ton hört nur noch Quietschen.',
+    [{ t: 'Socken über die Schuhe', zeit: 5, info: 'Leise. Sieht man nicht.' }, { t: 'Schritte nachvertonen', skill: 'ton', geld: -50, info: 'Im Studio mit Kokosnüssen. Klassisch.' }, { t: 'Barfuß spielen', stimm: -2, kunde: -3, info: 'Mutig. Kalt.' }], { qual: -1, info: 'Quietsch. Quietsch. Quietsch.' });
+  E(AL, 'al_navi', 'skurril', 'runner', 'Navi-Fehler', 'Der Runner sollte Ersatzakkus holen. Das Navi hat ihn in eine Nachbarstadt mit gleichem Straßennamen geschickt.',
+    [{ t: 'Zurückfahren lassen', zeit: 20, info: 'Er kommt. Mit Akkus und einer Geschichte.' }, { t: 'Akkus vor Ort kaufen', geld: -90, zeit: 5, info: 'Der Elektroladen um die Ecke rettet den Tag.' }, { t: 'Mit Strom aus der Steckdose drehen', skill: 'kamera', zeit: 10, info: 'Kabel überall. Es geht.' }], { zeit: 30, info: 'Ohne Akkus steht alles.' });
+  E(AL, 'al_geburtstag', 'skurril', 'regie', 'Crew-Geburtstag', 'Die Tonfrau hat heute Geburtstag. Das Catering hat einen Kuchen mit Wunderkerzen gebracht. Mitten in den Take.',
+    [{ t: 'Kurz feiern', zeit: 10, stimm: 8, info: 'Alle singen. Schief. Mit Herz.' }, { t: 'Nach dem Take feiern', skill: 'regie', stimm: 3, info: 'Erst die Arbeit, dann der Kuchen.' }, { t: 'Kuchen in die Szene', risiko: { p: 0.4, gut: { kunde: 4, stimm: 5, info: 'Echte Freude im Bild.' }, schlecht: { zeit: 15, info: 'Der Kunde findet Kuchen unpassend.' } } }], { stimm: -5, info: 'Die Tonfrau ist traurig. Leise traurig.' });
+  E(AL, 'al_handyfoto', 'real', 'kunde', 'Leak!', 'Ein Foto vom Set ist im Netz aufgetaucht. Jemand aus dem Kundenteam hat es gepostet. Mit Spoiler.',
+    [{ t: 'Freundlich löschen lassen', zeit: 10, kunde: -2, info: 'Gelöscht. Nach 300 Likes.' }, { t: 'Als Marketing nutzen', risiko: { p: 0.5, gut: { kunde: 8, info: 'Der Hype ist riesig.' }, schlecht: { kunde: -8, info: 'Der Kunde wollte es geheim halten.' } } }, { t: 'Handy-Regel am Set', skill: 'runner', stimm: -3, info: 'Alle Handys in die Kiste. Murren.' }], { kunde: -8, info: 'Der Spoiler macht die Runde.' });
+  E(AL, 'al_strom', 'real', 'licht', 'Kabel überfahren', 'Ein Lieferwagen ist über das Stromkabel gefahren. Die Lampen flackern jetzt im Takt der Musik aus dem Radio.',
+    [{ t: 'Kabel tauschen', zeit: 15, geld: -40, info: 'Neues Kabel, ruhiges Licht.' }, { t: 'Notstrom vom Aggregat', skill: 'licht', zeit: 5, info: 'Brummt, aber leuchtet.' }, { t: 'Flackern als Effekt', kunde: -4, info: 'Disco-Look. Nicht bestellt.' }], { qual: -1, info: 'Das Licht flackert im Bild.' });
+  E(AL, 'al_lunch', 'skurril', 'runner', 'Falsches Catering', 'Das Catering hat das Essen für eine Hochzeit geliefert. Drei Etagen Torte und 200 Lachsschnittchen. Die Hochzeit hat jetzt eure Linsensuppe.',
+    [{ t: 'Einfach essen', stimm: 8, geld: -60, info: 'Die beste Mittagspause aller Zeiten.' }, { t: 'Zurücktauschen', zeit: 20, info: 'Die Hochzeit war nicht begeistert von der Suppe.' }, { t: 'Torte in die Szene', risiko: { p: 0.4, gut: { kunde: 5, info: 'Sieht festlich aus!' }, schlecht: { kunde: -5, info: 'Passt null zum Konzept.' } } }], { stimm: -3, info: 'Chaos beim Essen.' });
+  E(AL, 'al_brille', 'skurril', 'kamera', 'Brille vergessen', 'Der Schärfezieher hat seine Brille vergessen. Er schätzt die Entfernungen jetzt nach Gefühl.',
+    [{ t: 'Ersatzbrille aus dem Kostüm', zeit: 5, info: 'Eine Hornbrille aus den 70ern. Er sieht scharf. Und alt.' }, { t: 'Autofokus benutzen', skill: 'kamera', info: 'Moderne Technik rettet den Tag.' }, { t: 'Nach Gefühl', risiko: { p: 0.5, gut: { info: 'Sein Gefühl ist gut.' }, schlecht: { qual: -1, info: 'Die Nase ist scharf, die Augen nicht.' } } }], { qual: -1, info: 'Unscharfe Bilder. Künstlerisch, sagt er.' });
+  E(AL, 'al_parkuhr', 'real', 'runner', 'Knöllchen-Alarm', 'Die Politesse schreibt alle Autos der Crew auf. Sie ist bei Wagen sechs von elf.',
+    [{ t: 'Alle umparken', zeit: 15, stimm: -2, info: 'Elf Autos, ein Parkhaus, viel Lauferei.' }, { t: 'Knöllchen bezahlen', geld: -110, info: '10 € pro Auto. Teure Ruhe.' }, { t: 'Charmant verhandeln', skill: 'runner', risiko: { p: 0.5, gut: { info: 'Sie drückt ein Auge zu. Beide sogar.' }, schlecht: { geld: -110, info: 'Sie schreibt weiter. Schneller.' } } }], { geld: -150, info: 'Elf Knöllchen und ein Abschleppauftrag.' });
+  E(AL, 'al_hitze', 'real', 'licht', 'Hitzewelle', 'Es ist so heiß, dass die Schminke verläuft. Die Darsteller sehen nach zwei Minuten aus wie nach einem Marathon.',
+    [{ t: 'Pausen mit Ventilator', zeit: 15, stimm: 4, info: 'Kühl und frisch. Kurz.' }, { t: 'Puder-Dauerschicht', skill: 'runner', zeit: 5, geld: -20, info: 'Die Maske pudert nach jedem Take.' }, { t: 'Durchziehen', qual: -1, stimm: -5, info: 'Glänzende Stirnen überall.' }], { stimm: -8, qual: -1, info: 'Alle schwitzen. Im Bild.' });
+})();
+
+// ---------- Sonder-Szenarien fuers Schnellspiel: bekannter Auftrag mit verruecktem Dreh ----------
+DS.SONDER = [
+  { id: 'sparfuchs', basis: 'frischfix', titel: 'Sparfuchs-Woche', text: 'Der Discounter spart beim Spot. Und zwar an euch: halbes Budget, volle Erwartungen.', mod: { budget: 0.5 } },
+  { id: 'migraene', basis: 'luna', titel: 'Die Diva hat Migräne', text: 'Helene kommt um 13 Uhr. Sie geht um 15 Uhr. Mit Sonnenbrille. Dazwischen: alles drehen, was sie braucht.', mod: { star: { von: 13 * 60, bis: 15 * 60 } } },
+  { id: 'monsun', basis: 'blubb', titel: 'Monsun im Winterwald', text: 'Der Wetterbericht sagt: ab 10 Uhr Regen. Sicher. Viel. Der Kunstschnee wird zu Kunstsuppe.', mod: { wetter: { regen: true, ab: 10 * 60, chance: 100 } } },
+  { id: 'praktikanten', basis: 'kowalski', titel: 'Praktikanten-Tag', text: 'Die ganze Stamm-Crew ist auf Fortbildung. Übrig sind Praktikanten und Onkel Heinz.', mod: { maxSterne: 2 } },
+  { id: 'montag', basis: 'tatort', titel: 'Montagmorgen', text: 'Das Wochenende war zu kurz. Die Crew startet müde, grummelig und ohne Kaffee.', mod: { laune: 35 } },
+  { id: 'chaos', basis: 'wg', titel: 'Alles brennt', text: 'Vollmond, Freitag der 13. und Merkur rückwärts. Gleichzeitig. Es passiert alles doppelt.', mod: { ereignisse: 2 } },
+  { id: 'kritiker', basis: 'sternen', titel: 'Der Kritiker ist da', text: 'Ein berühmter Filmkritiker schaut zu. Er hat noch nie etwas gut gefunden. Der Kunde startet skeptisch.', mod: { kunde: 35 } },
+  { id: 'vorstand', basis: 'pfennig', titel: 'Zwei Stunden Vorstand', text: 'Dr. Weiche hat genau zwei Stunden: 10 bis 12 Uhr. Pünktlich. Das ist bei der Bahn neu.', mod: { star: { von: 10 * 60, bis: 12 * 60 }, budget: 1.2 } },
+  { id: 'hitzefrei', basis: 'bienen', titel: 'Hitzefrei', text: '38 Grad auf der Wiese. Die Bienen sind schlecht gelaunt. Die Crew auch. Und es passiert mehr als sonst.', mod: { laune: 50, ereignisse: 1.5 } },
+  { id: 'echtrex', basis: 'jurassic', titel: 'Der T-Rex ist echt', text: 'Der Produzent hat gespart: Statt Animatronik gibt es einen Mann im Kostüm. Weniger Budget, mehr Chaos.', mod: { budget: 0.8, ereignisse: 1.5 } }
+];
+
+// ---------- Wendungen in der Karriere: witzige Ueberraschungen gegen Wiederholungen ----------
+// Schwerere Wendungen bringen mehr Honorar (budget > 1). Etwa 40 % der Auftraege ab dem zweiten.
+DS.WENDUNGEN = [
+  { id: 'montag', titel: 'Montagmorgen', text: 'Die Crew ist müde und grummelig. Dafür zahlt der Kunde 10 % Aufschlag für den frühen Termin.', mod: { laune: 40, budget: 1.1 } },
+  { id: 'kritiker', titel: 'Der Kritiker', text: 'Ein Bekannter des Chefs ist Kritiker und schaut zu. Der Kunde startet skeptisch, zahlt aber 15 % mehr.', mod: { kunde: 40, budget: 1.15 } },
+  { id: 'vollmond', titel: 'Vollmond', text: 'Vollmond, Freitag der 13. und ein Hund mit Schluckauf. Es wird viel passieren. Gefahrenzulage: 15 %.', mod: { ereignisse: 1.6, budget: 1.15 } },
+  { id: 'unwetter', titel: 'Unwetterwarnung', text: 'Ab 13 Uhr regnet es. Sicher. Viel. Der Kunde zahlt 10 % mehr für die Eile.', mod: { wetter: { regen: true, ab: 13 * 60, chance: 100 }, budget: 1.1 } },
+  { id: 'sternekoch', titel: 'Sternekoch am Catering', text: 'Das Catering macht heute ein Sternekoch. Aus Versehen. Die Crew ist im siebten Himmel.', mod: { laune: 88 } },
+  { id: 'jubilaeum', titel: 'Firmenjubiläum', text: 'Der Kunde feiert 100 Jahre. Alles muss perfekt sein. Er ist nervös, zahlt aber 20 % mehr.', mod: { kunde: 45, budget: 1.2 } },
+  { id: 'lokalsender', titel: 'Der Lokalsender filmt mit', text: 'Ein Lokalsender dreht eine Reportage über euren Dreh. Mehr Trubel, mehr Ruhm: 10 % mehr Honorar.', mod: { ereignisse: 1.3, budget: 1.1 } },
+  { id: 'kurzerstar', titel: 'Der Star hat einen Anschlusstermin', text: 'Der Star ist heute nur von 11 bis 14 Uhr da. Danach: Talkshow. Der Kunde zahlt 15 % Eilzuschlag.', mod: { star: { von: 11 * 60, bis: 14 * 60 }, budget: 1.15 } },
+  { id: 'hitze', titel: 'Hitzewelle', text: '36 Grad im Schatten. Wo kein Schatten ist, sind es mehr. Die Laune schmilzt, das Eis auch.', mod: { laune: 55, ereignisse: 1.2, budget: 1.05 } },
+  { id: 'gluecksfee', titel: 'Glückstag', text: 'Der Kunde hat im Lotto gewonnen. Er ist bester Laune und findet heute fast alles toll.', mod: { kunde: 75 } },
+  { id: 'sparkurs', titel: 'Sparkurs', text: 'Der Kunde muss sparen: 15 % weniger Honorar. Dafür ist er heute sehr dankbar für alles.', mod: { budget: 0.85, kunde: 70 } },
+  { id: 'praktikum', titel: 'Tag der offenen Tür', text: '30 Schulkinder schauen beim Dreh zu. Sie stellen Fragen. Viele Fragen. Der Kunde zahlt 10 % für die PR.', mod: { ereignisse: 1.4, laune: 75, budget: 1.1 } }
+];
+// Aktive Sonderregeln: Schnellspiel-Szenario oder Wendung des laufenden Karriere-Auftrags
+DS.schnellMod = function () {
+  var s = DS.save; if (!s) return {};
+  if (s.schnell) return s.schnellMod || {};
+  var w = s.plan && s.plan.wendung, d = w && DS.WENDUNGEN.filter(function (x) { return x.id === w; })[0];
+  return d ? d.mod : {};
+};
+DS.wendungVon = function (plan) { return plan && plan.wendung ? DS.WENDUNGEN.filter(function (x) { return x.id === plan.wendung; })[0] : null; };
