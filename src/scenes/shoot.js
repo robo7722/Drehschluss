@@ -754,10 +754,9 @@ DS.ShootScene = new Phaser.Class({
 
   klappe: function (txt) {
     var self = this;
-    DS.sfx('klappe');
     var k = this.add.sprite(240, 196, 'klappe', 1).setScale(1.5).setDepth(980);
     var t = DS.txt(this, 240, 222, txt, { align: 'center', color: DS.COL.text, shadow: true, depth: 981 });
-    this.time.delayedCall(250, function () { k.setFrame(0); self.cameras.main.shake(80, 0.003); });
+    this.time.delayedCall(250, function () { k.setFrame(0); DS.sfx('klappe'); self.cameras.main.shake(80, 0.003); });
     this.tweens.add({ targets: [k, t, t.schatten], alpha: 0, delay: 900, duration: 400, onComplete: function () { k.destroy(); t.destroy(); } });
   },
 

@@ -1,6 +1,6 @@
 // Drehschluss – Service Worker: offline spielbar, neue Version = neuer Cache
 // VERSION wird von tools/version.js aus src/data.js uebernommen.
-const VERSION = '0.8.2';
+const VERSION = '0.8.3';
 const CACHE = 'drehschluss-' + VERSION;
 const DATEIEN = [
   './', 'index.html', 'manifest.webmanifest', 'lib/phaser.min.js',
@@ -8,7 +8,7 @@ const DATEIEN = [
   'src/scenes/title.js', 'src/scenes/plan.js', 'src/scenes/shoot.js', 'src/scenes/result.js', 'src/main.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
   'assets/ton/klick.mp3', 'assets/ton/pop.mp3', 'assets/ton/gut.mp3', 'assets/ton/schlecht.mp3', 'assets/ton/ende.mp3',
-  'assets/ton/geld.mp3', 'assets/ton/wisch.mp3', 'assets/ton/warnung.mp3', 'assets/ton/stern.mp3', 'assets/ton/klappe.mp3',
+  'assets/ton/geld.mp3', 'assets/ton/wisch.mp3', 'assets/ton/warnung.mp3', 'assets/ton/stern.mp3', 'assets/ton/klappe.wav',
   'assets/musik/titel.mp3', 'assets/musik/planung.mp3', 'assets/musik/dreh.mp3'
 ];
 

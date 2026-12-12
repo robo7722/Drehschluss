@@ -6,13 +6,15 @@ var DS = window.DS || (window.DS = {});
 DS.KLANG_DATEIEN = ['klick', 'pop', 'gut', 'schlecht', 'ende', 'geld', 'wisch', 'warnung', 'stern', 'klappe'];
 DS.KLANG_LAUT = { klick: 0.5, pop: 0.55, gut: 0.6, schlecht: 0.6, ende: 0.7, geld: 0.55, wisch: 0.35, warnung: 0.5, stern: 0.5, klappe: 1.0 };
 DS.MUSIK_LAUT = { titel: 0.45, planung: 0.32, dreh: 0.3 };
+DS.KLANG_ENDUNG = { klappe: 'wav' }; // Klappe verlustfrei: exakt der Klang der ersten Version, nur lauter
 DS.EINGEBETTET = DS.EINGEBETTET || null; // im Einzeldatei-Build: { 'ton/klick': 'data:...' }
 DS.puffer = {};
 DS.audio = null;
 
 DS.quelle = function (pfad) {
   if (DS.EINGEBETTET && DS.EINGEBETTET[pfad]) return DS.EINGEBETTET[pfad];
-  return 'assets/' + pfad + '.mp3?v=' + DS.VERSION;
+  var n = pfad.split('/').pop();
+  return 'assets/' + pfad + '.' + (pfad.indexOf('ton/') === 0 && DS.KLANG_ENDUNG[n] || 'mp3') + '?v=' + DS.VERSION;
 };
 
 DS.audioKontext = function () {
@@ -41,6 +43,7 @@ DS.sfx = function (art) {
     var a = DS.audioKontext(); if (!a) return;
     if (a.state === 'suspended') a.resume();
     var g = a.createGain(); g.connect(a.destination);
+    if (art === 'klappe') DS.musikDucken();
     if (DS.puffer[art]) {
       var s = a.createBufferSource(); s.buffer = DS.puffer[art];
       g.gain.value = DS.KLANG_LAUT[art] || 0.5; s.connect(g); s.start();
@@ -84,6 +87,12 @@ DS.sfxSynth = function (a, g, art) {
   if (art === 'ende') { o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(659, t + 0.1); o.frequency.setValueAtTime(784, t + 0.2); }
   g.gain.setValueAtTime(p[2], t); g.gain.exponentialRampToValueAtTime(0.001, t + p[1] + 0.05);
   o.start(t); o.stop(t + p[1] + 0.06);
+};
+
+// Musik kurz leiser, damit die Filmklappe klar durchkommt (danach weich zurueck)
+DS.musikDucken = function () {
+  for (var n in DS.musikSpieler) { var sp = DS.musikSpieler[n]; if (!sp.paused) sp.volume = Math.min(sp.volume, (sp.zielLaut || 0.3) * 0.3); }
+  if (!DS.musikTimer) DS.musikTimer = setInterval(DS.musikBlende, 50);
 };
 
 // ---------- Musik (HTML-Audio, laeuft auch offline aus dem Cache) ----------
