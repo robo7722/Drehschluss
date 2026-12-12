@@ -351,7 +351,7 @@ DS.vignette = function (scene, depth, staerke) {
 DS.DIVA_LAUNE = -4;
 DS.istDiva = function (c) { return !!c && c.staerke >= 5; };
 DS.crewWerte = function (plan) {
-  var w = { laune: 0, gagen: 0, staerke: {}, tempo: 1, qual: 0, eso: false, voll: true };
+  var w = { laune: 0, gagen: 0, staerke: {}, tempo: 1, qual: 0, eso: false, voll: true, kunde: plan.kunde };
   for (var i = 0; i < DS.ROLLEN.length; i++) {
     var r = DS.ROLLEN[i].id, c = plan.crew[r] ? DS.crewById(r, plan.crew[r]) : null;
     if (!c) { w.voll = false; w.staerke[r] = 0; continue; }
@@ -362,19 +362,24 @@ DS.crewWerte = function (plan) {
   }
   return w;
 };
+// Szenen-Dauer je Stufe (haelt den Puffer knapp; gemessen mit tools/puffer: ★3-Crew mit stufentypischer Ausruestung bleibt machbar)
+DS.SZENEN_ZEIT = [1.2, 1.2, 1.2, 1.12, 1.17, 1.12];
+DS.szenenZeit = function (k) { return DS.SZENEN_ZEIT[k ? DS.kundeStufe(k) : 0] || 1; };
 DS.szeneTempo = function (sz, cw, stimm) {
   var st = cw.staerke;
   var avg = ((st.regie || 1) + (st.kamera || 1) + (st[sz.skill] || 1)) / 3;
-  var f = (0.6 + 0.1 * avg) * cw.tempo;
+  // ★3 = 0,9 wie bisher; ★5 nur noch 7 % schneller (vorher 22 %); Regie-Tempo wirkt halb, damit Top-Crews keinen Riesenpuffer haben
+  var f = (0.81 + 0.03 * avg) * (1 + ((cw.tempo || 1) - 1) * 0.5);
+  if (cw.kunde != null) f /= DS.szenenZeit(DS.KUNDEN[cw.kunde]);
   if (stimm != null) { if (stimm < 20) f *= 0.6; else if (stimm < 40) f *= 0.8; else if (stimm > 80) f *= 1.08; }
   return f;
 };
 DS.umbauZeit = function (von, nach, cw) {
   if (von === nach) return 10;
   var basis = (von === 'aussen' || nach === 'aussen') ? 35 : 25;
-  return Math.round(basis * (1.3 - 0.1 * (cw.staerke.licht || 1)) * DS.ausWert('led', [1, 0.85, 0.75]) * DS.ausWert('sprinter', [1, 0.9, 0.8]));
+  return Math.round(basis * (1.09 - 0.03 * (cw.staerke.licht || 1)) * DS.ausWert('led', [1, 0.9, 0.82]) * DS.ausWert('sprinter', [1, 0.95, 0.9])); // ★3 ohne Ausruestung wie bisher
 };
-DS.aufbauZeit = function (cw) { return Math.round(DS.AUFBAU * (1.3 - 0.1 * (cw.staerke.licht || 1)) * DS.ausWert('led', [1, 0.85, 0.75])); };
+DS.aufbauZeit = function (cw) { return Math.round(DS.AUFBAU * (1.09 - 0.03 * (cw.staerke.licht || 1)) * DS.ausWert('led', [1, 0.9, 0.82])); };
 DS.szeneById = function (kunde, id) { for (var k = 0; k < kunde.szenen.length; k++) if (kunde.szenen[k].id === id) return kunde.szenen[k]; return null; };
 
 // Zeitplan ab einem Zeitpunkt durchrechnen (fuer Dispo-Planung und Live-Prognose)

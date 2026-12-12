@@ -2333,7 +2333,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.15.4';
+DS.VERSION = '0.16.0';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -3962,19 +3962,19 @@ DS.chefwegFuer = function (k) {
 // Dauerhafte Verbesserungen der eigenen Produktionsfirma, am Vorabend kaufbar.
 DS.AUSRUESTUNG = [
   { id: 'akkus', stufen: [{ name: 'Akku- und Kartenkoffer', preis: 1500, wirkung: 'Kein Ärger mehr mit leeren Akkus und vollen Karten.' }] },
-  { id: 'kaffee', stufen: [{ name: 'Siebträger fürs Set', preis: 2500, wirkung: 'Crew startet mit ♥ +8 in jeden Drehtag.' },
-    { name: 'Eigene Catering-Küche', preis: 12000, wirkung: 'Crew startet mit ♥ +14 in jeden Drehtag.' }] },
-  { id: 'funk', stufen: [{ name: 'Profi-Funkset', preis: 4000, wirkung: 'Probleme lösen geht 15 % schneller.' },
-    { name: 'Headsets für die ganze Crew', preis: 18000, wirkung: 'Probleme lösen geht 25 % schneller.' }] },
-  { id: 'led', stufen: [{ name: 'LED-Lichtkoffer', preis: 6000, wirkung: 'Aufbau und Umbau 15 % schneller.' },
-    { name: 'LED-Lichtwand', preis: 25000, wirkung: 'Aufbau und Umbau 25 % schneller.' }] },
-  { id: 'website', stufen: [{ name: 'Showreel und Website', preis: 8000, wirkung: '+10 % Honorar bei jedem Auftrag.' },
-    { name: 'Werbekampagne', preis: 30000, wirkung: '+20 % Honorar bei jedem Auftrag.' }] },
-  { id: 'sprinter', stufen: [{ name: 'Eigener Film-Sprinter', preis: 12000, wirkung: 'Umbau weitere 10 % schneller, kein Abschleppen.' },
-    { name: 'Technik-LKW', preis: 35000, wirkung: 'Umbau weitere 20 % schneller, kein Abschleppen.' }] },
-  { id: 'agentur', stufen: [{ name: 'Vertrag mit Crew-Agentur', preis: 16000, wirkung: 'Alle Gagen 10 % günstiger.' },
-    { name: 'Exklusivvertrag mit der Agentur', preis: 45000, wirkung: 'Alle Gagen 20 % günstiger.' }] },
-  { id: 'drohne', stufen: [{ name: 'Eigene Kameradrohne', preis: 22000, wirkung: 'Außenszenen eine Klappe besser.' }] },
+  { id: 'kaffee', stufen: [{ name: 'Siebträger fürs Set', preis: 2500, wirkung: 'Crew startet mit ♥ +5 in jeden Drehtag.' },
+    { name: 'Eigene Catering-Küche', preis: 12000, wirkung: 'Crew startet mit ♥ +9 in jeden Drehtag.' }] },
+  { id: 'funk', stufen: [{ name: 'Profi-Funkset', preis: 4000, wirkung: 'Probleme lösen geht 8 % schneller.' },
+    { name: 'Headsets für die ganze Crew', preis: 18000, wirkung: 'Probleme lösen geht 15 % schneller.' }] },
+  { id: 'led', stufen: [{ name: 'LED-Lichtkoffer', preis: 6000, wirkung: 'Aufbau und Umbau 10 % schneller.' },
+    { name: 'LED-Lichtwand', preis: 25000, wirkung: 'Aufbau und Umbau 18 % schneller.' }] },
+  { id: 'website', stufen: [{ name: 'Showreel und Website', preis: 8000, wirkung: '+8 % Honorar bei jedem Auftrag.' },
+    { name: 'Werbekampagne', preis: 30000, wirkung: '+15 % Honorar bei jedem Auftrag.' }] },
+  { id: 'sprinter', stufen: [{ name: 'Eigener Film-Sprinter', preis: 12000, wirkung: 'Umbau weitere 5 % schneller, kein Abschleppen.' },
+    { name: 'Technik-LKW', preis: 35000, wirkung: 'Umbau weitere 10 % schneller, kein Abschleppen.' }] },
+  { id: 'agentur', stufen: [{ name: 'Vertrag mit Crew-Agentur', preis: 16000, wirkung: 'Alle Gagen 8 % günstiger.' },
+    { name: 'Exklusivvertrag mit der Agentur', preis: 45000, wirkung: 'Alle Gagen 15 % günstiger.' }] },
+  { id: 'drohne', stufen: [{ name: 'Eigene Kameradrohne', preis: 22000, wirkung: 'Außenszenen: 50 % Chance auf eine Klappe mehr.' }] },
   { id: 'buero', stufen: [{ name: 'Eigenes Produktionsbüro', preis: 35000, wirkung: '+2 Ruf nach jedem Auftrag.' },
     { name: 'Eigene Studiohalle', preis: 100000, wirkung: '+4 Ruf nach jedem Auftrag.' }] }
 ];
@@ -3990,7 +3990,7 @@ DS.ausStufenGesamt = function () { return DS.AUSRUESTUNG.reduce(function (s, a) 
 DS.ausStufenGekauft = function () { return DS.AUSRUESTUNG.reduce(function (s, a) { return s + DS.aus(a.id); }, 0); };
 // Wirkungen je Ausbaustufe
 DS.ausWert = function (id, werte) { return werte[Math.min(DS.aus(id), werte.length - 1)]; };
-DS.honorar = function (k) { var m = DS.schnellMod && DS.schnellMod(); return Math.round(k.honorar * DS.ausWert('website', [1, 1.1, 1.2]) * (m && m.budget || 1)); };
+DS.honorar = function (k) { var m = DS.schnellMod && DS.schnellMod(); return Math.round(k.honorar * DS.ausWert('website', [1, 1.08, 1.15]) * (m && m.budget || 1)); };
 // Gagen: groessere Produktionen zahlen hoehere Tagessaetze (haelt die Marge bei 40-50 %)
 DS.GAGE_FAKTOR = [1, 0.85, 0.9, 1.57, 1.35, 1.19]; // mit Veteranen-Marktpreis abgestimmt (Ø Crewkosten wie 0.12.0)
 // Veteranen aus frueheren Stufen verlangen mindestens den Marktpreis der aktuellen Stufe:
@@ -4008,7 +4008,7 @@ DS.rolleVon = function (c) { for (var r in DS.CREW) if (DS.CREW[r].indexOf(c) >=
 DS.gageVon = function (c, k) {
   var ks = k ? DS.kundeStufe(k) : 0, f = k ? DS.GAGE_FAKTOR[ks] || 1 : 1, basis = c.gage;
   if (k && (c.stufe || 0) < ks) basis = Math.max(basis, Math.round(DS.marktProStern(DS.rolleVon(c), ks) * c.staerke));
-  return Math.round(basis * f * DS.ausWert('agentur', [1, 0.9, 0.8]) / 10) * 10;
+  return Math.round(basis * f * DS.ausWert('agentur', [1, 0.92, 0.85]) / 10) * 10;
 };
 // Wertung: jede Auftragsart hat eigene Schwerpunkte (Summe 100 %)
 DS.GEWICHTE = {
@@ -4926,6 +4926,15 @@ DS.chefwegFuer = (function (alt) {
   };
 })(DS.chefwegFuer);
 
+// Drinnen/draussen (0.16.0): Ereignisse, die ein Gebaeude brauchen, nur bei Sets mit Innenraeumen; andere draussen-tauglich formuliert
+(function () {
+  function e(id, f) { var x = DS.evSuche(id); if (x) f(x); }
+  ['brummen', 'nebel', 'konfetti', 'nachbar_licht', 'gleiche_ecke'].forEach(function (id) { e(id, function (x) { x.drinnen = true; }); });
+  e('kaffee', function (x) { x.text = 'Die Kaffeemaschine im Catering-Zelt klingt beim Mahlen wie ein startender Jet. Sie mahlt alle vier Minuten. Automatisch.'; });
+  e('sponsor', function (x) { x.text = x.text.replace('steht vor der Tür', 'steht am Absperrband'); });
+  e('ki_presse', function (x) { x.text = 'Paparazzi sitzen im Baum über der Kulisse. Ein Ast ist abgebrochen. Einer ist mitten in die Szene gefallen.'; x.opt.forEach(function (o) { if (o.info) o.info = o.info.replace('Dach geräumt', 'Baum geräumt'); }); });
+})();
+
 </script>
 <script>/* src/sets.js */
 // Drehschluss – ein eigenes Set pro Auftrag: Bauart, Boeden, Waende, Umgebung, Requisiten, Raumnamen.
@@ -5731,7 +5740,7 @@ DS.vignette = function (scene, depth, staerke) {
 DS.DIVA_LAUNE = -4;
 DS.istDiva = function (c) { return !!c && c.staerke >= 5; };
 DS.crewWerte = function (plan) {
-  var w = { laune: 0, gagen: 0, staerke: {}, tempo: 1, qual: 0, eso: false, voll: true };
+  var w = { laune: 0, gagen: 0, staerke: {}, tempo: 1, qual: 0, eso: false, voll: true, kunde: plan.kunde };
   for (var i = 0; i < DS.ROLLEN.length; i++) {
     var r = DS.ROLLEN[i].id, c = plan.crew[r] ? DS.crewById(r, plan.crew[r]) : null;
     if (!c) { w.voll = false; w.staerke[r] = 0; continue; }
@@ -5742,19 +5751,24 @@ DS.crewWerte = function (plan) {
   }
   return w;
 };
+// Szenen-Dauer je Stufe (haelt den Puffer knapp; gemessen mit tools/puffer: ★3-Crew mit stufentypischer Ausruestung bleibt machbar)
+DS.SZENEN_ZEIT = [1.2, 1.2, 1.2, 1.12, 1.17, 1.12];
+DS.szenenZeit = function (k) { return DS.SZENEN_ZEIT[k ? DS.kundeStufe(k) : 0] || 1; };
 DS.szeneTempo = function (sz, cw, stimm) {
   var st = cw.staerke;
   var avg = ((st.regie || 1) + (st.kamera || 1) + (st[sz.skill] || 1)) / 3;
-  var f = (0.6 + 0.1 * avg) * cw.tempo;
+  // ★3 = 0,9 wie bisher; ★5 nur noch 7 % schneller (vorher 22 %); Regie-Tempo wirkt halb, damit Top-Crews keinen Riesenpuffer haben
+  var f = (0.81 + 0.03 * avg) * (1 + ((cw.tempo || 1) - 1) * 0.5);
+  if (cw.kunde != null) f /= DS.szenenZeit(DS.KUNDEN[cw.kunde]);
   if (stimm != null) { if (stimm < 20) f *= 0.6; else if (stimm < 40) f *= 0.8; else if (stimm > 80) f *= 1.08; }
   return f;
 };
 DS.umbauZeit = function (von, nach, cw) {
   if (von === nach) return 10;
   var basis = (von === 'aussen' || nach === 'aussen') ? 35 : 25;
-  return Math.round(basis * (1.3 - 0.1 * (cw.staerke.licht || 1)) * DS.ausWert('led', [1, 0.85, 0.75]) * DS.ausWert('sprinter', [1, 0.9, 0.8]));
+  return Math.round(basis * (1.09 - 0.03 * (cw.staerke.licht || 1)) * DS.ausWert('led', [1, 0.9, 0.82]) * DS.ausWert('sprinter', [1, 0.95, 0.9])); // ★3 ohne Ausruestung wie bisher
 };
-DS.aufbauZeit = function (cw) { return Math.round(DS.AUFBAU * (1.3 - 0.1 * (cw.staerke.licht || 1)) * DS.ausWert('led', [1, 0.85, 0.75])); };
+DS.aufbauZeit = function (cw) { return Math.round(DS.AUFBAU * (1.09 - 0.03 * (cw.staerke.licht || 1)) * DS.ausWert('led', [1, 0.9, 0.82])); };
 DS.szeneById = function (kunde, id) { for (var k = 0; k < kunde.szenen.length; k++) if (kunde.szenen[k].id === id) return kunde.szenen[k]; return null; };
 
 // Zeitplan ab einem Zeitpunkt durchrechnen (fuer Dispo-Planung und Live-Prognose)
@@ -6618,7 +6632,7 @@ DS.PlanScene = new Phaser.Class({
     DS.FENSTER.forEach(function (h) { if (heute[h]) { var H = DS.HERAUS[h]; regeln.push([H.icon, H.name + ' nur ' + DS.uhr(H.von) + '–' + DS.uhr(H.bis), H.farbe]); } });
     var rest = ['tiere', 'stunt', 'statisten', 'green', 'leise'].filter(function (h) { return heute[h]; });
     if (rest.length) regeln.push([rest.map(function (h) { return DS.HERAUS[h].icon; }).join(''), rest.map(function (h) { return { green: 'Green', leise: 'Ton' }[h] || DS.HERAUS[h].name; }).join(', '), DS.COL.hblau]);
-    regeln.push(['⏰', 'Pause nach 6 Std., Überstunden ab 10 Std.', DS.COL.hblau]);
+    regeln.push(['⏰', 'Pause nach 6 Std., Überstunden ab ' + (DS.ARBEITSZEIT / 60) + ' Std.', DS.COL.hblau]);
     regeln.slice(0, 5).forEach(function (r, i) {
       var ic = L(DS.txt(self, 16, 154 + i * 13, r[0], { color: r[2] }));
       L(DS.txt(self, Math.max(30, 16 + ic.width + 6), 154 + i * 13, r[1], { maxWidth: 266, color: DS.COL.text }));
@@ -6903,7 +6917,7 @@ DS.ShootScene = new Phaser.Class({
     DS.einblenden(this, 'dreh');
 
     // ----- Zustand -----
-    var startLaune = DS.clamp(70 + DS.ausWert('kaffee', [0, 8, 14]) + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
+    var startLaune = DS.clamp(70 + DS.ausWert('kaffee', [0, 5, 9]) + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
     if (this.plan.stimmVortag != null) startLaune = Math.round((startLaune + this.plan.stimmVortag) / 2); // Laune vom Vortag wirkt nach
     var smod = DS.schnellMod(); if (smod.laune && !(this.plan.tag > 1)) startLaune = smod.laune; // Sonder-Szenario
     var w = this.plan.wetter;
@@ -7731,7 +7745,7 @@ DS.ShootScene = new Phaser.Class({
   effZeit: function (o) {
     var z = o.zeit || 0;
     if (o.skill && z > 0) z = Math.max(0, Math.round(z * (1.4 - 0.2 * (this.cw.staerke[o.skill] || 1))));
-    if (z > 0 && DS.hat('funk')) z = Math.round(z * DS.ausWert('funk', [1, 0.85, 0.75]));
+    if (z > 0 && DS.hat('funk')) z = Math.round(z * DS.ausWert('funk', [1, 0.92, 0.85]));
     return z;
   },
   wende: function (e, opt) {
@@ -7896,7 +7910,7 @@ DS.ShootScene = new Phaser.Class({
       if (w >= 4) extraQ += 1; else if (w <= 2) { extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht' }[h], DS.COL.orange); } });
     var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.5) + extraQ, 1, 5);
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
-    if (sz.aussen && DS.hat('drohne')) q = Math.min(5, q + 1);
+    if (sz.aussen && DS.hat('drohne') && Math.random() < 0.5) { q = Math.min(5, q + 1); DS.toast(this, 'Drohnenflug: Die Außenszene wird besser', DS.COL.hgruen); }
     // Tagesform: schlechte Stimmung und Pech beim Take kosten eine Klappe
     if (st.stimm < 40 && q > 1) { q -= 1; DS.toast(this, '♥ Miese Stimmung: Die Szene leidet', DS.COL.orange); }
     else if (Math.random() < 0.2 && q > 1) { q -= 1; DS.toast(this, 'Pech beim Take: Es fehlt das gewisse Etwas', DS.COL.orange); }
@@ -7922,7 +7936,7 @@ DS.ShootScene = new Phaser.Class({
     var st = this.st;
     st.clock += dm;
     if (st.phase === 'pause' && st.blocked <= 0) st.pausenMin += dm;
-    // Ueberstunden: nach 10 Std. Arbeit (Pausen zaehlen nicht)
+    // Ueberstunden: nach DS.ARBEITSZEIT Arbeit (Pausen zaehlen nicht)
     if (!st.ueberVorwarn && this.arbeitMin() >= DS.ARBEITSZEIT - 30 && this.arbeitMin() < DS.ARBEITSZEIT) {
       st.ueberVorwarn = true; DS.sfx('warnung'); DS.toast(this, 'Noch 30 Min. bis zu den Überstunden (' + DS.uhr(st.clock + 30) + ')', DS.COL.gelb);
     }
@@ -7930,7 +7944,7 @@ DS.ShootScene = new Phaser.Class({
       st.pauseVorwarn = true; DS.toast(this, 'Pause spätestens um ' + DS.uhr(st.arbeitSeit + DS.PAUSE_NACH) + ' – sonst wird die Crew sauer', DS.COL.gelb);
     }
     if (!st.ueberGemeldet && this.arbeitMin() >= DS.ARBEITSZEIT) {
-      st.ueberGemeldet = true; DS.sfx('warnung'); DS.toast(this, '10 Std. Arbeit erreicht – ab jetzt Überstunden!', DS.COL.orange);
+      st.ueberGemeldet = true; DS.sfx('warnung'); DS.toast(this, (DS.ARBEITSZEIT / 60) + ' Std. Arbeit erreicht – ab jetzt Überstunden!', DS.COL.orange);
     }
     if (this.arbeitMin() >= st.ueberNext) {
       st.ueberNext += 30; st.kosten -= 150; st.posten = st.posten || DS.leerePosten(); st.posten.ueberstd -= 150; this.kostenTut(); st.stimm = DS.clamp(st.stimm - 4, 0, 100);

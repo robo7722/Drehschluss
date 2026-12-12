@@ -214,7 +214,7 @@ DS.PlanScene = new Phaser.Class({
     DS.FENSTER.forEach(function (h) { if (heute[h]) { var H = DS.HERAUS[h]; regeln.push([H.icon, H.name + ' nur ' + DS.uhr(H.von) + '–' + DS.uhr(H.bis), H.farbe]); } });
     var rest = ['tiere', 'stunt', 'statisten', 'green', 'leise'].filter(function (h) { return heute[h]; });
     if (rest.length) regeln.push([rest.map(function (h) { return DS.HERAUS[h].icon; }).join(''), rest.map(function (h) { return { green: 'Green', leise: 'Ton' }[h] || DS.HERAUS[h].name; }).join(', '), DS.COL.hblau]);
-    regeln.push(['⏰', 'Pause nach 6 Std., Überstunden ab 10 Std.', DS.COL.hblau]);
+    regeln.push(['⏰', 'Pause nach 6 Std., Überstunden ab ' + (DS.ARBEITSZEIT / 60) + ' Std.', DS.COL.hblau]);
     regeln.slice(0, 5).forEach(function (r, i) {
       var ic = L(DS.txt(self, 16, 154 + i * 13, r[0], { color: r[2] }));
       L(DS.txt(self, Math.max(30, 16 + ic.width + 6), 154 + i * 13, r[1], { maxWidth: 266, color: DS.COL.text }));

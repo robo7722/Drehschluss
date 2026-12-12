@@ -35,6 +35,14 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.0 – Knappere Planung
+
+- **Weniger Puffer:** Szenen dauern 12–20 % länger (je Stufe, `DS.SZENEN_ZEIT`). Sterne und Regie-Tempo machen weniger schneller (★5 nur noch 7 % statt 22 %, Regie-Tempo halb). Ein starker Beleuchter verkürzt Umbauten weniger. Die Arbeitszeit bleibt 10 Std.
+  - Puffer mit bestem Plan (Median): ★3 mit stufentypischer Ausrüstung 35–65 Min., ★4 80–100 Min., ★5 mit voller Ausrüstung 120–140 Min. (vorher bis 223 Min.).
+  - Alle 44 Drehtage bleiben mit ★3-Crew und stufentypischer Ausrüstung ohne Überstunden machbar (`tools/machbarkeit.js` prüft jetzt mit dieser Ausrüstung).
+- **Upgrades abgeschwächt:** LED 10/18 % (vorher 15/25), Sprinter 5/10 % (10/20), Funk 8/15 % (15/25), Kaffee ♥ +5/+9 (+8/+14), Drohne nur noch 50 % Chance auf +1 Klappe, Website +8/+15 % (+10/+20), Agentur −8/−15 % (−10/−20).
+- **Drinnen/draußen:** Ereignisse, die ein Gebäude brauchen (Feueralarm, Fenster gegenüber, Aktenvernichter, Lüftung, Zimmerpflanze), kommen nicht mehr bei Draußen-Sets. Die Jet-Kaffeemaschine steht jetzt im Catering-Zelt, der Energy-Drink-Vertreter am Absperrband, Paparazzi fallen aus dem Baum statt durch die Decke.
+
 ## Neu in 0.15.4
 
 - **Höhere Zeitstrafen:** Alle Zeitkosten in Ereignissen ×1,35. Fehlschläge (×1,4) und Ignorieren (×1,5) kommen obendrauf. Beispiel Stadtlauf: Equipment zu Fuß holen 20 → 27 Min., ignoriert 30 → 62 Min.

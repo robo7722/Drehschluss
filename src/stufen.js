@@ -734,19 +734,19 @@ DS.chefwegFuer = function (k) {
 // Dauerhafte Verbesserungen der eigenen Produktionsfirma, am Vorabend kaufbar.
 DS.AUSRUESTUNG = [
   { id: 'akkus', stufen: [{ name: 'Akku- und Kartenkoffer', preis: 1500, wirkung: 'Kein Ärger mehr mit leeren Akkus und vollen Karten.' }] },
-  { id: 'kaffee', stufen: [{ name: 'Siebträger fürs Set', preis: 2500, wirkung: 'Crew startet mit ♥ +8 in jeden Drehtag.' },
-    { name: 'Eigene Catering-Küche', preis: 12000, wirkung: 'Crew startet mit ♥ +14 in jeden Drehtag.' }] },
-  { id: 'funk', stufen: [{ name: 'Profi-Funkset', preis: 4000, wirkung: 'Probleme lösen geht 15 % schneller.' },
-    { name: 'Headsets für die ganze Crew', preis: 18000, wirkung: 'Probleme lösen geht 25 % schneller.' }] },
-  { id: 'led', stufen: [{ name: 'LED-Lichtkoffer', preis: 6000, wirkung: 'Aufbau und Umbau 15 % schneller.' },
-    { name: 'LED-Lichtwand', preis: 25000, wirkung: 'Aufbau und Umbau 25 % schneller.' }] },
-  { id: 'website', stufen: [{ name: 'Showreel und Website', preis: 8000, wirkung: '+10 % Honorar bei jedem Auftrag.' },
-    { name: 'Werbekampagne', preis: 30000, wirkung: '+20 % Honorar bei jedem Auftrag.' }] },
-  { id: 'sprinter', stufen: [{ name: 'Eigener Film-Sprinter', preis: 12000, wirkung: 'Umbau weitere 10 % schneller, kein Abschleppen.' },
-    { name: 'Technik-LKW', preis: 35000, wirkung: 'Umbau weitere 20 % schneller, kein Abschleppen.' }] },
-  { id: 'agentur', stufen: [{ name: 'Vertrag mit Crew-Agentur', preis: 16000, wirkung: 'Alle Gagen 10 % günstiger.' },
-    { name: 'Exklusivvertrag mit der Agentur', preis: 45000, wirkung: 'Alle Gagen 20 % günstiger.' }] },
-  { id: 'drohne', stufen: [{ name: 'Eigene Kameradrohne', preis: 22000, wirkung: 'Außenszenen eine Klappe besser.' }] },
+  { id: 'kaffee', stufen: [{ name: 'Siebträger fürs Set', preis: 2500, wirkung: 'Crew startet mit ♥ +5 in jeden Drehtag.' },
+    { name: 'Eigene Catering-Küche', preis: 12000, wirkung: 'Crew startet mit ♥ +9 in jeden Drehtag.' }] },
+  { id: 'funk', stufen: [{ name: 'Profi-Funkset', preis: 4000, wirkung: 'Probleme lösen geht 8 % schneller.' },
+    { name: 'Headsets für die ganze Crew', preis: 18000, wirkung: 'Probleme lösen geht 15 % schneller.' }] },
+  { id: 'led', stufen: [{ name: 'LED-Lichtkoffer', preis: 6000, wirkung: 'Aufbau und Umbau 10 % schneller.' },
+    { name: 'LED-Lichtwand', preis: 25000, wirkung: 'Aufbau und Umbau 18 % schneller.' }] },
+  { id: 'website', stufen: [{ name: 'Showreel und Website', preis: 8000, wirkung: '+8 % Honorar bei jedem Auftrag.' },
+    { name: 'Werbekampagne', preis: 30000, wirkung: '+15 % Honorar bei jedem Auftrag.' }] },
+  { id: 'sprinter', stufen: [{ name: 'Eigener Film-Sprinter', preis: 12000, wirkung: 'Umbau weitere 5 % schneller, kein Abschleppen.' },
+    { name: 'Technik-LKW', preis: 35000, wirkung: 'Umbau weitere 10 % schneller, kein Abschleppen.' }] },
+  { id: 'agentur', stufen: [{ name: 'Vertrag mit Crew-Agentur', preis: 16000, wirkung: 'Alle Gagen 8 % günstiger.' },
+    { name: 'Exklusivvertrag mit der Agentur', preis: 45000, wirkung: 'Alle Gagen 15 % günstiger.' }] },
+  { id: 'drohne', stufen: [{ name: 'Eigene Kameradrohne', preis: 22000, wirkung: 'Außenszenen: 50 % Chance auf eine Klappe mehr.' }] },
   { id: 'buero', stufen: [{ name: 'Eigenes Produktionsbüro', preis: 35000, wirkung: '+2 Ruf nach jedem Auftrag.' },
     { name: 'Eigene Studiohalle', preis: 100000, wirkung: '+4 Ruf nach jedem Auftrag.' }] }
 ];
@@ -762,7 +762,7 @@ DS.ausStufenGesamt = function () { return DS.AUSRUESTUNG.reduce(function (s, a) 
 DS.ausStufenGekauft = function () { return DS.AUSRUESTUNG.reduce(function (s, a) { return s + DS.aus(a.id); }, 0); };
 // Wirkungen je Ausbaustufe
 DS.ausWert = function (id, werte) { return werte[Math.min(DS.aus(id), werte.length - 1)]; };
-DS.honorar = function (k) { var m = DS.schnellMod && DS.schnellMod(); return Math.round(k.honorar * DS.ausWert('website', [1, 1.1, 1.2]) * (m && m.budget || 1)); };
+DS.honorar = function (k) { var m = DS.schnellMod && DS.schnellMod(); return Math.round(k.honorar * DS.ausWert('website', [1, 1.08, 1.15]) * (m && m.budget || 1)); };
 // Gagen: groessere Produktionen zahlen hoehere Tagessaetze (haelt die Marge bei 40-50 %)
 DS.GAGE_FAKTOR = [1, 0.85, 0.9, 1.57, 1.35, 1.19]; // mit Veteranen-Marktpreis abgestimmt (Ø Crewkosten wie 0.12.0)
 // Veteranen aus frueheren Stufen verlangen mindestens den Marktpreis der aktuellen Stufe:
@@ -780,7 +780,7 @@ DS.rolleVon = function (c) { for (var r in DS.CREW) if (DS.CREW[r].indexOf(c) >=
 DS.gageVon = function (c, k) {
   var ks = k ? DS.kundeStufe(k) : 0, f = k ? DS.GAGE_FAKTOR[ks] || 1 : 1, basis = c.gage;
   if (k && (c.stufe || 0) < ks) basis = Math.max(basis, Math.round(DS.marktProStern(DS.rolleVon(c), ks) * c.staerke));
-  return Math.round(basis * f * DS.ausWert('agentur', [1, 0.9, 0.8]) / 10) * 10;
+  return Math.round(basis * f * DS.ausWert('agentur', [1, 0.92, 0.85]) / 10) * 10;
 };
 // Wertung: jede Auftragsart hat eigene Schwerpunkte (Summe 100 %)
 DS.GEWICHTE = {
@@ -1697,3 +1697,12 @@ DS.chefwegFuer = (function (alt) {
     x.text = x.text.replace(/Es ist \d+ Uhr\./, 'Es ist ' + DS.uhr(bis) + ' Uhr.'); return x;
   };
 })(DS.chefwegFuer);
+
+// Drinnen/draussen (0.16.0): Ereignisse, die ein Gebaeude brauchen, nur bei Sets mit Innenraeumen; andere draussen-tauglich formuliert
+(function () {
+  function e(id, f) { var x = DS.evSuche(id); if (x) f(x); }
+  ['brummen', 'nebel', 'konfetti', 'nachbar_licht', 'gleiche_ecke'].forEach(function (id) { e(id, function (x) { x.drinnen = true; }); });
+  e('kaffee', function (x) { x.text = 'Die Kaffeemaschine im Catering-Zelt klingt beim Mahlen wie ein startender Jet. Sie mahlt alle vier Minuten. Automatisch.'; });
+  e('sponsor', function (x) { x.text = x.text.replace('steht vor der Tür', 'steht am Absperrband'); });
+  e('ki_presse', function (x) { x.text = 'Paparazzi sitzen im Baum über der Kulisse. Ein Ast ist abgebrochen. Einer ist mitten in die Szene gefallen.'; x.opt.forEach(function (o) { if (o.info) o.info = o.info.replace('Dach geräumt', 'Baum geräumt'); }); });
+})();

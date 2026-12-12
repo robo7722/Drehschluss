@@ -20,7 +20,7 @@ DS.ShootScene = new Phaser.Class({
     DS.einblenden(this, 'dreh');
 
     // ----- Zustand -----
-    var startLaune = DS.clamp(70 + DS.ausWert('kaffee', [0, 8, 14]) + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
+    var startLaune = DS.clamp(70 + DS.ausWert('kaffee', [0, 5, 9]) + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
     if (this.plan.stimmVortag != null) startLaune = Math.round((startLaune + this.plan.stimmVortag) / 2); // Laune vom Vortag wirkt nach
     var smod = DS.schnellMod(); if (smod.laune && !(this.plan.tag > 1)) startLaune = smod.laune; // Sonder-Szenario
     var w = this.plan.wetter;
@@ -848,7 +848,7 @@ DS.ShootScene = new Phaser.Class({
   effZeit: function (o) {
     var z = o.zeit || 0;
     if (o.skill && z > 0) z = Math.max(0, Math.round(z * (1.4 - 0.2 * (this.cw.staerke[o.skill] || 1))));
-    if (z > 0 && DS.hat('funk')) z = Math.round(z * DS.ausWert('funk', [1, 0.85, 0.75]));
+    if (z > 0 && DS.hat('funk')) z = Math.round(z * DS.ausWert('funk', [1, 0.92, 0.85]));
     return z;
   },
   wende: function (e, opt) {
@@ -1013,7 +1013,7 @@ DS.ShootScene = new Phaser.Class({
       if (w >= 4) extraQ += 1; else if (w <= 2) { extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht' }[h], DS.COL.orange); } });
     var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.5) + extraQ, 1, 5);
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
-    if (sz.aussen && DS.hat('drohne')) q = Math.min(5, q + 1);
+    if (sz.aussen && DS.hat('drohne') && Math.random() < 0.5) { q = Math.min(5, q + 1); DS.toast(this, 'Drohnenflug: Die Außenszene wird besser', DS.COL.hgruen); }
     // Tagesform: schlechte Stimmung und Pech beim Take kosten eine Klappe
     if (st.stimm < 40 && q > 1) { q -= 1; DS.toast(this, '♥ Miese Stimmung: Die Szene leidet', DS.COL.orange); }
     else if (Math.random() < 0.2 && q > 1) { q -= 1; DS.toast(this, 'Pech beim Take: Es fehlt das gewisse Etwas', DS.COL.orange); }
@@ -1039,7 +1039,7 @@ DS.ShootScene = new Phaser.Class({
     var st = this.st;
     st.clock += dm;
     if (st.phase === 'pause' && st.blocked <= 0) st.pausenMin += dm;
-    // Ueberstunden: nach 10 Std. Arbeit (Pausen zaehlen nicht)
+    // Ueberstunden: nach DS.ARBEITSZEIT Arbeit (Pausen zaehlen nicht)
     if (!st.ueberVorwarn && this.arbeitMin() >= DS.ARBEITSZEIT - 30 && this.arbeitMin() < DS.ARBEITSZEIT) {
       st.ueberVorwarn = true; DS.sfx('warnung'); DS.toast(this, 'Noch 30 Min. bis zu den Überstunden (' + DS.uhr(st.clock + 30) + ')', DS.COL.gelb);
     }
@@ -1047,7 +1047,7 @@ DS.ShootScene = new Phaser.Class({
       st.pauseVorwarn = true; DS.toast(this, 'Pause spätestens um ' + DS.uhr(st.arbeitSeit + DS.PAUSE_NACH) + ' – sonst wird die Crew sauer', DS.COL.gelb);
     }
     if (!st.ueberGemeldet && this.arbeitMin() >= DS.ARBEITSZEIT) {
-      st.ueberGemeldet = true; DS.sfx('warnung'); DS.toast(this, '10 Std. Arbeit erreicht – ab jetzt Überstunden!', DS.COL.orange);
+      st.ueberGemeldet = true; DS.sfx('warnung'); DS.toast(this, (DS.ARBEITSZEIT / 60) + ' Std. Arbeit erreicht – ab jetzt Überstunden!', DS.COL.orange);
     }
     if (this.arbeitMin() >= st.ueberNext) {
       st.ueberNext += 30; st.kosten -= 150; st.posten = st.posten || DS.leerePosten(); st.posten.ueberstd -= 150; this.kostenTut(); st.stimm = DS.clamp(st.stimm - 4, 0, 100);

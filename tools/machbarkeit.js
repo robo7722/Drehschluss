@@ -1,6 +1,7 @@
 // Prueft fuer jeden Auftrag und Drehtag, ob es einen Drehplan gibt, der ALLE Regeln zugleich erfuellt:
 // Star-Zeit, Zeitfenster (Betrieb, Morgen-, Abendlicht), Pause nach 6 Std., Feierabend (ohne Ueberstunden).
-// Probiert alle Reihenfolgen, Pausenlagen und die im Spiel erlaubten Startzeiten (7:00-9:30) mit mittelstarker (★★★) und schwacher (★★) Crew.
+// Probiert alle Reihenfolgen, Pausenlagen und die im Spiel erlaubten Startzeiten (7:00-9:30) mit mittelstarker (★★★) und schwacher (★★) Crew,
+// jeweils mit der Ausruestung, die man auf dieser Stufe typischerweise hat.
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
@@ -10,7 +11,7 @@ const path = require('path');
   const erg = await p.evaluate(() => {
     function perms(a) { if (a.length <= 1) return [a]; const r = []; a.forEach((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).forEach(q => r.push([x].concat(q)))); return r; }
     function crewMit(st) { const c = {}; DS.ROLLEN.forEach(r => { const l = DS.CREW[r.id].slice().sort((a, b) => Math.abs(a.staerke - st) - Math.abs(b.staerke - st)); c[r.id] = l[0].id; }); return c; }
-    const out = [];
+    DS.save = DS.neueKarriere(); const out = [];
     DS.KUNDEN.forEach((k, ki) => {
       const tage = DS.tageVon(k);
       for (let tag = 1; tag <= tage; tag++) {
@@ -18,6 +19,8 @@ const path = require('path');
         perms(ids).forEach(pm => { for (let pi = 1; pi < pm.length; pi++) reihen.push(pm.slice(0, pi).concat(['pause'], pm.slice(pi))); });
         const ergebnis = {};
         [3, 2].forEach(st => {
+          // stufentypische Ausruestung: wer Doku/Serie/Kino dreht, hat LED, Sprinter, Funk und Kaffee meist schon
+          const ks = DS.kundeStufe(k); DS.save.ausruestung = ks >= 3 ? { led: 1, sprinter: 1, funk: 1, kaffee: 1 } : ks >= 1 ? { led: 1, kaffee: 1 } : {};
           const crew = crewMit(st); let gut = 0, best = null;
           for (const start of DS.STARTZEITEN) for (const reihe of reihen) {
             const plan = { kunde: ki, tag, crew, reihe, start, wetter: { regen: false, ab: 1200, chance: 10 } };
