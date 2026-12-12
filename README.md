@@ -35,6 +35,12 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.14.1
+
+- **216 weitere Ereignisse**, insgesamt 429. Pro Auftrag gibt es jetzt 90–121 passende Ereignisse (vorher 65–92), dadurch deutlich weniger Wiederholungen.
+  - Je Auftrag 6 eigene (passend zu Figuren, Set und Szenen), dazu 66 für eine ganze Auftragsart (z. B. alle Werbespots) und 12 für alle Drehs.
+  - Alle Texte von Hand geprüft: Unpassendes ersetzt (z. B. Figuren- und Set-Bezüge, die nicht zu jedem Auftrag der Art passen).
+
 ## Neu in 0.14.0
 
 - **Schnellspiel** (Titel → „▶▶ Schnell“): Jeder in irgendeinem Spielstand geschaffte Auftrag lässt sich nochmal spielen, mit Rekord (Gesamtnote, bei Gleichstand Gewinn), gemeinsam für alle Spielstände.
