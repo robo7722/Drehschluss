@@ -326,24 +326,24 @@ var DS = window.DS || (window.DS = {});
       teppich: [[9, 0, 10, 1, '#3f9a5a', null, 'beet']]
     },
     knusper: {
-      moebel: [['kueche', 0, 0], ['kuehlschrank', 2, 0], ['flakes', 3, 0], ['papierkorb', 0, 4],   ['flakes', 4, 0], ['ctisch', 5, 0], ['pflanze', 7, 0], ['muellsack', 4, 4],   ['ktisch', 0, 6], ['catering', 3, 6], ['muellsack', 0, 10],   ['softbox', 4, 6], ['ctisch', 6, 6], ['case', 4, 10],   ['kiste', 8, 0], ['truck', 10, 0], ['karton', 8, 1], ['pylon', 10, 7], ['sandsack', 11, 7], ['busch', 8, 10], ['wohnwagen', 10, 10]],
+      moebel: [['kueche', 0, 0], ['kuehlschrank', 2, 0], ['papierkorb', 3, 0], ['papierkorb', 0, 4],   ['flakes', 4, 0], ['ctisch', 5, 0], ['muellsack', 4, 4],   ['ktisch', 0, 6], ['muellsack', 0, 10],   ['softbox', 4, 6], ['ctisch', 6, 6], ['case', 4, 10],   ['kiste', 8, 0], ['truck', 10, 0], ['karton', 8, 1], ['pylon', 10, 7], ['sandsack', 11, 7], ['busch', 8, 10], ['wohnwagen', 10, 10]],
       wand: [['l', 1.5, 'gitter'], ['h', 5.03, 'schild', '#ffcd75', 'STUDIO'], ['l', 6.5, 'schild', '#b13e53', 'RUHE!'], ['l', 8.6, 'gitter']]
     },
     blubb: {
-      moebel: [['tanne', 0, 0], ['tanne', 1, 0], ['tanne', 2, 0], ['tanne', 3, 0], ['karton', 0, 4],   ['stand', 4, 0], ['stand', 6, 0], ['kiste', 4, 4],   ['bar', 0, 6], ['catering', 3, 6], ['busch', 0, 10],   ['kuehl', 4, 6], ['softbox', 6, 6], ['tanne', 7, 6], ['karton', 4, 10],   ['tonne_grau', 8, 0], ['kolatruck', 10, 0], ['busch', 8, 1], ['sandsack', 10, 7], ['lampe', 10, 9], ['busch', 9, 10], ['tanne', 11, 10]],
+      moebel: [['tanne', 0, 0], ['tanne', 1, 0], ['tanne', 2, 0], ['karton', 0, 4],   ['stand', 4, 0], ['stand', 6, 0], ['kiste', 4, 4],   ['bar', 0, 6], ['busch', 0, 10],   ['kuehl', 4, 6], ['softbox', 6, 6], ['tanne', 7, 6], ['karton', 4, 10],   ['sandsack', 8, 0], ['kolatruck', 10, 0], ['sandsack', 10, 7], ['lampe', 10, 9], ['busch', 9, 10], ['tanne', 11, 10]],
       teppich: [[10, 6, 12, 7, '#a69a88', null, 'schotter'], [10, 0, 12, 1, '#5d626b', null, 'strasse']]
     },
     blechwolf: {
-      moebel: [['buehne', 0, 0], ['box', 2, 0], ['box', 3, 0], ['reifen', 0, 4],   ['mauer', 4, 0, 'd'], ['mauer', 5, 0, 'd'], ['mauer', 6, 0, 'd'], ['mauer', 7, 0, 'd'], ['tonne_blau', 4, 4],   ['lichtturm', 0, 6], ['muellsack', 1, 6], ['lichtturm', 3, 6], ['tonne_grau', 0, 10],   ['spiegel', 4, 6, 'd'], ['kleider', 6, 6, 'd'], ['catering', 7, 6], ['case', 4, 10],   ['tonne', 8, 0], ['wohnwagen', 10, 0], ['muellsack', 8, 1], ['pylon', 10, 7], ['sandsack', 11, 7], ['reifen', 10, 9], ['tonne_grau', 8, 10], ['karton', 9, 10], ['kiste', 11, 10]],
+      moebel: [['buehne', 0, 0], ['box', 2, 0], ['reifen', 0, 4],   ['mauer', 4, 0, 'd'], ['mauer', 5, 0, 'd'], ['mauer', 6, 0, 'd'], ['mauer', 7, 0, 'd'], ['tonne_blau', 4, 4],   ['lichtturm', 0, 6], ['muellsack', 1, 6], ['tonne_grau', 0, 10],   ['spiegel', 4, 6, 'd'], ['kleider', 6, 6, 'd'], ['catering', 7, 6], ['case', 4, 10],   ['sandsack', 8, 0], ['wohnwagen', 10, 0], ['muellsack', 8, 1], ['pylon', 10, 7], ['sandsack', 11, 7], ['reifen', 10, 9], ['tonne_grau', 8, 10], ['karton', 9, 10], ['kiste', 11, 10]],
       logo: { stil: 'neon' }
     },
     luna: {
-      moebel: [['treppe', 0, 0], ['lichtturm', 2, 0], ['lichtturm', 3, 0], ['sessel', 0, 4, 'd'],   ['buehne', 4, 0], ['mikro', 6, 0], ['discokugel', 7, 0], ['blumenkuebel', 4, 4],   ['publikum', 0, 6], ['mischpult', 3, 6], ['case', 0, 10],   ['spiegel', 4, 6, 'd'], ['kleider', 6, 6, 'd'], ['garderobe', 7, 6], ['sessel', 4, 10, 'd'],   ['absperr', 8, 0, 'd'], ['auto_weiss', 10, 0], ['absperr', 8, 1, 'd'], ['pylon', 10, 7], ['absperr', 8, 10], ['absperr', 9, 10], ['laterne', 11, 10]],
+      moebel: [['treppe', 0, 0], ['lichtturm', 2, 0], ['sessel', 0, 4, 'd'],   ['buehne', 4, 0], ['mikro', 6, 0], ['blumenkuebel', 4, 4],   ['publikum', 0, 6], ['case', 0, 10],   ['spiegel', 4, 6, 'd'], ['kleider', 6, 6, 'd'], ['garderobe', 7, 6], ['sessel', 4, 10, 'd'],   ['absperr', 8, 0, 'd'], ['auto_weiss', 10, 0], ['absperr', 8, 1, 'd'], ['pylon', 10, 7], ['absperr', 8, 10], ['absperr', 9, 10], ['laterne', 11, 10]],
       wand: [['h', 4.2, 'schild', '#b13e53', 'LIVE'], ['l', 2, 'leuchte'], ['l', 6.4, 'schild', '#5d275d', 'PUBLIKUM']],
       logo: { stil: 'neon' }
     },
     kartoffel: {
-      moebel: [['mauer', 0, 0, 'd'], ['mauer', 1, 0, 'd'], ['tonne', 2, 0], ['muellsack', 3, 0], ['karton', 0, 4],   ['kiosk', 4, 0], ['kasten', 6, 0], ['kasten', 7, 0], ['tonne_gelb', 4, 4],   ['tuning', 0, 6], ['box', 3, 6], ['hydrant', 0, 10],   ['mischpult', 4, 6], ['wohnwagen', 6, 6], ['case', 4, 10],   ['tonne_gelb', 8, 0], ['auto_rot', 10, 0], ['ampel', 8, 1], ['pylon', 10, 7], ['hydrant', 8, 10], ['auto_blau', 10, 10]],
+      moebel: [['mauer', 0, 0, 'd'], ['mauer', 1, 0, 'd'], ['tonne', 2, 0], ['muellsack', 3, 0], ['karton', 0, 4],   ['kiosk', 4, 0], ['kasten', 6, 0], ['tonne_gelb', 4, 4],   ['tuning', 0, 6], ['hydrant', 0, 10],   ['mischpult', 4, 6], ['wohnwagen', 6, 6], ['case', 4, 10],   ['tonne_gelb', 8, 0], ['auto_rot', 10, 0], ['ampel', 8, 1], ['pylon', 10, 7], ['hydrant', 8, 10], ['auto_blau', 10, 10]],
     },
     sonnenhof: {
       moebel: [['heu', 0, 0], ['trog', 1, 0], ['heu', 2, 0], ['schubkarre', 3, 0], ['sau', 0, 4],   ['stand', 4, 0], ['regal', 6, 0], ['kanne', 7, 0], ['obst', 4, 4],   ['herd', 0, 6], ['kuehlschrank', 3, 6], ['kanne', 0, 10],   ['werkzeugwagen', 4, 6], ['traktor', 6, 6], ['trog', 4, 10],   ['zaun', 8, 0], ['zaun', 9, 0], ['zaun', 10, 0], ['zaun', 11, 0], ['kuh', 8, 1], ['sau', 10, 1], ['baum', 11, 1], ['zaun', 8, 10], ['zaun', 9, 10], ['baum', 11, 10]],
@@ -353,7 +353,7 @@ var DS = window.DS || (window.DS = {});
       teppich: [[10, 6, 12, 7, '#a69a88', null, 'schotter']]
     },
     bienen: {
-      moebel: [['bienenkasten', 0, 0], ['bienenkasten', 1, 0], ['blumen', 2, 0], ['bienenkasten', 3, 0], ['blumen', 0, 4],   ['flip', 4, 0, 'd'], ['kanne', 5, 0], ['heu', 6, 0], ['busch', 7, 0], ['schubkarre', 4, 4],   ['ktisch', 0, 6], ['sonnenschirm', 3, 6], ['busch', 0, 10],   ['heu', 4, 6], ['kuh', 6, 6], ['trog', 4, 10],   ['busch', 8, 0], ['heu', 10, 0], ['baum', 11, 0], ['kuh', 8, 1], ['heu', 10, 1], ['busch', 11, 1], ['blumen', 10, 7], ['kanne', 8, 10], ['baum', 11, 10]],
+      moebel: [['bienenkasten', 0, 0], ['bienenkasten', 1, 0], ['blumen', 2, 0], ['blumen', 0, 4],   ['flip', 4, 0, 'd'], ['kanne', 5, 0], ['heu', 6, 0], ['schubkarre', 4, 4],   ['ktisch', 0, 6], ['sonnenschirm', 3, 6], ['busch', 0, 10],   ['kuh', 6, 6], ['trog', 4, 10],   ['busch', 8, 0], ['heu', 10, 0], ['baum', 11, 0], ['kuh', 8, 1], ['heu', 10, 1], ['busch', 11, 1], ['blumen', 10, 7], ['kanne', 8, 10], ['baum', 11, 10]],
       logo: { stil: 'holz' }
     },
     kaese: {
@@ -362,7 +362,7 @@ var DS = window.DS || (window.DS = {});
       teppich: [[10, 6, 12, 7, '#a69a88', null, 'schotter']]
     },
     tatort: {
-      moebel: [['pinnwand', 0, 0, 'd']].concat(PULT(1), PULT(2), [['aktenschrank', 3, 0], ['papierkorb', 0, 4],   ['verhoer', 5, 0], ['aktenschrank', 7, 0], ['feuerloescher', 4, 4],   ['ktisch', 0, 6], ['automat', 3, 6], ['papierkorb', 0, 10],   ['vorhang', 4, 6, 'd'], ['bett', 6, 6], ['case', 4, 10],   ['absperr', 8, 0, 'd'], ['polizei', 10, 0], ['absperr', 8, 1, 'd'], ['pylon', 10, 7], ['sandsack', 11, 7], ['absperr', 8, 10], ['absperr', 9, 10], ['laterne', 11, 10]]),
+      moebel: [['pinnwand', 0, 0, 'd']].concat(PULT(1), PULT(2), [['aktenschrank', 3, 0], ['papierkorb', 0, 4],   ['verhoer', 5, 0], ['feuerloescher', 4, 4],   ['ktisch', 0, 6], ['papierkorb', 0, 10],   ['vorhang', 4, 6, 'd'], ['bett', 6, 6], ['case', 4, 10],   ['absperr', 8, 0, 'd'], ['polizei', 10, 0], ['absperr', 8, 1, 'd'], ['pylon', 10, 7], ['sandsack', 11, 7], ['absperr', 8, 10], ['absperr', 9, 10], ['laterne', 11, 10]]),
       wand: [['l', 1.95, 'tafel'], ['h', 4.3, 'spiegel'], ['l', 7, 'poster', '#566c86'], ['l', 8.05, 'schild', '#566c86', 'KANTINE']],
       teppich: [[8.5, 2.3, 10.5, 3.2, '#c9d1da', '#c9d1da', 1]]
     },
@@ -377,15 +377,15 @@ var DS = window.DS || (window.DS = {});
       teppich: [[0.6, 1.2, 3.4, 3.6, '#b13e53'], [0.3, 7.0, 3.7, 9.6, '#5d275d']]
     },
     kobra: {
-      moebel: [['leitplanke', 0, 0], ['leitplanke', 1, 0], ['leitplanke', 2, 0], ['leitplanke', 3, 0], ['pylon', 0, 4],   ['auto_rot', 4, 0], ['pylon', 7, 0], ['sandsack', 4, 4],   ['ktisch', 0, 6], ['automat', 3, 6], ['muellsack', 0, 10],   ['werkbank', 4, 6, 'd'], ['reifen', 6, 6], ['werkzeugwagen', 7, 6], ['motor', 4, 10],   ['leitplanke', 8, 0], ['leitplanke', 9, 0], ['polizei', 10, 0], ['sandsack', 10, 7], ['auto_blau', 9, 10]],
+      moebel: [['leitplanke', 0, 0], ['leitplanke', 1, 0], ['leitplanke', 2, 0], ['leitplanke', 3, 0], ['pylon', 0, 4],   ['auto_rot', 4, 0], ['pylon', 7, 0], ['sandsack', 4, 4],   ['ktisch', 0, 6], ['muellsack', 0, 10],   ['werkbank', 4, 6, 'd'], ['reifen', 6, 6], ['werkzeugwagen', 7, 6], ['motor', 4, 10],   ['leitplanke', 8, 0], ['leitplanke', 9, 0], ['polizei', 10, 0], ['sandsack', 10, 7], ['auto_blau', 9, 10]],
       teppich: [[0, 4.82, 8, 4.92, '#ffcd75', '#ffcd75', 1], [0.2, 2.45, 0.7, 2.55, '#f4f4f4', '#f4f4f4', 1], [1.2, 2.45, 1.7, 2.55, '#f4f4f4', '#f4f4f4', 1], [2.2, 2.45, 2.7, 2.55, '#f4f4f4', '#f4f4f4', 1], [3.2, 2.45, 3.7, 2.55, '#f4f4f4', '#f4f4f4', 1], [4.2, 2.45, 4.7, 2.55, '#f4f4f4', '#f4f4f4', 1], [5.2, 2.45, 5.7, 2.55, '#f4f4f4', '#f4f4f4', 1], [6.2, 2.45, 6.7, 2.55, '#f4f4f4', '#f4f4f4', 1], [7.2, 2.45, 7.7, 2.55, '#f4f4f4', '#f4f4f4', 1], [2.0, 0.33, 4.05, 0.4, '#262935', '#262935', 1], [2.0, 0.62, 4.05, 0.69, '#262935', '#262935', 1]]
     },
     sternen: {
-      moebel: [['raumschiff', 0, 0], ['droide', 3, 0], ['felsen', 0, 4],   ['bar', 4, 0], ['fass', 6, 0], ['fass', 7, 0], ['kiste', 4, 4],   ['wohnwagen', 0, 6], ['kiste', 3, 6], ['sandsack', 0, 10],   ['lampe', 4, 6], ['greenscreen', 6, 6], ['muellsack', 4, 10],   ['felsen', 8, 0], ['karton', 10, 0], ['droide', 8, 1], ['sandsack', 10, 7], ['case', 10, 9], ['felsen', 8, 10], ['karton', 9, 10], ['felsen', 11, 10]],
+      moebel: [['raumschiff', 0, 0], ['felsen', 0, 4],   ['bar', 4, 0], ['fass', 6, 0], ['kiste', 4, 4],   ['wohnwagen', 0, 6], ['sandsack', 0, 10],   ['lampe', 4, 6], ['greenscreen', 6, 6], ['muellsack', 4, 10],   ['felsen', 8, 0], ['karton', 10, 0], ['droide', 8, 1], ['sandsack', 10, 7], ['case', 10, 9], ['felsen', 8, 10], ['karton', 9, 10], ['felsen', 11, 10]],
       teppich: [[10, 6, 12, 7, '#a69a88', null, 'schotter'], [0, 6, 2, 7, '#a69a88', null, 'schotter']]
     },
     western: {
-      moebel: [['huegelhaus', 0, 0], ['huegelhaus', 2, 0], ['pilz', 0, 4],   ['bar', 4, 0], ['fass', 6, 0], ['fass', 7, 0], ['kanne', 4, 4],   ['ktisch', 0, 6], ['feuerfass', 3, 6], ['pilz', 0, 10],   ['heu', 4, 6], ['stand', 6, 6], ['schubkarre', 4, 10],   ['busch', 8, 0], ['zaun', 9, 0], ['zaun', 10, 0], ['baum', 11, 0], ['pilz', 8, 1], ['blumen', 10, 7], ['zaun', 8, 10], ['zaun', 9, 10], ['baum', 11, 10]],
+      moebel: [['huegelhaus', 0, 0], ['huegelhaus', 2, 0], ['pilz', 0, 4],   ['bar', 5, 0], ['kanne', 4, 4],   ['ktisch', 0, 6], ['feuerfass', 3, 6], ['pilz', 0, 10],   ['stand', 6, 6], ['schubkarre', 4, 10],   ['busch', 8, 0], ['zaun', 9, 0], ['zaun', 10, 0], ['baum', 11, 0], ['pilz', 8, 1], ['blumen', 10, 7], ['zaun', 8, 10], ['zaun', 9, 10], ['baum', 11, 10]],
       logo: { stil: 'holz' }
     },
     amour: {
@@ -394,18 +394,18 @@ var DS = window.DS || (window.DS = {});
       teppich: [[0.3, 6.3, 3.7, 9.7, '#5c1f2c'], [10.05, 0.05, 11.95, 1.95, '#4a4f5c', '#ffcd75', 1]], logo: { stil: 'neon' }
     },
     furios: {
-      moebel: [['tuning', 0, 0], ['ampel', 3, 0], ['reifen', 0, 4],   ['garage', 4, 0], ['neon', 6, 0, 'd'], ['werkbank', 7, 0, 'd'], ['reifen', 4, 4],   ['ktisch', 0, 6], ['feuerfass', 3, 6], ['tonne_grau', 0, 10],   ['reifen', 4, 6], ['werkzeugwagen', 6, 6], ['motor', 7, 6], ['reifen', 4, 10],   ['reifen', 8, 0], ['tuning', 10, 0], ['tonne', 8, 1], ['pylon', 10, 7], ['sandsack', 11, 7], ['reifen', 8, 10], ['auto_rot', 10, 10]],
+      moebel: [['tuning', 0, 0], ['reifen', 0, 4],   ['garage', 4, 0], ['neon', 6, 0, 'd'], ['reifen', 4, 4],   ['ktisch', 0, 6], ['feuerfass', 3, 6], ['tonne_grau', 0, 10],   ['werkzeugwagen', 6, 6], ['motor', 7, 6], ['reifen', 4, 10],   ['reifen', 8, 0], ['tuning', 10, 0], ['tonne', 8, 1], ['pylon', 10, 7], ['sandsack', 11, 7], ['reifen', 8, 10], ['auto_rot', 10, 10]],
       teppich: [[0.05, 1.1, 3.95, 1.3, '#f4f4f4', '#1a1c2c', 1]], logo: { stil: 'neon' }, plaetze: { ma3: [1.6, 1.5], darst: [2.5, 1.6] }
     },
     matratze: {
-      moebel: [['kiste', 0, 0], ['tonne', 1, 0], ['karton', 2, 0], ['lichtturm', 3, 0], ['kiste', 0, 4],   ['telefonzelle', 4, 0], ['kulisse', 5, 0, 'd'], ['tonne_grau', 7, 0], ['tonne_blau', 4, 4],   ['lichtturm', 0, 6], ['box', 1, 6], ['box', 3, 6], ['case', 0, 10],   ['lampe', 4, 6], ['greenscreen', 6, 6], ['sandsack', 4, 10],   ['tonne_gelb', 8, 0], ['auto_blau', 10, 0], ['pylon', 10, 7], ['tonne_blau', 10, 9], ['muellsack', 8, 10], ['laterne', 9, 10], ['karton', 11, 10]],
+      moebel: [['kiste', 0, 0], ['tonne', 1, 0], ['karton', 2, 0], ['kiste', 0, 4],   ['telefonzelle', 4, 0], ['kulisse', 5, 0, 'd'], ['tonne_blau', 4, 4],   ['lichtturm', 0, 6], ['box', 1, 6], ['case', 0, 10],   ['lampe', 4, 6], ['greenscreen', 6, 6], ['sandsack', 4, 10],   ['tonne_gelb', 8, 0], ['auto_blau', 10, 0], ['pylon', 10, 7], ['tonne_blau', 10, 9], ['muellsack', 8, 10], ['laterne', 9, 10], ['karton', 11, 10]],
       logo: { stil: 'neon' }
     },
     zeitreise: {
-      moebel: [['bahnuhr', 0, 0], ['bank', 1, 0], ['bank', 2, 0], ['blumen', 3, 0], ['blumenkuebel', 0, 4],   ['tresen', 4, 0], ['jukebox', 6, 0], ['pflanze', 7, 0], ['stuhl', 4, 4],   ['box', 0, 6], ['lichtturm', 1, 6], ['box', 3, 6], ['papierkorb', 0, 10],   ['werkbank', 4, 6, 'd'], ['bahnuhr', 6, 6], ['motor', 7, 6], ['werkzeugwagen', 4, 10, 'd'],   ['ampel', 8, 0], ['trabi', 10, 0], ['laterne', 8, 1], ['pylon', 10, 7], ['sandsack', 11, 7], ['hydrant', 8, 10], ['auto_rot', 10, 10]],
+      moebel: [['bahnuhr', 0, 0], ['bank', 1, 0], ['bank', 2, 0], ['blumen', 3, 0], ['blumenkuebel', 0, 4],   ['tresen', 4, 0], ['jukebox', 6, 0], ['stuhl', 4, 4],   ['box', 0, 6], ['lichtturm', 1, 6], ['papierkorb', 0, 10],   ['werkbank', 4, 6, 'd'], ['bahnuhr', 6, 6], ['motor', 7, 6], ['werkzeugwagen', 4, 10, 'd'],   ['ampel', 8, 0], ['trabi', 10, 0], ['laterne', 8, 1], ['pylon', 10, 7], ['sandsack', 11, 7], ['hydrant', 8, 10], ['auto_rot', 10, 10]],
     },
     jurassic: {
-      moebel: [['dino', 0, 0], ['farn', 0, 4],   ['tor', 4, 0], ['farn', 7, 0], ['sandsack', 4, 4],   ['ktisch', 0, 6], ['kaffee', 3, 6], ['farn', 0, 10],   ['kessel', 4, 6], ['konsole', 6, 6], ['buerostuhl', 7, 7], ['feuerloescher', 4, 10],   ['stromzaun', 8, 0], ['jeep', 10, 0], ['stromzaun', 8, 1], ['sandsack', 10, 7], ['palme', 8, 10], ['farn', 9, 10], ['busch', 10, 10], ['palme', 11, 10]],
+      moebel: [['dino', 0, 0], ['farn', 0, 4],   ['tor', 4, 0], ['sandsack', 4, 4],   ['ktisch', 0, 6], ['farn', 0, 10],   ['kessel', 4, 6], ['konsole', 6, 6], ['buerostuhl', 7, 7], ['feuerloescher', 4, 10],   ['stromzaun', 8, 0], ['jeep', 10, 0], ['stromzaun', 8, 1], ['sandsack', 10, 7], ['palme', 8, 10], ['farn', 9, 10], ['busch', 10, 10], ['palme', 11, 10]],
       teppich: [BEET_UNTEN], logo: { stil: 'holz' }
     }
   };

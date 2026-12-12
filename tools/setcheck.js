@@ -11,6 +11,7 @@
 //    Zug nur auf Gleis); Tiere nur auf Wiese/Erde; Ampel und Leitplanke nur an der Strasse
 //  7b Fahrzeuge rundum mit einer Kachel Abstand zu anderen Fahrzeugen; ausladende Kronen/Rotoren ohne hohe Nachbarn
 //  7c Zaeune, Leitplanken, Absperrungen, Hecken laufen in Richtung ihrer Reihe und stehen nie einzeln
+//  7h Ohne Waende (draussen/Halle): hohe Objekte verschiedener Bereiche mit einer Kachel Abstand
 //  7g Dichte: Raeume 3-5 Objekte, draussen 6-10, Waende mit Deko; vorne nur Niedriges (Crew steht dahinter)
 //  7f Nichts im Spielfeld liegt unter Zeit-Panel oder Leisten
 //  7e Einzelstuecke (Buehne mit Schlagzeug, Dino, Tor, Kiosk, Hubschrauber ...) nur einmal pro Set
@@ -217,6 +218,12 @@ const path = require('path');
         const lx = sx - d.ox * img.width, ly = sy - d.oy * img.height; let n = 0;
         for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (px[(y * img.width + x) * 4 + 3] > 100) { const X = lx + x, Y = ly + y; if (Y < 19 || Y > 245 || (X > 350 && Y < 89)) n++; }
         if (n > 4) E.push(m[0] + ' @' + m[1] + ',' + m[2] + ': ' + n + ' px unter einer Anzeige verdeckt'); });
+      // 15 Ohne Waende (draussen, Halle): Bereiche nicht ineinander verschwimmen lassen - hohe Objekte verschiedener Bereiche mit Abstand
+      if (typ !== 'innen') obj.forEach((a, i) => obj.forEach((b, j) => { if (j <= i || !a.z || !b.z || a.z === b.z) return;
+        const ha = DS.objDefs[a.dreh ? a.basis + '_d' : a.basis].maxH, hb = DS.objDefs[b.dreh ? b.basis + '_d' : b.basis].maxH;
+        if (ha < 16 || hb < 16) return;
+        const paar = [a.basis, b.basis].sort().join('+'); if (paar === 'dino+tor') return; // gehoert zusammen
+        if (schnitt([a.r[0] - 1, a.r[1] - 1, a.r[2] + 1, a.r[3] + 1], b.r)) E.push(a.n + ' (' + a.z + ') klebt an ' + b.n + ' (' + b.z + ') – Bereiche verschwimmen, eine Kachel Abstand'); }));
       // 14 Dichte: Raeume weder leer noch ueberladen; Waende mit Deko
       const proZone = {}; obj.forEach(o => { if (o.z && o.basis !== 'buerostuhl') proZone[o.z] = (proZone[o.z] || 0) + (o.r[2] - o.r[0]) * (o.r[3] - o.r[1]); });
       ZN.forEach(z => { const n = proZone[z] || 0, min = z === 'aussen' ? 6 : 3, max = z === 'aussen' ? 14 : 6;
