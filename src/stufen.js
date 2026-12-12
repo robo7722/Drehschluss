@@ -396,6 +396,12 @@ DS.crewAngebot = function (kunde, letzte) {
       var frei = alle.filter(function (c) { return !c.ruf && (c.stufe || 0) <= st && liste.indexOf(c) < 0; })[0];
       if (frei) liste[liste.length - 1] = frei;
     }
+    // Abwechslung: nie drei mit gleichen Sternen, sonst gibt es nichts abzuwaegen
+    if (liste.length === 3 && liste.every(function (c) { return c.staerke === liste[0].staerke; })) {
+      var anders = DS.shuffle(alle.filter(function (c) { return (c.stufe || 0) <= st && liste.indexOf(c) < 0 && c.staerke !== liste[0].staerke && !c.ruf; }))
+        .sort(function (a, b) { return ((b.stufe || 0) === st) - ((a.stufe || 0) === st); })[0]; // eigene Stufe bevorzugt
+      if (anders) liste[2] = anders;
+    }
     liste.sort(function (a, b) { return a.gage - b.gage; });
     ang[r.id] = liste.map(function (c) { return c.id; });
   });
