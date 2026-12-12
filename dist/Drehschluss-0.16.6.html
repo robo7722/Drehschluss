@@ -2377,7 +2377,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.16.5';
+DS.VERSION = '0.16.6';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -4075,7 +4075,7 @@ DS.ERGEBNIS_BONUS = { 1: -0.3, 2: -0.15, 3: 0, 4: 0.05, 5: 0.15 };
   var tage = {
     sonnenhof: { honorar: 26800, tage: [sz('b', [['Hilde und die Kälbchen', 'foyer', 65, 'ton', 'chef'], ['Stallarbeit im Gegenlicht', 'buero', 70, 'licht'], ['Opa repariert alles', 'meeting', 60, 'kamera'], ['Abendbrot nach der Ernte', 'kantine', 55, 'ton', 'kantine'], ['Sonnenuntergang über der Weide', 'aussen', 55, 'kamera', 'aussen']])] },
     bienen: { honorar: 27500, tage: [sz('b', [['Rosi erklärt den Schwarm', 'foyer', 65, 'ton', 'chef'], ['Wachs schmelzen', 'buero', 65, 'licht'], ['Kuh Elsa schnuppert am Honig', 'meeting', 75, 'kamera'], ['Honigverkostung mit Nachbarn', 'kantine', 55, 'ton', 'kantine'], ['Blütenmeer am Feldrand', 'aussen', 60, 'kamera', 'aussen']])] },
-    kaese: { honorar: 28400, tage: [sz('b', [['Gottfried gegen die Molkerei', 'foyer', 70, 'ton', 'chef'], ['Laibe wenden im Keller', 'buero', 65, 'licht'], ['Die Käseharfe', 'meeting', 65, 'kamera'], ['Familienstreit beim Essen', 'kantine', 60, 'ton', 'kantine'], ['Almabtrieb (geprobt)', 'aussen', 60, 'kamera', 'aussen']])] },
+    kaese: { honorar: 31500, tage: [sz('b', [['Gottfried gegen die Molkerei', 'foyer', 70, 'ton', 'chef'], ['Laibe wenden im Keller', 'buero', 65, 'licht'], ['Die Käseharfe', 'meeting', 65, 'kamera'], ['Familienstreit beim Essen', 'kantine', 60, 'ton', 'kantine'], ['Almabtrieb (geprobt)', 'aussen', 60, 'kamera', 'aussen']])] },
     tatort: { honorar: 34500, tage: [sz('b', [['Das Geständnis', 'foyer', 70, 'ton', 'chef'], ['Spurensicherung im Revier', 'buero', 65, 'licht'], ['Die zweite Leiche', 'meeting', 60, 'licht'], ['Kommissare streiten beim Kaffee', 'kantine', 55, 'ton', 'kantine'], ['Verfolgungsjagd zu Fuß', 'aussen', 65, 'kamera', 'aussen']])] },
     klinik: { honorar: 35500, tage: [sz('b', [['Not-OP mit Liebeserklärung', 'foyer', 70, 'ton', 'chef'], ['Zwillinge im Schwesternzimmer', 'buero', 65, 'kamera'], ['Gedächtnisverlust in der Maske', 'meeting', 60, 'licht'], ['Hochzeit in der Kantine', 'kantine', 60, 'ton', 'kantine'], ['Hubschrauberlandung (Pappe)', 'aussen', 55, 'kamera', 'aussen']])] },
     wg: { honorar: 36500, tage: [sz('b', [['Tobi und der Vermieter', 'foyer', 65, 'ton', 'chef'], ['Putzplan-Krise', 'buero', 65, 'kamera'], ['Das Date im Bad', 'meeting', 60, 'licht'], ['Spieleabend mit Publikum', 'kantine', 65, 'ton', 'kantine'], ['Umzugskarton-Chaos', 'aussen', 50, 'kamera', 'aussen']])] },
@@ -8122,9 +8122,9 @@ DS.ShootScene = new Phaser.Class({
     var st = this.st, sz = st.item, cw = this.cw;
     var basis = (cw.staerke.regie + cw.staerke.kamera + (cw.staerke[sz.skill] || 1)) / 3;
     // Herausforderungen: die entscheidende Rolle hebt oder senkt die Klappe
-    var ROLLE = { stunt: 'kamera', statisten: 'regie', green: 'licht', leise: 'ton' }, extraQ = 0, self = this;
+    var ROLLE = DS.HERAUS_ROLLE, extraQ = 0, self = this; // inkl. Tiere -> Runner
     (sz.h || []).forEach(function (h) { var r = ROLLE[h]; if (!r) return; var w = cw.staerke[r] || 1;
-      if (w >= 5) extraQ += 1; /* nur ein ★5-Profi holt aus der Huerde die Extra-Klappe; ★3-4 meistern sie ohne Bonus */ else if (w <= 2) { extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht' }[h], DS.COL.orange); } });
+      if (w >= 5) extraQ += 1; /* nur ein ★5-Profi holt aus der Huerde die Extra-Klappe; ★3-4 meistern sie ohne Bonus */ else if (w <= 2) { extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht', tiere: 'Die Tiere machen, was sie wollen' }[h], DS.COL.orange); } });
     var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.4) + extraQ, 1, 5); // +Qualitaet hebt ★4 nicht mehr allein auf 5★
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
     if (sz.aussen && DS.hat('drohne') && Math.random() < 0.5) { q = Math.min(5, q + 1); DS.toast(this, 'Drohnenflug: Die Außenszene wird besser', DS.COL.hgruen); }
