@@ -710,11 +710,18 @@ DS.ShootScene = new Phaser.Class({
     for (var i = 0; i < this.queue.length; i++) {
       var q = this.queue[i];
       if (st.clock < q.at) continue;
-      var zoneOk = !q.ev.zone || (st.item && st.item.zone === q.ev.zone);
+      // Ort und Tageszeit muessen passen (z. B. „Pause faellig“ nur vor der Pause, „nach der Mittagspause“ nur danach)
+      var passt = function (e) {
+        if (e.zone && !(st.item && st.item.zone === e.zone)) return false;
+        if (e.vorPause && (st.pauseDone || st.phase === 'pause' || st.clock - st.arbeitSeit < 240)) return false;
+        if (e.nachPause && !st.pauseDone) return false;
+        return true;
+      };
+      var zoneOk = passt(q.ev);
       if (!zoneOk) {
         q.tries++; q.at += 15;
         if (q.tries > 3) {
-          var ersatz = (this.reserve || []).filter(function (e) { return !e.zone || (st.item && st.item.zone === e.zone); })[0];
+          var ersatz = (this.reserve || []).filter(passt)[0];
           if (ersatz) { this.reserve.splice(this.reserve.indexOf(ersatz), 1); q.ev = ersatz; q.tries = 0; }
           else { this.queue.splice(i, 1); i--; }
         }
@@ -910,7 +917,7 @@ DS.ShootScene = new Phaser.Class({
     if (st.idx >= this.plan.reihe.length) { this.drehschluss(); return; }
     var id = this.plan.reihe[st.idx];
     if (id === 'pause') {
-      if (st.pauseDone && st.clock - st.arbeitSeit < 60) { this.naechstes(); return; } // gerade erst Pause gemacht
+      if (st.pauseDone) { this.naechstes(); return; } // Pause gab es schon (z. B. per Ereignis): keine zweite
       st.phase = 'pause'; st.timer = DS.PAUSE_DAUER; st.item = null;
       st.ist = st.ist || {}; st.ist.pause = { von: st.clock, bis: st.clock + DS.PAUSE_DAUER };
       st.stimm = DS.clamp(st.stimm + 10, 0, 100); st.pauseDone = true; st.arbeitSeit = st.clock + DS.PAUSE_DAUER;
@@ -1027,7 +1034,7 @@ DS.ShootScene = new Phaser.Class({
     }
     if (st.chefBleibt && st.fertig[chefSz.id]) st.chefBleibt = false;
     // Pausenregel
-    if (!st.pauseWarned && st.phase !== 'pause' && st.clock - st.arbeitSeit >= DS.PAUSE_NACH) {
+    if (!st.pauseWarned && !st.pauseDone && st.phase !== 'pause' && st.clock - st.arbeitSeit >= DS.PAUSE_NACH) {
       st.pauseWarned = true; this.zeigeBlase(DS.SPECIAL.pause);
     }
     if (st.pauseDone && st.pauseWarned && st.clock - st.arbeitSeit < DS.PAUSE_NACH) { /* ok */ }

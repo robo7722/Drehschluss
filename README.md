@@ -35,6 +35,14 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.14.7
+
+- Keine doppelten Pausen mehr:
+  - Wer per Ereignis („Sechs Stunden ohne Pause!“) schon Pause gemacht hat, bekommt die geplante Mittagspause nicht noch einmal.
+  - Nach der Pause kommt keine „Sechs Stunden“-Warnung mehr.
+  - Das neue Ereignis „Pause laut Vertrag“ doppelte die eingebaute Pausen-Warnung und ist ersetzt durch „Der Eiswagen“.
+- Ereignisse können jetzt an die Tageszeit gebunden sein: „Echte Putzplan-Krise“ (nach der Mittagspause) kommt nur noch nach der Pause.
+
 ## Neu in 0.14.6
 
 - Dispo live: Die Wartezeit („⏰ wartet 27 Min.“) wird gerundet. Vorher stand dort eine lange Kommazahl, die den Szenentitel überdeckte. Titel werden außerdem automatisch gekürzt, falls der Status rechts mehr Platz braucht.
