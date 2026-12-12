@@ -18,7 +18,9 @@ DS.wertung = function (r) {
   // Honorar nach Ergebnis: guter Dreh bringt mehr Geld, schlechter weniger
   var bonus = Math.round(DS.honorar(k) * (DS.ERGEBNIS_BONUS[klappen] || 0) / 10) * 10;
   gewinn += bonus;
-  return { bonus: bonus, gewinn: gewinn, budget: budget, zeit: zeit, stimm: stimm, kunde: kunde, gesamt: gesamt, klappen: klappen, ruf: ruf, ueber: ueber };
+  // laufende Firmenkosten gehen vom Gewinn ab, zaehlen aber nicht in die Budget-Wertung des Drehs
+  var fix = DS.firmenkosten(k).summe; gewinn -= fix;
+  return { fix: fix, bonus: bonus, gewinn: gewinn, budget: budget, zeit: zeit, stimm: stimm, kunde: kunde, gesamt: gesamt, klappen: klappen, ruf: ruf, ueber: ueber };
 };
 
 // Alle Drehtage einer Produktion zu einer Wertung zusammenfassen

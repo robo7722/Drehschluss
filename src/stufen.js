@@ -1377,6 +1377,8 @@ DS.kostenZeilen = function (o) {
   z('Honorar', hon, 'Fest vereinbart' + (DS.hat('website') ? ', inkl. Werbebonus' : ''), DS.COL.hgruen);
   if (o.bonus) z('Ergebnis-Bonus', o.bonus, o.bonus > 0 ? 'Für gute Klappen' : 'Abzug für wenige Klappen', o.bonus > 0 ? DS.COL.hgruen : DS.COL.orange);
   z('Gagen', -o.cw.gagen * o.tage, DS.euro(o.cw.gagen) + ' pro Drehtag' + (o.tage > 1 ? ' × ' + o.tage + ' Tage' : ''), DS.COL.text);
+  var fk = DS.firmenkosten(k);
+  if (fk.summe) z('Firmenkosten', -fk.summe, 'Miete ' + DS.euro(fk.miete) + ' · Versich. ' + DS.euro(fk.versicherung) + (fk.wartung ? ' · Wartung ' + DS.euro(fk.wartung) : ''), DS.COL.text);
   var p = DS.summePosten(o.plan.postenBisher, o.posten), offen = o.offen || [];
   var nStat = offen.filter(function (sz) { return (sz.h || []).indexOf('statisten') >= 0; }).length, nStunt = offen.filter(function (sz) { return (sz.h || []).indexOf('stunt') >= 0; }).length;
   var jeStat = DS.extraKosten('statisten', k, DS.takesErwartet('statisten', o.cw)), jeStunt = DS.extraKosten('stunt', k, DS.takesErwartet('stunt', o.cw));
@@ -1644,3 +1646,12 @@ DS.EVENTS = DS.EVENTS.concat([
       { t: 'Ohne {name} umstellen', zeit: 10, qual: -1, info: 'Die Szene geht weiter. Ohne den Star-Touch.' }],
     ignor: { zeit: 45, stimm: -4, info: 'Alle warten. {name} kommt mit Sonnenbrille.' } }
 ]);
+
+// ---------- Laufende Firmenkosten pro Auftrag: Miete (je Stufe), Versicherung (3 % vom Honorar), Wartung (3 % vom Ausruestungswert) ----------
+DS.MIETE = [300, 600, 1000, 2500, 3500, 6000];
+DS.ausWertGesamt = function () { return DS.AUSRUESTUNG.reduce(function (s, a) { for (var i = 0; i < DS.aus(a.id); i++) s += a.stufen[i].preis; return s; }, 0); };
+DS.firmenkosten = function (k) {
+  if (DS.save && DS.save.schnell) return { miete: 0, versicherung: 0, wartung: 0, summe: 0 }; // Schnellspiel: nur der Dreh zaehlt
+  var miete = DS.MIETE[DS.kundeStufe(k)] || 0, vers = Math.round(DS.honorar(k) * 0.03 / 10) * 10, wart = Math.round(DS.ausWertGesamt() * 0.03 / 10) * 10;
+  return { miete: miete, versicherung: vers, wartung: wart, summe: miete + vers + wart };
+};
