@@ -35,6 +35,13 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.4
+
+- **Gallileo mit allen Klischees:** „Gallileo: Der große Wasserrutschen-Test“. Moderatorin Funda Vanrutsch ist der Star und rutscht im Selbstversuch selbst, Bademeister Bodo und Reporter Herr Fakt sind dabei. Szenen wie „Erstes Team im Rutschentest“, „So lang wie 0,8 Fußballfelder“, „XXL-Pommes im Fett-Check“, „Besucher in Fußballfeldern“, „Fake-Check: Macht Pommes schnell?“, „Fazit im Abendrot: Unglaublich!“.
+- Neue Ereignisse: „Das erste Kamerateam“ (… das beim Rutschentest mitrutschen darf) und „Funda rutscht“ (mit Mikro, live moderiert).
+- **Kundenerwartung je Stufe** (`DS.KUNDEN_ERWARTUNG`): Doku 0,3, Serie und Kino 0,5 (vorher 0,6 / 0,8 / 1,0). Gallileo hat zwei Hürden weniger.
+- Bot-Test (kluge Entscheidungen, je 3 Aufträge): Doku bis Note 81, Serie bis 79, Kino bis 88 (5 Klappen). Top-Crew und ★4-Crew liegen gleichauf, die ★4-Crew hat mehr Geld übrig.
+
 ## Neu in 0.16.3
 
 - **5 Klappen auf jeder Stufe erreichbar:** Der Stufenzuschlag der Klappen-Schwellen ist kleiner (+0,6 statt +2 Punkte je Stufe). 5 Klappen ab 84 (Imagefilm) bis 87 Punkten (Kino), 4 ab 70–73, 3 ab 55–58, 2 ab 42. Vorher brauchte das Kino 96 Punkte – praktisch unerreichbar.

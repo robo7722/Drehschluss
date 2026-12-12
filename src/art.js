@@ -2140,6 +2140,7 @@ DS.LOOKS = {
   popstar: { hair: 'y', skin: 'sk2', shirt: 'pu', pants: 'w', longhair: true },
   baeuerin: { hair: 'hg', skin: 'sk1', shirt: 'gl', pants: 'db', shoes: 'gd', acc: 'hut' },
   bademeister: { hair: 'hb', skin: 'sk2', shirt: 'r', pants: 'r', acc: 'cap' },
+  moderatorin: { hair: 'k', skin: 'sk2', shirt: 'y', pants: 'k', longhair: true },
   kommissar: { hair: 'hg', skin: 'sk1', shirt: 'lbr', pants: 'dk', acc: 'hut' },
   star: { hair: 'hbl', skin: 'sk1', shirt: 'w', pants: 'w' }
 };
