@@ -409,8 +409,22 @@ DS.PlanScene = new Phaser.Class({
   },
 
   starten: function () {
-    if (this.tab !== 'dispo' || !DS.crewWerte(this.plan).voll) return;
-    DS.speichern();
-    DS.wechsel(this, 'Dreh', { plan: this.plan });
+    if (this.tab !== 'dispo' || !DS.crewWerte(this.plan).voll || this._frage) return;
+    // Sicherheitsabfrage, damit der Drehtag nicht aus Versehen startet
+    var self = this, D = 1500, items = [], sch = DS.planSchaetzung(this.plan, this.kunde);
+    var probleme = sch.rows.filter(function (r) { return r.warn.length; }).length;
+    function L(o) { items.push(o); return o; }
+    function zu() { items.forEach(function (o) { o.destroy(); }); self._frage = false; }
+    this._frage = true;
+    L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.6).setOrigin(0, 0).setDepth(D).setInteractive());
+    L(DS.panel(this, 110, 78, 260, 104, { depth: D, fill: 0x29366f, rand: DS.COL.gelb }));
+    L(DS.txt(this, 240, 86, 'Drehtag jetzt starten?', { align: 'center', color: DS.COL.gelb, depth: D + 1 }));
+    L(DS.txt(this, 240, 102, 'Beginn ' + DS.uhr(this.plan.start) + ' · fertig ca. ' + DS.uhr(sch.ende), { align: 'center', color: DS.COL.text, depth: D + 1 }));
+    L(DS.txt(this, 240, 116, probleme ? '⚠ ' + probleme + (probleme === 1 ? ' Zeile hat' : ' Zeilen haben') + ' noch ein Problem' : '✓ Keine Probleme in der Dispo', { align: 'center', color: probleme ? DS.COL.orange : DS.COL.hgruen, depth: D + 1 }));
+    L(DS.txt(this, 240, 130, 'Danach ist die Dispo fest.', { align: 'center', color: DS.COL.hell, depth: D + 1 }));
+    L(DS.button(this, 122, 152, 110, 20, '◀ Noch nicht', function () { zu(); }, { color: DS.COL.panel2, depth: D + 1 }));
+    L(DS.button(this, 248, 152, 110, 20, 'Ja, Drehtag ▶', function () {
+      zu(); DS.speichern(); DS.wechsel(self, 'Dreh', { plan: self.plan });
+    }, { color: DS.COL.gruen, depth: D + 1 }));
   }
 });

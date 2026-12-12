@@ -102,9 +102,11 @@ const path = require('path');
     }
   }
   // Aufstieg
-  await p.evaluate(() => { DS.save = DS.neueKarriere(); DS.save.ruf = 60; DS.save.stufe = 1; const plan = { kunde: 3, crew: {}, reihe: ['s1'], start: 480 }; const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false;
+  await p.evaluate(() => { DS.save = DS.neueKarriere(); DS.save.ruf = 60; DS.save.stufe = 1; DS.save.erledigt = {}; DS.KUNDEN.forEach((k, i) => { if (i !== 3 && DS.kundeStufe(k) <= 1) DS.save.erledigt[k.id] = 4; }); const plan = { kunde: 3, crew: {}, reihe: ['s1'], start: 480 }; const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false;
     s.scene.start('Ergebnis', { plan, kunde: 3, ende: 1000, stimm: 95, kundeWert: 98, kosten: 0, gagen: 1000, qual: { s1: 5, s2: 5, s3: 5, s4: 5, s5: 5 }, offen: 0, log: [], start: 480, ueberMin: 0, feierabend: 1110 }); });
-  await p.waitForTimeout(4500); await pruefe('Aufstieg');
+  await p.waitForTimeout(4500);
+  if (!(await p.evaluate(() => DS.game.scene.getScenes(true)[0].children.list.some(o => o.list && o.list.some(t => t.text === 'AUFSTIEG!'))))) alle.push('Aufstieg: Fenster erscheint im Test nicht (Test veraltet?)');
+  await pruefe('Aufstieg');
   const uniq = [...new Set(alle)];
   console.log(uniq.join('\n') || 'Kein Clipping gefunden.');
   console.log('(' + uniq.length + ' Probleme) · Seitenfehler:', errors.length ? errors.join(' | ') : 'keine');

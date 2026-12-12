@@ -218,16 +218,16 @@ DS.ResultScene = new Phaser.Class({
     this.cameras.main.flash(250, 255, 230, 160);
     L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.65).setOrigin(0, 0).setDepth(D).setInteractive());
     var c = this.add.container(0, 0).setDepth(D + 1); items.push(c);
-    c.add(DS.panel(this, 90, 60, 300, 140, { fill: 0x29366f, rand: DS.COL.gelb }));
-    var k = this.add.sprite(132, 96, 'klappe', 0).setScale(2); c.add(k);
-    var t1 = DS.txt(this, 262, 70, 'AUFSTIEG!', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true }); c.add([t1.schatten, t1]);
-    c.add(DS.txt(this, 262, 94, 'Neue Stufe: ' + st.name, { align: 'center', color: DS.COL.text }));
-    c.add(DS.txt(this, 262, 106, 'Drehort: ' + mo.ort, { align: 'center', color: DS.COL.hell }));
-    c.add(DS.txt(this, 240, 117, 'Neue Kunden, neue Crew, höhere Gagen.', { align: 'center', color: DS.COL.hgruen }));
-    var G = DS.GEWICHTE[st.id]; if (G) c.add(DS.txt(this, 240, 129, 'Wertung: ' + G.grund, { align: 'center', color: DS.COL.hblau }));
+    c.add(DS.panel(this, 70, 50, 340, 166, { fill: 0x29366f, rand: DS.COL.gelb }));
+    var k = this.add.sprite(118, 88, 'klappe', 0).setScale(2); c.add(k);
+    var t1 = DS.txt(this, 268, 62, 'AUFSTIEG!', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true }); c.add([t1.schatten, t1]);
+    c.add(DS.txt(this, 268, 86, 'Neue Stufe: ' + st.name, { align: 'center', color: DS.COL.text }));
+    c.add(DS.txt(this, 268, 98, 'Drehort: ' + mo.ort, { align: 'center', color: DS.COL.hell }));
+    c.add(DS.txt(this, 240, 132, 'Neue Kunden, neue Crew, höhere Gagen.', { align: 'center', color: DS.COL.hgruen }));
+    var G = DS.GEWICHTE[st.id]; if (G) c.add(DS.txt(this, 240, 145, 'Wertung: ' + G.grund, { align: 'center', color: DS.COL.hblau }));
     var nx = DS.STUFEN[stufe + 1], anz = DS.stufenKunden(stufe).length;
-    c.add(DS.txt(this, 240, 142, anz + ' Aufträge drehen' + (nx ? ', dann geht es zum ' + nx.name + '.' : ' – dann wartet die Goldene Klappe!'), { align: 'center', color: DS.COL.gelb }));
-    c.add(DS.button(this, 180, 166, 120, 20, 'Weiter ▶', function () {
+    c.add(DS.txt(this, 240, 158, anz + ' Aufträge drehen' + (nx ? ', dann geht es ' + ({ doku: 'zur', serie: 'zur' }[nx.id] || 'zum') + ' ' + nx.name + '.' : ' – dann wartet die Goldene Klappe!'), { align: 'center', color: DS.COL.gelb }));
+    c.add(DS.button(this, 180, 182, 120, 20, 'Weiter ▶', function () {
       items.forEach(function (o) { o.destroy(); });
       rb.forEach(function (o) { o.destroy(); });
       DS.rufBalken(self, 16, 222, 250);

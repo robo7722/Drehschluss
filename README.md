@@ -32,6 +32,14 @@ Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Ste
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.12.3
+
+- **Sicherheitsabfrage vor dem Drehtag:** „Drehtag jetzt starten?“ mit Beginn, voraussichtlichem Ende und Anzahl offener ⚠-Probleme.
+- **Zurück zur Dispo:** im ☰ Menü des Drehtags, bis die erste Szene beginnt. Im Drehtag-Tutorial erwähnt.
+- **Aufstiegsfenster** neu angeordnet (die Klappe überdeckte Text), Grammatik „zur Dokumentation/Serie“.
+- Die Startkarte „DREHTAG“ verdeckt das Menü nicht mehr.
+- Clipping-Check: Der Aufstiegs-Test war veraltet, das Fenster wurde nie geprüft. Jetzt wird es geprüft, und der Check meldet, wenn es fehlt.
+
 ## Neu in 0.12.2
 
 - Einblendungen liegen immer über den „tippen!“-Beschriftungen der Sprechblasen (vorher konnten sich beide überlagern).

@@ -64,7 +64,7 @@ DS.ShootScene = new Phaser.Class({
     else {
       this.status('Ankunft am Set. Aufbau läuft...');
       this.titelkarte();
-      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer und die Pause. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen über den Leuten – antippen und entscheiden.', { ziel: [352, 21, 126, 66], y: 100, h: 96, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 2); } }); });
+      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer und die Pause. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen über den Leuten – antippen und entscheiden. Bis zur ersten Szene geht es über ☰ Menü zurück zur Dispo.', { ziel: [352, 21, 126, 66], y: 100, h: 96, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 2); } }); });
       if (!DS.save.auftraege) DS.toast(this, 'Tipp: ♥ und ★ oben antippen = Erklärung', DS.COL.hell);
     }
     this.licht();
@@ -76,7 +76,7 @@ DS.ShootScene = new Phaser.Class({
   // Einblendung zum Drehbeginn
   titelkarte: function () {
     var self = this, D = 1050, items = [];
-    var c = this.add.container(0, 0).setDepth(D);
+    var c = this.add.container(0, 0).setDepth(D); this._introKarte = c;
     var g = this.add.graphics();
     DS.rrect(g, 80, 62, 320, 72, 0x000000, 0.35);
     var p = DS.panel(this, 80, 58, 320, 72, { fill: 0x29366f, rand: DS.COL.gelb });
@@ -465,20 +465,29 @@ DS.ShootScene = new Phaser.Class({
   // ---------- Menue und Speichern ----------
   oeffneMenue: function () {
     if (this.dialog || this.st.phase === 'ende') return;
+    if (this._introKarte && this._introKarte.active) this._introKarte.setVisible(false); // Startkarte darf das Menue nicht verdecken
     var self = this, D = 1000, objs = [];
     this.dialog = objs;
     function L(o) { objs.push(o); return o; }
     L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.6).setOrigin(0, 0).setDepth(D).setInteractive());
-    L(DS.panel(this, 150, 60, 180, 140, { depth: D }));
-    L(DS.txt(this, 240, 68, 'Pause – Menü', { align: 'center', color: DS.COL.gelb, depth: D + 1 }));
-    L(DS.txt(this, 240, 80, 'Spielstand ' + DS.platz, { align: 'center', color: DS.COL.hell, depth: D + 1 }));
-    L(DS.button(this, 165, 96, 150, 20, 'Weiterspielen ▶', function () { self.schliesseDialog(); }, { color: DS.COL.gruen, depth: D + 1 }));
-    L(DS.button(this, 165, 122, 150, 20, 'Speichern', function () {
+    // Zurueck zur Dispo geht nur, solange noch keine Szene gedreht wird
+    var zurueck = this.st.phase !== 'szene' && !Object.keys(this.st.qual || {}).length;
+    L(DS.panel(this, 150, 46, 180, 172, { depth: D }));
+    L(DS.txt(this, 240, 54, 'Pause – Menü', { align: 'center', color: DS.COL.gelb, depth: D + 1 }));
+    L(DS.txt(this, 240, 66, 'Spielstand ' + DS.platz, { align: 'center', color: DS.COL.hell, depth: D + 1 }));
+    L(DS.button(this, 165, 80, 150, 20, 'Weiterspielen ▶', function () { self.schliesseDialog(); }, { color: DS.COL.gruen, depth: D + 1 }));
+    var bz = L(DS.button(this, 165, 106, 150, 20, '◀ Zurück zur Dispo', function () {
+      if (!zurueck) return;
+      DS.save.plan = self.plan; DS.save.dreh = null; self.plan.schritt = 3; DS.speichern();
+      DS.wechsel(self, 'Plan');
+    }, { color: DS.COL.orange, depth: D + 1 }));
+    if (!zurueck) bz.setEnabled(false);
+    L(DS.button(this, 165, 132, 150, 20, 'Speichern', function () {
       var ok = self.sichern(); self.schliesseDialog(); DS.toast(self, ok ? 'Gespeichert ✓ (Spielstand ' + DS.platz + ')' : 'Speichern nicht möglich!', DS.COL.hgruen);
     }, { color: DS.COL.blau, depth: D + 1 }));
-    L(DS.button(this, 165, 148, 150, 20, 'Speichern & zum Titel', function () { self.sichern(); DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2, depth: D + 1 }));
-    L(DS.txt(this, 240, 176, 'Automatisch gespeichert wird', { align: 'center', color: DS.COL.grau, depth: D + 1 }));
-    L(DS.txt(this, 240, 186, 'alle 30 Spielminuten.', { align: 'center', color: DS.COL.grau, depth: D + 1 }));
+    L(DS.button(this, 165, 158, 150, 20, 'Speichern & zum Titel', function () { self.sichern(); DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2, depth: D + 1 }));
+    L(DS.txt(this, 240, 186, zurueck ? 'Zurück geht bis zur 1. Szene.' : 'Automatisch gespeichert wird', { align: 'center', color: DS.COL.grau, depth: D + 1 }));
+    L(DS.txt(this, 240, 196, zurueck ? 'Autospeichern alle 30 Min.' : 'alle 30 Spielminuten.', { align: 'center', color: DS.COL.grau, depth: D + 1 }));
   },
   schnappschuss: function () {
     var st = this.st, o = {};
