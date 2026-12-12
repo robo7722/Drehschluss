@@ -65,6 +65,16 @@ DS.sfx = function (art) {
 // Ersatz und Filmklappe: per WebAudio erzeugt
 DS.sfxSynth = function (a, g, art) {
   var t = a.currentTime;
+  if (art === 'honk') { // Gans: zwei kurze, schnarrende Hupen mit fallender Tonhoehe
+    [0, 0.17].forEach(function (d, n) {
+      var o = a.createOscillator(), f = a.createBiquadFilter(), gg = a.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(n ? 420 : 470, t + d); o.frequency.exponentialRampToValueAtTime(n ? 300 : 360, t + d + 0.13);
+      f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 2.5;
+      gg.gain.setValueAtTime(0.0001, t + d); gg.gain.exponentialRampToValueAtTime(0.5, t + d + 0.015); gg.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.14);
+      o.connect(f); f.connect(gg); gg.connect(g); o.start(t + d); o.stop(t + d + 0.15);
+    });
+    g.gain.value = 0.6; return;
+  }
   if (art === 'klappe') { // Filmklappe wie in der ersten Version: kurzes, scharfes Klacken
     var len = Math.floor(a.sampleRate * 0.08), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
     for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);

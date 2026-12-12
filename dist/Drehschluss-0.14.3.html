@@ -1955,6 +1955,9 @@ function makeTitleBg(scene) {
     for (var wy = 210 - bh + 5; wy < 205; wy += 6) for (var wx = x0 + 3; wx < x0 + bw - 3; wx += 5) if (rnd(wx * 3 + wy) > 0.72) pc.rect(wx, wy, 2, 3, '#5d4a7a');
     x0 += bw + 2; k++;
   }
+  pc.toTexture(scene, 'titelbg');
+  // Vordergrund als eigene Ebene: liegt ueber den Suchscheinwerfern, die hinter der Haeuserzeile stehen
+  pc = new PC(W, H);
   // Skyline vorne
   x0 = -10; k = 0;
   while (x0 < W) {
@@ -1978,7 +1981,7 @@ function makeTitleBg(scene) {
     pc.rect(0, st === 0 ? 15 : 254, W, 1, '#333c57');
     for (var x2 = 4; x2 < W; x2 += 14) { pc.rect(x2 + 1, y0 + 5, 5, 6, '#333c57'); pc.rect(x2, y0 + 6, 7, 4, '#333c57'); pc.rect(x2 + 1, y0 + 6, 5, 1, '#566c86'); }
   }
-  pc.toTexture(scene, 'titelbg');
+  pc.toTexture(scene, 'titelvorn');
 }
 
 // ---------- Umgebung je Auftraggeber (rund um das Firmengelaende) ----------
@@ -2330,7 +2333,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.14.2';
+DS.VERSION = '0.14.3';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -5773,6 +5776,16 @@ DS.sfx = function (art) {
 // Ersatz und Filmklappe: per WebAudio erzeugt
 DS.sfxSynth = function (a, g, art) {
   var t = a.currentTime;
+  if (art === 'honk') { // Gans: zwei kurze, schnarrende Hupen mit fallender Tonhoehe
+    [0, 0.17].forEach(function (d, n) {
+      var o = a.createOscillator(), f = a.createBiquadFilter(), gg = a.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(n ? 420 : 470, t + d); o.frequency.exponentialRampToValueAtTime(n ? 300 : 360, t + d + 0.13);
+      f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 2.5;
+      gg.gain.setValueAtTime(0.0001, t + d); gg.gain.exponentialRampToValueAtTime(0.5, t + d + 0.015); gg.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.14);
+      o.connect(f); f.connect(gg); gg.connect(g); o.start(t + d); o.stop(t + d + 0.15);
+    });
+    g.gain.value = 0.6; return;
+  }
   if (art === 'klappe') { // Filmklappe wie in der ersten Version: kurzes, scharfes Klacken
     var len = Math.floor(a.sampleRate * 0.08), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
     for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
@@ -6000,10 +6013,11 @@ DS.TitleScene = new Phaser.Class({
     function zeichneStrahl() {
       strahl.clear(); strahl.fillStyle(0xffe6a8, 1);
       [[90, winkel.a], [390, winkel.b]].forEach(function (s) {
-        var x = s[0], y = 230, l = 260, w = 0.09;
+        var x = s[0], y = 214, l = 260, w = 0.09; // steht hinter den Haeusern, wie bei einer Premiere
         strahl.fillTriangle(x, y, x + Math.sin(s[1] - w) * l, y - Math.cos(s[1] - w) * l, x + Math.sin(s[1] + w) * l, y - Math.cos(s[1] + w) * l);
       });
     }
+    this.add.image(0, 0, 'titelvorn').setOrigin(0, 0); // Haeuserzeile vorne verdeckt die Scheinwerfer-Sockel
     this.tweens.add({ targets: winkel, a: 0.35, b: -0.3, duration: 5200, yoyo: true, repeat: -1, ease: 'Sine.inOut', onUpdate: zeichneStrahl });
     zeichneStrahl();
     // funkelnde Sterne
@@ -6035,16 +6049,16 @@ DS.TitleScene = new Phaser.Class({
       self.time.delayedCall(260, function () { kl.setFrame(0); kr.setFrame(0); DS.sfx('klappe'); self.cameras.main.shake(60, 0.003); });
     } });
     // Ein paar Figuren als Deko
-    var deko = ['regie', 'kamera', 'ton', 'licht', 'runner'];
+    var deko = ['regie', 'kamera', 'ton', 'licht', 'runner'], crew = [];
     for (var i = 0; i < deko.length; i++) {
       var p = this.add.sprite(176 + i * 32, 250, 'p_' + deko[i], 0).setScale(2).setOrigin(0.5, 1);
+      crew.push(p);
       (function (spr, k) {
         self.time.addEvent({ delay: 220 + k * 13, loop: true, callback: function () { spr.setFrame(spr.frame.name === 1 ? 2 : 1); } });
         self.tweens.add({ targets: spr, x: spr.x + 6, yoyo: true, repeat: -1, duration: 900 + k * 120, ease: 'Sine.inOut', onYoyo: function () { spr.toggleFlipX(); }, onRepeat: function () { spr.toggleFlipX(); } });
       })(p, i);
     }
-    var gans = this.add.sprite(372, 249, 'gans', 0).setScale(2).setOrigin(0.5, 1);
-    this.time.addEvent({ delay: 300, loop: true, callback: function () { gans.setFrame(gans.frame.name === 0 ? 1 : 0); } });
+    this.gansQuatsch(crew);
 
     var s = DS.save;
     var hatSpiel = s.auftraege > 0 || s.plan || s.dreh;
@@ -6080,6 +6094,81 @@ DS.TitleScene = new Phaser.Class({
 
   // Fenster mit 3 Speicherplaetzen, Export und Import
   // Schnellspiel: geschaffte Auftraege nochmal spielen, mit Rekord
+  // Die Gans macht Unsinn: zwickt die Crew, rennt quer durchs Bild, posiert im Lichtkegel ...
+  gansQuatsch: function (crew) {
+    var self = this, HEIM = 372, besetzt = false;
+    var gans = this.add.sprite(HEIM, 249, 'gans', 0).setScale(2).setOrigin(0.5, 1).setDepth(5);
+    var takt = 300;
+    (function watschel() { gans.setFrame(gans.frame.name === 0 ? 1 : 0); self.time.delayedCall(takt, watschel); })();
+    function blase(t, farbe) {
+      // Sprechblase ueber den Koepfen der Crew, mit Zipfel zur Gans
+      var x = Phaser.Math.Clamp(gans.x, 30, 450), tx = DS.txt(self, 0, -5, t, { align: 'center', color: farbe || DS.COL.gelb });
+      var w = Math.ceil(tx.width) + 8, gr = self.add.graphics();
+      gr.fillStyle(0x0d0e18, 0.85); gr.fillRoundedRect(-w / 2, -8, w, 15, 3);
+      gr.fillTriangle(-3, 7, 3, 7, (gans.x - x) * 0.3, 12);
+      var b = self.add.container(x, 199, [gr, tx]).setDepth(6);
+      self.tweens.add({ targets: b, y: 195, alpha: 0, delay: 650, duration: 450, onComplete: function () { b.destroy(); } });
+    }
+    function honk(t) { blase(t || 'HONK!'); DS.sfx('honk'); }
+    function geh(x, ms, weiter) { // Kopf zeigt nach links; nach rechts gespiegelt
+      gans.setFlipX(x > gans.x); takt = ms < 600 ? 90 : 160;
+      self.tweens.add({ targets: gans, x: x, duration: ms, ease: 'Linear', onComplete: function () { takt = 300; if (weiter) weiter(); } });
+    }
+    function huepf(spr, h) { self.tweens.add({ targets: spr, y: spr.y - (h || 8), duration: 130, yoyo: true, ease: 'Quad.out' }); }
+    function fertig() { geh(HEIM, 1600, function () { gans.setFlipX(false); besetzt = false; plane(); }); }
+    var streiche = [
+      function () { // jemanden aus der Crew zwicken
+        var opfer = crew[Math.floor(Math.random() * crew.length)];
+        geh(opfer.x + 14, Math.abs(gans.x - opfer.x) * 14, function () {
+          gans.setFlipX(false); honk(); huepf(opfer, 12);
+          self.time.delayedCall(250, function () { opfer.toggleFlipX(); huepf(opfer, 6); });
+          self.time.delayedCall(900, fertig);
+        });
+      },
+      function () { // quer durch die Crew rennen, alle springen zur Seite
+        honk('HONK HONK!');
+        geh(110, 1100, function () { self.time.delayedCall(300, function () { geh(HEIM, 1100, function () { gans.setFlipX(false); besetzt = false; plane(); }); }); });
+        crew.forEach(function (c, i) { self.time.delayedCall(280 + (4 - i) * 160, function () { huepf(c, 14); }); self.time.delayedCall(1700 + i * 160, function () { huepf(c, 10); }); });
+      },
+      function () { // im Lichtkegel posieren wie ein Star
+        geh(240, 1900, function () {
+          gans.setFlipX(false); blase('★', DS.COL.gelb);
+          self.tweens.add({ targets: gans, scaleX: 2.6, scaleY: 2.6, duration: 300, yoyo: true, hold: 900, onComplete: function () { honk(); self.time.delayedCall(500, fertig); } });
+          crew.forEach(function (c) { self.time.delayedCall(400, function () { c.setFlipX(c.x < 240); }); });
+        });
+      },
+      function () { // flattern und schnattern
+        honk('SCHNATTER!');
+        self.tweens.add({ targets: gans, y: 237, duration: 160, yoyo: true, repeat: 2, ease: 'Quad.out', onComplete: function () { besetzt = false; plane(); } });
+      },
+      function () { // sich im Kreis drehen, bis es schwindelig wird
+        var n = 0;
+        self.time.addEvent({ delay: 110, repeat: 11, callback: function () { gans.toggleFlipX(); if (++n === 12) { blase('?!', DS.COL.hell); self.tweens.add({ targets: gans, angle: 12, duration: 150, yoyo: true, repeat: 1, onComplete: function () { gans.setFlipX(false); besetzt = false; plane(); } }); } } });
+      },
+      function () { // rechts aus dem Bild, kommt mit geklauter Wurst vom Catering zurueck
+        geh(500, 1500, function () {
+          self.time.delayedCall(700, function () {
+            var wurst = self.add.rectangle(gans.x - 10, gans.y - 22, 8, 3, 0xb86f50).setDepth(6);
+            gans.setFlipX(false);
+            self.tweens.add({ targets: [gans, wurst], x: '-=' + (500 - HEIM), duration: 1500, onComplete: function () {
+              honk('MEINS!'); self.time.delayedCall(700, function () { self.tweens.add({ targets: wurst, alpha: 0, duration: 400, onComplete: function () { wurst.destroy(); besetzt = false; plane(); } }); });
+            } });
+          });
+        });
+      }
+    ];
+    var letzter = -1;
+    function los() {
+      if (besetzt) return; besetzt = true;
+      var n; do { n = Math.floor(Math.random() * streiche.length); } while (n === letzter); letzter = n;
+      streiche[n]();
+    }
+    function plane() { self.time.delayedCall(2500 + Math.random() * 3000, los); }
+    plane();
+    // antippen: sofortiger Streich
+    gans.setInteractive({ useHandCursor: true }).on('pointerdown', function () { if (besetzt) honk(); else los(); });
+  },
+
   zeigeSchnell: function (reiter) {
     var self = this, D = 500, items = [];
     reiter = reiter || 'auftraege';
@@ -8045,7 +8134,7 @@ DS.AbspannScene = new Phaser.Class({
   initialize: function () { Phaser.Scene.call(this, { key: 'Abspann' }); },
   create: function () {
     var self = this, s = DS.save;
-    this.add.image(0, 0, 'titelbg').setOrigin(0, 0);
+    this.add.image(0, 0, 'titelbg').setOrigin(0, 0); this.add.image(0, 0, 'titelvorn').setOrigin(0, 0);
     DS.einblenden(this, 'titel');
     var v = s.verlauf || [], fuenf = v.filter(function (x) { return x.klappen === 5; }).length;
     var zeilen = [

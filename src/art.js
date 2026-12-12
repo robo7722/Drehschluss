@@ -1728,6 +1728,9 @@ function makeTitleBg(scene) {
     for (var wy = 210 - bh + 5; wy < 205; wy += 6) for (var wx = x0 + 3; wx < x0 + bw - 3; wx += 5) if (rnd(wx * 3 + wy) > 0.72) pc.rect(wx, wy, 2, 3, '#5d4a7a');
     x0 += bw + 2; k++;
   }
+  pc.toTexture(scene, 'titelbg');
+  // Vordergrund als eigene Ebene: liegt ueber den Suchscheinwerfern, die hinter der Haeuserzeile stehen
+  pc = new PC(W, H);
   // Skyline vorne
   x0 = -10; k = 0;
   while (x0 < W) {
@@ -1751,7 +1754,7 @@ function makeTitleBg(scene) {
     pc.rect(0, st === 0 ? 15 : 254, W, 1, '#333c57');
     for (var x2 = 4; x2 < W; x2 += 14) { pc.rect(x2 + 1, y0 + 5, 5, 6, '#333c57'); pc.rect(x2, y0 + 6, 7, 4, '#333c57'); pc.rect(x2 + 1, y0 + 6, 5, 1, '#566c86'); }
   }
-  pc.toTexture(scene, 'titelbg');
+  pc.toTexture(scene, 'titelvorn');
 }
 
 // ---------- Umgebung je Auftraggeber (rund um das Firmengelaende) ----------

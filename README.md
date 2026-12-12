@@ -35,6 +35,11 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.14.3
+
+- Titelbild: Die Suchscheinwerfer stehen jetzt hinter der Häuserzeile und strahlen darüber in den Himmel (vorher leuchteten sie von der Straße aus). Die vordere Skyline ist dafür eine eigene Ebene.
+- Die Gans macht Quatsch: Sie zwickt jemanden aus der Crew, rennt quer durch alle durch, posiert im Lichtkegel, flattert und schnattert, dreht sich im Kreis oder klaut eine Wurst vom Catering. Mit Sprechblase und eigenem „Honk“. Antippen löst sofort einen Streich aus.
+
 ## Neu in 0.14.2
 
 - Titelbild aufgeräumt: Die Infozeile unter „Weiter“ ist weg, „▶▶ Schnellspiel“ ist jetzt ein großer Knopf direkt darunter. Spielstände, Musik und Ton folgen darunter.

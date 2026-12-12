@@ -278,7 +278,7 @@ DS.AbspannScene = new Phaser.Class({
   initialize: function () { Phaser.Scene.call(this, { key: 'Abspann' }); },
   create: function () {
     var self = this, s = DS.save;
-    this.add.image(0, 0, 'titelbg').setOrigin(0, 0);
+    this.add.image(0, 0, 'titelbg').setOrigin(0, 0); this.add.image(0, 0, 'titelvorn').setOrigin(0, 0);
     DS.einblenden(this, 'titel');
     var v = s.verlauf || [], fuenf = v.filter(function (x) { return x.klappen === 5; }).length;
     var zeilen = [
