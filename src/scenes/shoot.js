@@ -75,13 +75,13 @@ DS.ShootScene = new Phaser.Class({
     var self = this, D = 1050, items = [];
     var c = this.add.container(0, 0).setDepth(D);
     var g = this.add.graphics();
-    DS.rrect(g, 80, 66, 320, 60, 0x000000, 0.35);
-    var p = DS.panel(this, 80, 62, 320, 60, { fill: 0x29366f, rand: DS.COL.gelb });
-    var k = this.add.sprite(108, 92, 'klappe', 0).setScale(1.5);
-    var t1 = DS.txt(this, 262, 70, this.tage > 1 ? 'DREHTAG ' + this.tag + '/' + this.tage : 'DREHTAG', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true });
-    var t2 = DS.txt(this, 262, 92, this.kunde.firma, { align: 'center', color: DS.COL.text, shadow: true });
+    DS.rrect(g, 80, 62, 320, 72, 0x000000, 0.35);
+    var p = DS.panel(this, 80, 58, 320, 72, { fill: 0x29366f, rand: DS.COL.gelb });
+    var k = this.add.sprite(118, 94, 'klappe', 0).setScale(2);
+    var t1 = DS.txt(this, 270, 72, this.tage > 1 ? 'DREHTAG ' + this.tag + '/' + this.tage : 'DREHTAG', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true });
+    var t2 = DS.txt(this, 270, 94, this.kunde.firma, { align: 'center', color: DS.COL.text, shadow: true });
     var w = this.plan.wetter || {};
-    var t3 = DS.txt(this, 262, 106, (w.regen ? '☂ Regen ab ca. ' + DS.uhr(w.ab) : 'Sonne satt') + ' · Start ' + DS.uhr(this.plan.start), { align: 'center', color: DS.COL.hell });
+    var t3 = DS.txt(this, 270, 108, (w.regen ? '☂ Regen ab ca. ' + DS.uhr(w.ab) : 'Sonne satt') + ' · Start ' + DS.uhr(this.plan.start), { align: 'center', color: DS.COL.hell });
     [g, p, k, t1.schatten, t1, t2.schatten, t2, t3].forEach(function (o) { c.add(o); });
     c.y = -140;
     this.tweens.add({ targets: c, y: 0, duration: 420, ease: 'Back.out' });
@@ -762,7 +762,7 @@ DS.ShootScene = new Phaser.Class({
 
   klappe: function (txt) {
     var self = this;
-    var k = this.add.sprite(240, 196, 'klappe', 1).setScale(1.5).setDepth(980);
+    var k = this.add.sprite(240, 186, 'klappe', 1).setScale(2).setDepth(980);
     var t = DS.txt(this, 240, 222, txt, { align: 'center', color: DS.COL.text, shadow: true, depth: 981 });
     this.time.delayedCall(250, function () { k.setFrame(0); DS.sfx('klappe'); self.cameras.main.shake(80, 0.003); });
     this.tweens.add({ targets: [k, t, t.schatten], alpha: 0, delay: 900, duration: 400, onComplete: function () { k.destroy(); t.destroy(); } });

@@ -1160,42 +1160,46 @@ function makeSetMoebel(scene) {
     box(pc, ax, ay, 0.25, 0.3, 0.75, 0.7, 0, 18, '#b13e53', '#8a2e40', '#9c3548');
     h.kreis(0.5, 0.71, 20, 5, '#ffcd75', 4); h.kreis(0.5, 0.711, 20, 3, '#ef7d57', 3); h.L(0.32, 0.68, 0.7, 6, 14, '#73eff7');
     for (var i = 0; i < 5; i++) h.dot(0.35 + i * 0.07, 0.701, 9, BUNT[i]); }, { ins: 0.25 });
-  // T-Rex als Pixel-Figur in Seitenansicht, doppelt gross gezeichnet (Fussabdruck 3x1)
+  // T-Rex in Seitenansicht, native Pixeldichte mit 1-px-Umriss (Fussabdruck 3x1)
   makeObj(scene, 'dino', 3, 1, 50, function (pc, ax, ay, P) {
-    var R = [
-      '..................kkkkkkkkk.....',
-      '.................kggggggggggk...',
-      '................kgggekgggggggk..',
-      '................kgggggggggggggk.',
-      '................kggggggkkkkkkkk.',
-      '................kgggggkwkwkwk...',
-      '.......kk.......kggggggkkkkkk...',
-      '......kgk......kgggggggggk......',
-      '.....kggk.....kggggggggk........',
-      '....kgggk....kgggggggggk........',
-      '...kggggkkkkkgggggggggk.kk......',
-      '..kggggggggggggggggggggkgk......',
-      '.kgggggggggdgggggggllggkk.......',
-      'kggggggggggdggggggllllgk........',
-      'kgggggdgggggdgggglllllgk........',
-      '.kkgggdggggggggggllllggk........',
-      '...kkggggggggggggglllgk.........',
-      '.....kkgggggggggggggk...........',
-      '.......kgggkkkkkgggk............',
-      '.......kgggk...kgggk............',
-      '.......kggk....kggk.............',
-      '......kgggk...kgggk.............',
-      '......kkkkk...kkkkk.............'
-    ];
-    var pal = { k: '#1a1c2c', g: '#6f9a3a', d: '#4f6a2a', l: '#d8c080', w: '#f4f4f4', e: '#ffcd75' };
-    var fuss = P(1.6, 0.6, 0), ox = fuss[0] - 32, oy = fuss[1] - R.length * 2 + 1;
-    // Schatten
-    for (var i = -20; i <= 20; i++) pc.px(fuss[0] + i, fuss[1] + 1, [12, 14, 28, 90]);
-    for (var j = 0; j < R.length; j++) for (var x = 0; x < R[j].length; x++) {
-      var c = pal[R[j][x]]; if (!c) continue;
-      pc.rect(ox + x * 2, oy + j * 2, 2, 2, c);
+    var d = new PC(66, 48), G = '#6f9a3a', GH = '#8cb84a', GD = '#4f6a2a', L = '#d8c080', LD = '#b8a060';
+    function ell(cx, cy, rx, ry, c) {
+      for (var y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (var x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+        var u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry; if (u * u + v * v <= 1) d.px(x, y, c);
+      }
     }
-    pc.px(ox + 21 * 2, oy + 2 * 2, '#1a1c2c'); // Pupille
+    // hinteres Bein (dunkler)
+    d.poly([[22, 31], [29, 31], [28, 41], [25, 43], [22, 43]], GD); d.rect(19, 42, 9, 3, GD);
+    // Schwanz
+    d.poly([[1, 28], [8, 23], [18, 19], [28, 18], [28, 33], [18, 32], [9, 31], [2, 30]], G);
+    // Koerper, Hals, Kopf
+    ell(32, 25, 13, 9, G);
+    d.poly([[37, 21], [40, 11], [49, 10], [47, 24]], G);
+    d.poly([[35, 5], [39, 1], [53, 1], [59, 4], [60, 9], [47, 10], [44, 13], [38, 13], [35, 10]], G);
+    d.poly([[41, 12], [57, 12], [56, 15], [43, 16]], G);
+    // Licht oben, Bauch, Flecken
+    d.poly([[4, 27], [10, 23], [20, 20], [30, 18], [38, 17], [38, 19], [20, 22], [8, 26]], GH);
+    d.rect(39, 2, 14, 1, GH); d.rect(37, 3, 4, 1, GH);
+    ell(38, 28, 6, 4.5, L); ell(39, 30, 4, 2.5, LD); d.rect(44, 18, 3, 5, L);
+    [[14, 24], [20, 22], [26, 21], [32, 19], [24, 26], [11, 27]].forEach(function (f) { d.rect(f[0], f[1], 2, 1, GD); });
+    // Maul mit Zaehnen, Auge, Nasenloch
+    d.rect(44, 11, 15, 1, '#1a1c2c');
+    for (var x = 46; x < 58; x += 2) { d.px(x, 10, '#f4f4f4'); d.px(x + 1, 12, '#f4f4f4'); }
+    d.rect(45, 3, 3, 3, '#ffcd75'); d.px(46, 4, '#1a1c2c'); d.rect(44, 2, 5, 1, GD);
+    d.px(57, 5, GD);
+    // Aermchen
+    d.poly([[45, 21], [49, 23], [50, 25], [48, 25], [44, 23]], GD); d.px(50, 26, '#f4f4f4');
+    // vorderes Bein mit Oberschenkel
+    ell(31, 30, 7, 6, GD); ell(31, 29, 6, 5, G);
+    d.poly([[29, 33], [36, 33], [36, 42], [33, 43], [30, 43]], G); d.rect(28, 43, 11, 2, G);
+    d.rect(29, 34, 1, 8, GH);
+    d.px(38, 45, '#f4f4f4'); d.px(36, 45, '#f4f4f4'); d.px(27, 44, '#f4f4f4');
+    d.outlineWeich(0.42, 235);
+    var fuss = P(1.6, 0.6, 0), ox = fuss[0] - 33, oy = fuss[1] - 47;
+    for (var i = -22; i <= 22; i++) { pc.px(fuss[0] + i, fuss[1] + 1, [12, 14, 28, 90]); if (Math.abs(i) < 16) pc.px(fuss[0] + i, fuss[1], [12, 14, 28, 60]); }
+    for (var y = 0; y < d.h; y++) for (var x2 = 0; x2 < d.w; x2++) {
+      var k = (y * d.w + x2) * 4; if (d.d[k + 3]) pc.px(ox + x2, oy + y, [d.d[k], d.d[k + 1], d.d[k + 2], d.d[k + 3]]);
+    }
   }, { schatten: false });
   makeObj(scene, 'farn', 1, 1, 20, function (pc, ax, ay, P) {
     var c = P(0.5, 0.5, 0);
