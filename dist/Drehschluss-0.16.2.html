@@ -2376,7 +2376,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.16.1';
+DS.VERSION = '0.16.2';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -5049,6 +5049,63 @@ DS.chefwegFuer = (function (alt) {
         { t: 'Spende für den Förderverein', geld: -150, info: 'Bodo stellt die Durchsage ab. Für heute. Und für 150 Euro.' },
         { t: 'Gong als Startsignal nutzen', kunde: 2, qual: -1, info: 'Gong, Rutschen, Messen. Klingt nach Wissenschaft.' }],
       ignor: { zeit: 15, qual: -1, info: '„Achtung, Wellen!“ ist jetzt in jedem dritten Take.' } })
+  ]);
+})();
+
+// ---------- Gallileo: Ereignisse rund ums Sendungsformat (0.16.2) ----------
+(function () {
+  var G = function (o) { o.art = ['doku']; o.kunde = ['kaese']; return o; };
+  DS.EVENTS = DS.EVENTS.concat([
+    G({ id: 'gl2_fussballfeld', typ: 'skurril', an: 'kunde', titel: 'Wie viele Fußballfelder?', text: 'Herr Fakt will die Rutsche in Fußballfeldern ausdrücken. Sie ist 0,8 Fußballfelder lang. Das klingt ihm zu klein.',
+      opt: [{ t: '„So lang wie 47 Badehandtücher“', kunde: 4, info: 'Herr Fakt notiert „unglaubliche 47 Badehandtücher“. Er ist glücklich.' },
+        { t: 'Handtücher wirklich auslegen', zeit: 20, kunde: 7, info: 'Die Crew legt 47 Handtücher aus. Von oben sieht es großartig aus.' },
+        { t: 'Bei 0,8 Fußballfeldern bleiben', kunde: -4, info: 'Herr Fakt seufzt. „Das wird keiner teilen.“' }],
+      ignor: { kunde: -5, info: 'Herr Fakt rechnet den ganzen Tag laut in Fußballfeldern.' } }),
+    G({ id: 'gl2_sprecher', typ: 'skurril', an: 'ton', titel: 'Die Off-Stimme', text: 'Der Off-Sprecher ist live zugeschaltet und kommentiert alles mit tiefer Stimme. Auch die Pause. „Hier ... isst der Beleuchter ... ein Brötchen.“',
+      opt: [{ t: 'Leitung kappen', stimm: -2, info: 'Stille. Die Crew vermisst ihn ein bisschen.' },
+        { t: 'Ihn mitkommentieren lassen', zeit: 10, stimm: 5, info: '„Und jetzt ... dreht sie ... die Kamera.“ Die Crew lacht Tränen.' },
+        { t: 'Seine Sätze gleich mitschneiden', skill: 'ton', risiko: { p: 0.5, gut: { kunde: 5, info: 'Die Moderation ist fertig, bevor gedreht ist. Herr Fakt ist begeistert.' }, schlecht: { zeit: 15, info: 'Im Mitschnitt hört man vor allem das Brötchen.' } } }],
+      ignor: { zeit: 10, stimm: -3, info: '„Hier ... ignoriert man ... den Sprecher.“' } }),
+    G({ id: 'gl2_selbstversuch', typ: 'skurril', an: 'kunde', titel: 'Der Selbstversuch', text: 'Herr Fakt will 100 Mal hintereinander rutschen. „Für die Wissenschaft.“ Nach dem 12. Mal ist er grün im Gesicht.',
+      opt: [{ t: 'Bei 12 abbrechen und hochrechnen', kunde: 2, info: '„Hochgerechnet: unglaublich!“ Herr Fakt legt sich in den Schatten.' },
+        { t: 'Ein Praktikant rutscht weiter', zeit: 25, stimm: -3, info: 'Der Praktikant schafft 100. Er redet danach nur noch in Kurven.' },
+        { t: 'Zeitraffer aus 12 Fahrten', geld: -150, qual: 1, info: 'Im Schnitt sind es 100 Fahrten. Niemand merkt die Wiederholung.' }],
+      ignor: { zeit: 20, kunde: -4, info: 'Herr Fakt muss sich hinlegen. Eine Stunde.' } }),
+    G({ id: 'gl2_melone', typ: 'skurril', an: 'kamera', titel: 'Melone auf der Rutsche', text: 'Für den Vergleich soll eine Wassermelone die Rutsche hinunter. Sie ist schneller als jeder Mensch. Und landet nicht im Becken.',
+      opt: [{ t: 'Zeitlupe vom Aufprall', skill: 'kamera', risiko: { p: 0.6, gut: { kunde: 7, info: 'Die beste Zeitlupe der Staffel. Herr Fakt flüstert „unglaublich“.' }, schlecht: { zeit: 20, info: 'Die Melone trifft die Kamera. Reinigung.' } } },
+        { t: 'Melone im Netz sichern', zeit: 15, info: 'Gebremst, sicher, langweilig.' },
+        { t: 'Bodo fängt die Melone', stimm: 4, kunde: -2, info: 'Bodo fängt sie. Bodo ist jetzt rosa.' }],
+      ignor: { zeit: 15, stimm: -2, info: 'Melonenstücke im ganzen Becken. Bodo pfeift empört.' } }),
+    G({ id: 'gl2_thermometer', typ: 'real', an: 'licht', titel: 'Wie warm ist das Wasser?', text: 'Herr Fakt will die Wassertemperatur „live und unglaublich“ messen. Das Thermometer zeigt 24 Grad. Er hätte gern 30.',
+      opt: [{ t: 'In der Sonne messen', zeit: 10, kunde: 4, info: 'Nach zehn Minuten in der Sonne: 31 Grad. Fast ehrlich.' },
+        { t: 'Ehrlich 24 Grad zeigen', kunde: -3, stimm: 2, info: 'Bodo nickt. „Wissenschaft ist kein Wellnessbad.“' },
+        { t: 'Grafik mit Flammen dazu', geld: -120, kunde: 3, info: 'Das Wasser sieht jetzt kochend aus. Herr Fakt strahlt.' }],
+      ignor: { kunde: -4, info: 'Herr Fakt hält das Thermometer in seinen Kaffee.' } }),
+    G({ id: 'gl2_animation', typ: 'skurril', an: 'regie', titel: 'Die 3D-Animation', text: 'Die Grafikabteilung hat die Rutsche schon animiert. In der Animation hat sie einen Looping. Die echte Rutsche hat keinen.',
+      opt: [{ t: 'Animation zurückschicken', zeit: 15, geld: -100, info: 'Neue Animation, ohne Looping. Herr Fakt ist traurig.' },
+        { t: 'Bodo erklärt den Unterschied', kunde: -2, stimm: 3, info: '„Looping? Nicht in meinem Bad.“ Bester Satz der Folge.' },
+        { t: 'Looping einfach drinlassen', risiko: { p: 0.4, gut: { kunde: 6, info: 'Die Zuschauer lieben den Looping. Das Bad bekommt Anfragen.' }, schlecht: { kunde: -9, info: 'Das Spaßbad beschwert sich: „Wir haben keinen Looping!“' } } }],
+      ignor: { kunde: -5, info: 'In der Sendung hat die Rutsche jetzt einen Looping. Bodo schreibt einen Brief.' } }),
+    G({ id: 'gl2_kinder', typ: 'skurril', an: 'runner', titel: 'Die Besserwisser', text: 'Eine Gruppe Kinder hat die Rutsche selbst gemessen. Mit Stoppuhr und Handy. Ihr Ergebnis: 44 km/h. Herr Fakt hat 42.',
+      opt: [{ t: 'Kinder ins Bild holen', zeit: 15, stimm: 4, kunde: 3, info: '„Die Kinder hatten recht.“ Herr Fakt sagt es tapfer in die Kamera.' },
+        { t: 'Nachmessen, wer recht hat', zeit: 25, info: 'Es sind 43 km/h. Alle haben ein bisschen recht.' },
+        { t: 'Ignorieren, 42 steht fest', kunde: -2, info: 'Die Kinder buhen. Laut.' }],
+      ignor: { zeit: 10, kunde: -3, info: 'Die Kinder rufen „44!“ in jeden Take.' } }),
+    G({ id: 'gl2_titel', typ: 'skurril', an: 'kunde', titel: 'Der Beitragstitel', text: 'Herr Fakt braucht einen Titel für den Beitrag. Seine Vorschläge: „Rutsch-Wissen XXL“, „Die Physik der Pommes“ und „Unglaublich nass“.',
+      opt: [{ t: '„Unglaublich nass“ nehmen', kunde: 4, info: 'Herr Fakt freut sich so sehr, dass er es dreimal sagt.' },
+        { t: 'Crew darf abstimmen', zeit: 10, stimm: 5, info: 'Gewonnen hat: „Bodo rutscht.“ Bodo ist geschmeichelt.' },
+        { t: 'Der Redaktion überlassen', kunde: -2, info: 'Die Redaktion nimmt: „Rutsch-Wissen XXL“. Niemand ist glücklich.' }],
+      ignor: { kunde: -3, info: 'Herr Fakt fragt jeden nach einem Titel. Auch Badegäste.' } }),
+    G({ id: 'gl2_schwimmnudel', typ: 'skurril', an: 'licht', titel: 'Experiment Schwimmnudel', text: 'Herr Fakt will zeigen, wie viele Schwimmnudeln einen Menschen tragen. Er hat 200 bestellt. Es sind 200 gekommen. In Pink.',
+      opt: [{ t: 'Das Experiment drehen', zeit: 25, kunde: 6, info: 'Es sind 37 Nudeln. Herr Fakt schwimmt auf einer pinken Insel. Unglaublich.' },
+        { t: 'Nudeln als Deko im Hintergrund', qual: 1, stimm: 2, info: 'Das Becken sieht jetzt aus wie ein Bonbonglas. Schön.' },
+        { t: 'Nudeln zurückschicken', geld: -80, kunde: -3, info: 'Die Rücksendung kostet. Herr Fakt sieht den Nudeln traurig nach.' }],
+      ignor: { zeit: 10, info: 'Die Schwimmnudeln treiben in jedes Bild.' } }),
+    G({ id: 'gl2_doppelt', typ: 'skurril', an: 'regie', titel: 'Wir haben es getestet', text: 'Herr Fakt will jede Aussage „getestet“ haben. Auch „Wasser ist nass“. Er möchte das jetzt filmen.',
+      opt: [{ t: 'Kurz drehen, Hand ins Wasser', zeit: 5, kunde: 3, info: '„Wir haben es getestet: Wasser ist nass.“ Er meint es todernst.' },
+        { t: 'Als Gag ans Ende der Folge', zeit: 10, stimm: 4, kunde: 2, info: 'Die Crew lacht beim Dreh. Das hört man. Es ist gut so.' },
+        { t: 'Höflich ablehnen', kunde: -4, info: 'Herr Fakt testet heimlich. Ohne Kamera. Er ist enttäuscht.' }],
+      ignor: { kunde: -4, zeit: 10, info: 'Herr Fakt testet jetzt alles. Auch, ob Pommes warm sind.' } })
   ]);
 })();
 
@@ -7958,6 +8015,11 @@ DS.ShootScene = new Phaser.Class({
       var w = DS.TEST_WAHL, o = DS.pick(ev.opt), z = function (x) { return (x.zeit || 0) + (x.risiko ? 8 : 0); };
       if (w === 'geld') o = ev.opt.slice().sort(function (a, c) { return z(a) - z(c) || (a.geld || 0) - (c.geld || 0); })[0];
       if (w === 'zeit') o = ev.opt.slice().sort(function (a, c) { return (c.geld || 0) - (a.geld || 0) || z(a) - z(c); })[0];
+      if (w === 'klug') { // wie ein guter Spieler: Kunde, Stimmung und Qualitaet zaehlen, Zeit und Geld kosten
+        var f = DS.evFaktor(self.kunde), wert = function (x) { return x ? (x.kunde || 0) * 1.5 + (x.stimm || 0) + (x.qual || 0) * 10 - (x.zeit || 0) * 0.4 + (x.geld || 0) / (120 * f) : 0; };
+        var ges = function (x) { return wert(x) + (x.risiko ? x.risiko.p * wert(x.risiko.gut) + (1 - x.risiko.p) * wert(x.risiko.schlecht) : 0); };
+        o = ev.opt.slice().sort(function (a, c) { return ges(c) - ges(a); })[0];
+      }
       self.waehle(b, o);
     });
   },

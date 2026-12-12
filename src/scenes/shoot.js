@@ -926,6 +926,11 @@ DS.ShootScene = new Phaser.Class({
       var w = DS.TEST_WAHL, o = DS.pick(ev.opt), z = function (x) { return (x.zeit || 0) + (x.risiko ? 8 : 0); };
       if (w === 'geld') o = ev.opt.slice().sort(function (a, c) { return z(a) - z(c) || (a.geld || 0) - (c.geld || 0); })[0];
       if (w === 'zeit') o = ev.opt.slice().sort(function (a, c) { return (c.geld || 0) - (a.geld || 0) || z(a) - z(c); })[0];
+      if (w === 'klug') { // wie ein guter Spieler: Kunde, Stimmung und Qualitaet zaehlen, Zeit und Geld kosten
+        var f = DS.evFaktor(self.kunde), wert = function (x) { return x ? (x.kunde || 0) * 1.5 + (x.stimm || 0) + (x.qual || 0) * 10 - (x.zeit || 0) * 0.4 + (x.geld || 0) / (120 * f) : 0; };
+        var ges = function (x) { return wert(x) + (x.risiko ? x.risiko.p * wert(x.risiko.gut) + (1 - x.risiko.p) * wert(x.risiko.schlecht) : 0); };
+        o = ev.opt.slice().sort(function (a, c) { return ges(c) - ges(a); })[0];
+      }
       self.waehle(b, o);
     });
   },

@@ -35,6 +35,11 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.2
+
+- **10 weitere Gallileo-Ereignisse** rund ums Sendungsformat: Wie viele Fußballfelder?, Die Off-Stimme, Der Selbstversuch, Melone auf der Rutsche, Wie warm ist das Wasser?, Die 3D-Animation, Die Besserwisser, Der Beitragstitel, Experiment Schwimmnudel, Wir haben es getestet.
+- Karriere-Bot: Strategie `WAHL=klug` (wählt wie ein guter Spieler).
+
 ## Neu in 0.16.1 – Gallileo im Spaßbad
 
 - **Neue Folge:** „Gallileo: Wie schnell ist die Wasserrutsche?“ ersetzt die Käserei-Doku. Neues Set unter freiem Himmel: Rutschenturm mit Landebecken, Kasse, Pommesbude, Messstation mit Konsole und Grafik-Tafel, Liegewiese mit Bademeister-Hochsitz. Neue Requisiten: Wasserrutsche, Schwimmbecken, Sonnenliege, Hochsitz, Pommesbude.
