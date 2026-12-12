@@ -39,6 +39,22 @@ Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Ste
 - **Ausrüstung mit Ausbaustufen:** Catering-Küche, Headsets, LED-Lichtwand, Werbekampagne, Technik-LKW, Exklusivvertrag Agentur und Studiohalle. Insgesamt 372.000 € statt 107.000 €. Alte Spielstände werden übernommen.
 - Bot-Karriere: Die Ausrüstung ist erst kurz vor Ende komplett, statt bei Auftrag 14 mit 432.000 € Rest.
 - Tutorials, Briefing („mehr Klappen = mehr €“), Ergebnis-Bildschirm (Bonus-Anzeige), Sparziel und Statistik angepasst.
+- **Wertung je Auftragsart:**
+
+  | Auftragsart | Kunde | Stimmung | Budget | Zeit |
+  |---|---|---|---|---|
+  | Imagefilm | 40 % | 15 % | 25 % | 20 % |
+  | Werbespot | 45 % | 15 % | 20 % | 20 % |
+  | Musikvideo | 40 % | 25 % | 15 % | 20 % |
+  | Doku | 35 % | 20 % | 30 % | 15 % |
+  | Serie | 35 % | 20 % | 15 % | 30 % |
+  | Kino | 45 % | 20 % | 15 % | 20 % |
+
+  Die Gewichte stehen im Briefing, im Ergebnis und beim Aufstieg.
+- **Dispo:**
+  - Zeilen lassen sich gedrückt halten und an eine neue Stelle ziehen (zusätzlich zu ▲▼).
+  - Eindeutige Farben: Szenen grau, Pause grün, Star gelb, Regen blau, Feierabend/Problem rot, Morgenlicht orange, Betrieb pink, Abendlicht lila. Die Symbole in der Liste haben dieselbe Farbe.
+  - Neues Tutorial „Die Zeitleiste“.
 
 ## Neu in 0.11.6
 

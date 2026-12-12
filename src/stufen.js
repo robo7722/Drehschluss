@@ -763,6 +763,16 @@ DS.gageVon = function (c, k) {
   var f = k ? DS.GAGE_FAKTOR[DS.kundeStufe(k)] || 1 : 1;
   return Math.round(c.gage * f * DS.ausWert('agentur', [1, 0.9, 0.8]) / 10) * 10;
 };
+// Wertung: jede Auftragsart hat eigene Schwerpunkte (Summe 100 %)
+DS.GEWICHTE = {
+  imagefilm: { kunde: 40, stimm: 15, budget: 25, zeit: 20, grund: 'Firmen achten aufs Budget.' },
+  werbespot: { kunde: 45, stimm: 15, budget: 20, zeit: 20, grund: 'Bei Werbung zählt, was der Kunde sagt.' },
+  musikvideo: { kunde: 40, stimm: 25, budget: 15, zeit: 20, grund: 'Im Musikvideo muss die Stimmung stimmen.' },
+  doku: { kunde: 35, stimm: 20, budget: 30, zeit: 15, grund: 'Dokus haben kleine Budgets, aber Zeit.' },
+  serie: { kunde: 35, stimm: 20, budget: 15, zeit: 30, grund: 'Serien leben vom engen Zeitplan.' },
+  kino: { kunde: 45, stimm: 20, budget: 15, zeit: 20, grund: 'Im Kino zählt das Ergebnis auf der Leinwand.' }
+};
+DS.gewichte = function (k) { return DS.GEWICHTE[(k && k.stufe) || 'imagefilm'] || DS.GEWICHTE.imagefilm; };
 // Honorar nach Ergebnis
 DS.ERGEBNIS_BONUS = { 1: -0.3, 2: -0.15, 3: 0, 4: 0.05, 5: 0.15 };
 

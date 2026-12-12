@@ -298,8 +298,8 @@ DS.ShootScene = new Phaser.Class({
     this.hWetter = DS.txt(this, 220, 5, '', { color: DS.COL.hblau, depth: D + 1 });
     // ♥ und ★ antippen = Erklaerung
     var erkl = {
-      stimm: '♥ Stimmung: unter 40 dreht die Crew langsamer, über 80 schneller. 20 % der Wertung.',
-      kunde: '★ Kunde zufrieden: 40 % der Wertung, bringt Ruf für größere Aufträge.'
+      stimm: '♥ Stimmung: unter 40 dreht die Crew langsamer, über 80 schneller. ' + DS.gewichte(this.kunde).stimm + ' % der Wertung.',
+      kunde: '★ Kunde zufrieden: ' + DS.gewichte(this.kunde).kunde + ' % der Wertung, bringt Ruf für größere Aufträge.'
     };
     [['stimm', 100, 60], ['kunde', 158, 60]].forEach(function (z) {
       var zone = self.add.zone(z[1], 0, z[2], 18).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(D + 2);

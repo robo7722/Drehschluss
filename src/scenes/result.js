@@ -8,7 +8,8 @@ DS.wertung = function (r) {
   var ueber = Math.max(0, r.ueberMin || 0);
   var zeit = DS.clamp(Math.round(100 - ueber * 0.5), 0, 100);
   var stimm = Math.round(r.stimm), kunde = Math.round(r.kundeWert);
-  var gesamt = Math.round(0.4 * kunde + 0.2 * stimm + 0.2 * budget + 0.2 * zeit);
+  var G = DS.gewichte(k);
+  var gesamt = Math.round((G.kunde * kunde + G.stimm * stimm + G.budget * budget + G.zeit * zeit) / 100);
   if (r.offen) gesamt = Math.min(gesamt, 50);
   var hart = DS.kundeStufe(k) * 2; // hoehere Stufen: anspruchsvollere Kunden
   var klappen = gesamt >= 82 + hart ? 5 : gesamt >= 68 + hart ? 4 : gesamt >= 54 + hart ? 3 : gesamt >= 40 + hart / 2 ? 2 : 1;
@@ -72,11 +73,12 @@ DS.ResultScene = new Phaser.Class({
     DS.txt(this, 240, 6, 'DREHSCHLUSS · ' + k.firma, { align: 'center', color: DS.COL.gelb });
 
     DS.panel(this, 8, 28, 250, 172);
+    var G = DS.gewichte(k);
     var zeilen = [
-      ['★ Kunde · zählt 40 %', w.kunde, DS.COL.gelb, w.kunde + ' %'],
-      ['♥ Stimmung · 20 %', w.stimm, DS.COL.rot, w.stimm + ' %'],
-      ['€ Budget · 20 %', w.budget, DS.COL.hgruen, 'Gewinn ' + DS.euro(w.gewinn)],
-      ['⏰ Zeit · 20 %', w.zeit, DS.COL.hblau, DS.uhr(r.ende) + (w.ueber ? ' · +' + Math.round(w.ueber) + ' Min. Überstd.' : ' · pünktlich ✓')]
+      ['★ Kunde · zählt ' + G.kunde + ' %', w.kunde, DS.COL.gelb, w.kunde + ' %'],
+      ['♥ Stimmung · ' + G.stimm + ' %', w.stimm, DS.COL.rot, w.stimm + ' %'],
+      ['€ Budget · ' + G.budget + ' %', w.budget, DS.COL.hgruen, 'Gewinn ' + DS.euro(w.gewinn) + (w.bonus ? ' · Bonus ' + (w.bonus > 0 ? '+' : '–') + Math.round(Math.abs(DS.ERGEBNIS_BONUS[w.klappen]) * 100) + ' %' : '')],
+      ['⏰ Zeit · ' + G.zeit + ' %', w.zeit, DS.COL.hblau, DS.uhr(r.ende) + (w.ueber ? ' · +' + Math.round(w.ueber) + ' Min. Überstd.' : ' · pünktlich ✓')]
     ];
     zeilen.forEach(function (z, i) {
       var y = 36 + i * 30;
@@ -137,7 +139,7 @@ DS.ResultScene = new Phaser.Class({
     }
     // Belohnung
     DS.panel(this, 8, 204, 464, 34, { fill: 0x29366f });
-    DS.txt(this, 16, 209, 'Karriere: ' + (w.gewinn >= 0 ? '+' : '') + DS.euro(w.gewinn) + (w.bonus ? ' (Ergebnis ' + (w.bonus > 0 ? '+' : '–') + DS.euro(Math.abs(w.bonus)) + ')' : '') + ' · Ruf ' + (w.ruf >= 0 ? '+' : '') + w.ruf + ' · Konto ' + DS.euro(s.geld), { color: DS.COL.gelb });
+    DS.txt(this, 16, 209, 'Karriere: ' + (w.gewinn >= 0 ? '+' : '') + DS.euro(w.gewinn) + ' · Ruf ' + (w.ruf >= 0 ? '+' : '') + w.ruf + ' · Konto ' + DS.euro(s.geld), { color: DS.COL.gelb });
     // Ruf-Balken fuellt sich (bei Aufstieg erst bis zum Ende, dann neue Stufe)
     var rb = DS.rufBalken(this, 16, 222, 250, { stufe: alteStufe, erledigt: erledigtVorher });
     var zielFrac = DS.rufStand(0, alteStufe, s.erledigt).frac, startFrac = DS.rufStand(0, alteStufe, erledigtVorher).frac, anim = { f: startFrac };
@@ -152,7 +154,7 @@ DS.ResultScene = new Phaser.Class({
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
     if (!geschafft) this.time.delayedCall(2400, function () { DS.sfx('schlecht'); DS.toast(self, 'Unter ' + DS.MIN_KLAPPEN + ' Klappen: Der Dreh wird wiederholt!', DS.COL.orange); });
     DS.sfx('ende');
-    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Mehr Klappen = mehr Honorar: 5 Klappen bringen +15 %, unter 3 gibt es Abzug. Der Gewinn geht aufs Konto (für Ausrüstung), guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf.', { ziel: [8, 204, 464, 34], y: 70, h: 96 }); });
+    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Mehr Klappen = mehr Honorar: 5 Klappen bringen +15 %, unter 3 gibt es Abzug. Jede Auftragsart wertet etwas anders (siehe Briefing). Guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf.', { ziel: [8, 204, 464, 34], y: 70, h: 104 }); });
   },
   // Zwischenstand nach einem Drehtag einer mehrtaegigen Produktion
   zwischenTag: function (r, k, tag, tage) {
@@ -221,7 +223,8 @@ DS.ResultScene = new Phaser.Class({
     var t1 = DS.txt(this, 262, 70, 'AUFSTIEG!', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true }); c.add([t1.schatten, t1]);
     c.add(DS.txt(this, 262, 94, 'Neue Stufe: ' + st.name, { align: 'center', color: DS.COL.text }));
     c.add(DS.txt(this, 262, 106, 'Drehort: ' + mo.ort, { align: 'center', color: DS.COL.hell }));
-    c.add(DS.txt(this, 240, 128, 'Neue Kunden, neue Crew, höhere Gagen.', { align: 'center', color: DS.COL.hgruen }));
+    c.add(DS.txt(this, 240, 117, 'Neue Kunden, neue Crew, höhere Gagen.', { align: 'center', color: DS.COL.hgruen }));
+    var G = DS.GEWICHTE[st.id]; if (G) c.add(DS.txt(this, 240, 129, 'Wertung: ' + G.grund, { align: 'center', color: DS.COL.hblau }));
     var nx = DS.STUFEN[stufe + 1], anz = DS.stufenKunden(stufe).length;
     c.add(DS.txt(this, 240, 142, anz + ' Aufträge drehen' + (nx ? ', dann geht es zum ' + nx.name + '.' : ' – dann wartet die Goldene Klappe!'), { align: 'center', color: DS.COL.gelb }));
     c.add(DS.button(this, 180, 166, 120, 20, 'Weiter ▶', function () {

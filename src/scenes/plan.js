@@ -197,7 +197,7 @@ DS.PlanScene = new Phaser.Class({
     // Wertung am Ende
     L(DS.panel(this, 312, 122, 162, 114));
     L(DS.txt(this, 320, 128, 'Wertung am Ende', { color: DS.COL.gelb }));
-    var wz = [['★ Kunde', '40 %', DS.COL.gelb], ['♥ Crew-Laune', '20 %', DS.COL.rot], ['€ Budget', '20 %', DS.COL.hgruen], ['⏰ Pünktlich', '20 %', DS.COL.hblau]];
+    var G = DS.gewichte(k), wz = [['★ Kunde', G.kunde + ' %', DS.COL.gelb], ['♥ Crew-Laune', G.stimm + ' %', DS.COL.rot], ['€ Budget', G.budget + ' %', DS.COL.hgruen], ['⏰ Pünktlich', G.zeit + ' %', DS.COL.hblau]];
     wz.forEach(function (z, i) {
       L(DS.txt(self, 320, 144 + i * 14, z[0], { color: z[2] }));
       L(DS.txt(self, 466, 144 + i * 14, z[1], { align: 'right', color: DS.COL.hell }));
