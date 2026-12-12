@@ -154,8 +154,9 @@ DS.PlanScene = new Phaser.Class({
     }
     if (this.tab === 'dispo') {
       var self3 = this, fenster = (this.kunde.szenen || []).some(function (sz) { return (sz.h || []).some(function (h) { return DS.FENSTER.indexOf(h) >= 0; }); });
-      var fTut = function () { if (fenster) DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (Mittag), ☀ Morgen- und ☾ Abendlicht. Die Balken unter der Zeitleiste zeigen, wann. Plane diese Szenen in ihr Fenster.', { ziel: [6, 54, 468, 182], y: 140, h: 88 }); };
-      if (!DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Mit ▲▼ änderst du die Reihenfolge, mit ◀▶ oben den Drehbeginn. ⚠ zeigt ein Problem, z. B. wenn der ★ Star nicht da ist, ☂ Regen droht oder die Pause nach 6 Std. fehlt. Tippe eine Szene an: unten steht, was zu beachten ist.', { ziel: [6, 54, 468, 182], y: 140, h: 96, danach: fTut })) fTut();
+      var fTut = function () { if (fenster) DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (pink), ☀ Morgenlicht (orange), ☾ Abendlicht (lila). Die Striche unter der Zeitleiste zeigen, wann. Plane diese Szenen in ihr Fenster.', { ziel: [6, 54, 468, 182], y: 140, h: 88 }); };
+      var farbTut = function () { if (!DS.tutorial(self3, 'dispofarben', 'Die Zeitleiste', 'Graue Blöcke sind deine Szenen, grün ist die Pause. Die Striche darunter zeigen: gelb = Star da, blau = Regen. Rot = Feierabend; ein roter Strich über einer Szene heißt Problem.', { ziel: [6, 66, 468, 44], y: 140, h: 88, danach: fTut })) fTut(); };
+      if (!DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Halte eine Zeile gedrückt und zieh sie an eine neue Stelle (oder ▲▼). Mit ◀▶ oben stellst du den Drehbeginn ein. ⚠ zeigt ein Problem, z. B. Star nicht da, Regen oder Pause fehlt. Tippe eine Szene an: unten steht, was zu beachten ist.', { ziel: [6, 54, 468, 182], y: 140, h: 96, danach: farbTut })) farbTut();
     }
     this.aktualisiereFuss();
     DS.speichern();
@@ -175,7 +176,7 @@ DS.PlanScene = new Phaser.Class({
     // Regeln aus den heutigen Szenen: Star, Zeitfenster, weitere Herausforderungen
     var heute = {}; (k.szenen || []).forEach(function (sz) { (sz.h || []).forEach(function (h) { heute[h] = true; }); });
     var regeln = [['★', k.chef + ' ' + DS.starText(k), DS.COL.gelb]];
-    DS.FENSTER.forEach(function (h) { if (heute[h]) { var H = DS.HERAUS[h]; regeln.push([H.icon, H.name + ' nur ' + DS.uhr(H.von) + '–' + DS.uhr(H.bis), DS.COL.orange]); } });
+    DS.FENSTER.forEach(function (h) { if (heute[h]) { var H = DS.HERAUS[h]; regeln.push([H.icon, H.name + ' nur ' + DS.uhr(H.von) + '–' + DS.uhr(H.bis), H.farbe]); } });
     var rest = ['tiere', 'stunt', 'statisten', 'green', 'leise'].filter(function (h) { return heute[h]; });
     if (rest.length) regeln.push([rest.map(function (h) { return DS.HERAUS[h].icon; }).join(''), rest.map(function (h) { return { green: 'Green', leise: 'Ton' }[h] || DS.HERAUS[h].name; }).join(', '), DS.COL.hblau]);
     regeln.push(['⏰', 'Pause nach 6 Std., Überstunden ab 10 Std.', DS.COL.hblau]);
@@ -309,12 +310,12 @@ DS.PlanScene = new Phaser.Class({
     leg.push(['| Feierabend', DS.COL.rot], ['– Szene mit Problem', DS.COL.rot]);
     leg.forEach(function (e) { var t = L(DS.txt(self, lx, 69, e[0], { color: e[1] })); lx += t.width + 12; });
     g.fillStyle(0x000000, 0.5); g.fillRect(X0, BY, X1 - X0, BH);
-    var ZF = { buero: 0x3b5dc9, foyer: 0xffcd75, kantine: 0xf4f4f4, meeting: 0xb07040, aussen: 0x38b764 };
     g.fillStyle(0x94b0c2, 0.5); g.fillRect(X(plan.start), BY, X(plan.start + sch.aufbau) - X(plan.start), BH);
     rows.forEach(function (r, i) {
       if (r.id === 'pause') { g.fillStyle(DS.COL.hgruen, 1); g.fillRect(X(r.von), BY, Math.max(1, X(r.bis) - X(r.von)), BH); return; }
       g.fillStyle(0x566c86, 1); g.fillRect(X(r.von - r.umbau), BY + 3, X(r.von) - X(r.von - r.umbau), 3);
-      g.fillStyle(ZF[r.sz.zone], 1); g.fillRect(X(r.von), BY, Math.max(1, X(r.bis) - X(r.von) - 1), BH);
+      var nr = rows.slice(0, i).filter(function (x) { return x.id !== 'pause'; }).length;
+      g.fillStyle(nr % 2 ? 0x94b0c2 : 0xd6dee6, 1); g.fillRect(X(r.von), BY, Math.max(1, X(r.bis) - X(r.von) - 1), BH);
       if (r.warn.length) { g.fillStyle(DS.COL.rot, 1); g.fillRect(X(r.von), BY - 2, Math.max(1, X(r.bis) - X(r.von) - 1), 2); }
       if (self.sel === i) { g.lineStyle(1, 0xffffff, 1); g.strokeRect(X(r.von) - 0.5, BY - 0.5, X(r.bis) - X(r.von), BH + 1); }
     });
@@ -331,12 +332,32 @@ DS.PlanScene = new Phaser.Class({
 
     // ---- Liste ----
     var LY = 112, RH = 17;
+    this.input.dragDistanceThreshold = 4; // kurzes Antippen waehlt aus, Ziehen verschiebt
     rows.forEach(function (row, i) {
       var y = LY + i * RH;
       var isP = row.id === 'pause', sel = self.sel === i, warn = row.warn.length > 0;
       L(DS.panel(self, 10, y, 460, RH - 1, { fill: sel ? 0x29366f : (isP ? 0x22324a : 0x1f2338), rand: sel ? DS.COL.gelb : (warn ? DS.COL.orange : DS.COL.rand) }));
-      var hit = L(self.add.zone(46, y, 424, RH - 1).setOrigin(0, 0).setInteractive({ useHandCursor: true }));
-      hit.on('pointerup', function () { self.sel = i; self.zeigeTab(); });
+      var hit = L(self.add.zone(46, y, 424, RH - 1).setOrigin(0, 0).setInteractive({ useHandCursor: true, draggable: true }));
+      hit.on('pointerup', function () { if (self._zieht || self.time.now - (self._zugEnde || -1e9) < 250) return; self.sel = i; self.zeigeTab(); });
+      // Halten und ziehen: Zeile an eine neue Stelle schieben
+      hit.on('dragstart', function () {
+        self._zieht = { von: i, nach: i };
+        self._zugLinie = L(self.add.rectangle(10, y - 1, 460, 2, DS.COL.gelb).setOrigin(0, 0).setDepth(50));
+        self._zugText = L(DS.txt(self, 50, y + 5, (isP ? 'Pause' : row.sz.titel), { color: DS.COL.gelb }).setDepth(51));
+        self._zugBox = L(self.add.rectangle(10, y, 460, RH - 1, 0x29366f, 0.9).setOrigin(0, 0).setStrokeStyle(1, DS.COL.gelb).setDepth(49));
+      });
+      hit.on('drag', function (pointer) {
+        var j = DS.clamp(Math.floor((pointer.y - LY) / RH), 0, rows.length - 1);
+        self._zieht.nach = j;
+        self._zugLinie.y = LY + (j > i ? j + 1 : j) * RH - 1;
+        self._zugBox.y = DS.clamp(pointer.y - RH / 2, LY - 4, LY + (rows.length - 1) * RH + 4); self._zugText.y = self._zugBox.y + 5;
+      });
+      hit.on('dragend', function () {
+        var z = self._zieht; self._zieht = null; self._zugEnde = self.time.now;
+        if (!z) return;
+        if (z.nach !== z.von) { var r2 = plan.reihe, el = r2.splice(z.von, 1)[0]; r2.splice(z.nach, 0, el); }
+        self.sel = z.nach; self.zeigeTab();
+      });
       var up = L(DS.button(self, 12, y + 1, 16, 15, '▲', function () { self.verschiebe(i, -1); }, { color: DS.COL.panel2 }));
       var dn = L(DS.button(self, 29, y + 1, 16, 15, '▼', function () { self.verschiebe(i, 1); }, { color: DS.COL.panel2 }));
       up.setEnabled(i > 0); dn.setEnabled(i < rows.length - 1);
@@ -345,10 +366,10 @@ DS.PlanScene = new Phaser.Class({
         L(DS.txt(self, 112, y + 5, 'Pause', { color: DS.COL.hgruen }));
         L(DS.txt(self, 180, y + 5, 'Mittagspause, 30 Min. (Laune +)', { color: DS.COL.hgruen }));
       } else {
-        var sq = L(self.add.rectangle(112, y + 6, 5, 5, ZF[row.sz.zone]).setOrigin(0, 0));
-        L(DS.txt(self, 120, y + 5, DS.zonenName(self.kunde, row.sz.zone), { color: DS.COL.gelb }));
-        var ico = DS.szeneIcons(row.sz), it = ico ? L(DS.txt(self, 180, y + 5, ico, { color: DS.COL.gelb })) : null;
-        L(DS.txt(self, 180 + (it ? it.width + 5 : 0), y + 5, row.sz.titel, { color: DS.COL.text }));
+        L(DS.txt(self, 112, y + 5, DS.zonenName(self.kunde, row.sz.zone), { color: DS.COL.text }));
+        var ix = 180;
+        DS.szeneIcons(row.sz).split('').forEach(function (ch) { var it = L(DS.txt(self, ix, y + 5, ch, { color: DS.iconFarbe(ch) })); ix += it.width + 1; });
+        L(DS.txt(self, ix + (ix > 180 ? 4 : 0), y + 5, row.sz.titel, { color: DS.COL.text }));
       }
       var stat = warn ? '⚠ ' + row.warn[0].kurz : '✓';
       L(DS.txt(self, 466, y + 5, stat, { align: 'right', color: warn ? DS.COL.orange : DS.COL.hgruen }));
@@ -360,7 +381,7 @@ DS.PlanScene = new Phaser.Class({
       if (row.warn.length) {
         txt = '⚠ ' + row.warn.slice(0, 2).map(function (w) { return w.lang; }).join(' ');
         if (row.warn.length > 2) txt += ' (+' + (row.warn.length - 2) + ' weiteres Problem)';
-        else if (row.warn.length === 1) txt += ' Mit ▲▼ verschieben.';
+        else if (row.warn.length === 1) txt += ' Zeile ziehen oder ▲▼ zum Verschieben.';
         col = DS.COL.orange;
       }
       else if (row.id === 'pause') txt = '✓ Pause passt. Die Crew isst, danach ist die Laune besser.';

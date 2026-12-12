@@ -1003,8 +1003,8 @@ DS.naechsterKunde = function (s) {
 // Herausforderungen: Zeitfenster (Betrieb, Morgenlicht, Abendlicht), Tiere, Stunt/Pyro, Statisten, Greenscreen, Ton-kritisch.
 // Dazu: chef (Star zu bestimmten Zeiten, je Auftrag/Tag verschieden) und aussen (Wetter).
 DS.HERAUS = {
-  mittag: { icon: '¤', name: 'Betrieb', von: 12 * 60, bis: 13 * 60 + 30, farbe: 0xef7d57, gut: 'Voller Betrieb – echtes Leben im Bild!', schlecht: 'Kein Betrieb – leeres Bild.', info: 'nur 12:00–13:30 ist Betrieb' },
-  morgen: { icon: '☀', name: 'Morgenlicht', von: 7 * 60, bis: 9 * 60 + 30, farbe: 0xffcd75, gut: 'Goldenes Morgenlicht!', schlecht: 'Das Morgenlicht ist weg.', info: 'Morgenlicht nur bis 9:30' },
+  mittag: { icon: '¤', name: 'Betrieb', von: 12 * 60, bis: 13 * 60 + 30, farbe: 0xe57cc0, gut: 'Voller Betrieb – echtes Leben im Bild!', schlecht: 'Kein Betrieb – leeres Bild.', info: 'nur 12:00–13:30 ist Betrieb' },
+  morgen: { icon: '☀', name: 'Morgenlicht', von: 7 * 60, bis: 9 * 60 + 30, farbe: 0xef7d57, gut: 'Goldenes Morgenlicht!', schlecht: 'Das Morgenlicht ist weg.', info: 'Morgenlicht nur bis 9:30' },
   abend: { icon: '☾', name: 'Abendlicht', von: 16 * 60 + 30, bis: 18 * 60 + 30, farbe: 0xb55ab5, gut: 'Traumhaftes Abendlicht!', schlecht: 'Zu früh fürs Abendlicht – flach und grau.', info: 'Abendlicht erst ab 16:30' },
   tiere: { icon: '♞', name: 'Tiere', info: 'Tiere trödeln – dauert länger, ein guter Runner hilft' },
   stunt: { icon: '✸', name: 'Stunt', info: 'Stunt/Pyro kostet extra, die Kamera entscheidet' },
@@ -1018,6 +1018,12 @@ DS.fensterOk = function (sz, von) {
   return (sz.h || []).every(function (h) { var f = DS.HERAUS[h]; return !f.von || (von >= f.von && von <= f.bis - 20); });
 };
 DS.szeneIcons = function (sz) { return (sz.chef ? '★' : '') + (sz.h || []).map(function (h) { return DS.HERAUS[h].icon; }).join('') + (sz.aussen ? '☂' : ''); };
+// Farbe je Symbol, passend zu den Strichen in der Dispo-Zeitleiste
+DS.iconFarbe = function (ch) {
+  if (ch === '★') return DS.COL.gelb; if (ch === '☂') return DS.COL.hblau;
+  for (var h in DS.HERAUS) if (DS.HERAUS[h].icon === ch && DS.HERAUS[h].farbe) return DS.HERAUS[h].farbe;
+  return DS.COL.text;
+};
 DS.statistenKosten = function (k) { return Math.round(k.honorar * 0.02 / 10) * 10; };
 DS.stuntKosten = function (k) { return Math.round(k.honorar * 0.03 / 10) * 10; };
 (function () {
