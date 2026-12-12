@@ -3,8 +3,8 @@
 // (z. B. beim Oeffnen per Doppelklick), springen erzeugte 8-Bit-Klaenge ein.
 var DS = window.DS || (window.DS = {});
 
-DS.KLANG_DATEIEN = ['klick', 'pop', 'gut', 'schlecht', 'ende', 'geld', 'wisch', 'warnung', 'stern'];
-DS.KLANG_LAUT = { klick: 0.5, pop: 0.55, gut: 0.6, schlecht: 0.6, ende: 0.7, geld: 0.55, wisch: 0.35, warnung: 0.5, stern: 0.5, klappe: 0.9 };
+DS.KLANG_DATEIEN = ['klick', 'pop', 'gut', 'schlecht', 'ende', 'geld', 'wisch', 'warnung', 'stern', 'klappe'];
+DS.KLANG_LAUT = { klick: 0.5, pop: 0.55, gut: 0.6, schlecht: 0.6, ende: 0.7, geld: 0.55, wisch: 0.35, warnung: 0.5, stern: 0.5, klappe: 1.0 };
 DS.MUSIK_LAUT = { titel: 0.45, planung: 0.32, dreh: 0.3 };
 DS.EINGEBETTET = DS.EINGEBETTET || null; // im Einzeldatei-Build: { 'ton/klick': 'data:...' }
 DS.puffer = {};
@@ -58,7 +58,7 @@ DS.sfxSynth = function (a, g, art) {
     for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
     var src = a.createBufferSource(); src.buffer = buf;
     var f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800;
-    src.connect(f); f.connect(g); g.gain.value = 0.9; src.start(t);
+    src.connect(f); f.connect(g); g.gain.value = 3.0; src.start(t); // lauter als frueher, damit es gegen die Musik ankommt
     return;
   }
   if (art === 'wisch') {
