@@ -1022,17 +1022,17 @@ DS.ShootScene = new Phaser.Class({
     // Herausforderungen: die entscheidende Rolle hebt oder senkt die Klappe
     var ROLLE = { stunt: 'kamera', statisten: 'regie', green: 'licht', leise: 'ton' }, extraQ = 0, self = this;
     (sz.h || []).forEach(function (h) { var r = ROLLE[h]; if (!r) return; var w = cw.staerke[r] || 1;
-      if (w >= 4) extraQ += 1; else if (w <= 2) { extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht' }[h], DS.COL.orange); } });
+      if (w >= 5 || (w === 4 && Math.random() < 0.75)) extraQ += 1; else if (w <= 2) { extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht' }[h], DS.COL.orange); } });
     var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.5) + extraQ, 1, 5);
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
     if (sz.aussen && DS.hat('drohne') && Math.random() < 0.5) { q = Math.min(5, q + 1); DS.toast(this, 'Drohnenflug: Die Außenszene wird besser', DS.COL.hgruen); }
     // Tagesform: schlechte Stimmung und Pech beim Take kosten eine Klappe
     if (st.stimm < 40 && q > 1) { q -= 1; DS.toast(this, '♥ Miese Stimmung: Die Szene leidet', DS.COL.orange); }
-    else if (Math.random() < 0.2 && q > 1) { q -= 1; DS.toast(this, 'Pech beim Take: Es fehlt das gewisse Etwas', DS.COL.orange); }
+    else if (Math.random() < 0.35 - 0.06 * (cw.staerke[sz.skill] || 3) && q > 1) { q -= 1; DS.toast(this, 'Pech beim Take: Es fehlt das gewisse Etwas', DS.COL.orange); } // ★5 in der Schluesselrolle: kaum Pech
     st.fertig[sz.id] = true; st.qual[sz.id] = q;
     if (st.ist && st.ist[sz.id]) st.ist[sz.id].bis = st.clock;
     // hoehere Stufen erwarten mehr: bei der Doku reichen ★4 kaum noch
-    st.kunde = DS.clamp(st.kunde + Math.round((q - 3 - (DS.KUNDEN_ERWARTUNG[DS.kundeStufe(this.kunde)] || 0)) * 3), 0, 100);
+    st.kunde = DS.clamp(st.kunde + Math.round((q - 3 - (DS.KUNDEN_ERWARTUNG[DS.kundeStufe(this.kunde)] || 0)) * 3) + (q === 5 ? 2 : 0), 0, 100); // 5★-Szene: Meisterleistung
     DS.toast(this, 'Im Kasten: ' + sz.titel + '  ' + '★★★★★'.slice(0, q), DS.COL.hgruen);
     DS.sfx('gut');
     st.item = null;
