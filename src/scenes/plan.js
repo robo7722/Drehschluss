@@ -287,7 +287,10 @@ DS.PlanScene = new Phaser.Class({
       L(DS.panel(self, 166, y, 304, 52, { fill: gewaehlt ? 0x29366f : 0x1f2338, rand: gewaehlt ? DS.COL.gelb : DS.COL.rand }));
       L(self.add.sprite(176, y + 48, 'p_' + DS.crewKey(self.rolle, c.id), 0).setOrigin(0.5, 1).setAlpha(gesperrt ? 0.45 : 1));
       var nameT = L(DS.txt(self, 185, y + 4, c.name, { color: gesperrt ? DS.COL.grau : DS.COL.text }));
-      if (DS.istDiva(c)) L(DS.txt(self, 185 + nameT.width + 6, y + 4, 'Allüren', { color: DS.COL.orange }));
+      // Besonderheiten direkt sichtbar: Qualitaetsbonus (nur Regie wirkt) und Allueren
+      var tagX = 185 + nameT.width + 6;
+      if (self.rolle === 'regie' && c.qual > 0) { var qt = L(DS.txt(self, tagX, y + 4, '+Qualität', { color: DS.COL.hgruen })); tagX += qt.width + 6; }
+      if (DS.istDiva(c)) L(DS.txt(self, tagX, y + 4, 'Allüren', { color: DS.COL.orange }));
       L(DS.txt(self, 185, y + 14, c.beruf, { color: DS.COL.hell }));
       L(DS.txt(self, 276, y + 14, '★★★★★', { color: 0x3a3f55 }));
       L(DS.txt(self, 276, y + 14, '★★★★★'.slice(0, c.staerke), { color: DS.COL.gelb }));
