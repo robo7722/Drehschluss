@@ -270,7 +270,7 @@ DS.toast = function (scene, str, color) {
 // ---------- Tutorial beim ersten Spielen: kurze Karte mit Markierung ----------
 // Tutorials, die nach dem ersten Release dazukamen, mit ihrem Stand. Wer "Tutorial aus" gedrueckt hat,
 // sieht neue Tutorials trotzdem genau einmal – bis er erneut "Tutorial aus" drueckt.
-DS.TUTORIAL_NEU = { ausruestung: 1, crewbedarf: 1, fenster: 1, dispofarben: 1, kosten: 2, ereignis: 2, warten: 2, kostendreh: 2, dispolive: 2, abrechnung: 2, folgetag: 2, diva: 3, schwerer: 3 };
+DS.TUTORIAL_NEU = { ausruestung: 1, crewbedarf: 1, fenster: 1, dispofarben: 1, kosten: 2, ereignis: 2, warten: 2, kostendreh: 2, dispolive: 2, abrechnung: 2, folgetag: 2, diva: 3 };
 DS.TUTORIAL_STAND = 3;
 DS.tutorial = function (scene, key, titel, text, opt) {
   opt = opt || {};

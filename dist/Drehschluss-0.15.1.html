@@ -2333,7 +2333,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.15.0';
+DS.VERSION = '0.15.1';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -5597,7 +5597,7 @@ DS.toast = function (scene, str, color) {
 // ---------- Tutorial beim ersten Spielen: kurze Karte mit Markierung ----------
 // Tutorials, die nach dem ersten Release dazukamen, mit ihrem Stand. Wer "Tutorial aus" gedrueckt hat,
 // sieht neue Tutorials trotzdem genau einmal – bis er erneut "Tutorial aus" drueckt.
-DS.TUTORIAL_NEU = { ausruestung: 1, crewbedarf: 1, fenster: 1, dispofarben: 1, kosten: 2, ereignis: 2, warten: 2, kostendreh: 2, dispolive: 2, abrechnung: 2, folgetag: 2, diva: 3, schwerer: 3 };
+DS.TUTORIAL_NEU = { ausruestung: 1, crewbedarf: 1, fenster: 1, dispofarben: 1, kosten: 2, ereignis: 2, warten: 2, kostendreh: 2, dispolive: 2, abrechnung: 2, folgetag: 2, diva: 3 };
 DS.TUTORIAL_STAND = 3;
 DS.tutorial = function (scene, key, titel, text, opt) {
   opt = opt || {};
@@ -6526,7 +6526,6 @@ DS.PlanScene = new Phaser.Class({
     if (this.tab === 'briefing' && !DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 })) {
       // Ausruestung erklaeren, sobald man sich das erste Teil leisten kann
       var geld = DS.save ? DS.save.geld : 0, leistbar = DS.ausAngebote().some(function (a) { return geld >= a.preis; });
-      if (DS.save && DS.save.auftraege > 0 && DS.tutorial(this, 'schwerer', 'Neu: Es wird ernst', 'Ereignisse kosten jetzt so viel, wie der Auftrag groß ist. Ignorieren und Fehlschläge treffen härter, Pech beim Take und miese Stimmung kosten eine Klappe. Der Kunde erwartet auf höheren Stufen mehr, und 5 Klappen gibt es nur noch für richtig gute Drehs.', { y: 140, h: 96 })) return;
       if (this.tag > 1 && DS.tutorial(this, 'folgetag', 'Der nächste Drehtag', 'Neuer Tag, gleiche Crew: Gebucht ist sie für alle Drehtage. Oben steht der Rückblick, die Laune vom Vortag wirkt nach. Szenen und Wetter sind neu – plane die Dispo für heute neu.', { ziel: [6, 54, 300, 182], y: 140, h: 80 })) return;
       if (leistbar) DS.tutorial(this, 'ausruestung', 'Geld investieren', 'Dein Konto reicht für die erste Ausrüstung! Oben über den lila Knopf kaufst du dauerhafte Vorteile: schnellere Umbauten, bessere Laune, mehr Honorar. Was du kaufst, wirkt bei allen weiteren Aufträgen.', { ziel: [244, 34, 88, 16], y: 120, h: 88 });
     }

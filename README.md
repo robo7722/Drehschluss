@@ -35,6 +35,11 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.15.1
+
+- Der einmalige Hinweis „Neu: Es wird ernst“ ist wieder entfernt.
+- Karriere-Bot: `START_GELD` setzt das Startkapital (für Tests ab späteren Stufen).
+
 ## Neu in 0.15.0 – Es wird ernst
 
 Mehr echte Entscheidungen: Geld, Stars und Fehler haben jetzt spürbare Folgen.
@@ -46,7 +51,7 @@ Mehr echte Entscheidungen: Geld, Stars und Fehler haben jetzt spürbare Folgen.
   - Der Kunde erwartet pro Stufe mehr: Eine ★4-Szene bringt bei der Doku kaum noch Pluspunkte.
   - Budget 100 % erst bei 55 % Marge (vorher 45 %).
   - Klappen-Schwellen +4 Punkte (5 Klappen ab 86 + Stufenzuschlag).
-- Einmaliger Hinweis „Neu: Es wird ernst“ für laufende Spielstände, Tutorial „Stars mit Allüren“ bei der ersten ★5-Person.
+- Tutorial „Stars mit Allüren“ bei der ersten ★5-Person.
 - Bot-Test (beste Crew, zufällige Entscheidungen): vorher fast immer 5 Klappen, jetzt meist 3–4; Aufstiege weiter nach je 3 Aufträgen.
 
 ## Neu in 0.14.8

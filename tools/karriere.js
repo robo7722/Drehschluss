@@ -7,7 +7,7 @@ const path = require('path');
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 480, height: 270 } });
   const errors = []; p.on('pageerror', e => errors.push(e.message));
   await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?test=1&speed=' + (process.env.SPEED || 60)); await p.waitForTimeout(1500);
-  await p.evaluate((r) => { DS.save = DS.neueKarriere(); DS.save.ton = false; DS.save.musik = false; if (r) { DS.save.ruf = r; DS.save.stufe = DS.stufeFuerRuf(r); DS.save.naechster = DS.naechsterKunde(DS.save); } }, +process.env.START_RUF || 0);
+  await p.evaluate((r) => { DS.save = DS.neueKarriere(); DS.save.ton = false; DS.save.musik = false; if (r[0]) { DS.save.ruf = r[0]; DS.save.stufe = DS.stufeFuerRuf(r[0]); DS.save.naechster = DS.naechsterKunde(DS.save); } if (r[1]) DS.save.geld = r[1]; }, [+process.env.START_RUF || 0, +process.env.START_GELD || 0]);
   const szene = () => p.evaluate(() => DS.game.scene.getScenes(true).map(s => s.scene.key).join(','));
   const log = [], stufenGesehen = new Set(), aufstiege = [];
   let finale = false;
