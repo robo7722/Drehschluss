@@ -2330,7 +2330,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.12.3';
+DS.VERSION = '0.12.4';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -3325,10 +3325,10 @@ DS.MOTIVE = {
 DS.KUNDEN = DS.KUNDEN.concat([
   // --- Stufe 2: Werbespot im Supermarkt ---
   { id: 'frischfix', stufe: 'werbespot', firma: 'FrischFix Supermärkte', logo: 'FRISCHFIX', farbe: 'g', titel: '„Frisch wie nie“', honorar: 7600,
-    chef: 'Filialleiterin Kern', chefGeht: 'muss zur Inventur', marketing: 'Agentur-Creative Leon',
+    chef: 'Filialleiterin Kirr', chefGeht: 'muss zur Inventur', marketing: 'Agentur-Creative Leon',
     brief: 'TV-Spot, 30 Sekunden. Die Agentur will „Emotion“. Die Filialleiterin will „mehr Bananen“. Beides gleichzeitig.',
     szenen: [
-      { id: 's1', titel: 'Frau Kern präsentiert die Bananen', zone: 'foyer', dauer: 65, skill: 'ton', chef: true },
+      { id: 's1', titel: 'Frau Kirr präsentiert die Bananen', zone: 'foyer', dauer: 65, skill: 'ton', chef: true },
       { id: 's2', titel: 'Der perfekte Griff ins Regal', zone: 'buero', dauer: 80, skill: 'kamera' },
       { id: 's3', titel: 'Packshot: die Gurke im Licht', zone: 'meeting', dauer: 70, skill: 'licht' },
       { id: 's4', titel: 'Glückliche Kassenschlange', zone: 'kantine', dauer: 55, skill: 'licht', kantine: true },
@@ -4268,7 +4268,7 @@ DS.stuntKosten = function (k) { return Math.round(k.honorar * 0.03 / 10) * 10; }
     kowalski: [[['Dr. Kolben enthüllt das Modell', 'foyer', 70, 'ton', 'chef'], ['Ingenieure am Reißbrett', 'buero', 80, 'licht'], ['Mechaniker schraubt im Takt', 'meeting', 60, 'kamera'], ['Currywurst-Mittag im Werk', 'kantine', 55, 'licht', 'mittag'], ['Neuwagen rollt vom Hof', 'aussen', 45, 'kamera', 'aussen']]],
     kruemel: [[['Haribär begrüßt die Welt', 'foyer', 65, 'ton', 'chef'], ['Bärchen-Bestellung am Telefon', 'buero', 75, 'ton', 'leise'], ['Neue Sorte im Kessel', 'meeting', 60, 'licht'], ['Naschpause der Belegschaft', 'kantine', 60, 'licht', 'mittag'], ['Bär-Laster fährt los', 'aussen', 50, 'kamera', 'aussen']]],
     pfennig: [[['Dr. Weiche erklärt die Verspätung', 'foyer', 75, 'ton', 'chef'], ['Weichenchaos auf dem Monitor', 'buero', 80, 'licht'], ['Schulung der Zugbegleiter', 'meeting', 65, 'ton', 'leise'], ['Pendler im Mittagsansturm', 'kantine', 55, 'licht', 'mittag'], ['Einfahrt im Morgenlicht', 'aussen', 45, 'kamera', 'aussen', 'morgen']]],
-    frischfix: [[['Frau Kern präsentiert Bananen', 'foyer', 65, 'ton', 'chef'], ['Der perfekte Griff ins Regal', 'buero', 75, 'kamera'], ['Lagerteam tanzt zum Jingle', 'meeting', 65, 'regie', 'statisten'], ['Glückliche Kassenschlange', 'kantine', 55, 'licht', 'mittag'], ['Einkaufswagen im Abendrot', 'aussen', 45, 'kamera', 'aussen', 'abend']]],
+    frischfix: [[['Frau Kirr präsentiert Bananen', 'foyer', 65, 'ton', 'chef'], ['Der perfekte Griff ins Regal', 'buero', 75, 'kamera'], ['Lagerteam tanzt zum Jingle', 'meeting', 65, 'regie', 'statisten'], ['Glückliche Kassenschlange', 'kantine', 55, 'licht', 'mittag'], ['Einkaufswagen im Abendrot', 'aussen', 45, 'kamera', 'aussen', 'abend']]],
     knusper: [[['Kalle Knellogg beißt ins Flake', 'foyer', 60, 'ton', 'chef'], ['Familie am Frühstückstisch', 'buero', 75, 'regie', 'statisten'], ['Flakes fallen in Zeitlupe', 'meeting', 75, 'kamera'], ['Kinder stürmen das Buffet', 'kantine', 55, 'regie', 'mittag'], ['Crunch-Laster im Morgenlicht', 'aussen', 45, 'kamera', 'aussen', 'morgen']]],
     blubb: [[['Herr Sprudel öffnet die Flasche', 'foyer', 60, 'ton', 'chef'], ['Schneekanone über den Tannen', 'buero', 70, 'kamera', 'stunt'], ['Perlende Flasche im Makro', 'meeting', 75, 'licht'], ['Anstoßen am Glühweinstand', 'kantine', 55, 'regie', 'statisten'], ['Weihnachtstruck im Abendlicht', 'aussen', 50, 'kamera', 'aussen', 'abend']]],
     blechwolf: [[['Zill singt mit Flammenwerfer', 'buero', 70, 'kamera', 'chef', 'stunt'], ['Gitarrenriff vor der Mauer', 'foyer', 60, 'licht'], ['Band ölt die Muskeln', 'meeting', 60, 'kamera'], ['Fans springen im Moshpit', 'kantine', 65, 'regie', 'statisten'], ['Feuerwerk über dem Hof', 'aussen', 50, 'licht', 'aussen', 'abend']]],
