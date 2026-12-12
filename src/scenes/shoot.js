@@ -1022,7 +1022,7 @@ DS.ShootScene = new Phaser.Class({
     // Herausforderungen: die entscheidende Rolle hebt oder senkt die Klappe
     var ROLLE = { stunt: 'kamera', statisten: 'regie', green: 'licht', leise: 'ton' }, extraQ = 0, self = this;
     (sz.h || []).forEach(function (h) { var r = ROLLE[h]; if (!r) return; var w = cw.staerke[r] || 1;
-      if (w >= 5) extraQ += 1; else if (w <= 2) { // nur ein ★5-Profi holt aus der Huerde die Extra-Klappe; ★3-4 meistern sie ohne Bonus extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht' }[h], DS.COL.orange); } });
+      if (w >= 5) extraQ += 1; /* nur ein ★5-Profi holt aus der Huerde die Extra-Klappe; ★3-4 meistern sie ohne Bonus */ else if (w <= 2) { extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht' }[h], DS.COL.orange); } });
     var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.4) + extraQ, 1, 5); // +Qualitaet hebt ★4 nicht mehr allein auf 5★
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
     if (sz.aussen && DS.hat('drohne') && Math.random() < 0.5) { q = Math.min(5, q + 1); DS.toast(this, 'Drohnenflug: Die Außenszene wird besser', DS.COL.hgruen); }
