@@ -41,6 +41,7 @@ DS.PlanScene = new Phaser.Class({
     DS.txt(this, 6, 4, 'VORABEND · ' + DS.STUFEN[DS.kundeStufe(k)].name + ' ' + k.titel, { color: DS.COL.gelb });
     DS.txt(this, 6, 16, k.firma + (this.tage > 1 ? ' · Drehtag ' + this.tag + '/' + this.tage : ''), { color: this.tage > 1 ? DS.COL.hblau : DS.COL.hell });
     this.kontoTxt = DS.txt(this, 474, 4, 'Konto ' + DS.euro(DS.save.geld), { align: 'right', color: DS.COL.hell });
+    this.kontoTxt.setText = (function (o) { return function (v) { return o(v + ' · Ruf ' + DS.save.ruf); }; })(this.kontoTxt.setText.bind(this.kontoTxt)); this.kontoTxt.setText('Konto ' + DS.euro(DS.save.geld));
     DS.rufBalken(this, 330, 16, 144);
     this.tabs = {};
     var defs = [['briefing', '1 Briefing'], ['crew', '2 Crew'], ['dispo', '3 Dispo']];
@@ -180,7 +181,7 @@ DS.PlanScene = new Phaser.Class({
       L(DS.txt(self, 466, 144 + i * 14, z[1], { align: 'right', color: DS.COL.hell }));
     });
     L(DS.txt(this, 320, 206, '= 1–5 Klappen', { color: DS.COL.text }));
-    L(DS.txt(this, 320, 220, '→ Geld und Ruf', { color: DS.COL.hell }));
+    L(DS.txt(this, 320, 220, 'ab 3 Klappen geschafft', { color: DS.COL.hgruen }));
   },
 
   // ----- Crew -----

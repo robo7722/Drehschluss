@@ -11,6 +11,7 @@ DS.STUFEN = [
   { id: 'kino', name: 'Kinofilm', ruf: 200, motiv: 'backlot' }
 ];
 DS.evSuche = function (id) { for (var i = 0; i < DS.EVENTS.length; i++) if (DS.EVENTS[i].id === id) return DS.EVENTS[i]; return null; };
+DS.MIN_KLAPPEN = 3; // so viele Klappen braucht ein Auftrag, damit er als geschafft zaehlt
 DS.ZIEL_RUF = 260; // Goldene Klappe: Ende der Karriere (danach freies Spiel)
 DS.stufeIndex = function (id) { for (var i = 0; i < DS.STUFEN.length; i++) if (DS.STUFEN[i].id === id) return i; return 0; };
 DS.stufeFuerRuf = function (ruf) { var s = 0; for (var i = 0; i < DS.STUFEN.length; i++) if (ruf >= DS.STUFEN[i].ruf) s = i; return s; };
@@ -33,7 +34,7 @@ DS.MOTIVE = {
     ]
   },
   markt: {
-    chefKurz: 'Boss', ort: 'Supermarkt FrischFix', zonen: { buero: 'Regalgang', foyer: 'Eingang', kantine: 'Kassen', meeting: 'Lager', aussen: 'Parkplatz' },
+    chefKurz: 'Boss', ort: 'Supermarkt', zonen: { buero: 'Regalgang', foyer: 'Eingang', kantine: 'Kassen', meeting: 'Lager', aussen: 'Parkplatz' },
     voll: 'Kassen', vollGut: 'Mittagsandrang an der Kasse! Echte Kunden im Bild.', vollSchlecht: 'Leere Kassen. Die Azubis spielen Kundschaft.',
     darst: 'Werbe-Model', looks: { chef: 'filiale', kunde: 'agentur', darst: 'darst' },
     moebel: [
@@ -886,3 +887,41 @@ DS.EVENTS.push({ id: 'se_crash', art: ['serie'], typ: 'skurril', an: 'kamera', t
     { t: 'Hupen als Pointe drehen', kunde: -4, stimm: 6, info: 'Bester Outtake der Staffel.' }
   ], ignor: { zeit: 20, info: 'Der Wagen qualmt den ganzen Vormittag.' } });
 (function () { [['frist', 'Fahrplanwechsel'], ['taschenrechner', 'Schönrechnen'], ['aktenturm', 'Der Fahrplan-Turm']].forEach(function (x) { var e = DS.evSuche(x[0]); if (e) e.titel = x[1]; }); })();
+
+// ---------- Bekanntere Parodien fuer die ersten beiden Imagefilme ----------
+(function () {
+  function setze(id, f) { DS.KUNDEN.forEach(function (k) { if (k.id === id) for (var x in f) if (x !== 'szenen') k[x] = f[x]; else f.szenen.forEach(function (t, i) { k.szenen[i].titel = t; }); }); }
+  setze('kowalski', { firma: 'Volksgagen AG', logo: 'VOLKSGAG', titel: '„Das Auto. Fast.“', chef: 'Konzernchef Dr. Kolben', marketing: 'Frau Brettschneider',
+    brief: 'Imagefilm für den größten Autobauer im Land. Der Chef will „Emotion, aber mit Abgaswerten“. Das Marketing will „jung, aber mit Tradition seit 1937“.',
+    szenen: ['Chef-Statement vor dem Firmenlogo', 'Ingenieure bei der „kreativen Arbeit“', 'Interview Personalchefin', 'Lockere Mittagspause (Currywurst)', 'Neuer Wagen rollt vom Werksgelände'] });
+  setze('kruemel', { firma: 'Haribär', logo: 'HARIBÄR', titel: '„Haribär macht Kinder froh“', chef: 'Firmenpatriarch Hans Haribär', marketing: 'Frau Gummi',
+    brief: 'Imagefilm für den Gummibärchen-Riesen. Alles soll bunt, fröhlich und „ein bisschen klebrig“ wirken. Erwachsene auch.',
+    szenen: ['Herr Haribär begrüßt die Welt', 'Bärchen-Logistik am Bildschirm', 'Azubi-Interview: „Warum Gelatine?“', 'Naschpause mit allen (um 12 Uhr)', 'Lieferwagen voller Bärchen'] });
+  function ev(id, f) { var e = DS.evSuche(id); if (!e) return; if (f.titel) e.titel = f.titel; if (f.text) e.text = f.text; (f.opt || []).forEach(function (o, i) { if (o) for (var x in o) e.opt[i][x] = o[x]; }); if (f.ignor) e.ignor.info = f.ignor; }
+  ev('stapler', { text: 'Im Werk piept ein Gabelstapler beim Rückwärtsfahren. Er fährt nur rückwärts. Den ganzen Tag. Mit Autotüren.' });
+  ev('schichtsirene', { text: 'Die Werkssirene heult zum Schichtwechsel. 800 Leute in Arbeitskleidung strömen durchs Set. Sie winken.', opt: [{ info: 'Gratis-Statisten! 800 Stück. Alle winken.' }] });
+  ev('kapelle_k', { titel: 'Der Auto-Rap', text: 'Der Azubi hat einen Rap über Zylinderkopfdichtungen geschrieben. „Vier Takte, ein Motor“. Er will ihn unbedingt vortragen.' });
+  ev('kapelle', { text: 'Die Werkskapelle probt im Nebenraum für die Betriebsfeier. Ein Schlager. In Blech. Mit Hupen-Solo.' });
+  ev('mehlstaub', { titel: 'Zuckerstaub', text: 'Jemand hat einen Sack Puderzucker als Deko ins Foyer gestellt. Und ihn umgeworfen. Das Licht hat jetzt „Atmosphäre“.',
+    opt: [{ info: 'Sieht toll aus. Alles klebt.' }, { info: 'Der Staubsauger ist jetzt süß.' }, { info: 'Alles leicht weiß. Wie ein Wintermärchen. Im Juli.' }], ignor: 'Die Kamera ist jetzt kandiert.' });
+  ev('broetchen', { titel: 'Gummibärchen-Lawine', text: 'Der Chef hat 400 Tüten Gummibärchen für den Dreh bestellt. „Für das Gefühl.“ Sie liegen überall. Auch auf der Kamera.',
+    opt: [{ t: 'Statt Catering: Bärchen!', info: '200 Euro gespart. Die Crew hat einen Zuckerschock.' }, { info: 'Sehr thematisch. Sehr, sehr viele Bärchen.' }, { info: 'Die Nachbarskinder lieben euch. Ruhe beim Dreh!' }],
+    ignor: 'Jemand tritt auf ein Bärchen. Mitten im Take. Quietsch.' });
+  ev('teigmaschine', { titel: 'Die Rührmaschine', text: 'Im Keller testet jemand die neue Fruchtgummi-Rührmaschine. Das ganze Haus vibriert im Takt. Wumm. Wumm. Wumm.',
+    opt: [null, { info: 'Die Maschine macht Mittag. Die Masse ruht.' }] });
+})();
+
+// ---------- Fortschritt ueber Auftraege: alle Auftraege einer Stufe gedreht = naechste Stufe ----------
+DS.stufenKunden = function (st) { var l = []; DS.KUNDEN.forEach(function (k, i) { if (DS.kundeStufe(k) === st) l.push(i); }); return l; };
+DS.stufenStand = function (st, erledigt) {
+  erledigt = erledigt || {};
+  var l = DS.stufenKunden(st), fertig = l.filter(function (i) { return erledigt[DS.KUNDEN[i].id]; }).length;
+  return { fertig: fertig, gesamt: l.length, frac: l.length ? fertig / l.length : 1, name: DS.STUFEN[st].name, naechste: DS.STUFEN[st + 1] || null };
+};
+// Naechster Auftrag: erster noch nicht gedrehter der aktuellen Stufe; ist alles gedreht (Ende), reihum
+DS.naechsterKunde = function (s) {
+  var st = s.stufe || 0, l = DS.stufenKunden(st), er = s.erledigt || {};
+  for (var i = 0; i < l.length; i++) if (!er[DS.KUNDEN[l[i]].id]) return l[i];
+  s.zaehler = s.zaehler || {}; var n = s.zaehler[st] || 0;
+  return l[n % l.length];
+};

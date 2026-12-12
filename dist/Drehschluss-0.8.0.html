@@ -1638,7 +1638,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.7.0';
+DS.VERSION = '0.8.0';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -2544,6 +2544,7 @@ DS.STUFEN = [
   { id: 'kino', name: 'Kinofilm', ruf: 200, motiv: 'backlot' }
 ];
 DS.evSuche = function (id) { for (var i = 0; i < DS.EVENTS.length; i++) if (DS.EVENTS[i].id === id) return DS.EVENTS[i]; return null; };
+DS.MIN_KLAPPEN = 3; // so viele Klappen braucht ein Auftrag, damit er als geschafft zaehlt
 DS.ZIEL_RUF = 260; // Goldene Klappe: Ende der Karriere (danach freies Spiel)
 DS.stufeIndex = function (id) { for (var i = 0; i < DS.STUFEN.length; i++) if (DS.STUFEN[i].id === id) return i; return 0; };
 DS.stufeFuerRuf = function (ruf) { var s = 0; for (var i = 0; i < DS.STUFEN.length; i++) if (ruf >= DS.STUFEN[i].ruf) s = i; return s; };
@@ -2566,7 +2567,7 @@ DS.MOTIVE = {
     ]
   },
   markt: {
-    chefKurz: 'Boss', ort: 'Supermarkt FrischFix', zonen: { buero: 'Regalgang', foyer: 'Eingang', kantine: 'Kassen', meeting: 'Lager', aussen: 'Parkplatz' },
+    chefKurz: 'Boss', ort: 'Supermarkt', zonen: { buero: 'Regalgang', foyer: 'Eingang', kantine: 'Kassen', meeting: 'Lager', aussen: 'Parkplatz' },
     voll: 'Kassen', vollGut: 'Mittagsandrang an der Kasse! Echte Kunden im Bild.', vollSchlecht: 'Leere Kassen. Die Azubis spielen Kundschaft.',
     darst: 'Werbe-Model', looks: { chef: 'filiale', kunde: 'agentur', darst: 'darst' },
     moebel: [
@@ -3420,6 +3421,44 @@ DS.EVENTS.push({ id: 'se_crash', art: ['serie'], typ: 'skurril', an: 'kamera', t
   ], ignor: { zeit: 20, info: 'Der Wagen qualmt den ganzen Vormittag.' } });
 (function () { [['frist', 'Fahrplanwechsel'], ['taschenrechner', 'Schönrechnen'], ['aktenturm', 'Der Fahrplan-Turm']].forEach(function (x) { var e = DS.evSuche(x[0]); if (e) e.titel = x[1]; }); })();
 
+// ---------- Bekanntere Parodien fuer die ersten beiden Imagefilme ----------
+(function () {
+  function setze(id, f) { DS.KUNDEN.forEach(function (k) { if (k.id === id) for (var x in f) if (x !== 'szenen') k[x] = f[x]; else f.szenen.forEach(function (t, i) { k.szenen[i].titel = t; }); }); }
+  setze('kowalski', { firma: 'Volksgagen AG', logo: 'VOLKSGAG', titel: '„Das Auto. Fast.“', chef: 'Konzernchef Dr. Kolben', marketing: 'Frau Brettschneider',
+    brief: 'Imagefilm für den größten Autobauer im Land. Der Chef will „Emotion, aber mit Abgaswerten“. Das Marketing will „jung, aber mit Tradition seit 1937“.',
+    szenen: ['Chef-Statement vor dem Firmenlogo', 'Ingenieure bei der „kreativen Arbeit“', 'Interview Personalchefin', 'Lockere Mittagspause (Currywurst)', 'Neuer Wagen rollt vom Werksgelände'] });
+  setze('kruemel', { firma: 'Haribär', logo: 'HARIBÄR', titel: '„Haribär macht Kinder froh“', chef: 'Firmenpatriarch Hans Haribär', marketing: 'Frau Gummi',
+    brief: 'Imagefilm für den Gummibärchen-Riesen. Alles soll bunt, fröhlich und „ein bisschen klebrig“ wirken. Erwachsene auch.',
+    szenen: ['Herr Haribär begrüßt die Welt', 'Bärchen-Logistik am Bildschirm', 'Azubi-Interview: „Warum Gelatine?“', 'Naschpause mit allen (um 12 Uhr)', 'Lieferwagen voller Bärchen'] });
+  function ev(id, f) { var e = DS.evSuche(id); if (!e) return; if (f.titel) e.titel = f.titel; if (f.text) e.text = f.text; (f.opt || []).forEach(function (o, i) { if (o) for (var x in o) e.opt[i][x] = o[x]; }); if (f.ignor) e.ignor.info = f.ignor; }
+  ev('stapler', { text: 'Im Werk piept ein Gabelstapler beim Rückwärtsfahren. Er fährt nur rückwärts. Den ganzen Tag. Mit Autotüren.' });
+  ev('schichtsirene', { text: 'Die Werkssirene heult zum Schichtwechsel. 800 Leute in Arbeitskleidung strömen durchs Set. Sie winken.', opt: [{ info: 'Gratis-Statisten! 800 Stück. Alle winken.' }] });
+  ev('kapelle_k', { titel: 'Der Auto-Rap', text: 'Der Azubi hat einen Rap über Zylinderkopfdichtungen geschrieben. „Vier Takte, ein Motor“. Er will ihn unbedingt vortragen.' });
+  ev('kapelle', { text: 'Die Werkskapelle probt im Nebenraum für die Betriebsfeier. Ein Schlager. In Blech. Mit Hupen-Solo.' });
+  ev('mehlstaub', { titel: 'Zuckerstaub', text: 'Jemand hat einen Sack Puderzucker als Deko ins Foyer gestellt. Und ihn umgeworfen. Das Licht hat jetzt „Atmosphäre“.',
+    opt: [{ info: 'Sieht toll aus. Alles klebt.' }, { info: 'Der Staubsauger ist jetzt süß.' }, { info: 'Alles leicht weiß. Wie ein Wintermärchen. Im Juli.' }], ignor: 'Die Kamera ist jetzt kandiert.' });
+  ev('broetchen', { titel: 'Gummibärchen-Lawine', text: 'Der Chef hat 400 Tüten Gummibärchen für den Dreh bestellt. „Für das Gefühl.“ Sie liegen überall. Auch auf der Kamera.',
+    opt: [{ t: 'Statt Catering: Bärchen!', info: '200 Euro gespart. Die Crew hat einen Zuckerschock.' }, { info: 'Sehr thematisch. Sehr, sehr viele Bärchen.' }, { info: 'Die Nachbarskinder lieben euch. Ruhe beim Dreh!' }],
+    ignor: 'Jemand tritt auf ein Bärchen. Mitten im Take. Quietsch.' });
+  ev('teigmaschine', { titel: 'Die Rührmaschine', text: 'Im Keller testet jemand die neue Fruchtgummi-Rührmaschine. Das ganze Haus vibriert im Takt. Wumm. Wumm. Wumm.',
+    opt: [null, { info: 'Die Maschine macht Mittag. Die Masse ruht.' }] });
+})();
+
+// ---------- Fortschritt ueber Auftraege: alle Auftraege einer Stufe gedreht = naechste Stufe ----------
+DS.stufenKunden = function (st) { var l = []; DS.KUNDEN.forEach(function (k, i) { if (DS.kundeStufe(k) === st) l.push(i); }); return l; };
+DS.stufenStand = function (st, erledigt) {
+  erledigt = erledigt || {};
+  var l = DS.stufenKunden(st), fertig = l.filter(function (i) { return erledigt[DS.KUNDEN[i].id]; }).length;
+  return { fertig: fertig, gesamt: l.length, frac: l.length ? fertig / l.length : 1, name: DS.STUFEN[st].name, naechste: DS.STUFEN[st + 1] || null };
+};
+// Naechster Auftrag: erster noch nicht gedrehter der aktuellen Stufe; ist alles gedreht (Ende), reihum
+DS.naechsterKunde = function (s) {
+  var st = s.stufe || 0, l = DS.stufenKunden(st), er = s.erledigt || {};
+  for (var i = 0; i < l.length; i++) if (!er[DS.KUNDEN[l[i]].id]) return l[i];
+  s.zaehler = s.zaehler || {}; var n = s.zaehler[st] || 0;
+  return l[n % l.length];
+};
+
 </script>
 <script>/* src/core.js */
 // Drehschluss – Speichern, Hilfsfunktionen, Oberflaechen-Bausteine, Klang
@@ -3429,7 +3468,7 @@ var DS = window.DS || (window.DS = {});
 DS.SLOTS = 3;
 DS.slotKey = function (n) { return 'drehschluss.platz' + n; };
 DS.neueKarriere = function () {
-  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, goldeneKlappe: false, tutorial: {}, tippGesehen: false, zeit: null, evVerlauf: [] };
+  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, goldeneKlappe: false, tutorial: {}, erledigt: {}, tippGesehen: false, zeit: null, evVerlauf: [] };
 };
 DS.pruefeStand = function (d) {
   if (!d || d.v !== 1 || typeof d.geld !== 'number' || typeof d.ruf !== 'number') return null;
@@ -3715,27 +3754,21 @@ DS.tutorial = function (scene, key, titel, text, opt) {
   return true;
 };
 
-// ---------- Ruf-Fortschritt bis zur naechsten Stufe ----------
-DS.rufStand = function (ruf, stufe) {
-  var st = DS.STUFEN[stufe] || DS.STUFEN[0], nx = DS.STUFEN[stufe + 1];
-  if (!nx) return { frac: 1, text: 'Ruf ' + ruf, ziel: null, name: st.name };
-  return { frac: DS.clamp((ruf - st.ruf) / (nx.ruf - st.ruf), 0, 1), text: 'Ruf ' + ruf + '/' + nx.ruf, ziel: nx, name: st.name };
+// ---------- Fortschritt: Auftraege der aktuellen Stufe ----------
+DS.rufStand = function (ruf, stufe, erledigt) {
+  var r = DS.stufenStand(stufe, erledigt || DS.save.erledigt);
+  if (!r.naechste && r.fertig >= r.gesamt) return { frac: 1, text: r.name + ' ' + r.fertig + '/' + r.gesamt + ' ✓' };
+  return { frac: r.frac, text: r.name + ' ' + r.fertig + '/' + r.gesamt };
 };
 // klein: eine Zeile (Text + Balken); gross: Text darueber, Balken breit
 DS.rufBalken = function (scene, x, y, w, opt) {
   opt = opt || {};
-  var s = DS.save, r = DS.rufStand(opt.ruf != null ? opt.ruf : s.ruf, opt.stufe != null ? opt.stufe : (s.stufe || 0));
+  var s = DS.save, st = opt.stufe != null ? opt.stufe : (s.stufe || 0), r = DS.rufStand(0, st, opt.erledigt);
   var D = opt.depth || 0, teile = [];
-  if (opt.gross) {
-    teile.push(DS.txt(scene, x, y, r.ziel ? 'Ruf ' + (opt.ruf != null ? opt.ruf : s.ruf) + ' · nächste Stufe: ' + r.ziel.name + ' ab ' + r.ziel.ruf : 'Ruf ' + s.ruf + ' · höchste Stufe erreicht: ' + r.name, { color: DS.COL.gelb, depth: D }));
-    var b = DS.bar(scene, x, y + 11, w, 8, DS.COL.gelb); b.set(r.frac); b.g.setDepth(D); teile.push(b.g);
-    teile.bar = b;
-  } else {
-    var t = DS.txt(scene, x, y, r.text, { color: DS.COL.gelb, depth: D }); teile.push(t);
-    var bw = Math.max(20, w - Math.round(t.width) - 4);
-    var b2 = DS.bar(scene, x + w - bw, y + 1, bw, 7, DS.COL.gelb); b2.set(r.frac); b2.g.setDepth(D); teile.push(b2.g);
-    teile.bar = b2;
-  }
+  var t = DS.txt(scene, x, y, r.text, { color: DS.COL.gelb, depth: D }); teile.push(t);
+  var bw = Math.max(20, w - Math.round(t.width) - 4);
+  var b2 = DS.bar(scene, x + w - bw, y + 1, bw, 7, DS.COL.gelb); b2.set(r.frac); b2.g.setDepth(D); teile.push(b2.g);
+  teile.bar = b2;
   return teile;
 };
 
@@ -4237,6 +4270,7 @@ DS.PlanScene = new Phaser.Class({
     DS.txt(this, 6, 4, 'VORABEND · ' + DS.STUFEN[DS.kundeStufe(k)].name + ' ' + k.titel, { color: DS.COL.gelb });
     DS.txt(this, 6, 16, k.firma + (this.tage > 1 ? ' · Drehtag ' + this.tag + '/' + this.tage : ''), { color: this.tage > 1 ? DS.COL.hblau : DS.COL.hell });
     this.kontoTxt = DS.txt(this, 474, 4, 'Konto ' + DS.euro(DS.save.geld), { align: 'right', color: DS.COL.hell });
+    this.kontoTxt.setText = (function (o) { return function (v) { return o(v + ' · Ruf ' + DS.save.ruf); }; })(this.kontoTxt.setText.bind(this.kontoTxt)); this.kontoTxt.setText('Konto ' + DS.euro(DS.save.geld));
     DS.rufBalken(this, 330, 16, 144);
     this.tabs = {};
     var defs = [['briefing', '1 Briefing'], ['crew', '2 Crew'], ['dispo', '3 Dispo']];
@@ -4376,7 +4410,7 @@ DS.PlanScene = new Phaser.Class({
       L(DS.txt(self, 466, 144 + i * 14, z[1], { align: 'right', color: DS.COL.hell }));
     });
     L(DS.txt(this, 320, 206, '= 1–5 Klappen', { color: DS.COL.text }));
-    L(DS.txt(this, 320, 220, '→ Geld und Ruf', { color: DS.COL.hell }));
+    L(DS.txt(this, 320, 220, 'ab 3 Klappen geschafft', { color: DS.COL.hgruen }));
   },
 
   // ----- Crew -----
@@ -5512,9 +5546,16 @@ DS.ResultScene = new Phaser.Class({
     var s = DS.save;
     var rufVorher = s.ruf, alteStufe = s.stufe || 0, kst = DS.kundeStufe(k);
     s.geld += w.gewinn; s.ruf = Math.max(0, s.ruf + w.ruf); s.auftraege += 1;
-    s.stufe = Math.max(alteStufe, DS.stufeFuerRuf(s.ruf));
+    // Fortschritt: Auftrag als gedreht markieren; alle Auftraege der Stufe gedreht = Aufstieg
+    s.erledigt = s.erledigt || {};
+    var erledigtVorher = Object.assign({}, s.erledigt);
+    var geschafft = w.klappen >= DS.MIN_KLAPPEN; // unter 3 Klappen: Auftrag wiederholen
+    if (geschafft) s.erledigt[k.id] = Math.max(s.erledigt[k.id] || 0, w.klappen);
+    var stand = DS.stufenStand(alteStufe, s.erledigt), letzte = DS.STUFEN.length - 1;
+    var stufeFertig = kst === alteStufe && stand.fertig >= stand.gesamt;
+    if (stufeFertig && alteStufe < letzte) s.stufe = alteStufe + 1;
     var aufstieg = s.stufe > alteStufe;
-    var finale = !s.goldeneKlappe && s.stufe === DS.STUFEN.length - 1 && s.ruf >= DS.ZIEL_RUF;
+    var finale = !s.goldeneKlappe && stufeFertig && alteStufe === letzte;
     if (finale) s.goldeneKlappe = true;
     s.zaehler = s.zaehler || {}; s.zaehler[kst] = (s.zaehler[kst] || 0) + 1;
     if (r.plan && r.plan.crew) s.letzteCrew = r.plan.crew;
@@ -5586,31 +5627,32 @@ DS.ResultScene = new Phaser.Class({
     var ktxt = DS.txt(this, 274, 84, '„' + kommentar + '“', { maxWidth: 190, color: DS.COL.text });
     ktxt.setAlpha(0);
     this.tweens.add({ targets: ktxt, alpha: 1, delay: 2600, duration: 400 });
-    if (extra.length) { var et = DS.txt(this, 274, 150, extra[0], { maxWidth: 190, color: DS.COL.orange }); et.setAlpha(0); this.tweens.add({ targets: et, alpha: 1, delay: 2900, duration: 400 }); }
+    if (extra.length) { var et = DS.txt(this, 274, 140, extra[0], { maxWidth: 190, color: DS.COL.orange }); et.setAlpha(0); this.tweens.add({ targets: et, alpha: 1, delay: 2900, duration: 400 }); }
 
     // Sparziel: naechste Ausruestung
     var ziel = DS.AUSRUESTUNG.filter(function (a) { return !DS.hat(a.id); })[0];
     if (ziel) {
       var fehlt = ziel.preis - s.geld;
-      DS.txt(this, 368, 186, fehlt <= 0 ? '€ Kaufbar: ' + ziel.name + '!' : '€ Sparziel: ' + ziel.name + ' (noch ' + DS.euro(fehlt) + ')', { align: 'center', maxWidth: 196, color: fehlt <= 0 ? DS.COL.hgruen : DS.COL.hell });
+      DS.txt(this, 368, 178, fehlt <= 0 ? '€ Kaufbar: ' + ziel.name + '!' : '€ Sparziel: ' + ziel.name + ' (noch ' + DS.euro(fehlt) + ')', { align: 'center', maxWidth: 196, color: fehlt <= 0 ? DS.COL.hgruen : DS.COL.hell });
     }
     // Belohnung
     DS.panel(this, 8, 204, 464, 34, { fill: 0x29366f });
     DS.txt(this, 16, 209, 'Karriere: ' + (w.gewinn >= 0 ? '+' : '') + DS.euro(w.gewinn) + ' · Ruf ' + (w.ruf >= 0 ? '+' : '') + w.ruf + ' · Konto ' + DS.euro(s.geld), { color: DS.COL.gelb });
     // Ruf-Balken fuellt sich (bei Aufstieg erst bis zum Ende, dann neue Stufe)
-    var rb = DS.rufBalken(this, 16, 222, 250, { ruf: rufVorher, stufe: alteStufe });
-    var zielFrac = aufstieg ? 1 : DS.rufStand(s.ruf, alteStufe).frac, startFrac = DS.rufStand(rufVorher, alteStufe).frac, anim = { f: startFrac };
+    var rb = DS.rufBalken(this, 16, 222, 250, { stufe: alteStufe, erledigt: erledigtVorher });
+    var zielFrac = DS.rufStand(0, alteStufe, s.erledigt).frac, startFrac = DS.rufStand(0, alteStufe, erledigtVorher).frac, anim = { f: startFrac };
     this.tweens.add({ targets: anim, f: zielFrac, delay: 2000, duration: 900, ease: 'Cubic.out',
       onUpdate: function () { rb.bar.set(anim.f); },
-      onComplete: function () { rb[0].setText(DS.rufStand(s.ruf, alteStufe).text); if (aufstieg) self.zeigeAufstieg(s.stufe, rb); else if (finale) self.zeigeFinale(); } });
+      onComplete: function () { rb[0].setText(DS.rufStand(0, alteStufe, s.erledigt).text); if (aufstieg) self.zeigeAufstieg(s.stufe, rb); else if (finale) self.zeigeFinale(); } });
 
     var naechster = DS.KUNDEN[s.naechster];
     DS.button(this, 8, 246, 150, 20, '◀ Titel', function () { DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
-    DS.button(this, 282, 246, 190, 20, 'Nächster Auftrag ▶', function () { DS.wechsel(self, 'Plan'); }, { color: DS.COL.gruen });
-    DS.txt(this, 464, 216, 'Nächster Kunde:', { align: 'right', color: DS.COL.hell });
+    DS.button(this, 282, 246, 190, 20, geschafft ? 'Nächster Auftrag ▶' : 'Nochmal drehen ▶', function () { DS.wechsel(self, 'Plan'); }, { color: geschafft ? DS.COL.gruen : DS.COL.orange });
+    DS.txt(this, 464, 216, geschafft ? 'Nächster Kunde:' : 'Unter ' + DS.MIN_KLAPPEN + ' Klappen – nochmal:', { align: 'right', color: geschafft ? DS.COL.hell : DS.COL.orange });
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
+    if (!geschafft) this.time.delayedCall(2400, function () { DS.sfx('schlecht'); DS.toast(self, 'Mindestens ' + DS.MIN_KLAPPEN + ' Klappen nötig! Der Kunde will den Dreh wiederholen.', DS.COL.orange); });
     DS.sfx('ende');
-    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Der Kunde zählt am meisten. Dein Gewinn kommt aufs Konto (dafür gibt es Ausrüstung). Der Ruf füllt den gelben Balken unten: Ist er voll, steigst du in die nächste Stufe auf, mit neuen Drehorten und Kunden.', { ziel: [8, 204, 464, 34], y: 70, h: 96 }); });
+    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Der Kunde zählt am meisten. Dein Gewinn kommt aufs Konto (dafür gibt es Ausrüstung), guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf – mit neuen Drehorten und Kunden.', { ziel: [8, 204, 464, 34], y: 70, h: 96 }); });
   },
   // Zwischenstand nach einem Drehtag einer mehrtaegigen Produktion
   zwischenTag: function (r, k, tag, tage) {
@@ -5658,7 +5700,7 @@ DS.ResultScene = new Phaser.Class({
     c.add(DS.panel(this, 70, 40, 340, 180, { fill: 0x3d2252, rand: DS.COL.gelb }));
     var k = this.add.sprite(240, 78, 'klappe', 0).setScale(2).setTint(0xffcd75); c.add(k);
     var t = DS.txt(this, 240, 112, 'DIE GOLDENE KLAPPE', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true }); c.add([t.schatten, t]);
-    c.add(DS.txt(this, 240, 140, 'Ruf ' + DS.ZIEL_RUF + ' im Kino. Du bist eine Legende!', { align: 'center', color: DS.COL.text }));
+    c.add(DS.txt(this, 240, 140, 'Alle Kinofilme gedreht. Du bist eine Legende!', { align: 'center', color: DS.COL.text }));
     c.add(DS.txt(this, 240, 153, 'Hollywood ruft an. Du gehst nicht ran.', { align: 'center', color: DS.COL.hell }));
     c.add(DS.button(this, 120, 182, 116, 20, 'Abspann ▶', function () { DS.wechsel(self, 'Abspann'); }, { color: DS.COL.gelb, dunkel: true }));
     c.add(DS.button(this, 244, 182, 116, 20, 'Weiterdrehen', function () { items.forEach(function (o) { o.destroy(); }); }, { color: DS.COL.panel2 }));
@@ -5680,8 +5722,8 @@ DS.ResultScene = new Phaser.Class({
     c.add(DS.txt(this, 262, 94, 'Neue Stufe: ' + st.name, { align: 'center', color: DS.COL.text }));
     c.add(DS.txt(this, 262, 106, 'Drehort: ' + mo.ort, { align: 'center', color: DS.COL.hell }));
     c.add(DS.txt(this, 240, 128, 'Neue Kunden, neue Crew, höhere Gagen.', { align: 'center', color: DS.COL.hgruen }));
-    var nx = DS.STUFEN[stufe + 1];
-    c.add(DS.txt(this, 240, 142, nx ? 'Nächster Aufstieg: ' + nx.name + ' ab Ruf ' + nx.ruf : 'Das ist die höchste Stufe. Hollywood ruft!', { align: 'center', color: DS.COL.gelb }));
+    var nx = DS.STUFEN[stufe + 1], anz = DS.stufenKunden(stufe).length;
+    c.add(DS.txt(this, 240, 142, anz + ' Aufträge drehen' + (nx ? ', dann geht es zum ' + nx.name + '.' : ' – dann wartet die Goldene Klappe!'), { align: 'center', color: DS.COL.gelb }));
     c.add(DS.button(this, 180, 166, 120, 20, 'Weiter ▶', function () {
       items.forEach(function (o) { o.destroy(); });
       rb.forEach(function (o) { o.destroy(); });

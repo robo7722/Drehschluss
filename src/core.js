@@ -5,7 +5,7 @@ var DS = window.DS || (window.DS = {});
 DS.SLOTS = 3;
 DS.slotKey = function (n) { return 'drehschluss.platz' + n; };
 DS.neueKarriere = function () {
-  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, goldeneKlappe: false, tutorial: {}, tippGesehen: false, zeit: null, evVerlauf: [] };
+  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, goldeneKlappe: false, tutorial: {}, erledigt: {}, tippGesehen: false, zeit: null, evVerlauf: [] };
 };
 DS.pruefeStand = function (d) {
   if (!d || d.v !== 1 || typeof d.geld !== 'number' || typeof d.ruf !== 'number') return null;
@@ -291,27 +291,21 @@ DS.tutorial = function (scene, key, titel, text, opt) {
   return true;
 };
 
-// ---------- Ruf-Fortschritt bis zur naechsten Stufe ----------
-DS.rufStand = function (ruf, stufe) {
-  var st = DS.STUFEN[stufe] || DS.STUFEN[0], nx = DS.STUFEN[stufe + 1];
-  if (!nx) return { frac: 1, text: 'Ruf ' + ruf, ziel: null, name: st.name };
-  return { frac: DS.clamp((ruf - st.ruf) / (nx.ruf - st.ruf), 0, 1), text: 'Ruf ' + ruf + '/' + nx.ruf, ziel: nx, name: st.name };
+// ---------- Fortschritt: Auftraege der aktuellen Stufe ----------
+DS.rufStand = function (ruf, stufe, erledigt) {
+  var r = DS.stufenStand(stufe, erledigt || DS.save.erledigt);
+  if (!r.naechste && r.fertig >= r.gesamt) return { frac: 1, text: r.name + ' ' + r.fertig + '/' + r.gesamt + ' ✓' };
+  return { frac: r.frac, text: r.name + ' ' + r.fertig + '/' + r.gesamt };
 };
 // klein: eine Zeile (Text + Balken); gross: Text darueber, Balken breit
 DS.rufBalken = function (scene, x, y, w, opt) {
   opt = opt || {};
-  var s = DS.save, r = DS.rufStand(opt.ruf != null ? opt.ruf : s.ruf, opt.stufe != null ? opt.stufe : (s.stufe || 0));
+  var s = DS.save, st = opt.stufe != null ? opt.stufe : (s.stufe || 0), r = DS.rufStand(0, st, opt.erledigt);
   var D = opt.depth || 0, teile = [];
-  if (opt.gross) {
-    teile.push(DS.txt(scene, x, y, r.ziel ? 'Ruf ' + (opt.ruf != null ? opt.ruf : s.ruf) + ' · nächste Stufe: ' + r.ziel.name + ' ab ' + r.ziel.ruf : 'Ruf ' + s.ruf + ' · höchste Stufe erreicht: ' + r.name, { color: DS.COL.gelb, depth: D }));
-    var b = DS.bar(scene, x, y + 11, w, 8, DS.COL.gelb); b.set(r.frac); b.g.setDepth(D); teile.push(b.g);
-    teile.bar = b;
-  } else {
-    var t = DS.txt(scene, x, y, r.text, { color: DS.COL.gelb, depth: D }); teile.push(t);
-    var bw = Math.max(20, w - Math.round(t.width) - 4);
-    var b2 = DS.bar(scene, x + w - bw, y + 1, bw, 7, DS.COL.gelb); b2.set(r.frac); b2.g.setDepth(D); teile.push(b2.g);
-    teile.bar = b2;
-  }
+  var t = DS.txt(scene, x, y, r.text, { color: DS.COL.gelb, depth: D }); teile.push(t);
+  var bw = Math.max(20, w - Math.round(t.width) - 4);
+  var b2 = DS.bar(scene, x + w - bw, y + 1, bw, 7, DS.COL.gelb); b2.set(r.frac); b2.g.setDepth(D); teile.push(b2.g);
+  teile.bar = b2;
   return teile;
 };
 
