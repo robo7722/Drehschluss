@@ -37,11 +37,11 @@ const path = require('path');
       }));
       // Text muss innerhalb seines Kastens bleiben (mind. 1 Pixel Abstand zum Rand)
       const kaesten = [];
-      (function sp(l) { l.forEach(o => { if (o.list) sp(o.list); else if (o.panelRect && sichtbar(o)) { let ox = 0, oy = 0, c = o.parentContainer; while (c) { ox += c.x; oy += c.y; c = c.parentContainer; } kaesten.push({ r: o.panelRect, ox, oy, d: tiefe(o) }); } }); })(scene.children.list);
+      (function sp(l) { l.forEach(o => { if (o.list && o.zone && o.w && o.h && sichtbar(o)) { let ox = o.x, oy = o.y, c = o.parentContainer; while (c) { ox += c.x; oy += c.y; c = c.parentContainer; } kaesten.push({ r: { x: 0, y: 0, w: o.w, h: o.h }, ox, oy, d: tiefe(o), knopf: o }); } if (o.list) sp(o.list); else if (o.panelRect && sichtbar(o)) { let ox = 0, oy = 0, c = o.parentContainer; while (c) { ox += c.x; oy += c.y; c = c.parentContainer; } kaesten.push({ r: o.panelRect, ox, oy, d: tiefe(o) }); } }); })(scene.children.list);
       texte.forEach(t => {
         if (t.d >= 900) return; // Einblendungen schweben absichtlich ueber allem
         const cx = t.bb.centerX, cy = t.bb.centerY;
-        const pass = kaesten.filter(k => k.d <= t.d + 0.5 && cx >= k.r.x + k.ox && cx <= k.r.x + k.ox + k.r.w && cy >= k.r.y + k.oy && cy <= k.r.y + k.oy + k.r.h)
+        const pass = kaesten.filter(k => k.knopf !== t.o.parentContainer && k.d <= t.d + 0.5 && cx >= k.r.x + k.ox && cx <= k.r.x + k.ox + k.r.w && cy >= k.r.y + k.oy && cy <= k.r.y + k.oy + k.r.h)
           .sort((a, b) => (b.d - a.d) || (a.r.w * a.r.h - b.r.w * b.r.h));
         if (!pass.length) return;
         const k = pass[0], x0 = k.r.x + k.ox, y0 = k.r.y + k.oy;

@@ -215,15 +215,15 @@ DS.PlanScene = new Phaser.Class({
       var c = plan.crew[r.id] ? DS.crewById(r.id, plan.crew[r.id]) : null;
       var b = L(DS.button(self, 10, y, 142, 32, '', function () { self.rolle = r.id; self.zeigeTab(); }, { color: self.rolle === r.id ? DS.COL.blau : DS.COL.panel2 }));
       if (c) L(self.add.sprite(22, y + 30, 'p_' + DS.crewKey(r.id, c.id), 0).setOrigin(0.5, 1));
-      L(DS.txt(self, 34, y + 1, r.name, { color: DS.COL.gelb }));
+      L(DS.txt(self, 34, y + 3, r.name, { color: DS.COL.gelb }));
       var bed = bedarf[r.id];
-      if (bed.icons) L(DS.txt(self, 148, y + 1, bed.icons.length > 4 ? bed.icons.slice(0, 3) + '+' : bed.icons, { align: 'right', color: DS.COL.gelb }));
+      if (bed.icons) L(DS.txt(self, 148, y + 3, bed.icons.length > 4 ? bed.icons.slice(0, 3) + '+' : bed.icons, { align: 'right', color: DS.COL.gelb }));
       if (c) {
-        L(DS.txt(self, 34, y + 10, c.name, { color: DS.COL.text }));
-        L(DS.txt(self, 34, y + 19, DS.sterne(c.staerke).slice(0, c.staerke), { color: DS.COL.gelb }));
-        L(DS.txt(self, 148, y + 19, DS.euro(DS.gageVon(c, DS.KUNDEN[plan.kunde])), { align: 'right', color: DS.COL.hell }));
+        L(DS.txt(self, 34, y + 12, c.name, { color: DS.COL.text }));
+        L(DS.txt(self, 34, y + 20, DS.sterne(c.staerke).slice(0, c.staerke), { color: DS.COL.gelb }));
+        L(DS.txt(self, 148, y + 20, DS.euro(DS.gageVon(c, DS.KUNDEN[plan.kunde])), { align: 'right', color: DS.COL.hell }));
       } else {
-        L(DS.txt(self, 34, y + 11, '– noch frei –', { color: DS.COL.orange }));
+        L(DS.txt(self, 34, y + 14, '– noch frei –', { color: DS.COL.orange }));
       }
     });
     // Kandidaten

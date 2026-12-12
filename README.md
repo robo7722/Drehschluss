@@ -35,6 +35,11 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.13.1
+
+- Crew-Tab: Die Texte in den Rollen-Knöpfen haben wieder Abstand zum oberen und unteren Rand.
+- Clipping-Check: Text auf Knöpfen muss mindestens 2 px Abstand zum Knopfrand haben (neue Regel).
+
 ## Neu in 0.13.0
 
 - **Dispo live im Drehtag:** Der Knopf „Dispo ▲“ unten links klappt eine Mini-Dispo aus, zu 80 % deckend:
