@@ -616,7 +616,7 @@ DS.EVENTS = DS.EVENTS.concat([
       { t: 'Alpenwasser besorgen', geld: -120, zeit: 10, skill: 'runner', info: 'Leitungswasser mit Alpen-Etikett. Er schmeckt den Unterschied nicht.' },
       { t: 'Klare Ansage', risiko: { p: 0.5, gut: { stimm: 6, info: 'Er lacht. Er war nur müde.' }, schlecht: { kunde: -10, zeit: 15, info: 'Er schließt sich im Wohnwagen ein.' } } }
     ], ignor: { zeit: 20, info: 'Der Maestro streikt.' } },
-  { id: 'se_komparse', art: ['serie'], typ: 'skurril', an: 'kunde', titel: 'Komparse schaut in die Kamera',
+  { id: 'se_komparse', art: ['serie'], typ: 'skurril', an: 'kunde', titel: 'Komparse glotzt in Kamera',
     text: 'Ein Komparse schaut in jedem Take direkt in die Kamera. Und winkt. Er heißt Klaus und will entdeckt werden.',
     opt: [
       { t: 'Klaus bekommt einen Satz', zeit: 5, kunde: 3, info: '„Guten Tag.“ Klaus weint vor Glück.' },
@@ -1144,4 +1144,22 @@ DS.crewBedarf = function (k) {
     x.text = r.name + ': ' + (teile.length ? teile.join(', ') : (jede ? 'zählt bei jeder Szene' : !x.szenen ? 'keine besonderen Szenen' : x.szenen + ' Szene' + (x.szenen === 1 ? '' : 'n') + ' mit Schwerpunkt')) + ' – ' + x.empfehlung;
   });
   return b;
+};
+
+// Legende der Drehtag-Dispo (kurz = bei vielen Zeitfenstern)
+DS.dispoLegende = function (fenster, kurz) {
+  var leg = [[kurz ? '★' : '★ Star', DS.COL.gelb]];
+  fenster.forEach(function (h) { leg.push([DS.HERAUS[h].icon, DS.HERAUS[h].farbe]); });
+  leg.push([kurz ? '☂' : '☂ Regen', DS.COL.hblau], [kurz ? '| Pause' : '| Pause spät.', DS.COL.hgruen], ['| Feierabend', DS.COL.rot], ['– Überstd.', DS.COL.orange]);
+  return leg;
+};
+DS.legendeBreite = function (leg) { return leg.reduce(function (a, e) { return a + DS.textBreite(e[0]) + 6; }, 0) - 6; };
+// Textbreite in Pixeln mit der echten Pixelschrift (wie DS.txt)
+DS.textBreite = function (str) {
+  var w = 0; (DS.clean ? DS.clean(str) : str).split('').forEach(function (c) {
+    var g = DS.GLYPHS && DS.GLYPHS[c], mi = 9, ma = -1;
+    if (g) g.forEach(function (r) { r.split('').forEach(function (ch, x) { if (ch === 'X') { mi = Math.min(mi, x); ma = Math.max(ma, x); } }); });
+    w += ma < 0 ? 4 : ma - mi + 2;
+  });
+  return Math.max(0, w - 1);
 };

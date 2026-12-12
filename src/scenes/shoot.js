@@ -353,11 +353,10 @@ DS.ShootScene = new Phaser.Class({
     this.dispoTitel = DS.txt(this, 8, 120, 'Dispo live', { color: DS.COL.gelb }); this.dispoBox.add(this.dispoTitel);
     this.dispoZeit = DS.txt(this, 296, 120, '', { align: 'right', color: DS.COL.hgruen }); this.dispoBox.add(this.dispoZeit);
     // Legende unten im Kasten
-    var lgx = 8, kd = this.kunde, leg = [['★ Star', DS.COL.gelb]];
-    DS.FENSTER.forEach(function (h) { if ((kd.szenen || []).some(function (sz) { return (sz.h || []).indexOf(h) >= 0; })) leg.push([DS.HERAUS[h].icon, DS.HERAUS[h].farbe]); });
-    leg.push(['☂ Regen', DS.COL.hblau], ['| Pause spät.', DS.COL.hgruen], ['| Feierabend', DS.COL.rot], ['– Überstd.', DS.COL.orange]);
+    var kd = this.kunde, fen = DS.FENSTER.filter(function (h) { return (kd.szenen || []).some(function (sz) { return (sz.h || []).indexOf(h) >= 0; }); });
+    var leg = DS.dispoLegende(fen, false), lgx = 8;
+    if (DS.legendeBreite(leg) > 288) leg = DS.dispoLegende(fen, true); // bei vielen Zeitfenstern kuerzer
     leg.forEach(function (e) { var lt = DS.txt(self, lgx, 232, e[0], { color: e[1] }); self.dispoBox.add(lt); lgx += lt.width + 6; });
-    this._legendeBreite = lgx;
     for (var hh = 7; hh <= 21; hh += 2) this.dispoBox.add(DS.txt(this, DS.clamp(8 + Math.round((hh - 7) / 14 * 288), 11, 292), 154, String(hh), { align: 'center', color: DS.COL.grau }));
     this.dispoZeilen = [];
     for (var di = 0; di < this.plan.reihe.length; di++) {

@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setSupportZoom(false);
+        web.addJavascriptInterface(new Bruecke(this), "DrehApp"); // z. B. Vibration beim Klappenschlag
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
@@ -112,4 +113,19 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() { moveTaskToBack(true); }          // Zurueck beendet das Spiel nicht versehentlich
+
+    // Bruecke fuers Spiel: DrehApp.vibrieren(ms)
+    public static class Bruecke {
+        private final Activity a;
+        Bruecke(Activity a) { this.a = a; }
+        @android.webkit.JavascriptInterface
+        public void vibrieren(int ms) {
+            try {
+                android.os.Vibrator v = (android.os.Vibrator) a.getSystemService(android.content.Context.VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createOneShot(Math.max(1, ms), android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+                else v.vibrate(ms);
+            } catch (Exception e) { /* keine Vibration moeglich */ }
+        }
+    }
 }

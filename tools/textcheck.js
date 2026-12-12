@@ -2,7 +2,7 @@
 global.window = global; global.Phaser = {};
 require('../src/font.js'); require('../src/data.js'); require('../src/ereignisse.js'); global.ImageData = function(){}; require('../src/art.js');
 global.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-require('../src/core.js');
+require('../src/core.js'); try { require('../src/stufen.js'); } catch (e) { console.log('stufen.js nicht ladbar: ' + e.message); }
 const adv = {};
 for (const c of DS.FONT_CHARS) {
   const g = DS.GLYPHS[c]; if (!g) { adv[c] = 4; continue; }
@@ -28,6 +28,13 @@ const chkL = (wo, s, max, maxZ) => { const z = zeilen(s, max); if (z > maxZ) pro
       if (y + h > 242) probleme.push(`Tutorial ${m[1]} (${f}): ragt unten heraus (y ${y} + h ${h})`);
     }
   });
+}
+// Drehtag-Dispo: Legende muss in den Kasten passen (288 px), fuer jeden Auftrag und Drehtag
+for (const k of DS.KUNDEN) for (let t = 1; t <= DS.tageVon(k); t++) {
+  const kd = DS.tagKunde(k, t), fen = DS.FENSTER.filter(h => (kd.szenen || []).some(sz => (sz.h || []).indexOf(h) >= 0));
+  let leg = DS.dispoLegende(fen, false); if (DS.legendeBreite(leg) > 288) leg = DS.dispoLegende(fen, true);
+  const b = leg.reduce((a, e) => a + W(e[0]) + 6, 0) - 6;
+  if (b > 288) probleme.push(`Dispo-Legende ${k.id} Tag ${t}: ${b}px > 288px`);
 }
 // Ereignisse
 const alle = DS.EVENTS.concat(Object.values(DS.SPECIAL));

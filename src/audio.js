@@ -37,8 +37,17 @@ DS.ladeKlaenge = function () {
   });
 };
 
+// Leichte Vibration (App: ueber die Bruecke DrehApp, Browser: Vibrations-API; iPhone kann das nicht)
+DS.vibriere = function (ms) {
+  if (DS.TEST) return;
+  try {
+    if (window.DrehApp && window.DrehApp.vibrieren) window.DrehApp.vibrieren(ms);
+    else if (navigator.vibrate) navigator.vibrate(ms);
+  } catch (e) { /* ohne Vibration weiter */ }
+};
 DS.sfx = function (art) {
   if (!DS.save || !DS.save.ton) return;
+  if (art === 'klappe') DS.vibriere(25); // Klappe schlaegt: kurz vibrieren
   try {
     var a = DS.audioKontext(); if (!a) return;
     if (a.state === 'suspended') a.resume();

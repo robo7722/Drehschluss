@@ -27,6 +27,9 @@ Stufe 1 „Imagefilm“ ist komplett durchspielbar:
 Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Steuerkanzlei Dr. Pfennig.
 
 ## Android-App (APK)
+
+App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Version-1-Apps bieten das Update beim Start an.
+
 - Download: `Drehschluss.apk` auf der Spielseite (https://robo7722.github.io/Drehschluss/Drehschluss.apk).
 - Die App lädt immer die Live-Version: Das Spiel prüft beim Start auf Updates und aktualisiert sich selbst; danach läuft es auch offline. Ohne Netz beim allerersten Start startet die mitgelieferte Version.
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
@@ -48,6 +51,11 @@ Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Ste
   - Starke Crew der ersten Stufe etwa 10–15 % teurer.
   - Bot: Ø Note 74 statt 77, gelegentlich 3 Klappen.
 - Clipping-Check prüft jetzt auch die ausgeklappte Drehtag-Dispo.
+- **Vibration beim Klappenschlag** (25 ms, folgt dem Ton-Schalter):
+  - Android-App ab App-Version 2, über die Brücke `DrehApp.vibrieren`, Berechtigung VIBRATE.
+  - Android-Browser über das Vibrations-API.
+  - iPhone: keine Vibration, das unterstützt Safari nicht.
+- Textcheck prüft jetzt Tutorial-Texte, die Dispo-Legende und die Ereignisse aus den Auftragsdaten. Dabei gefunden: Banner „Komparse glotzt in Kamera“ gekürzt.
 
 ## Neu in 0.12.6
 
