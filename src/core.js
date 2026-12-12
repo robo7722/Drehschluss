@@ -388,9 +388,11 @@ DS.zeitplan = function (plan, kunde, cw, ab) {
     var sz = DS.szeneById(kunde, id);
     var umbau = DS.umbauZeit(zone, sz.zone, cw);
     var von = t + umbau, dauer = Math.round(sz.dauer / DS.szeneTempo(sz, cw, ab.stimm != null ? ab.stimm : 70)), bis = von + dauer;
+    if (sz.h && sz.h.indexOf('tiere') >= 0) { dauer += Math.round(10 * (1.4 - 0.2 * ((cw && cw.staerke && cw.staerke.runner) || 1))); bis = von + dauer; } // Tiere: im Schnitt laenger
     var wr = [];
     if (sz.chef && bis > DS.CHEF_BIS) wr.push({ kurz: 'Star ist weg', lang: kunde.chef + ' geht um 13:00, Szene endet erst ' + DS.uhr(bis) + '.' });
-    if (sz.kantine && (von < DS.KANTINE_VON || von > DS.KANTINE_BIS - 20)) wr.push({ kurz: DS.motivVon(kunde).voll + ' leer', lang: DS.motivVon(kunde).voll + ' ist nur 12:00–13:30 voll, Szene beginnt ' + DS.uhr(von) + ' (' + (von < DS.KANTINE_VON ? 'noch' : 'schon') + ' leer).' });
+    (sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; if (!H.von || (von >= H.von && von <= H.bis - 20)) return;
+      wr.push({ kurz: H.icon + (von < H.von ? ' zu früh' : ' vorbei'), lang: H.icon + ' ' + H.name + ' nur ' + DS.uhr(H.von) + '–' + DS.uhr(H.bis) + ', Szene beginnt ' + DS.uhr(von) + '.' }); });
     if (sz.aussen && w && w.regen && bis > w.ab - 30) wr.push({ kurz: 'Regengefahr', lang: 'Regen ab ca. ' + DS.uhr(w.ab) + ' (' + w.chance + ' %), Außenszene endet ' + DS.uhr(bis) + '.' });
     if (!pause && bis - arbeitSeit > DS.PAUSE_NACH) wr.push({ kurz: 'Pause fehlt', lang: 'Über 6 Std. ohne Pause – Pause davor legen.' });
     if (bis > feierabend) wr.push({ kurz: 'Überstunden', lang: 'Endet nach Feierabend (' + DS.uhr(feierabend) + '): je halbe Std. 150 € und Laune.' });

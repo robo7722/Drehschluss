@@ -141,7 +141,7 @@ DS.PlanScene = new Phaser.Class({
     var self = this;
     if (this.tab === 'briefing') DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 });
     if (this.tab === 'crew') DS.tutorial(this, 'crew', 'Die Crew buchen', 'Links stehen die 5 Rollen. Wähle für jede eine Person aus (Buchen). Mehr ★ = schneller und schönere Bilder, aber teurer. Unten siehst du, wie viel vom Honorar übrig bleibt.', { ziel: [162, 54, 312, 182], y: 60, h: 88 });
-    if (this.tab === 'dispo') DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Mit ▲▼ änderst du die Reihenfolge der Szenen, mit ◀▶ oben den Drehbeginn. ⚠ zeigt ein Problem: Star nur bis 13 Uhr, Kantine nur mittags voll, Regen, Pause nach 6 Std. Ziel: überall ✓ und vor dem Feierabend fertig.', { ziel: [6, 54, 468, 182], y: 140, h: 96 });
+    if (this.tab === 'dispo') DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Mit ▲▼ änderst du die Reihenfolge der Szenen, mit ◀▶ oben den Drehbeginn. ⚠ zeigt ein Problem: Star nur bis 13 Uhr, Zeitfenster (Betrieb, Morgen-, Abendlicht), Regen, Pause nach 6 Std. Symbole vor dem Titel zeigen die Herausforderung. Ziel: überall ✓.', { ziel: [6, 54, 468, 182], y: 140, h: 96 });
     this.aktualisiereFuss();
     DS.speichern();
   },
@@ -157,10 +157,16 @@ DS.PlanScene = new Phaser.Class({
     // Regeln des Tages: kurz und knapp
     var g = L(this.add.graphics()); g.fillStyle(0x566c86, 0.5); g.fillRect(14, 132, 284, 1);
     L(DS.txt(this, 14, 140, 'Heute wichtig', { color: DS.COL.gelb }));
-    [['★', k.chef + ' nur bis 13:00 da', DS.COL.gelb], ['¤', m.voll + ' voll nur 12:00–13:30', DS.COL.orange],
-     ['⏰', 'Pause spätestens nach 6 Std.', DS.COL.hblau], ['⚠', 'Überstunden ab 10 Std. Arbeit', DS.COL.rot]].forEach(function (r, i) {
-      L(DS.txt(self, 16, 156 + i * 14, r[0], { color: r[2] }));
-      L(DS.txt(self, 30, 156 + i * 14, r[1], { maxWidth: 266, color: DS.COL.text }));
+    // Regeln aus den heutigen Szenen: Star, Zeitfenster, weitere Herausforderungen
+    var heute = {}; (k.szenen || []).forEach(function (sz) { (sz.h || []).forEach(function (h) { heute[h] = true; }); });
+    var regeln = [['★', k.chef + ' nur bis 13:00 da', DS.COL.gelb]];
+    DS.FENSTER.forEach(function (h) { if (heute[h]) { var H = DS.HERAUS[h]; regeln.push([H.icon, H.name + ' nur ' + DS.uhr(H.von) + '–' + DS.uhr(H.bis), DS.COL.orange]); } });
+    var rest = ['tiere', 'stunt', 'statisten', 'green', 'leise'].filter(function (h) { return heute[h]; });
+    if (rest.length) regeln.push([rest.map(function (h) { return DS.HERAUS[h].icon; }).join(''), rest.map(function (h) { return { green: 'Green', leise: 'Ton' }[h] || DS.HERAUS[h].name; }).join(', '), DS.COL.hblau]);
+    regeln.push(['⏰', 'Pause nach 6 Std., Überstunden ab 10 Std.', DS.COL.hblau]);
+    regeln.slice(0, 5).forEach(function (r, i) {
+      var ic = L(DS.txt(self, 16, 154 + i * 13, r[0], { color: r[2] }));
+      L(DS.txt(self, Math.max(30, 16 + ic.width + 6), 154 + i * 13, r[1], { maxWidth: 266, color: DS.COL.text }));
     });
     // Wetter
     L(DS.panel(this, 312, 54, 162, 62));
@@ -279,7 +285,8 @@ DS.PlanScene = new Phaser.Class({
     var g = L(this.add.graphics());
     var BY = 80, BH = 9;
     // Legende (nacheinander gesetzt, ueberlappt nichts)
-    var lx = X0, leg = [['★ ' + DS.motivVon(this.kunde).chefKurz + ' da', DS.COL.gelb], ['¤ ' + DS.motivVon(this.kunde).voll + ' voll', DS.COL.orange]];
+    var heuteF = DS.FENSTER.filter(function (h) { return (self.kunde.szenen || []).some(function (sz) { return (sz.h || []).indexOf(h) >= 0; }); });
+    var lx = X0, leg = [['★ ' + DS.motivVon(this.kunde).chefKurz + ' da', DS.COL.gelb]].concat(heuteF.map(function (h) { return [DS.HERAUS[h].icon + ' ' + DS.HERAUS[h].name, DS.HERAUS[h].farbe]; }));
     if (plan.wetter.regen) leg.push(['☂ Regen', DS.COL.hblau]);
     leg.push(['| Feierabend', DS.COL.rot], ['– Szene mit Problem', DS.COL.rot]);
     leg.forEach(function (e) { var t = L(DS.txt(self, lx, 69, e[0], { color: e[1] })); lx += t.width + 12; });
@@ -295,7 +302,7 @@ DS.PlanScene = new Phaser.Class({
     });
     // Zeitfenster unter dem Balken
     g.fillStyle(DS.COL.gelb, 1); g.fillRect(X(plan.start), BY + BH + 1, X(DS.CHEF_BIS) - X(plan.start), 2);
-    g.fillStyle(DS.COL.orange, 1); g.fillRect(X(DS.KANTINE_VON), BY + BH + 4, X(DS.KANTINE_BIS) - X(DS.KANTINE_VON), 2);
+    heuteF.forEach(function (h) { var H = DS.HERAUS[h]; g.fillStyle(H.farbe, 1); g.fillRect(X(H.von), BY + BH + 4, X(H.bis) - X(H.von), 2); });
     if (plan.wetter.regen) { g.fillStyle(DS.COL.hblau, 1); g.fillRect(X(plan.wetter.ab), BY + BH + 7, X1 - X(plan.wetter.ab), 2); }
     // Feierabend-Linie
     g.fillStyle(DS.COL.rot, 1); g.fillRect(X(sch.feierabend), BY - 3, 1, BH + 13);
@@ -322,7 +329,8 @@ DS.PlanScene = new Phaser.Class({
       } else {
         var sq = L(self.add.rectangle(112, y + 6, 5, 5, ZF[row.sz.zone]).setOrigin(0, 0));
         L(DS.txt(self, 120, y + 5, DS.zonenName(self.kunde, row.sz.zone), { color: DS.COL.gelb }));
-        L(DS.txt(self, 180, y + 5, row.sz.titel, { color: DS.COL.text }));
+        var ico = DS.szeneIcons(row.sz), it = ico ? L(DS.txt(self, 180, y + 5, ico, { color: DS.COL.gelb })) : null;
+        L(DS.txt(self, 180 + (it ? it.width + 5 : 0), y + 5, row.sz.titel, { color: DS.COL.text }));
       }
       var stat = warn ? '⚠ ' + row.warn[0].kurz : '✓';
       L(DS.txt(self, 466, y + 5, stat, { align: 'right', color: warn ? DS.COL.orange : DS.COL.hgruen }));
@@ -342,7 +350,7 @@ DS.PlanScene = new Phaser.Class({
         var wichtig = DS.ROLLEN.filter(function (r) { return r.id === row.sz.skill; })[0].name;
         txt = '✓ Passt. Umbau ' + row.umbau + ' Min., Dreh ca. ' + row.dauer + ' Min. Wichtig für diese Szene: ' + wichtig + '.';
         if (row.sz.chef) txt += ' Mit ' + DS.motivVon(self.kunde).chefKurz + ' (bis 13 Uhr).';
-        if (row.sz.kantine) txt += ' ' + DS.motivVon(self.kunde).voll + ' ist dann voll.';
+        (row.sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; txt += ' ' + H.icon + ' ' + (H.von ? H.name + ' passt.' : H.info + '.'); });
       }
     }
     if (!voll) txt = 'Tipp: Erst die Crew komplett buchen, dann stimmen die Zeiten. ' + txt;

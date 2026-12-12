@@ -28,7 +28,8 @@ var DS = window.DS || (window.DS = {});
     var leute = { kamera: k(1.3, 0.9), licht: k(-0.6, 1.0), ton: k(0.4, -0.6), regie: k(2.3, 0.45), runner: k(1.0, 1.8), kunde: k(2.6, -0.5) };
     leute[chefSzene ? 'chef' : 'darst'] = k(0, 0);
     if (chefSzene) leute.darst = k(-0.6, -0.6);
-    return { spot: S, leute: leute, props: { kamera: kp(0.55, 0.25), lampe: kp(-1.0, -0.4), monitor: kp(1.7, -0.7), stuhl: kp(2.0, 0.9) } };
+    var extras = [k(-0.35, 0.45), k(0.65, -0.2), k(0.1, 0.95)]; // Statisten rund um das Motiv
+    return { spot: S, leute: leute, extras: extras, props: { kamera: kp(0.55, 0.25), lampe: kp(-1.0, -0.4), monitor: kp(1.7, -0.7), stuhl: kp(2.0, 0.9) } };
   };
   DS.SETS = {
     // ================= Imagefilm =================

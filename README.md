@@ -26,6 +26,14 @@ Stufe 1 „Imagefilm“ ist komplett durchspielbar:
 
 Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Steuerkanzlei Dr. Pfennig.
 
+## Neu in 0.11 (passende Szenen mit Herausforderungen)
+- **Alle 220 Szenen neu**, passend zum Set-Bereich und Thema (keine Kantinen-Szenen mehr in Wüste, Moshpit oder Autobahn). Bei mehreren Drehtagen jeder Tag mit anderen Szenen und anderer Mischung.
+- **Herausforderungen je Szene** (Symbol vor dem Titel in der Dispo, Regeln im Briefing, Zeitfenster unter dem Zeitbalken):
+  ★ Star bis 13 Uhr · ¤ Betrieb 12:00–13:30 · ☀ Morgenlicht 7:00–9:30 · ☾ Abendlicht ab 16:30 · ☂ Wetter ·
+  ♞ Tiere (dauert länger, Runner hilft) · ✸ Stunt/Pyro (kostet, Kamera entscheidet) · ☺ Statisten (Gage, Regie entscheidet, Mitarbeiter laufen ins Bild) ·
+  ▣ Greenscreen (Licht entscheidet) · ♪ Ton-kritisch (Ton entscheidet).
+- `node tools/szenencheck.js` prüft: je Tag eine Szene pro Bereich, ein Star, eine Außenszene, keine doppelten Titel, jeder Drehtag eine andere Mischung.
+
 ## Neu in 0.10 (Sets logisch eingerichtet)
 - **Alle 23 Sets neu eingerichtet** nach festen Regeln, geprüft mit `node tools/setcheck.js` (0 Fehler erforderlich):
   Möbel mit dem Rücken an Wand/Kante und echter Vorderseite in den Raum, Arbeitsplätze mit Bürostuhl (Bildschirm zeigt zum Stuhl),

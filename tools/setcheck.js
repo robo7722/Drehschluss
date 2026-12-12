@@ -79,6 +79,7 @@ const path = require('path');
       for (const z of ZN) for (const chef of [false, true]) {
         const F = DS.formation(id, z, chef), t = TUEREN[z], tc = [t[0] + 0.5, t[1] + 0.5];
         for (const pid in F.leute) punkte.push({ n: z + ':' + pid, q: F.leute[pid], tuer: tc });
+        (F.extras || []).forEach((q, i) => punkte.push({ n: z + ':statist' + i, q, tuer: tc }));
         for (const pk in F.props) { const q = F.props[pk], r = [q[0], q[1], q[0] + 1, q[1] + 1];
           obj.forEach(o => { if (schnitt(schrumpf(o.r, 0.12), schrumpf(r, 0.12))) E.push(o.n + ': im Weg von Requisit ' + pk + ' (' + z + ')'); }); }
       }

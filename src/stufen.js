@@ -925,3 +925,87 @@ DS.naechsterKunde = function (s) {
   s.zaehler = s.zaehler || {}; var n = s.zaehler[st] || 0;
   return l[n % l.length];
 };
+
+// ---------- Szenen passend zu jedem Set, mit Herausforderungen (v0.11) ----------
+// Herausforderungen: Zeitfenster (Betrieb, Morgenlicht, Abendlicht), Tiere, Stunt/Pyro, Statisten, Greenscreen, Ton-kritisch.
+// Dazu wie bisher: chef (Star nur bis 13 Uhr) und aussen (Wetter).
+DS.HERAUS = {
+  mittag: { icon: '¤', name: 'Betrieb', von: 12 * 60, bis: 13 * 60 + 30, farbe: 0xef7d57, gut: 'Voller Betrieb – echtes Leben im Bild!', schlecht: 'Kein Betrieb – leeres Bild.', info: 'nur 12:00–13:30 ist Betrieb' },
+  morgen: { icon: '☀', name: 'Morgenlicht', von: 7 * 60, bis: 9 * 60 + 30, farbe: 0xffcd75, gut: 'Goldenes Morgenlicht!', schlecht: 'Das Morgenlicht ist weg.', info: 'Morgenlicht nur bis 9:30' },
+  abend: { icon: '☾', name: 'Abendlicht', von: 16 * 60 + 30, bis: 18 * 60 + 30, farbe: 0xb55ab5, gut: 'Traumhaftes Abendlicht!', schlecht: 'Zu früh fürs Abendlicht – flach und grau.', info: 'Abendlicht erst ab 16:30' },
+  tiere: { icon: '♞', name: 'Tiere', info: 'Tiere trödeln – dauert länger, ein guter Runner hilft' },
+  stunt: { icon: '✸', name: 'Stunt', info: 'Stunt/Pyro kostet extra, die Kamera entscheidet' },
+  statisten: { icon: '☺', name: 'Statisten', info: 'Statisten kosten Gage, gute Regie holt mehr raus' },
+  green: { icon: '▣', name: 'Greenscreen', info: 'Greenscreen: das Licht entscheidet' },
+  leise: { icon: '♪', name: 'Ton', info: 'Ton-kritisch: der Ton entscheidet' }
+};
+DS.FENSTER = ['mittag', 'morgen', 'abend'];
+// Prueft ein Zeitfenster: Szene muss im Fenster beginnen und mind. 20 Min. davon nutzen
+DS.fensterOk = function (sz, von) {
+  return (sz.h || []).every(function (h) { var f = DS.HERAUS[h]; return !f.von || (von >= f.von && von <= f.bis - 20); });
+};
+DS.szeneIcons = function (sz) { return (sz.chef ? '★' : '') + (sz.h || []).map(function (h) { return DS.HERAUS[h].icon; }).join('') + (sz.aussen ? '☂' : ''); };
+DS.statistenKosten = function (k) { return Math.round(k.honorar * 0.02 / 10) * 10; };
+DS.stuntKosten = function (k) { return Math.round(k.honorar * 0.03 / 10) * 10; };
+(function () {
+  var Z = ['buero', 'foyer', 'kantine', 'meeting', 'aussen'];
+  // Tag: 5 Szenen [titel, zone, dauer, skill, ...flags]
+  var S = {
+    kowalski: [[['Dr. Kolben enthüllt das Modell', 'foyer', 70, 'ton', 'chef'], ['Ingenieure am Reißbrett', 'buero', 80, 'licht'], ['Mechaniker schraubt im Takt', 'meeting', 60, 'kamera'], ['Currywurst-Mittag im Werk', 'kantine', 55, 'licht', 'mittag'], ['Neuwagen rollt vom Hof', 'aussen', 45, 'kamera', 'aussen']]],
+    kruemel: [[['Haribär begrüßt die Welt', 'foyer', 65, 'ton', 'chef'], ['Bärchen-Bestellung am Telefon', 'buero', 75, 'ton', 'leise'], ['Neue Sorte im Kessel', 'meeting', 60, 'licht'], ['Naschpause der Belegschaft', 'kantine', 60, 'licht', 'mittag'], ['Bär-Laster fährt los', 'aussen', 50, 'kamera', 'aussen']]],
+    pfennig: [[['Dr. Weiche erklärt die Verspätung', 'foyer', 75, 'ton', 'chef'], ['Weichenchaos auf dem Monitor', 'buero', 80, 'licht'], ['Schulung der Zugbegleiter', 'meeting', 65, 'ton', 'leise'], ['Pendler im Mittagsansturm', 'kantine', 55, 'licht', 'mittag'], ['Einfahrt im Morgenlicht', 'aussen', 45, 'kamera', 'aussen', 'morgen']]],
+    frischfix: [[['Frau Kern präsentiert Bananen', 'foyer', 65, 'ton', 'chef'], ['Der perfekte Griff ins Regal', 'buero', 75, 'kamera'], ['Lagerteam tanzt zum Jingle', 'meeting', 65, 'regie', 'statisten'], ['Glückliche Kassenschlange', 'kantine', 55, 'licht', 'mittag'], ['Einkaufswagen im Abendrot', 'aussen', 45, 'kamera', 'aussen', 'abend']]],
+    knusper: [[['Kalle Knellogg beißt ins Flake', 'foyer', 60, 'ton', 'chef'], ['Familie am Frühstückstisch', 'buero', 75, 'regie', 'statisten'], ['Flakes fallen in Zeitlupe', 'meeting', 75, 'kamera'], ['Kinder stürmen das Buffet', 'kantine', 55, 'regie', 'mittag'], ['Crunch-Laster im Morgenlicht', 'aussen', 45, 'kamera', 'aussen', 'morgen']]],
+    blubb: [[['Herr Sprudel öffnet die Flasche', 'foyer', 60, 'ton', 'chef'], ['Schneekanone über den Tannen', 'buero', 70, 'kamera', 'stunt'], ['Perlende Flasche im Makro', 'meeting', 75, 'licht'], ['Anstoßen am Glühweinstand', 'kantine', 55, 'regie', 'statisten'], ['Weihnachtstruck im Abendlicht', 'aussen', 50, 'kamera', 'aussen', 'abend']]],
+    blechwolf: [[['Zill singt mit Flammenwerfer', 'buero', 70, 'kamera', 'chef', 'stunt'], ['Gitarrenriff vor der Mauer', 'foyer', 60, 'licht'], ['Band ölt die Muskeln', 'meeting', 60, 'kamera'], ['Fans springen im Moshpit', 'kantine', 65, 'regie', 'statisten'], ['Feuerwerk über dem Hof', 'aussen', 50, 'licht', 'aussen', 'abend']]],
+    luna: [[['Helene schwebt die Treppe hinab', 'buero', 70, 'licht', 'chef'], ['Schunkeln im Glitzerregen', 'foyer', 60, 'kamera'], ['Umziehen in 30 Sekunden', 'meeting', 60, 'regie'], ['Fan-Choreo zum Refrain', 'kantine', 70, 'regie', 'statisten'], ['Autogramme im Abendlicht', 'aussen', 45, 'ton', 'aussen', 'abend']]],
+    kartoffel: [[['Brot rappt vor der Mauer', 'buero', 65, 'ton', 'chef'], ['Apfelschorle statt Champagner', 'foyer', 60, 'licht'], ['Autotune-Session im Bus', 'meeting', 65, 'ton', 'leise'], ['Die Crew tanzt an der Ecke', 'kantine', 60, 'regie', 'statisten'], ['Tuning-Auto springt die Kreuzung', 'aussen', 55, 'kamera', 'aussen', 'stunt']]],
+    sonnenhof: [[['Hilde stellt sich vor', 'foyer', 70, 'ton', 'chef'], ['Ferkel im Morgenlicht', 'buero', 75, 'runner', 'tiere', 'morgen'], ['Der Traktor will nicht', 'meeting', 65, 'kamera'], ['Mittagessen mit Kandidaten', 'kantine', 60, 'ton', 'mittag'], ['Suche nach Sau Berta', 'aussen', 60, 'runner', 'aussen', 'tiere']],
+      [['Das erste Date (mit Sau)', 'foyer', 65, 'ton', 'chef'], ['Stall ausmisten im Duett', 'buero', 70, 'licht'], ['Das ganze Dorf hilft beim Heu', 'meeting', 60, 'regie', 'statisten'], ['Liebesbrief beim Abendbrot', 'kantine', 55, 'ton', 'abend'], ['Kühe kommen zum Melken', 'aussen', 55, 'runner', 'aussen', 'tiere']]],
+    bienen: [[['Kalle erklärt den Bienenstock', 'foyer', 65, 'ton', 'chef'], ['Bienen schwärmen aus', 'buero', 70, 'runner', 'tiere'], ['Kuh Elsa gibt ein Interview', 'meeting', 65, 'ton', 'tiere'], ['Honigbrot-Picknick am Mittag', 'kantine', 55, 'regie', 'mittag'], ['Honigwagen im Abendlicht', 'aussen', 60, 'kamera', 'aussen', 'abend']],
+      [['„Klingt komisch, ist aber so“', 'foyer', 65, 'ton', 'chef'], ['Wachs schmelzen am Kasten', 'buero', 65, 'licht'], ['Die Königin im Makro', 'meeting', 75, 'kamera', 'tiere'], ['Honigverkostung mit Nachbarn', 'kantine', 55, 'regie', 'statisten'], ['Blütenmeer im Morgentau', 'aussen', 60, 'kamera', 'aussen', 'morgen']]],
+    kaese: [[['Gottfried redet Klartext', 'foyer', 70, 'ton', 'chef'], ['Interview im Gewölbe-Echo', 'buero', 70, 'ton', 'leise'], ['Die Käseharfe im Kessel', 'meeting', 70, 'kamera'], ['Mittagsprobe mit Stammkunden', 'kantine', 55, 'regie', 'mittag'], ['Melken im Morgenlicht', 'aussen', 55, 'runner', 'aussen', 'morgen', 'tiere']],
+      [['Gottfried gegen die Molkerei', 'foyer', 70, 'ton', 'chef'], ['Laibe wenden im Gewölbe', 'buero', 65, 'licht'], ['Lab, Bruch und Zeitlupe', 'meeting', 65, 'kamera'], ['Familienstreit am Käsebrett', 'kantine', 60, 'ton', 'leise'], ['Almabtrieb (geprobt)', 'aussen', 60, 'runner', 'aussen', 'tiere']]],
+    tatort: [[['„Wo waren Sie um 20 Uhr?“', 'foyer', 70, 'ton', 'chef'], ['Fallbesprechung an der Pinnwand', 'buero', 70, 'licht'], ['Die Leiche darf nicht atmen', 'meeting', 60, 'ton', 'leise'], ['Zeugen beim Mittagessen', 'kantine', 60, 'regie', 'mittag'], ['Blaulicht in der Dämmerung', 'aussen', 55, 'kamera', 'aussen', 'abend']],
+      [['Das Geständnis', 'foyer', 70, 'ton', 'chef'], ['Spurensicherung mit Lupe', 'buero', 65, 'licht'], ['Die zweite Leiche', 'meeting', 60, 'licht'], ['Kommissare streiten beim Kaffee', 'kantine', 55, 'ton', 'leise'], ['Verfolgung über den Bauzaun', 'aussen', 65, 'kamera', 'aussen', 'stunt']]],
+    klinik: [[['Dr. Schmalz gesteht seine Liebe', 'foyer', 70, 'ton', 'chef'], ['Visite am Krankenbett', 'buero', 70, 'licht'], ['Not-OP mit Herzmonitor', 'meeting', 60, 'ton', 'leise'], ['Klatsch beim Mittagstablett', 'kantine', 60, 'regie', 'mittag'], ['Rettungswagen mit Blaulicht', 'aussen', 55, 'kamera', 'aussen', 'stunt']],
+      [['Zwillinge am Empfang', 'foyer', 70, 'ton', 'chef'], ['Gedächtnisverlust nach Visite', 'buero', 65, 'licht'], ['Liebe unter der OP-Lampe', 'meeting', 60, 'ton', 'leise'], ['Hochzeit in der Cafeteria', 'kantine', 60, 'regie', 'statisten'], ['Flucht im Morgenmantel', 'aussen', 55, 'kamera', 'aussen', 'morgen']]],
+    wg: [[['Tobis Drama am Küchentisch', 'foyer', 65, 'ton', 'chef'], ['Streit um die Fernbedienung', 'buero', 70, 'kamera'], ['Spiegelmonolog beim Zähneputzen', 'meeting', 60, 'licht'], ['Die WG-Party eskaliert', 'kantine', 65, 'regie', 'statisten'], ['Auszug mit Tränen', 'aussen', 50, 'kamera', 'aussen', 'abend']],
+      [['Tobi und der Vermieter', 'foyer', 65, 'ton', 'chef'], ['Putzplan-Krise', 'buero', 65, 'kamera'], ['Date hinter dem Duschvorhang', 'meeting', 60, 'ton', 'leise'], ['Kater-Frühstück nach der Party', 'kantine', 65, 'licht', 'morgen'], ['Nachbarn tragen Umzugskartons', 'aussen', 50, 'regie', 'aussen', 'statisten']]],
+    kobra: [[['Blech springt über die Haube', 'foyer', 70, 'kamera', 'chef', 'stunt'], ['Lagebesprechung im Verkehrslärm', 'buero', 65, 'ton', 'leise'], ['Stunt-Auto wird präpariert', 'meeting', 60, 'licht'], ['Zeugen in der Mittagsraststätte', 'kantine', 60, 'regie', 'mittag'], ['Auto fliegt über die Leitplanke', 'aussen', 70, 'kamera', 'aussen', 'stunt']],
+      [['Verhör mit Sonnenbrille', 'foyer', 65, 'ton', 'chef'], ['Stau-Panorama mit Statisten', 'buero', 65, 'regie', 'statisten'], ['Schminken für die Explosion', 'meeting', 60, 'licht'], ['Schlägerei am Automaten', 'kantine', 60, 'kamera', 'stunt'], ['Sieben Autos im Sonnenuntergang', 'aussen', 75, 'kamera', 'aussen', 'abend']]],
+    sternen: [[['Ankunft am Raumschiff', 'buero', 75, 'licht', 'chef'], ['Die Kneipe voller Aliens', 'foyer', 70, 'regie', 'statisten'], ['Raumschlacht vor Green Screen', 'meeting', 80, 'licht', 'green'], ['Lagerfeuer der Rebellen', 'kantine', 65, 'ton', 'abend'], ['Zwei Sonnen über den Dünen', 'aussen', 60, 'kamera', 'aussen', 'morgen']],
+      [['„Ich bin dein Hausmeister!“', 'buero', 75, 'ton', 'chef'], ['Kopfgeldjäger am Tresen', 'foyer', 70, 'kamera'], ['Todessternchen-Angriff', 'meeting', 80, 'licht', 'green'], ['Droiden-Reparatur im Lager', 'kantine', 65, 'licht'], ['Blechhaufen läuft durch Sand', 'aussen', 60, 'kamera', 'aussen', 'stunt']],
+      [['Der letzte Leuchtschwert-Kampf', 'foyer', 70, 'kamera', 'chef'], ['Start bei Sonnenaufgang', 'buero', 70, 'licht', 'morgen'], ['Graben-Flug vor Green Screen', 'meeting', 75, 'licht', 'green'], ['Ordensverleihung im Lager', 'kantine', 60, 'regie', 'statisten'], ['Das Sternchen explodiert', 'aussen', 65, 'kamera', 'aussen', 'stunt']]],
+    western: [[['Gandulf versperrt den Weg', 'foyer', 70, 'ton', 'chef'], ['Hobbits am runden Türchen', 'buero', 65, 'licht'], ['Markttag im Auenland', 'meeting', 75, 'regie', 'statisten'], ['Festessen auf der Wiese', 'kantine', 65, 'ton', 'mittag'], ['Aufbruch im Morgennebel', 'aussen', 60, 'kamera', 'aussen', 'morgen']],
+      [['Gandulf verliert seinen Hut', 'foyer', 70, 'ton', 'chef'], ['Die Socken-Karte', 'buero', 65, 'licht'], ['Ponys scheuen am Markt', 'meeting', 75, 'runner', 'tiere'], ['Feuerwerk über der Festwiese', 'kantine', 60, 'kamera', 'stunt', 'abend'], ['Pony-Ritt über den Hügel', 'aussen', 60, 'runner', 'aussen', 'tiere']],
+      [['„Mein Schaaatz!“ (die Socke)', 'foyer', 65, 'ton', 'chef', 'leise'], ['Der Rat der Völker', 'buero', 65, 'regie', 'statisten'], ['Puppen-Drache über dem Markt', 'meeting', 70, 'kamera', 'stunt'], ['Krönung bei Sonnenuntergang', 'kantine', 60, 'licht', 'abend'], ['Der lange Abschied', 'aussen', 70, 'kamera', 'aussen']]],
+    amour: [[['„Blond. James Blond.“', 'foyer', 70, 'ton', 'chef'], ['Q zeigt neue Gadgets', 'buero', 65, 'licht'], ['Ski-Jagd vor Green Screen', 'meeting', 75, 'licht', 'green'], ['Martini, geschüttelt', 'kantine', 60, 'ton', 'leise'], ['Hubschrauber hebt ab', 'aussen', 60, 'kamera', 'aussen', 'stunt']],
+      [['Bösewicht mit Katze', 'foyer', 75, 'runner', 'chef', 'tiere'], ['Laser-Uhr schneidet den Tisch', 'buero', 65, 'licht'], ['Unterwasser-Kampf (grün)', 'meeting', 70, 'licht', 'green'], ['Casino-Gala im Smoking', 'kantine', 60, 'regie', 'statisten'], ['Sportwagen-Jagd am Heliport', 'aussen', 60, 'kamera', 'aussen', 'stunt']],
+      [['„Wir haben Sie erwartet“', 'foyer', 75, 'ton', 'chef'], ['Countdown der Grill-Bombe', 'buero', 65, 'kamera'], ['Fallschirmsprung (grün)', 'meeting', 70, 'licht', 'green'], ['Die Gala-Explosion', 'kantine', 60, 'kamera', 'stunt'], ['Kuss im Sonnenuntergang', 'aussen', 60, 'kamera', 'aussen', 'abend']]],
+    furios: [[['Dom redet über Familie', 'foyer', 70, 'ton', 'chef', 'leise'], ['Start mit Nitro-Knopf', 'buero', 65, 'kamera', 'stunt'], ['Reifenwechsel in 3 Sekunden', 'meeting', 70, 'kamera'], ['Familien-Grillen am Mittag', 'kantine', 65, 'regie', 'mittag'], ['Burnout bei Sonnenuntergang', 'aussen', 60, 'kamera', 'aussen', 'abend']],
+      [['Dom hebt ein Auto (aus Pappe)', 'foyer', 70, 'ton', 'chef'], ['Straßenrennen mit Zuschauern', 'buero', 65, 'regie', 'statisten'], ['Crash in den Reifenstapel', 'meeting', 70, 'kamera', 'stunt'], ['Barbecue in der Abendsonne', 'kantine', 60, 'ton', 'abend'], ['Viertelmeile im Morgengrauen', 'aussen', 65, 'kamera', 'aussen', 'morgen']],
+      [['„Ich hab Familie.“ (Showdown)', 'foyer', 70, 'ton', 'chef'], ['Tresor am Abschleppseil', 'buero', 70, 'kamera', 'stunt'], ['Motor-Tuning im Neonlicht', 'meeting', 65, 'licht'], ['Siegerfeier mit der Familie', 'kantine', 60, 'regie', 'statisten'], ['Der große Sprung', 'aussen', 70, 'kamera', 'aussen', 'stunt']]],
+    matratze: [[['Rote oder blaue Pille?', 'foyer', 70, 'ton', 'chef', 'leise'], ['Zahlenregen auf dem Dach', 'buero', 65, 'licht'], ['Kugeln ausweichen (grün)', 'meeting', 80, 'licht', 'green'], ['Rave in der Unterwelt', 'kantine', 65, 'regie', 'statisten'], ['Das klingelnde Telefon', 'aussen', 55, 'kamera', 'aussen', 'abend']],
+      [['„Es gibt keinen Löffel“', 'foyer', 70, 'ton', 'chef'], ['Sprung von Dach zu Dach', 'buero', 70, 'kamera', 'stunt'], ['Wandlauf vor Green Screen', 'meeting', 75, 'licht', 'green'], ['Das Orakel backt Kekse', 'kantine', 60, 'ton', 'leise'], ['Agent Schmidt im Morgengrauen', 'aussen', 65, 'kamera', 'aussen', 'morgen']],
+      [['Nemo fliegt (an Seilen)', 'foyer', 70, 'kamera', 'chef', 'stunt'], ['Der Architekt redet lange', 'buero', 70, 'ton', 'leise'], ['Endkampf im Regen (grün)', 'meeting', 80, 'licht', 'green'], ['Hundert Agenten Schmidt', 'kantine', 60, 'regie', 'statisten'], ['Sonnenaufgang über der Stadt', 'aussen', 60, 'kamera', 'aussen', 'morgen']]],
+    zeitreise: [[['Doc Blitz erklärt die Zeitreise', 'foyer', 70, 'ton', 'chef'], ['Uhrturm im Morgenlicht', 'buero', 65, 'kamera', 'morgen'], ['Der Trabi verschwindet', 'meeting', 80, 'kamera', 'stunt'], ['Tanzabend 1955', 'kantine', 65, 'regie', 'statisten'], ['Blitz über der Hauptstraße', 'aussen', 60, 'licht', 'aussen', 'abend']],
+      [['„1,21 Kilowatt!“', 'foyer', 70, 'ton', 'chef'], ['Brief aus dem Jahr 1885', 'buero', 65, 'licht'], ['Fluxkompensator glüht', 'meeting', 75, 'licht'], ['Marvin spielt zu laut Gitarre', 'kantine', 60, 'ton', 'leise'], ['Schwebebrett-Verfolgung', 'aussen', 65, 'kamera', 'aussen', 'stunt']],
+      [['Doc kommt aus der Zukunft', 'foyer', 70, 'ton', 'chef'], ['Familienfoto am Rathaus', 'buero', 65, 'regie', 'statisten'], ['Der fliegende Trabi', 'meeting', 80, 'kamera', 'stunt'], ['Der erste Kuss beim Ball', 'kantine', 60, 'licht', 'abend'], ['88 km/h im Morgengrauen', 'aussen', 65, 'kamera', 'aussen', 'morgen']]],
+    jurassic: [[['Willkommen am Parktor!', 'foyer', 70, 'ton', 'chef'], ['Der T-Rex blinzelt', 'buero', 65, 'licht'], ['Ein Dino-Ei knackt leise', 'meeting', 80, 'ton', 'leise'], ['Mittagsbuffet im Besucherzelt', 'kantine', 65, 'regie', 'mittag'], ['Das zitternde Wasserglas', 'aussen', 60, 'kamera', 'aussen']],
+      [['„Das Leben findet einen Weg“', 'foyer', 70, 'ton', 'chef'], ['Strom aus in der Dämmerung', 'buero', 65, 'licht', 'abend'], ['Kontrollpult neu starten', 'meeting', 80, 'licht'], ['Touristen fliehen aus dem Zelt', 'kantine', 60, 'regie', 'statisten'], ['T-Rex jagt den Jeep', 'aussen', 65, 'kamera', 'aussen', 'stunt']],
+      [['Grabbel klettert aufs Tor', 'foyer', 70, 'kamera', 'chef', 'stunt'], ['Hühner spielen Raptoren', 'buero', 65, 'runner', 'tiere'], ['Neustart im Brutlabor', 'meeting', 75, 'licht'], ['Abschiedsfeier im Zelt', 'kantine', 60, 'regie', 'statisten'], ['Hubschrauber im Abendrot', 'aussen', 60, 'kamera', 'aussen', 'abend']]]
+  };
+  var PFX = ['s', 'b', 'c'];
+  DS.KUNDEN.forEach(function (k) {
+    var t = S[k.id]; if (!t) return;
+    var tage = t.map(function (tag, d) {
+      return tag.map(function (z, i) {
+        var o = { id: PFX[d] + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3], h: [] };
+        z.slice(4).forEach(function (f) { if (f === 'chef' || f === 'aussen') o[f] = true; else o.h.push(f); });
+        return o;
+      });
+    });
+    k.szenen = tage[0]; k.tage = tage.length > 1 ? tage.slice(1) : null;
+  });
+})();

@@ -277,7 +277,8 @@ DS.ShootScene = new Phaser.Class({
     var F = DS.formation(this.kunde.id, zone, this.st.item && this.st.item.chef && this.st.chefDa);
     for (var id in F.leute) if (!(id === 'kunde' && this.leute.kunde.weg)) this.geheZu(id, F.leute[id][0], F.leute[id][1]);
     for (var pk in F.props) this.setzeProp(pk, F.props[pk][0], F.props[pk][1]);
-    if (zone === 'kantine') { var pk2 = DS.plaetze(this.kunde.id).kantine; this.geheZu('ma1', pk2[0][0], pk2[0][1]); this.geheZu('ma2', pk2[1][0], pk2[1][1]); this.geheZu('ma3', pk2[2][0], pk2[2][1]); }
+    var it = this.st.item, menge = it && it.h && (it.h.indexOf('statisten') >= 0 || it.h.indexOf('mittag') >= 0);
+    if (menge) { var pk2 = zone === 'kantine' ? DS.plaetze(this.kunde.id).kantine : F.extras; this.geheZu('ma1', pk2[0][0], pk2[0][1]); this.geheZu('ma2', pk2[1][0], pk2[1][1]); this.geheZu('ma3', pk2[2][0], pk2[2][1]); }
   },
 
 
@@ -779,20 +780,31 @@ DS.ShootScene = new Phaser.Class({
     var nr = Object.keys(st.fertig).length + 1;
     this.status('Szene ' + nr + ': ' + sz.titel);
     this.klappe('Szene ' + nr + ', Klappe 1 – und bitte!');
-    if (sz.kantine) {
-      if (st.clock >= DS.KANTINE_VON && st.clock <= DS.KANTINE_BIS) {
-        st.kunde = DS.clamp(st.kunde + 8, 0, 100); DS.toast(this, DS.motivVon(this.kunde).vollGut + ' ★+8', DS.COL.hgruen);
-      } else {
-        st.kunde = DS.clamp(st.kunde - 6, 0, 100); st.qualMod -= 1;
-        DS.toast(this, DS.motivVon(this.kunde).vollSchlecht + ' ★-6', DS.COL.orange);
+    // Herausforderungen der Szene
+    var cw = this.cw, k = this.kunde; st.szeneQual = 0;
+    (sz.h || []).forEach(function (h) {
+      var H = DS.HERAUS[h];
+      if (H.von) {
+        if (st.clock >= H.von && st.clock <= H.bis - 20) { st.kunde = DS.clamp(st.kunde + 6, 0, 100); DS.toast(self, H.icon + ' ' + H.gut + ' ★+6', DS.COL.hgruen); }
+        else { st.kunde = DS.clamp(st.kunde - 6, 0, 100); st.qualMod -= 1; DS.toast(self, H.icon + ' ' + H.schlecht + ' ★-6', DS.COL.orange); }
+      } else if (h === 'tiere') {
+        var extra = Math.round(Math.random() * 20 * (1.4 - 0.2 * (cw.staerke.runner || 1)));
+        st.need += extra; DS.toast(self, extra > 4 ? H.icon + ' Die Tiere trödeln: +' + extra + ' Min.' : H.icon + ' Die Tiere spielen mit!', extra > 4 ? DS.COL.orange : DS.COL.hgruen);
+      } else if (h === 'stunt' || h === 'statisten') {
+        var kosten = h === 'stunt' ? DS.stuntKosten(k) : DS.statistenKosten(k);
+        st.kosten -= kosten; DS.toast(self, H.icon + ' ' + (h === 'stunt' ? 'Stunt-Vorbereitung' : 'Gage für Statisten') + ': -' + DS.euro(kosten), DS.COL.gelb);
       }
-    }
+    });
     if (sz.chef && !st.chefDa) { DS.toast(this, 'Ohne ' + this.kunde.chef + '. Ersatz springt ein.', DS.COL.orange); }
   },
   szeneFertig: function () {
     var st = this.st, sz = st.item, cw = this.cw;
     var basis = (cw.staerke.regie + cw.staerke.kamera + (cw.staerke[sz.skill] || 1)) / 3;
-    var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.5), 1, 5);
+    // Herausforderungen: die entscheidende Rolle hebt oder senkt die Klappe
+    var ROLLE = { stunt: 'kamera', statisten: 'regie', green: 'licht', leise: 'ton' }, extraQ = 0, self = this;
+    (sz.h || []).forEach(function (h) { var r = ROLLE[h]; if (!r) return; var w = cw.staerke[r] || 1;
+      if (w >= 4) extraQ += 1; else if (w <= 2) { extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht' }[h], DS.COL.orange); } });
+    var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.5) + extraQ, 1, 5);
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
     if (sz.aussen && DS.hat('drohne')) q = Math.min(5, q + 1);
     st.fertig[sz.id] = true; st.qual[sz.id] = q;
@@ -942,7 +954,7 @@ DS.ShootScene = new Phaser.Class({
     if (Math.random() < 0.004) {
       var ids = ['ma1', 'ma2', 'ma3'];
       var m = this.leute[DS.pick(ids)];
-      if (m && !m.pfad.length && this.st.phase !== 'pause' && !(this.st.item && this.st.item.kantine)) {
+      if (m && !m.pfad.length && this.st.phase !== 'pause' && !(this.st.item && this.st.item.h && (this.st.item.h.indexOf('statisten') >= 0 || this.st.item.h.indexOf('mittag') >= 0))) {
         var h = DS.plaetze(this.kunde.id)[m.id];
         this.geheZu(m.id, h[0] + (Math.random() - 0.5) * 0.3, h[1] + (Math.random() - 0.5) * 0.3);
       }
