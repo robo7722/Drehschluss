@@ -348,7 +348,7 @@ DS.vignette = function (scene, depth, staerke) {
 // ---------- Planung berechnen (Schaetzung) ----------
 // plan = { kunde: index, crew: {rolle: id}, reihe: ['s1','pause','s2',...], start: min }
 // Stars mit Allueren: ★5-Leute druecken die Crew-Stimmung und bringen eigene Diva-Ereignisse mit
-DS.DIVA_LAUNE = -4;
+DS.DIVA_LAUNE = -2;
 DS.istDiva = function (c) { return !!c && c.staerke >= 5; };
 DS.crewWerte = function (plan) {
   var w = { laune: 0, gagen: 0, staerke: {}, tempo: 1, qual: 0, eso: false, voll: true, kunde: plan.kunde };
