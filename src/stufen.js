@@ -1027,3 +1027,19 @@ DS.starFenster = function (k) { var l = DS.STARZEIT[k.id] || ['bis13']; return D
 DS.starText = function (k) { var f = DS.starFenster(k); if (!f) return 'den ganzen Tag da';
   if (f.von && f.bis) return 'nur ' + DS.uhr(f.von) + '–' + DS.uhr(f.bis) + ' da'; return f.von ? 'erst ab ' + DS.uhr(f.von) + ' da' : 'nur bis ' + DS.uhr(f.bis) + ' da'; };
 (function () { var alt = DS.tagKunde; DS.tagKunde = function (k, tag) { var t = alt(k, tag); if (t === k) { t = Object.create(k); t.szenen = k.szenen; } t.starTag = tag || 1; return t; }; })();
+
+// ---------- Crew-Bedarf eines Auftrags (ueber alle Drehtage): was die Szenen von jeder Rolle verlangen ----------
+DS.HERAUS_ROLLE = { stunt: 'kamera', statisten: 'regie', green: 'licht', leise: 'ton', tiere: 'runner' };
+DS.crewBedarf = function (k) {
+  var b = {}; DS.ROLLEN.forEach(function (r) { b[r.id] = { szenen: 0, heraus: {}, anzahl: 0, icons: '' }; });
+  [k.szenen].concat(k.tage || []).forEach(function (tag) { tag.forEach(function (sz) {
+    if (b[sz.skill]) b[sz.skill].szenen++;
+    (sz.h || []).forEach(function (h) { var r = DS.HERAUS_ROLLE[h]; if (!r) return; b[r].heraus[h] = (b[r].heraus[h] || 0) + 1; b[r].anzahl++; b[r].icons += DS.HERAUS[h].icon; });
+  }); });
+  DS.ROLLEN.forEach(function (r) { var x = b[r.id], jede = r.id === 'regie' || r.id === 'kamera';
+    x.empfehlung = x.anzahl >= 2 ? '★4+ lohnt sich' : (x.anzahl === 1 ? '★3+ empfohlen' : (jede ? '★3 solide' : '★2 reicht oft'));
+    var teile = Object.keys(x.heraus).map(function (h) { return x.heraus[h] + '× ' + DS.HERAUS[h].icon + ' ' + DS.HERAUS[h].name; });
+    x.text = r.name + (jede ? ' (jede Szene)' : '') + ': ' + (teile.length ? teile.join(', ') : x.szenen + ' Szene' + (x.szenen === 1 ? '' : 'n') + ' mit Schwerpunkt') + ' – ' + x.empfehlung;
+  });
+  return b;
+};

@@ -32,6 +32,12 @@ Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Ste
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.11.2
+
+- Crew-Buchung mit Bedarf: Jede Rolle zeigt links die Szenen-Symbole des ganzen Auftrags (alle Drehtage), für die sie zählt (✸ Kamera, ☺ Regie, ▣ Licht, ♪ Ton, ♞ Runner).
+- Oben rechts steht pro Rolle die Empfehlung, z. B. „Kamera (jede Szene): 2× ✸ Stunt – ★4+ lohnt sich“.
+- Crew-Tutorial erklärt das.
+
 ## Neu in 0.11.1
 - Star-Zeiten je Auftrag und Drehtag verschieden: nur bis 11:30 / 13:00, erst ab 11:00 / 14:00, nur 10:00–15:00 oder ganztags. Kommt der Star später, läuft er erst dann ins Set.
 - `node tools/machbarkeit.js` prüft für alle 44 Drehtage, dass es einen Plan gibt, der alle Regeln zugleich erfüllt.

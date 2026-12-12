@@ -140,7 +140,7 @@ DS.PlanScene = new Phaser.Class({
     if (this.tab === 'dispo') this.zeigeDispo();
     var self = this;
     if (this.tab === 'briefing') DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 });
-    if (this.tab === 'crew') DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = schneller und schönere Bilder, aber teurer. Schau auf die Szenen: ✸ Stunt braucht eine gute Kamera, ☺ Statisten die Regie, ▣ Greenscreen das Licht, ♪ den Ton, ♞ Tiere den Runner.', { ziel: [162, 54, 312, 182], y: 60, h: 88 });
+    if (this.tab === 'crew') DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = besser, aber teurer. Links bei jeder Rolle stehen die Szenen-Symbole, für die sie zählt (✸ Kamera, ☺ Regie, ▣ Licht, ♪ Ton, ♞ Runner), oben rechts die Empfehlung. Investiere, wo der Auftrag es braucht.', { ziel: [162, 54, 312, 182], y: 60, h: 88 });
     if (this.tab === 'dispo') DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Mit ▲▼ änderst du die Reihenfolge, mit ◀▶ oben den Drehbeginn. ⚠ zeigt ein Problem: ★ Star nur zu bestimmten Zeiten, Zeitfenster ¤ Betrieb, ☀ Morgen-, ☾ Abendlicht, ☂ Regen, Pause nach 6 Std. Tippe eine Szene an: unten steht, was ihr Symbol bedeutet.', { ziel: [6, 54, 468, 182], y: 140, h: 96 });
     this.aktualisiereFuss();
     DS.speichern();
@@ -192,7 +192,7 @@ DS.PlanScene = new Phaser.Class({
 
   // ----- Crew -----
   zeigeCrew: function () {
-    var self = this, L = this.L.bind(this), plan = this.plan;
+    var self = this, L = this.L.bind(this), plan = this.plan, bedarf = DS.crewBedarf(DS.KUNDEN[plan.kunde]);
     L(DS.panel(this, 6, 54, 150, 182));
     DS.ROLLEN.forEach(function (r, i) {
       var y = 58 + i * 35;
@@ -200,6 +200,8 @@ DS.PlanScene = new Phaser.Class({
       var b = L(DS.button(self, 10, y, 142, 32, '', function () { self.rolle = r.id; self.zeigeTab(); }, { color: self.rolle === r.id ? DS.COL.blau : DS.COL.panel2 }));
       L(self.add.sprite(22, y + 30, 'p_' + r.id, 0).setOrigin(0.5, 1));
       L(DS.txt(self, 34, y + 3, r.name, { color: DS.COL.gelb }));
+      var bed = bedarf[r.id];
+      if (bed.icons) L(DS.txt(self, 148, y + 3, bed.icons.length > 4 ? bed.icons.slice(0, 3) + '+' : bed.icons, { align: 'right', color: DS.COL.gelb }));
       if (c) {
         L(DS.txt(self, 34, y + 13, c.name, { color: DS.COL.text }));
         L(DS.txt(self, 34, y + 22, DS.sterne(c.staerke).slice(0, c.staerke), { color: DS.COL.gelb }));
@@ -212,7 +214,7 @@ DS.PlanScene = new Phaser.Class({
     var liste = (plan.angebot[this.rolle] || []).map(function (id) { return DS.crewById(self.rolle, id); }).filter(Boolean);
     L(DS.panel(this, 162, 54, 312, 182));
     // Was diese Rolle bewirkt
-    L(DS.txt(this, 168, 58, this.tag > 1 ? 'Die Crew ist für alle ' + this.tage + ' Drehtage gebucht.' : DS.ROLLEN_WIRKUNG[this.rolle], { color: this.tag > 1 ? DS.COL.gelb : DS.COL.hblau }));
+    L(DS.txt(this, 168, 58, this.tag > 1 ? 'Die Crew ist für alle ' + this.tage + ' Drehtage gebucht.' : bedarf[this.rolle].text, { color: this.tag > 1 ? DS.COL.gelb : (bedarf[this.rolle].anzahl ? DS.COL.gelb : DS.COL.hblau) }));
     // Drehtag-Dauer mit diesem Kandidaten (fehlende Rollen mit mittlerem Kandidaten geschaetzt)
     function dauer(rolle, id) {
       var crew = {};
