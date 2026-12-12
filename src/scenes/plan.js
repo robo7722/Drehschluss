@@ -152,16 +152,18 @@ DS.PlanScene = new Phaser.Class({
     if (this.tab === 'briefing' && !DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 })) {
       // Ausruestung erklaeren, sobald man sich das erste Teil leisten kann
       var geld = DS.save ? DS.save.geld : 0, leistbar = DS.ausAngebote().some(function (a) { return geld >= a.preis; });
+      if (this.tag > 1 && DS.tutorial(this, 'folgetag', 'Der nächste Drehtag', 'Neuer Tag, gleiche Crew: Gebucht ist sie für alle Drehtage. Oben steht der Rückblick, die Laune vom Vortag wirkt nach. Szenen und Wetter sind neu – plane die Dispo für heute neu.', { ziel: [6, 54, 300, 182], y: 140, h: 80 })) return;
       if (leistbar) DS.tutorial(this, 'ausruestung', 'Geld investieren', 'Dein Konto reicht für die erste Ausrüstung! Oben über den lila Knopf kaufst du dauerhafte Vorteile: schnellere Umbauten, bessere Laune, mehr Honorar. Was du kaufst, wirkt bei allen weiteren Aufträgen.', { ziel: [244, 34, 88, 16], y: 120, h: 88 });
     }
     if (this.tab === 'crew') {
       var self2 = this, bed = DS.crewBedarf(DS.KUNDEN[this.plan.kunde]), mitBedarf = DS.ROLLEN.some(function (r) { return bed[r.id].anzahl; });
       var bedTut = function () { if (mitBedarf) DS.tutorial(self2, 'crewbedarf', 'Besondere Szenen', 'Dieser Auftrag hat besondere Szenen. Links bei jeder Rolle stehen ihre Symbole (✸ Kamera, ☺ Regie, ▣ Licht, ♪ Ton, ♞ Runner), oben rechts die Empfehlung. Bei mehreren Drehtagen zählen alle Tage.', { ziel: [6, 54, 150, 182], y: 140, h: 88 }); };
-      if (!DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = schneller und schönere Bilder, aber teurer. Regie und Kamera zählen bei jeder Szene. Oben rechts steht, was die Rolle bringt.', { ziel: [162, 54, 312, 182], y: 140, h: 80, danach: bedTut })) bedTut();
+      if (!DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = schneller und schönere Bilder, aber teurer. Regie und Kamera zählen bei jeder Szene. Manche bringen Stimmung mit (♥ + oder –).', { ziel: [162, 54, 312, 182], y: 140, h: 80, danach: bedTut })) bedTut();
     }
     if (this.tab === 'dispo') {
       var self3 = this, fenster = (this.kunde.szenen || []).some(function (sz) { return (sz.h || []).some(function (h) { return DS.FENSTER.indexOf(h) >= 0; }); });
-      var fTut = function () { if (fenster) DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (türkis), ☀ Morgenlicht (orange), ☾ Abendlicht (lila). Die Striche unter der Zeitleiste zeigen, wann. Bist du zu früh, wartet die Crew – das kostet nur Zeit.', { ziel: [6, 54, 468, 182], y: 140, h: 88 }); };
+      var kostTut = function () { DS.tutorial(self3, 'kosten', 'Kosten im Blick', 'Unten stehen Honorar, Kosten und Gewinn. „Details ▶“ zeigt alle Posten: Gagen, Szenen mit ☺ Statisten oder ✸ Stunts (gute Regie bzw. Kamera brauchen weniger Takes) und Überstunden. Weniger Kosten = bessere Budget-Wertung.', { ziel: [0, 240, 336, 30], y: 120, h: 96 }); };
+      var fTut = function () { if (!fenster || !DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (türkis), ☀ Morgenlicht (orange), ☾ Abendlicht (lila). Die Striche unter der Zeitleiste zeigen, wann. Bist du zu früh, wartet die Crew – das kostet nur Zeit.', { ziel: [6, 54, 468, 182], y: 140, h: 88 , danach: kostTut })) kostTut(); };
       var farbTut = function () { if (!DS.tutorial(self3, 'dispofarben', 'Die Zeitleiste', 'Graue Blöcke sind deine Szenen, grün ist die Pause. Die Striche darunter: gelb = Star da, blau = Regen (gestrichelt = nur möglich). Rot = Feierabend; ein roter Strich über einer Szene heißt Problem.', { ziel: [6, 66, 468, 44], y: 140, h: 88, danach: fTut })) fTut(); };
       if (!DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Halte eine Zeile gedrückt und zieh sie an eine neue Stelle (oder ▲▼). Mit ◀▶ oben stellst du den Drehbeginn ein. ⚠ zeigt ein Problem, z. B. Star nicht da, Regen oder Pause fehlt. Tippe eine Szene an: unten steht, was zu beachten ist.', { ziel: [6, 54, 468, 182], y: 140, h: 96, danach: farbTut })) farbTut();
     }
@@ -398,9 +400,13 @@ DS.PlanScene = new Phaser.Class({
       else if (row.id === 'pause') txt = '✓ Pause passt. Die Crew isst, danach ist die Laune besser.';
       else {
         var wichtig = DS.ROLLEN.filter(function (r) { return r.id === row.sz.skill; })[0].name;
-        txt = (row.warte >= 5 ? '⏰ Zu früh: Die Crew wartet ' + row.warte + ' Min. auf ' + row.warteGrund + '. Kostet nur Zeit. ' : '✓ Passt. ') + 'Umbau ' + row.umbau + ' Min., Dreh ca. ' + row.dauer + ' Min. Wichtig: ' + wichtig + '.';
-        if (row.sz.chef) txt += ' Mit ' + DS.motivVon(self.kunde).chefKurz + ' (' + DS.starText(self.kunde) + ').';
-        (row.sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; txt += ' ' + H.icon + ' ' + (H.von ? H.name + ' passt.' : H.info + '.'); });
+        // Teile nach Wichtigkeit; es kommt nur dazu, was in zwei Zeilen passt
+        var teile = [row.warte >= 5 ? '⏰ Zu früh: Die Crew wartet ' + row.warte + ' Min. auf ' + row.warteGrund + '.' : '✓ Passt.'];
+        (row.sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; if (!(H.von && row.warte >= 5)) teile.push(H.icon + ' ' + (H.von ? H.name + ' passt.' : H.info + '.')); });
+        if (row.sz.chef && !(row.warte >= 5)) teile.push('Mit ' + DS.motivVon(self.kunde).chefKurz + ' (' + DS.starText(self.kunde) + ').');
+        teile.push('Wichtig: ' + wichtig + '.', 'Dreh ca. ' + row.dauer + ' Min.', 'Umbau ' + row.umbau + ' Min.');
+        txt = '';
+        teile.forEach(function (t) { var c = txt ? txt + ' ' + t : t; if (DS.textBreite(c) <= 860) txt = c; });
       }
     }
     if (!voll) txt = 'Tipp: Erst die Crew komplett buchen, dann stimmen die Zeiten. ' + txt;

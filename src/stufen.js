@@ -1030,8 +1030,8 @@ DS.HERAUS = {
   morgen: { icon: '☀', name: 'Morgenlicht', von: 7 * 60, bis: 9 * 60 + 30, farbe: 0xef7d57, gut: 'Goldenes Morgenlicht!', schlecht: 'Das Morgenlicht ist weg.', info: 'Morgenlicht nur bis 9:30' },
   abend: { icon: '☾', name: 'Abendlicht', von: 16 * 60 + 30, bis: 18 * 60 + 30, farbe: 0xb55ab5, gut: 'Traumhaftes Abendlicht!', schlecht: 'Zu früh fürs Abendlicht – flach und grau.', info: 'Abendlicht erst ab 16:30' },
   tiere: { icon: '♞', name: 'Tiere', info: 'Tiere trödeln – dauert länger, ein guter Runner hilft' },
-  stunt: { icon: '✸', name: 'Stunt', info: 'Stunt/Pyro kostet extra, die Kamera entscheidet' },
-  statisten: { icon: '☺', name: 'Statisten', info: 'Statisten kosten Gage, gute Regie holt mehr raus' },
+  stunt: { icon: '✸', name: 'Stunt', info: 'Stunt kostet extra, gute Kamera braucht weniger Takes' },
+  statisten: { icon: '☺', name: 'Statisten', info: 'Statisten kosten Gage, gute Regie braucht weniger Takes' },
   green: { icon: '▣', name: 'Greenscreen', info: 'Greenscreen: das Licht entscheidet' },
   leise: { icon: '♪', name: 'Ton', info: 'Ton-kritisch: der Ton entscheidet' }
 };
@@ -1357,8 +1357,8 @@ DS.DRAUSSEN = { blubb: 1, blechwolf: 1, kartoffel: 1, bienen: 1, kobra: 1, stern
 
 // ---------- Kosten: Aufstellung mit Erklaerung (Planung, Drehtag, Abrechnung) ----------
 DS.POSTEN = {
-  statisten: ['☺ Statisten', '2 % vom Honorar je Statisten-Szene'],
-  stunt: ['✸ Stunts', '3 % vom Honorar je Stunt-Szene'],
+  statisten: ['☺ Statisten', '2 % vom Honorar je Statisten-Szene (bei 3 Takes)'],
+  stunt: ['✸ Stunts', '3 % vom Honorar je Stunt-Szene (bei 3 Takes)'],
   ueberstd: ['⏰ Überstunden', '150 € je halbe Stunde nach Feierabend'],
   ereignisse: ['! Ereignisse', 'Deine Entscheidungen bei Problemen']
 };
@@ -1373,12 +1373,17 @@ DS.kostenZeilen = function (o) {
   z('Gagen', -o.cw.gagen * o.tage, DS.euro(o.cw.gagen) + ' pro Drehtag' + (o.tage > 1 ? ' × ' + o.tage + ' Tage' : ''), DS.COL.text);
   var p = DS.summePosten(o.plan.postenBisher, o.posten), offen = o.offen || [];
   var nStat = offen.filter(function (sz) { return (sz.h || []).indexOf('statisten') >= 0; }).length, nStunt = offen.filter(function (sz) { return (sz.h || []).indexOf('stunt') >= 0; }).length;
-  var stat = p.statisten - nStat * DS.statistenKosten(k), stunt = p.stunt - nStunt * DS.stuntKosten(k);
+  var jeStat = DS.extraKosten('statisten', k, DS.takesErwartet('statisten', o.cw)), jeStunt = DS.extraKosten('stunt', k, DS.takesErwartet('stunt', o.cw));
+  var stat = p.statisten - nStat * jeStat, stunt = p.stunt - nStunt * jeStunt;
   var ueberTotal = Math.ceil(Math.max(0, o.ueberMin || 0) / 30) * 150, ueber = Math.min(p.ueberstd, -ueberTotal);
   var voraus = !o.fertig && (nStat || nStunt || ueberTotal > -p.ueberstd) ? ' (inkl. Prognose)' : '';
-  if (stat) z(DS.POSTEN.statisten[0], stat, DS.POSTEN.statisten[1], DS.COL.gelb);
-  if (stunt) z(DS.POSTEN.stunt[0], stunt, DS.POSTEN.stunt[1], DS.COL.gelb);
-  if (ueber) z(DS.POSTEN.ueberstd[0], ueber, DS.POSTEN.ueberstd[1], DS.COL.orange);
+  function jeSzene(h, proz) {
+    var basis = h === 'stunt' ? DS.stuntKosten(k) : DS.statistenKosten(k), rolle = DS.ROLLEN.filter(function (r) { return r.id === DS.TAKE_ROLLE[h]; })[0].name;
+    return DS.euro(basis) + ' (' + proz + ' %) bei 3 Takes · gute ' + rolle + ' = weniger Takes';
+  }
+  if (stat) z(DS.POSTEN.statisten[0], stat, jeSzene('statisten', 2), DS.COL.gelb);
+  if (stunt) z(DS.POSTEN.stunt[0], stunt, jeSzene('stunt', 3), DS.COL.gelb);
+  if (ueber) z(DS.POSTEN.ueberstd[0], ueber, '150 € je angefangene halbe Std. · ' + Math.round(-ueber / 150 * 30) + ' Min.', DS.COL.orange);
   if (p.ereignisse) z(DS.POSTEN.ereignisse[0], p.ereignisse, DS.POSTEN.ereignisse[1], p.ereignisse > 0 ? DS.COL.hgruen : DS.COL.text);
   var pb = DS.summePosten(o.plan.postenBisher), rest = (o.plan.kostenBisher || 0) - (pb.statisten + pb.stunt + pb.ueberstd + pb.ereignisse);
   if (Math.abs(rest) >= 1) z('Vortage', rest, 'Weitere Kosten der bisherigen Drehtage', DS.COL.text);
@@ -1404,3 +1409,10 @@ DS.zeigeKostenFenster = function (scene, titel, k, fuss) {
   L(DS.txt(scene, 98, ys + 1, fuss, { color: DS.COL.gelb, depth: D + 1 }));
   L(DS.txt(scene, 382, ys + 1, DS.euro(k.summe), { align: 'right', color: k.summe < 0 ? DS.COL.rot : DS.COL.hgruen, depth: D + 1 }));
 };
+
+// ---------- Takes: gute Regie (Statisten) bzw. Kamera (Stunts) braucht weniger Wiederholungen ----------
+// Im Schnitt 3 Takes bei ★★★ (= bisheriger Preis), 2,2 bei ★★★★★, 3,8 bei ★; dazu Zufall ±1 Take
+DS.TAKE_ROLLE = { statisten: 'regie', stunt: 'kamera' };
+DS.takesErwartet = function (h, cw) { var st = (cw && cw.staerke && cw.staerke[DS.TAKE_ROLLE[h]]) || 3; return 4.2 - 0.4 * st; };
+DS.takesWuerfeln = function (h, cw) { return DS.clamp(Math.round(DS.takesErwartet(h, cw) + (Math.random() * 2 - 1)), 1, 6); };
+DS.extraKosten = function (h, k, takes) { var basis = h === 'stunt' ? DS.stuntKosten(k) : DS.statistenKosten(k); return Math.round(basis * takes / 3 / 10) * 10; };

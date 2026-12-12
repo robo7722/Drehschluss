@@ -2330,7 +2330,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.13.4';
+DS.VERSION = '0.13.5';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -4255,8 +4255,8 @@ DS.HERAUS = {
   morgen: { icon: '☀', name: 'Morgenlicht', von: 7 * 60, bis: 9 * 60 + 30, farbe: 0xef7d57, gut: 'Goldenes Morgenlicht!', schlecht: 'Das Morgenlicht ist weg.', info: 'Morgenlicht nur bis 9:30' },
   abend: { icon: '☾', name: 'Abendlicht', von: 16 * 60 + 30, bis: 18 * 60 + 30, farbe: 0xb55ab5, gut: 'Traumhaftes Abendlicht!', schlecht: 'Zu früh fürs Abendlicht – flach und grau.', info: 'Abendlicht erst ab 16:30' },
   tiere: { icon: '♞', name: 'Tiere', info: 'Tiere trödeln – dauert länger, ein guter Runner hilft' },
-  stunt: { icon: '✸', name: 'Stunt', info: 'Stunt/Pyro kostet extra, die Kamera entscheidet' },
-  statisten: { icon: '☺', name: 'Statisten', info: 'Statisten kosten Gage, gute Regie holt mehr raus' },
+  stunt: { icon: '✸', name: 'Stunt', info: 'Stunt kostet extra, gute Kamera braucht weniger Takes' },
+  statisten: { icon: '☺', name: 'Statisten', info: 'Statisten kosten Gage, gute Regie braucht weniger Takes' },
   green: { icon: '▣', name: 'Greenscreen', info: 'Greenscreen: das Licht entscheidet' },
   leise: { icon: '♪', name: 'Ton', info: 'Ton-kritisch: der Ton entscheidet' }
 };
@@ -4582,8 +4582,8 @@ DS.DRAUSSEN = { blubb: 1, blechwolf: 1, kartoffel: 1, bienen: 1, kobra: 1, stern
 
 // ---------- Kosten: Aufstellung mit Erklaerung (Planung, Drehtag, Abrechnung) ----------
 DS.POSTEN = {
-  statisten: ['☺ Statisten', '2 % vom Honorar je Statisten-Szene'],
-  stunt: ['✸ Stunts', '3 % vom Honorar je Stunt-Szene'],
+  statisten: ['☺ Statisten', '2 % vom Honorar je Statisten-Szene (bei 3 Takes)'],
+  stunt: ['✸ Stunts', '3 % vom Honorar je Stunt-Szene (bei 3 Takes)'],
   ueberstd: ['⏰ Überstunden', '150 € je halbe Stunde nach Feierabend'],
   ereignisse: ['! Ereignisse', 'Deine Entscheidungen bei Problemen']
 };
@@ -4598,12 +4598,17 @@ DS.kostenZeilen = function (o) {
   z('Gagen', -o.cw.gagen * o.tage, DS.euro(o.cw.gagen) + ' pro Drehtag' + (o.tage > 1 ? ' × ' + o.tage + ' Tage' : ''), DS.COL.text);
   var p = DS.summePosten(o.plan.postenBisher, o.posten), offen = o.offen || [];
   var nStat = offen.filter(function (sz) { return (sz.h || []).indexOf('statisten') >= 0; }).length, nStunt = offen.filter(function (sz) { return (sz.h || []).indexOf('stunt') >= 0; }).length;
-  var stat = p.statisten - nStat * DS.statistenKosten(k), stunt = p.stunt - nStunt * DS.stuntKosten(k);
+  var jeStat = DS.extraKosten('statisten', k, DS.takesErwartet('statisten', o.cw)), jeStunt = DS.extraKosten('stunt', k, DS.takesErwartet('stunt', o.cw));
+  var stat = p.statisten - nStat * jeStat, stunt = p.stunt - nStunt * jeStunt;
   var ueberTotal = Math.ceil(Math.max(0, o.ueberMin || 0) / 30) * 150, ueber = Math.min(p.ueberstd, -ueberTotal);
   var voraus = !o.fertig && (nStat || nStunt || ueberTotal > -p.ueberstd) ? ' (inkl. Prognose)' : '';
-  if (stat) z(DS.POSTEN.statisten[0], stat, DS.POSTEN.statisten[1], DS.COL.gelb);
-  if (stunt) z(DS.POSTEN.stunt[0], stunt, DS.POSTEN.stunt[1], DS.COL.gelb);
-  if (ueber) z(DS.POSTEN.ueberstd[0], ueber, DS.POSTEN.ueberstd[1], DS.COL.orange);
+  function jeSzene(h, proz) {
+    var basis = h === 'stunt' ? DS.stuntKosten(k) : DS.statistenKosten(k), rolle = DS.ROLLEN.filter(function (r) { return r.id === DS.TAKE_ROLLE[h]; })[0].name;
+    return DS.euro(basis) + ' (' + proz + ' %) bei 3 Takes · gute ' + rolle + ' = weniger Takes';
+  }
+  if (stat) z(DS.POSTEN.statisten[0], stat, jeSzene('statisten', 2), DS.COL.gelb);
+  if (stunt) z(DS.POSTEN.stunt[0], stunt, jeSzene('stunt', 3), DS.COL.gelb);
+  if (ueber) z(DS.POSTEN.ueberstd[0], ueber, '150 € je angefangene halbe Std. · ' + Math.round(-ueber / 150 * 30) + ' Min.', DS.COL.orange);
   if (p.ereignisse) z(DS.POSTEN.ereignisse[0], p.ereignisse, DS.POSTEN.ereignisse[1], p.ereignisse > 0 ? DS.COL.hgruen : DS.COL.text);
   var pb = DS.summePosten(o.plan.postenBisher), rest = (o.plan.kostenBisher || 0) - (pb.statisten + pb.stunt + pb.ueberstd + pb.ereignisse);
   if (Math.abs(rest) >= 1) z('Vortage', rest, 'Weitere Kosten der bisherigen Drehtage', DS.COL.text);
@@ -4629,6 +4634,13 @@ DS.zeigeKostenFenster = function (scene, titel, k, fuss) {
   L(DS.txt(scene, 98, ys + 1, fuss, { color: DS.COL.gelb, depth: D + 1 }));
   L(DS.txt(scene, 382, ys + 1, DS.euro(k.summe), { align: 'right', color: k.summe < 0 ? DS.COL.rot : DS.COL.hgruen, depth: D + 1 }));
 };
+
+// ---------- Takes: gute Regie (Statisten) bzw. Kamera (Stunts) braucht weniger Wiederholungen ----------
+// Im Schnitt 3 Takes bei ★★★ (= bisheriger Preis), 2,2 bei ★★★★★, 3,8 bei ★; dazu Zufall ±1 Take
+DS.TAKE_ROLLE = { statisten: 'regie', stunt: 'kamera' };
+DS.takesErwartet = function (h, cw) { var st = (cw && cw.staerke && cw.staerke[DS.TAKE_ROLLE[h]]) || 3; return 4.2 - 0.4 * st; };
+DS.takesWuerfeln = function (h, cw) { return DS.clamp(Math.round(DS.takesErwartet(h, cw) + (Math.random() * 2 - 1)), 1, 6); };
+DS.extraKosten = function (h, k, takes) { var basis = h === 'stunt' ? DS.stuntKosten(k) : DS.statistenKosten(k); return Math.round(basis * takes / 3 / 10) * 10; };
 
 </script>
 <script>/* src/sets.js */
@@ -6087,16 +6099,18 @@ DS.PlanScene = new Phaser.Class({
     if (this.tab === 'briefing' && !DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 })) {
       // Ausruestung erklaeren, sobald man sich das erste Teil leisten kann
       var geld = DS.save ? DS.save.geld : 0, leistbar = DS.ausAngebote().some(function (a) { return geld >= a.preis; });
+      if (this.tag > 1 && DS.tutorial(this, 'folgetag', 'Der nächste Drehtag', 'Neuer Tag, gleiche Crew: Gebucht ist sie für alle Drehtage. Oben steht der Rückblick, die Laune vom Vortag wirkt nach. Szenen und Wetter sind neu – plane die Dispo für heute neu.', { ziel: [6, 54, 300, 182], y: 140, h: 80 })) return;
       if (leistbar) DS.tutorial(this, 'ausruestung', 'Geld investieren', 'Dein Konto reicht für die erste Ausrüstung! Oben über den lila Knopf kaufst du dauerhafte Vorteile: schnellere Umbauten, bessere Laune, mehr Honorar. Was du kaufst, wirkt bei allen weiteren Aufträgen.', { ziel: [244, 34, 88, 16], y: 120, h: 88 });
     }
     if (this.tab === 'crew') {
       var self2 = this, bed = DS.crewBedarf(DS.KUNDEN[this.plan.kunde]), mitBedarf = DS.ROLLEN.some(function (r) { return bed[r.id].anzahl; });
       var bedTut = function () { if (mitBedarf) DS.tutorial(self2, 'crewbedarf', 'Besondere Szenen', 'Dieser Auftrag hat besondere Szenen. Links bei jeder Rolle stehen ihre Symbole (✸ Kamera, ☺ Regie, ▣ Licht, ♪ Ton, ♞ Runner), oben rechts die Empfehlung. Bei mehreren Drehtagen zählen alle Tage.', { ziel: [6, 54, 150, 182], y: 140, h: 88 }); };
-      if (!DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = schneller und schönere Bilder, aber teurer. Regie und Kamera zählen bei jeder Szene. Oben rechts steht, was die Rolle bringt.', { ziel: [162, 54, 312, 182], y: 140, h: 80, danach: bedTut })) bedTut();
+      if (!DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = schneller und schönere Bilder, aber teurer. Regie und Kamera zählen bei jeder Szene. Manche bringen Stimmung mit (♥ + oder –).', { ziel: [162, 54, 312, 182], y: 140, h: 80, danach: bedTut })) bedTut();
     }
     if (this.tab === 'dispo') {
       var self3 = this, fenster = (this.kunde.szenen || []).some(function (sz) { return (sz.h || []).some(function (h) { return DS.FENSTER.indexOf(h) >= 0; }); });
-      var fTut = function () { if (fenster) DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (türkis), ☀ Morgenlicht (orange), ☾ Abendlicht (lila). Die Striche unter der Zeitleiste zeigen, wann. Bist du zu früh, wartet die Crew – das kostet nur Zeit.', { ziel: [6, 54, 468, 182], y: 140, h: 88 }); };
+      var kostTut = function () { DS.tutorial(self3, 'kosten', 'Kosten im Blick', 'Unten stehen Honorar, Kosten und Gewinn. „Details ▶“ zeigt alle Posten: Gagen, Szenen mit ☺ Statisten oder ✸ Stunts (gute Regie bzw. Kamera brauchen weniger Takes) und Überstunden. Weniger Kosten = bessere Budget-Wertung.', { ziel: [0, 240, 336, 30], y: 120, h: 96 }); };
+      var fTut = function () { if (!fenster || !DS.tutorial(self3, 'fenster', 'Zeitfenster', 'Manche Szenen gehen nur zu bestimmten Uhrzeiten: ¤ Betrieb (türkis), ☀ Morgenlicht (orange), ☾ Abendlicht (lila). Die Striche unter der Zeitleiste zeigen, wann. Bist du zu früh, wartet die Crew – das kostet nur Zeit.', { ziel: [6, 54, 468, 182], y: 140, h: 88 , danach: kostTut })) kostTut(); };
       var farbTut = function () { if (!DS.tutorial(self3, 'dispofarben', 'Die Zeitleiste', 'Graue Blöcke sind deine Szenen, grün ist die Pause. Die Striche darunter: gelb = Star da, blau = Regen (gestrichelt = nur möglich). Rot = Feierabend; ein roter Strich über einer Szene heißt Problem.', { ziel: [6, 66, 468, 44], y: 140, h: 88, danach: fTut })) fTut(); };
       if (!DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Halte eine Zeile gedrückt und zieh sie an eine neue Stelle (oder ▲▼). Mit ◀▶ oben stellst du den Drehbeginn ein. ⚠ zeigt ein Problem, z. B. Star nicht da, Regen oder Pause fehlt. Tippe eine Szene an: unten steht, was zu beachten ist.', { ziel: [6, 54, 468, 182], y: 140, h: 96, danach: farbTut })) farbTut();
     }
@@ -6333,9 +6347,13 @@ DS.PlanScene = new Phaser.Class({
       else if (row.id === 'pause') txt = '✓ Pause passt. Die Crew isst, danach ist die Laune besser.';
       else {
         var wichtig = DS.ROLLEN.filter(function (r) { return r.id === row.sz.skill; })[0].name;
-        txt = (row.warte >= 5 ? '⏰ Zu früh: Die Crew wartet ' + row.warte + ' Min. auf ' + row.warteGrund + '. Kostet nur Zeit. ' : '✓ Passt. ') + 'Umbau ' + row.umbau + ' Min., Dreh ca. ' + row.dauer + ' Min. Wichtig: ' + wichtig + '.';
-        if (row.sz.chef) txt += ' Mit ' + DS.motivVon(self.kunde).chefKurz + ' (' + DS.starText(self.kunde) + ').';
-        (row.sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; txt += ' ' + H.icon + ' ' + (H.von ? H.name + ' passt.' : H.info + '.'); });
+        // Teile nach Wichtigkeit; es kommt nur dazu, was in zwei Zeilen passt
+        var teile = [row.warte >= 5 ? '⏰ Zu früh: Die Crew wartet ' + row.warte + ' Min. auf ' + row.warteGrund + '.' : '✓ Passt.'];
+        (row.sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; if (!(H.von && row.warte >= 5)) teile.push(H.icon + ' ' + (H.von ? H.name + ' passt.' : H.info + '.')); });
+        if (row.sz.chef && !(row.warte >= 5)) teile.push('Mit ' + DS.motivVon(self.kunde).chefKurz + ' (' + DS.starText(self.kunde) + ').');
+        teile.push('Wichtig: ' + wichtig + '.', 'Dreh ca. ' + row.dauer + ' Min.', 'Umbau ' + row.umbau + ' Min.');
+        txt = '';
+        teile.forEach(function (t) { var c = txt ? txt + ' ' + t : t; if (DS.textBreite(c) <= 860) txt = c; });
       }
     }
     if (!voll) txt = 'Tipp: Erst die Crew komplett buchen, dann stimmen die Zeiten. ' + txt;
@@ -6743,6 +6761,7 @@ DS.ShootScene = new Phaser.Class({
     }
     this.dispoKnopf = DS.button(this, 2, 229, 62, 13, 'Dispo ▲', function () {
       self.dispoAuf = !self.dispoAuf; self.dispoBox.setVisible(self.dispoAuf);
+      if (self.dispoAuf) self.tut('dispolive', 'Dispo live', 'So sieht dein Tag jetzt aus: Szenen mit voraussichtlicher Uhrzeit. Darunter wann ★ Star, Zeitfenster und ☂ Regen passen, grün die späteste Pause, rot Feierabend, orange Überstunden. ⚠ zeigt, was durch Verzug verpasst wird.', { ziel: [2, 116, 300, 128], y: 8, h: 96 });
       self.dispoKnopf.setPosition(2, self.dispoAuf ? 103 : 229); self.dispoKnopf.setLabel(self.dispoAuf ? 'Dispo ▼' : 'Dispo ▲');
       self.zeigeDispo(self.prog);
     }, { color: DS.COL.panel2, depth: DD + 1 });
@@ -6824,6 +6843,15 @@ DS.ShootScene = new Phaser.Class({
       z[1].setText(t2); z[1].setTint(id === 'pause' ? DS.COL.hgruen : DS.COL.text);
       if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else if (r && r.warte >= 5) { z[2].setText('wartet ' + r.warte + ' Min.'); z[2].setTint(DS.COL.hblau); } else { z[2].setText(dtxt + '✓'); z[2].setTint(diff >= 5 ? DS.COL.gelb : DS.COL.hgruen); }
     });
+  },
+  kostenTut: function () {
+    this.tut('kostendreh', 'Extra-Kosten', 'Szenen mit ☺ Statisten oder ✸ Stunts kosten extra, ebenso Überstunden und manche Entscheidungen. Tippe oben auf den Kontostand: Dort steht, wofür das Geld draufgeht und was voraussichtlich noch kommt.', { ziel: [44, 0, 56, 18], y: 60, h: 88 });
+  },
+  tut: function (key, titel, text, opt) {
+    var self = this, alt = this.speed; opt = opt || {};
+    opt.beiStart = function () { alt = self.speed; self.setSpeed(0); };
+    opt.danach = function () { self.setSpeed(alt || 2); };
+    return DS.tutorial(this, key, titel, text, opt);
   },
   zeigeKosten: function () {
     var st = this.st, k = DS.KUNDEN[this.plan.kunde], p = this.prog || this.prognose();
@@ -7228,6 +7256,7 @@ DS.ShootScene = new Phaser.Class({
       L(DS.txt(self, x + 20, by + 13, hint || 'kostet nichts. Vermutlich.', { color: DS.COL.hell, depth: D + 2 }));
     });
     L(DS.txt(this, x + 8, y + h - 13, 'Ohne Entscheidung regelt sich das von selbst. Meistens schlecht.', { color: DS.COL.grau, depth: D + 1 }));
+    this.tut('ereignis', 'Probleme lösen', 'Jede Antwort hat Folgen: ⏰ Zeit, € Geld, ♥ Stimmung, ★ Kunde oder Qualität. „Risiko!“ kann gut oder schlecht ausgehen. Stehen Sterne einer Rolle dabei, hilft eine starke Person in dieser Rolle. Wer zu lange wartet, dem nimmt der Zufall die Entscheidung ab.', { y: 4, h: 96 });
     if (DS.TEST) this.time.delayedCall(30, function () { if (self.dialog === objs) self.waehle(b, DS.pick(ev.opt)); });
   },
   schliesseDialog: function () {
@@ -7304,8 +7333,10 @@ DS.ShootScene = new Phaser.Class({
         var extra = Math.round(Math.random() * 20 * (1.4 - 0.2 * (cw.staerke.runner || 1)));
         st.need += extra; DS.toast(self, extra > 4 ? H.icon + ' Die Tiere trödeln: +' + extra + ' Min.' : H.icon + ' Die Tiere spielen mit!', extra > 4 ? DS.COL.orange : DS.COL.hgruen);
       } else if (h === 'stunt' || h === 'statisten') {
-        var kosten = h === 'stunt' ? DS.stuntKosten(k) : DS.statistenKosten(k);
-        st.kosten -= kosten; st.posten = st.posten || DS.leerePosten(); st.posten[h] -= kosten; DS.toast(self, H.icon + ' ' + (h === 'stunt' ? 'Stunt-Vorbereitung' : 'Gage für Statisten') + ': -' + DS.euro(kosten), DS.COL.gelb);
+        // Takes: starke Regie (Statisten) bzw. Kamera (Stunts) braucht weniger Wiederholungen – mit Zufall
+        var takes = DS.takesWuerfeln(h, cw), kosten = DS.extraKosten(h, k, takes);
+        st.kosten -= kosten; st.posten = st.posten || DS.leerePosten(); st.posten[h] -= kosten; self.kostenTut();
+        DS.toast(self, H.icon + ' ' + (h === 'stunt' ? 'Stunt' : 'Statisten') + ': ' + takes + (takes === 1 ? ' Take' : ' Takes') + ' · -' + DS.euro(kosten), takes <= 2 ? DS.COL.hgruen : (takes >= 4 ? DS.COL.orange : DS.COL.gelb));
       }
     });
     if (sz.chef && !st.chefDa) { st.qualMod -= 1; st.kunde = DS.clamp(st.kunde - 8, 0, 100); DS.toast(this, '★ Ohne ' + this.kunde.chef + ' – Ersatz springt ein. ★-8', DS.COL.orange); }
@@ -7352,7 +7383,7 @@ DS.ShootScene = new Phaser.Class({
       st.ueberGemeldet = true; DS.sfx('warnung'); DS.toast(this, '10 Std. Arbeit erreicht – ab jetzt Überstunden!', DS.COL.orange);
     }
     if (this.arbeitMin() >= st.ueberNext) {
-      st.ueberNext += 30; st.kosten -= 150; st.posten = st.posten || DS.leerePosten(); st.posten.ueberstd -= 150; st.stimm = DS.clamp(st.stimm - 4, 0, 100);
+      st.ueberNext += 30; st.kosten -= 150; st.posten = st.posten || DS.leerePosten(); st.posten.ueberstd -= 150; this.kostenTut(); st.stimm = DS.clamp(st.stimm - 4, 0, 100);
       DS.toast(this, 'Überstunden: -150 € · ♥-4', DS.COL.orange);
     }
     // Automatisch speichern
@@ -7404,7 +7435,7 @@ DS.ShootScene = new Phaser.Class({
         if (st.phase === 'umbau' || st.phase === 'warten') {
           // zu frueh fuers Zeitfenster bzw. Star noch nicht da: die Crew wartet
           var fs = st.phase === 'umbau' && DS.fruehesterStart(st.item, this.kunde);
-          if (fs && st.clock < fs.t - 1) { st.phase = 'warten'; st.timer = fs.t - st.clock; st.warteGrund = fs.grund; this.status('Warten auf ' + fs.grund + ' (ab ' + DS.uhr(fs.t) + ') · ' + st.item.titel); DS.toast(this, 'Zu früh dran: Die Crew wartet bis ' + DS.uhr(fs.t) + ' (' + fs.grund + ').', DS.COL.hblau); }
+          if (fs && st.clock < fs.t - 1) { st.phase = 'warten'; st.timer = fs.t - st.clock; st.warteGrund = fs.grund; this.status('Warten auf ' + fs.grund + ' (ab ' + DS.uhr(fs.t) + ') · ' + st.item.titel); DS.toast(this, 'Zu früh dran: Die Crew wartet bis ' + DS.uhr(fs.t) + ' (' + fs.grund + ').', DS.COL.hblau); this.tut('warten', 'Die Crew wartet', 'Diese Szene ist zu früh dran: Das Zeitfenster geht erst später auf oder der Star ist noch nicht da. Die Crew wartet so lange. Das kostet Zeit, aber keine Qualität. Tipp: solche Szenen in der Dispo später einplanen.', { y: 60, h: 88 }); }
           else this.szeneStart();
         } else this.naechstes();
       }
@@ -7654,7 +7685,7 @@ DS.ResultScene = new Phaser.Class({
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
     if (!geschafft) this.time.delayedCall(2400, function () { DS.sfx('schlecht'); DS.toast(self, 'Unter ' + DS.MIN_KLAPPEN + ' Klappen: Der Dreh wird wiederholt!', DS.COL.orange); });
     DS.sfx('ende');
-    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Mehr Klappen = mehr Honorar: 5 Klappen bringen +15 %, unter 3 gibt es Abzug. Jede Auftragsart wertet etwas anders (siehe Briefing). Guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf.', { ziel: [8, 204, 464, 34], y: 70, h: 104 }); });
+    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Mehr Klappen = mehr Honorar: 5 Klappen bringen +15 %, unter 3 gibt es Abzug. Jede Auftragsart wertet etwas anders (siehe Briefing). Guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf.', { ziel: [8, 204, 464, 34], y: 70, h: 104, danach: function () { DS.tutorial(self, 'abrechnung', 'Die Abrechnung', '„€ Abrechnung“ unten zeigt, woraus dein Gewinn besteht: Honorar, Bonus für die Klappen, Gagen und alle Extras. So siehst du, wo du beim nächsten Mal sparen kannst.', { ziel: [164, 246, 112, 20], y: 90, h: 80 }); } }); });
   },
   // Zwischenstand nach einem Drehtag einer mehrtaegigen Produktion
   zwischenTag: function (r, k, tag, tage) {

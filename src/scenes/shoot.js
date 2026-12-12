@@ -368,6 +368,7 @@ DS.ShootScene = new Phaser.Class({
     }
     this.dispoKnopf = DS.button(this, 2, 229, 62, 13, 'Dispo ▲', function () {
       self.dispoAuf = !self.dispoAuf; self.dispoBox.setVisible(self.dispoAuf);
+      if (self.dispoAuf) self.tut('dispolive', 'Dispo live', 'So sieht dein Tag jetzt aus: Szenen mit voraussichtlicher Uhrzeit. Darunter wann ★ Star, Zeitfenster und ☂ Regen passen, grün die späteste Pause, rot Feierabend, orange Überstunden. ⚠ zeigt, was durch Verzug verpasst wird.', { ziel: [2, 116, 300, 128], y: 8, h: 96 });
       self.dispoKnopf.setPosition(2, self.dispoAuf ? 103 : 229); self.dispoKnopf.setLabel(self.dispoAuf ? 'Dispo ▼' : 'Dispo ▲');
       self.zeigeDispo(self.prog);
     }, { color: DS.COL.panel2, depth: DD + 1 });
@@ -449,6 +450,15 @@ DS.ShootScene = new Phaser.Class({
       z[1].setText(t2); z[1].setTint(id === 'pause' ? DS.COL.hgruen : DS.COL.text);
       if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else if (r && r.warte >= 5) { z[2].setText('wartet ' + r.warte + ' Min.'); z[2].setTint(DS.COL.hblau); } else { z[2].setText(dtxt + '✓'); z[2].setTint(diff >= 5 ? DS.COL.gelb : DS.COL.hgruen); }
     });
+  },
+  kostenTut: function () {
+    this.tut('kostendreh', 'Extra-Kosten', 'Szenen mit ☺ Statisten oder ✸ Stunts kosten extra, ebenso Überstunden und manche Entscheidungen. Tippe oben auf den Kontostand: Dort steht, wofür das Geld draufgeht und was voraussichtlich noch kommt.', { ziel: [44, 0, 56, 18], y: 60, h: 88 });
+  },
+  tut: function (key, titel, text, opt) {
+    var self = this, alt = this.speed; opt = opt || {};
+    opt.beiStart = function () { alt = self.speed; self.setSpeed(0); };
+    opt.danach = function () { self.setSpeed(alt || 2); };
+    return DS.tutorial(this, key, titel, text, opt);
   },
   zeigeKosten: function () {
     var st = this.st, k = DS.KUNDEN[this.plan.kunde], p = this.prog || this.prognose();
@@ -853,6 +863,7 @@ DS.ShootScene = new Phaser.Class({
       L(DS.txt(self, x + 20, by + 13, hint || 'kostet nichts. Vermutlich.', { color: DS.COL.hell, depth: D + 2 }));
     });
     L(DS.txt(this, x + 8, y + h - 13, 'Ohne Entscheidung regelt sich das von selbst. Meistens schlecht.', { color: DS.COL.grau, depth: D + 1 }));
+    this.tut('ereignis', 'Probleme lösen', 'Jede Antwort hat Folgen: ⏰ Zeit, € Geld, ♥ Stimmung, ★ Kunde oder Qualität. „Risiko!“ kann gut oder schlecht ausgehen. Stehen Sterne einer Rolle dabei, hilft eine starke Person in dieser Rolle. Wer zu lange wartet, dem nimmt der Zufall die Entscheidung ab.', { y: 4, h: 96 });
     if (DS.TEST) this.time.delayedCall(30, function () { if (self.dialog === objs) self.waehle(b, DS.pick(ev.opt)); });
   },
   schliesseDialog: function () {
@@ -929,8 +940,10 @@ DS.ShootScene = new Phaser.Class({
         var extra = Math.round(Math.random() * 20 * (1.4 - 0.2 * (cw.staerke.runner || 1)));
         st.need += extra; DS.toast(self, extra > 4 ? H.icon + ' Die Tiere trödeln: +' + extra + ' Min.' : H.icon + ' Die Tiere spielen mit!', extra > 4 ? DS.COL.orange : DS.COL.hgruen);
       } else if (h === 'stunt' || h === 'statisten') {
-        var kosten = h === 'stunt' ? DS.stuntKosten(k) : DS.statistenKosten(k);
-        st.kosten -= kosten; st.posten = st.posten || DS.leerePosten(); st.posten[h] -= kosten; DS.toast(self, H.icon + ' ' + (h === 'stunt' ? 'Stunt-Vorbereitung' : 'Gage für Statisten') + ': -' + DS.euro(kosten), DS.COL.gelb);
+        // Takes: starke Regie (Statisten) bzw. Kamera (Stunts) braucht weniger Wiederholungen – mit Zufall
+        var takes = DS.takesWuerfeln(h, cw), kosten = DS.extraKosten(h, k, takes);
+        st.kosten -= kosten; st.posten = st.posten || DS.leerePosten(); st.posten[h] -= kosten; self.kostenTut();
+        DS.toast(self, H.icon + ' ' + (h === 'stunt' ? 'Stunt' : 'Statisten') + ': ' + takes + (takes === 1 ? ' Take' : ' Takes') + ' · -' + DS.euro(kosten), takes <= 2 ? DS.COL.hgruen : (takes >= 4 ? DS.COL.orange : DS.COL.gelb));
       }
     });
     if (sz.chef && !st.chefDa) { st.qualMod -= 1; st.kunde = DS.clamp(st.kunde - 8, 0, 100); DS.toast(this, '★ Ohne ' + this.kunde.chef + ' – Ersatz springt ein. ★-8', DS.COL.orange); }
@@ -977,7 +990,7 @@ DS.ShootScene = new Phaser.Class({
       st.ueberGemeldet = true; DS.sfx('warnung'); DS.toast(this, '10 Std. Arbeit erreicht – ab jetzt Überstunden!', DS.COL.orange);
     }
     if (this.arbeitMin() >= st.ueberNext) {
-      st.ueberNext += 30; st.kosten -= 150; st.posten = st.posten || DS.leerePosten(); st.posten.ueberstd -= 150; st.stimm = DS.clamp(st.stimm - 4, 0, 100);
+      st.ueberNext += 30; st.kosten -= 150; st.posten = st.posten || DS.leerePosten(); st.posten.ueberstd -= 150; this.kostenTut(); st.stimm = DS.clamp(st.stimm - 4, 0, 100);
       DS.toast(this, 'Überstunden: -150 € · ♥-4', DS.COL.orange);
     }
     // Automatisch speichern
@@ -1029,7 +1042,7 @@ DS.ShootScene = new Phaser.Class({
         if (st.phase === 'umbau' || st.phase === 'warten') {
           // zu frueh fuers Zeitfenster bzw. Star noch nicht da: die Crew wartet
           var fs = st.phase === 'umbau' && DS.fruehesterStart(st.item, this.kunde);
-          if (fs && st.clock < fs.t - 1) { st.phase = 'warten'; st.timer = fs.t - st.clock; st.warteGrund = fs.grund; this.status('Warten auf ' + fs.grund + ' (ab ' + DS.uhr(fs.t) + ') · ' + st.item.titel); DS.toast(this, 'Zu früh dran: Die Crew wartet bis ' + DS.uhr(fs.t) + ' (' + fs.grund + ').', DS.COL.hblau); }
+          if (fs && st.clock < fs.t - 1) { st.phase = 'warten'; st.timer = fs.t - st.clock; st.warteGrund = fs.grund; this.status('Warten auf ' + fs.grund + ' (ab ' + DS.uhr(fs.t) + ') · ' + st.item.titel); DS.toast(this, 'Zu früh dran: Die Crew wartet bis ' + DS.uhr(fs.t) + ' (' + fs.grund + ').', DS.COL.hblau); this.tut('warten', 'Die Crew wartet', 'Diese Szene ist zu früh dran: Das Zeitfenster geht erst später auf oder der Star ist noch nicht da. Die Crew wartet so lange. Das kostet Zeit, aber keine Qualität. Tipp: solche Szenen in der Dispo später einplanen.', { y: 60, h: 88 }); }
           else this.szeneStart();
         } else this.naechstes();
       }

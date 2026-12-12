@@ -162,7 +162,7 @@ DS.ResultScene = new Phaser.Class({
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
     if (!geschafft) this.time.delayedCall(2400, function () { DS.sfx('schlecht'); DS.toast(self, 'Unter ' + DS.MIN_KLAPPEN + ' Klappen: Der Dreh wird wiederholt!', DS.COL.orange); });
     DS.sfx('ende');
-    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Mehr Klappen = mehr Honorar: 5 Klappen bringen +15 %, unter 3 gibt es Abzug. Jede Auftragsart wertet etwas anders (siehe Briefing). Guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf.', { ziel: [8, 204, 464, 34], y: 70, h: 104 }); });
+    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Mehr Klappen = mehr Honorar: 5 Klappen bringen +15 %, unter 3 gibt es Abzug. Jede Auftragsart wertet etwas anders (siehe Briefing). Guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf.', { ziel: [8, 204, 464, 34], y: 70, h: 104, danach: function () { DS.tutorial(self, 'abrechnung', 'Die Abrechnung', '„€ Abrechnung“ unten zeigt, woraus dein Gewinn besteht: Honorar, Bonus für die Klappen, Gagen und alle Extras. So siehst du, wo du beim nächsten Mal sparen kannst.', { ziel: [164, 246, 112, 20], y: 90, h: 80 }); } }); });
   },
   // Zwischenstand nach einem Drehtag einer mehrtaegigen Produktion
   zwischenTag: function (r, k, tag, tage) {

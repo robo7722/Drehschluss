@@ -35,6 +35,14 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.13.5
+
+- **Takes:** Statisten-Szenen brauchen mit guter Regie weniger Takes, Stunt-Szenen mit guter Kamera. Im Schnitt 3 Takes bei ★★★ (Preis wie bisher), etwa 2 bei ★★★★★ (rund 27 % günstiger), etwa 4 bei ★ (rund 27 % teurer), dazu Zufall ±1 Take. Die Einblendung nennt die Takes, die Kostenübersicht schätzt sie nach den Sternen.
+- **Kostenfenster:** Euro-Betrag je Szene statt nur Prozent.
+- **Neue Tutorials:** Kosten im Blick, Probleme lösen, Die Crew wartet, Extra-Kosten, Dispo live, Die Abrechnung, Der nächste Drehtag. Das Crew-Tutorial erwähnt jetzt die Stimmungs-Eigenschaften.
+- Die Zeilen-Erklärung der Dispo zeigt nach Wichtigkeit nur, was in zwei Zeilen passt, und läuft nicht mehr in die Fußzeile.
+- Textcheck prüft auch die Tutorials im Drehtag.
+
 ## Neu in 0.13.4
 
 - **Kosten mit Erklärung:** Aufgeschlüsselt nach Gagen, ☺ Statisten (2 % vom Honorar je Szene), ✸ Stunts (3 %), ⏰ Überstunden (150 € je halbe Std.) und Ereignissen.

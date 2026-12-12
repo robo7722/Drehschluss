@@ -20,7 +20,7 @@ const chkL = (wo, s, max, maxZ) => { const z = zeilen(s, max); if (z > maxZ) pro
   const fs = require('fs'), path = require('path');
   ['src/scenes/plan.js', 'src/scenes/shoot.js', 'src/scenes/result.js'].forEach(f => {
     const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-    const re = /DS\.tutorial\(\w+, '(\w+)', '[^']*', '((?:[^'\\]|\\.)*)', \{([^}]*)\}/g; let m;
+    const re = /(?:DS\.tutorial\(\w+, |\w+\.tut\()'(\w+)', '[^']*', '((?:[^'\\]|\\.)*)', \{([^}]*)\}/g; let m;
     while ((m = re.exec(src))) {
       const hm = /h: (\d+)/.exec(m[3]), h = hm ? +hm[1] : 88, ym = /y: (\d+)/.exec(m[3]), y = ym ? +ym[1] : 150;
       const z = zeilen(m[2], 340), frei = Math.floor((h - 41) / 11);
