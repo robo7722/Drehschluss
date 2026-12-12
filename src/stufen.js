@@ -1146,7 +1146,7 @@ DS.crewBedarf = function (k) {
     (sz.h || []).forEach(function (h) { var r = DS.HERAUS_ROLLE[h]; if (!r) return; b[r].heraus[h] = (b[r].heraus[h] || 0) + 1; b[r].anzahl++; b[r].icons += DS.HERAUS[h].icon; });
   }); });
   DS.ROLLEN.forEach(function (r) { var x = b[r.id], jede = r.id === 'regie' || r.id === 'kamera';
-    x.empfehlung = x.anzahl >= 2 ? '★4+ lohnt sich' : (x.anzahl === 1 ? '★3+ empfohlen' : (jede ? '★3 solide' : '★2 reicht oft'));
+    x.empfehlung = x.anzahl >= 1 ? '★5 holt eine Klappe mehr' : (jede ? '★3 solide' : '★2 reicht oft');
     var teile = Object.keys(x.heraus).map(function (h) { return x.heraus[h] + '× ' + DS.HERAUS[h].icon + ' ' + DS.HERAUS[h].name; });
     x.text = r.name + ': ' + (teile.length ? teile.join(', ') : (jede ? 'zählt bei jeder Szene' : !x.szenen ? 'keine besonderen Szenen' : x.szenen + ' Szene' + (x.szenen === 1 ? '' : 'n') + ' mit Schwerpunkt')) + ' – ' + x.empfehlung;
   });
