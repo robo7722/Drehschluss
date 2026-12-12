@@ -26,6 +26,11 @@ Stufe 1 „Imagefilm“ ist komplett durchspielbar:
 
 Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Steuerkanzlei Dr. Pfennig.
 
+## Neu in 0.8 / 0.9
+- Aufstieg nach Aufträgen: alle Aufträge einer Stufe mit mindestens 3 Klappen gedreht = nächste Stufe; darunter wird der Dreh wiederholt.
+- **Eigenes Set für jeden der 23 Aufträge** (`src/sets.js`): Gebäude, Studiohalle oder draußen, eigene Böden (Fliesen, Teppich, Holz, Beton, Gras, Sand, Schnee, Erde, Bühne), Wandstile (Fenster, Ziegel, Kacheln, Vorhang, Holz), Logo an der Wand oder auf einer Werbetafel, eigene Umgebung, eigene Raumnamen und rund 45 neue Requisiten.
+- Musik als nahtlose Loops über WebAudio, Klappe laut und mit kurzem Musik-Ducking, zwei Spieltempos, Szenen-Anzeige in Dispo-Reihenfolge.
+
 ## Neu in 0.7
 - **Mehrtägige Drehs:** Dokumentation und Serie 2 Drehtage, Kino 3 Drehtage. Crew bleibt gebucht, jeden Abend neue Dispo und neues Wetter, Laune wirkt am nächsten Tag nach, Zwischenstand nach jedem Tag, Wertung über alle Tage.
 - **Alle Aufträge sind Parodien** auf bekannte Firmen, Musiker, Formate und Filmreihen (z. B. Würst Schraubenwelt, Deutsche Bahnsteig AG, Lidle, Kola-Kola, Dammstein, Helene Fischstäbchen, Bauer sucht Sau, Tatwort, Alarm für Kobra 11½, Krieg der Sternchen, Fast & Furios, Die Matratze, Vorwärts in die Vergangenheit, Jurassic Parkplatz).

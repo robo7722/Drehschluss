@@ -89,16 +89,22 @@ DS.sfxSynth = function (a, g, art) {
   o.start(t); o.stop(t + p[1] + 0.06);
 };
 
-// Musik kurz leiser, damit die Filmklappe klar durchkommt (danach weich zurueck)
-DS.musikDucken = function () {
-  for (var n in DS.musikSpieler) { var sp = DS.musikSpieler[n]; if (!sp.paused) sp.volume = Math.min(sp.volume, (sp.zielLaut || 0.3) * 0.3); }
-  if (!DS.musikTimer) DS.musikTimer = setInterval(DS.musikBlende, 50);
-};
+// ---------- Musik ----------
+// Normalfall: WebAudio. Die Stuecke sind als nahtlose Loops geschnitten (Ende fliesst in den Anfang)
+// und laufen ohne jede Luecke im Kreis. Fallback ohne fetch (Doppelklick auf index.html): HTML-Audio.
+DS.musikSpieler = {};     // Fallback HTML-Audio
+DS.musikKnoten = {};      // WebAudio: name -> { src, gain }
+DS.musikPuffer = {};      // dekodierte Stuecke
+DS.musikLaedt = {};
+DS.musikWunsch = null;    // welches Stueck laufen soll
+DS.musikFrei = false;     // erst nach erster Beruehrung (Autoplay-Regeln)
 
-// ---------- Musik (HTML-Audio, laeuft auch offline aus dem Cache) ----------
-DS.musikSpieler = {};
-DS.musikWunsch = null;   // welches Stueck laufen soll
-DS.musikFrei = false;    // erst nach erster Beruehrung (Autoplay-Regeln)
+DS.musikWebAudio = function () { return !!(window.fetch && (location.protocol !== 'file:' || DS.EINGEBETTET) && DS.audioKontext()); };
+DS.musikMaster = function () {
+  var a = DS.audioKontext();
+  if (!DS.musikBus) { DS.musikBus = a.createGain(); DS.musikBus.gain.value = 1; DS.musikBus.connect(a.destination); }
+  return DS.musikBus;
+};
 
 DS.musik = function (name) {
   DS.musikWunsch = name;
@@ -108,6 +114,53 @@ DS.musik = function (name) {
 DS.musikAktualisieren = function () {
   var an = DS.save && DS.save.musik && !DS.TEST && DS.musikFrei && !document.hidden;
   var ziel = an ? DS.musikWunsch : null;
+  if (!DS.musikWebAudio()) return DS.musikHtml(ziel);
+  var a = DS.audioKontext(), jetzt = a.currentTime;
+  if (document.hidden) { if (a.state === 'running') a.suspend(); return; }
+  if (a.state === 'suspended' && DS.musikFrei) a.resume();
+  // Ziel-Stueck laden und starten
+  if (ziel && !DS.musikKnoten[ziel]) {
+    if (!DS.musikPuffer[ziel]) {
+      if (!DS.musikLaedt[ziel]) {
+        DS.musikLaedt[ziel] = true;
+        fetch(DS.quelle('musik/' + ziel)).then(function (r) { return r.arrayBuffer(); })
+          .then(function (b) { return new Promise(function (ok, nein) { a.decodeAudioData(b, ok, nein); }); })
+          .then(function (buf) { DS.musikPuffer[ziel] = buf; DS.musikLaedt[ziel] = false; DS.musikAktualisieren(); })
+          .catch(function () { DS.musikLaedt[ziel] = false; });
+      }
+    } else {
+      var src = a.createBufferSource(), g = a.createGain();
+      src.buffer = DS.musikPuffer[ziel]; src.loop = true; src.loopStart = 0; src.loopEnd = src.buffer.duration;
+      g.gain.setValueAtTime(0, jetzt); g.gain.linearRampToValueAtTime(DS.MUSIK_LAUT[ziel] || 0.35, jetzt + 1.2);
+      src.connect(g); g.connect(DS.musikMaster()); src.start(jetzt);
+      DS.musikKnoten[ziel] = { src: src, gain: g };
+    }
+  }
+  // alle anderen weich ausblenden und stoppen
+  for (var n in DS.musikKnoten) {
+    if (n === ziel) continue;
+    var k = DS.musikKnoten[n]; delete DS.musikKnoten[n];
+    k.gain.gain.cancelScheduledValues(jetzt); k.gain.gain.setValueAtTime(k.gain.gain.value, jetzt); k.gain.gain.linearRampToValueAtTime(0, jetzt + 1.0);
+    k.src.stop(jetzt + 1.1);
+  }
+  // nur das aktuelle und das naechste Stueck im Speicher halten (Handy)
+  for (var p in DS.musikPuffer) if (p !== ziel && p !== DS.musikWunsch && !DS.musikKnoten[p]) delete DS.musikPuffer[p];
+};
+
+// Musik kurz deutlich leiser, damit die Filmklappe laut durchkommt (danach weich zurueck)
+DS.musikDucken = function () {
+  if (DS.musikWebAudio() && DS.musikBus) {
+    var a = DS.audioKontext(), t = a.currentTime, g = DS.musikBus.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.12, t + 0.015);
+    g.setValueAtTime(0.12, t + 0.25); g.linearRampToValueAtTime(1, t + 0.9);
+    return;
+  }
+  for (var n in DS.musikSpieler) { var sp = DS.musikSpieler[n]; if (!sp.paused) sp.volume = Math.min(sp.volume, (sp.zielLaut || 0.3) * 0.15); }
+  if (!DS.musikTimer) DS.musikTimer = setInterval(DS.musikBlende, 50);
+};
+
+// Fallback: HTML-Audio mit Schleife
+DS.musikHtml = function (ziel) {
   if (ziel && !DS.musikSpieler[ziel]) {
     var el = new Audio(DS.quelle('musik/' + ziel)); el.loop = true; el.volume = 0; el.preload = 'auto';
     DS.musikSpieler[ziel] = el;
@@ -119,8 +172,6 @@ DS.musikAktualisieren = function () {
   }
   if (!DS.musikTimer) DS.musikTimer = setInterval(DS.musikBlende, 50);
 };
-
-// weiche Ueberblendung
 DS.musikBlende = function () {
   var aktiv = false;
   for (var n in DS.musikSpieler) {
@@ -138,5 +189,5 @@ DS.musikBlende = function () {
   }
   window.addEventListener('pointerdown', frei);
   window.addEventListener('keydown', frei);
-  document.addEventListener('visibilitychange', function () { DS.musikAktualisieren(); });
+  document.addEventListener('visibilitychange', function () { var a = DS.audioKontext(); if (!document.hidden && a && a.state === 'suspended' && DS.musikFrei) a.resume(); DS.musikAktualisieren(); });
 })();

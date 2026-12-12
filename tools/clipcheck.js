@@ -27,6 +27,14 @@ const path = require('path');
         });
       }
       sammle(scene.children.list);
+      // Text darf nicht unter einem Bild derselben Ebene liegen (z. B. Klappe)
+      const bilder = [];
+      (function sb(l) { l.forEach(o => { if (o.list) sb(o.list); else if (o.type === 'Sprite' && sichtbar(o) && o.alpha > 0.5 && o.texture && !/^p_|blase|gans/.test(o.texture.key)) bilder.push({ o, bb: o.getBounds(), d: tiefe(o) }); }); })(scene.children.list);
+      texte.forEach(t => bilder.forEach(bi => {
+        if (bi.d !== t.d) return;
+        const ox = Math.min(t.bb.right, bi.bb.right) - Math.max(t.bb.x, bi.bb.x), oy = Math.min(t.bb.bottom - 3, bi.bb.bottom) - Math.max(t.bb.y, bi.bb.y);
+        if (ox > 1 && oy > 1) out.push(name + ': Text unter Bild (' + bi.o.texture.key + ') „' + t.o.text.slice(0, 40) + '“');
+      }));
       // Text muss innerhalb seines Kastens bleiben (mind. 1 Pixel Abstand zum Rand)
       const kaesten = [];
       (function sp(l) { l.forEach(o => { if (o.list) sp(o.list); else if (o.panelRect && sichtbar(o)) { let ox = 0, oy = 0, c = o.parentContainer; while (c) { ox += c.x; oy += c.y; c = c.parentContainer; } kaesten.push({ r: o.panelRect, ox, oy, d: tiefe(o) }); } }); })(scene.children.list);
@@ -74,7 +82,8 @@ const path = require('path');
     if (k === 0) { await p.evaluate(() => DS.game.scene.getScene('Plan').zeigeShop()); await pruefe('Shop'); }
     // Drehtag
     await p.evaluate(() => { DS.save.tippGesehen = true; const s = DS.game.scene.getScene('Plan'); s._wechselt = false; s.scene.start('Dreh', { plan: DS.save.plan }); });
-    await p.waitForTimeout(3800);
+    await p.waitForTimeout(1000); await pruefe(id + ' Titelkarte');
+    await p.waitForTimeout(2800);
     await p.evaluate(() => { const s = DS.aktiveSzene; s.setSpeed(0); s.queue = []; s.st.clock = 1150; s.st.blocked = 125; s.st.kosten = -4321; }); await p.waitForTimeout(600);
     await pruefe(id + ' Drehtag');
     if (k % 3 === 0) { await p.evaluate(() => { const s = DS.aktiveSzene; s.oeffneMenue(); }); await pruefe(id + ' Menü'); }

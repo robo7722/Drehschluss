@@ -17,7 +17,7 @@ DS.stufeIndex = function (id) { for (var i = 0; i < DS.STUFEN.length; i++) if (D
 DS.stufeFuerRuf = function (ruf) { var s = 0; for (var i = 0; i < DS.STUFEN.length; i++) if (ruf >= DS.STUFEN[i].ruf) s = i; return s; };
 DS.kundeStufe = function (k) { return DS.stufeIndex(k.stufe || 'imagefilm'); };
 DS.motivVon = function (k) { return DS.MOTIVE[DS.STUFEN[DS.kundeStufe(k)].motiv]; };
-DS.zonenName = function (k, z) { var m = DS.motivVon(k); return (m.zonen && m.zonen[z]) || DS.ZONES[z].name; };
+DS.zonenName = function (k, z) { var st = DS.SETS && DS.SETS[k.id]; if (st && st.zonen && st.zonen[z]) return st.zonen[z]; var m = DS.motivVon(k); return (m.zonen && m.zonen[z]) || DS.ZONES[z].name; };
 
 // ---------- Motive: gleiche Grundflaeche, andere Raeume, Moebel, Umgebung ----------
 // Raster: buero x0-3/y0-4, foyer x4-7/y0-4, kantine x0-3/y6-10, meeting x4-7/y6-10, aussen x8-11

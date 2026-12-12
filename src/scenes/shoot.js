@@ -75,13 +75,13 @@ DS.ShootScene = new Phaser.Class({
     var self = this, D = 1050, items = [];
     var c = this.add.container(0, 0).setDepth(D);
     var g = this.add.graphics();
-    DS.rrect(g, 110, 66, 260, 60, 0x000000, 0.35);
-    var p = DS.panel(this, 110, 62, 260, 60, { fill: 0x29366f, rand: DS.COL.gelb });
-    var k = this.add.sprite(140, 92, 'klappe', 0).setScale(2);
-    var t1 = DS.txt(this, 256, 70, this.tage > 1 ? 'DREHTAG ' + this.tag + '/' + this.tage : 'DREHTAG', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true });
-    var t2 = DS.txt(this, 256, 92, this.kunde.firma, { align: 'center', color: DS.COL.text, shadow: true });
+    DS.rrect(g, 80, 66, 320, 60, 0x000000, 0.35);
+    var p = DS.panel(this, 80, 62, 320, 60, { fill: 0x29366f, rand: DS.COL.gelb });
+    var k = this.add.sprite(108, 92, 'klappe', 0).setScale(1.5);
+    var t1 = DS.txt(this, 262, 70, this.tage > 1 ? 'DREHTAG ' + this.tag + '/' + this.tage : 'DREHTAG', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true });
+    var t2 = DS.txt(this, 262, 92, this.kunde.firma, { align: 'center', color: DS.COL.text, shadow: true });
     var w = this.plan.wetter || {};
-    var t3 = DS.txt(this, 256, 106, (w.regen ? '☂ Regen ab ca. ' + DS.uhr(w.ab) : 'Sonne satt') + ' · Start ' + DS.uhr(this.plan.start), { align: 'center', color: DS.COL.hell });
+    var t3 = DS.txt(this, 262, 106, (w.regen ? '☂ Regen ab ca. ' + DS.uhr(w.ab) : 'Sonne satt') + ' · Start ' + DS.uhr(this.plan.start), { align: 'center', color: DS.COL.hell });
     [g, p, k, t1.schatten, t1, t2.schatten, t2, t3].forEach(function (o) { c.add(o); });
     c.y = -140;
     this.tweens.add({ targets: c, y: 0, duration: 420, ease: 'Back.out' });
@@ -129,7 +129,7 @@ DS.ShootScene = new Phaser.Class({
   },
 
   baueMoebel: function () {
-    var M = DS.motivVon(this.kunde).moebel;
+    var M = (DS.SETS[this.kunde.id] && DS.SETS[this.kunde.id].moebel) || DS.motivVon(this.kunde).moebel;
     var self = this;
     M.forEach(function (m) { self.setzeObj(m[0], m[1], m[2]); });
   },
@@ -280,6 +280,8 @@ DS.ShootScene = new Phaser.Class({
     this.hPlan = DS.txt(this, 475, 258, '', { align: 'right', color: DS.COL.hgruen, depth: D + 1 });
     this.hBar = DS.bar(this, 410, 248, 65, 6, DS.COL.hblau); this.hBar.g.setDepth(D + 1);
     this.hDots = this.add.graphics().setDepth(D + 1);
+    var dz = this.add.zone(344, 244, 64, 14).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(D + 2);
+    dz.on('pointerup', function () { DS.toast(self, 'Szenen in Dispo-Reihenfolge: grün = im Kasten, gelb = läuft, grau = kommt noch', DS.COL.hell); });
     // Zeiten-Uebersicht oben rechts (antippen = ein-/ausklappen)
     var ZD = 880, zx = 352, zy = 21;
     this.zeitPanel = this.add.container(0, 0).setDepth(ZD);
@@ -389,12 +391,18 @@ DS.ShootScene = new Phaser.Class({
     this.hPlan.setText(pt.kurz || ''); this.hPlan.setTint(pt.c);
     this.zeigeZeiten(this.prog);
     // Punkte fuer Szenen
+    // Szenen in Dispo-Reihenfolge: gruen = im Kasten, gelb (blinkt) = laeuft, grau = kommt noch, Strich = Pause
     var g = this.hDots; g.clear();
-    for (var i = 0; i < gesamt; i++) {
-      var id = this.kunde.szenen[i].id;
-      g.fillStyle(st.fertig[id] ? DS.COL.hgruen : (st.item && st.item.id === id ? DS.COL.gelb : DS.COL.grau), 1);
-      g.fillRect(352 + i * 10, 248, 7, 6);
-    }
+    var px = 346, blinkS = Math.floor(this.time.now / 350) % 2 === 0;
+    this.plan.reihe.forEach(function (id) {
+      if (id === 'pause') { g.fillStyle(st.pauseDone ? DS.COL.hblau : 0x3a4060, 1); g.fillRect(px, 247, 3, 8); px += 6; return; }
+      var laeuft = st.item && st.item.id === id && !st.fertig[id];
+      g.fillStyle(0x0d0e18, 1); g.fillRect(px - 1, 246, 10, 10);
+      g.fillStyle(st.fertig[id] ? DS.COL.hgruen : (laeuft ? (blinkS ? DS.COL.gelb : DS.COL.orange) : 0x566c86), 1);
+      g.fillRect(px, 247, 8, 8);
+      if (st.fertig[id]) { g.fillStyle(0x1d5530, 1); g.fillRect(px + 2, 251, 1, 1); g.fillRect(px + 3, 252, 1, 1); g.fillRect(px + 4, 251, 1, 1); g.fillRect(px + 5, 250, 1, 1); }
+      px += 11;
+    });
     // Hinweisbalken
     if (this.bubbles.length && !this.dialog) {
       var b0 = this.bubbles[0], restMin = Math.max(0, Math.ceil(40 - (st.clock - b0.seit)));

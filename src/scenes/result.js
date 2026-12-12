@@ -214,7 +214,7 @@ DS.ResultScene = new Phaser.Class({
     L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.65).setOrigin(0, 0).setDepth(D).setInteractive());
     var c = this.add.container(0, 0).setDepth(D + 1); items.push(c);
     c.add(DS.panel(this, 90, 60, 300, 140, { fill: 0x29366f, rand: DS.COL.gelb }));
-    var k = this.add.sprite(130, 104, 'klappe', 0).setScale(2); c.add(k);
+    var k = this.add.sprite(128, 94, 'klappe', 0).setScale(1.5); c.add(k);
     var t1 = DS.txt(this, 262, 70, 'AUFSTIEG!', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true }); c.add([t1.schatten, t1]);
     c.add(DS.txt(this, 262, 94, 'Neue Stufe: ' + st.name, { align: 'center', color: DS.COL.text }));
     c.add(DS.txt(this, 262, 106, 'Drehort: ' + mo.ort, { align: 'center', color: DS.COL.hell }));
