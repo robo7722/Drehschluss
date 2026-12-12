@@ -35,6 +35,15 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.1 – Gallileo im Spaßbad
+
+- **Neue Folge:** „Gallileo: Wie schnell ist die Wasserrutsche?“ ersetzt die Käserei-Doku. Neues Set unter freiem Himmel: Rutschenturm mit Landebecken, Kasse, Pommesbude, Messstation mit Konsole und Grafik-Tafel, Liegewiese mit Bademeister-Hochsitz. Neue Requisiten: Wasserrutsche, Schwimmbecken, Sonnenliege, Hochsitz, Pommesbude.
+- Neue Figuren: Bademeister Bodo (rot, mit Kappe) und eine Testschwimmerin; Reporter Herr Fakt bleibt. Zwei Drehtage mit neuen Szenen (Testfahrt mit Lichtschranke, Bodo rutscht selbst, Die große Grafik: 42 km/h! …). Beide Tage sind machbar.
+- **12 neue Ereignisse** zur Folge (Rekord-Möwe, „Nicht rennen!“, Badekappe verkehrt herum, Fast wasserdicht, Mittagsansturm, Der Weltrekord, Das Quietschen, Alles glänzt, Arschbomben-Alarm, Keine Zahl, Das Drehkreuz, „Achtung, Wellen!“). Die Käse-Ereignisse sind entfernt.
+- Ländliche Doku-Ereignisse (Kuh, Hahn, Hofkatze, Dorfkirche, Misthaufen …) kommen nur noch bei den Bauernhof-Dokus.
+- **Balancing Geld gegen Zeit:** Ereigniskosten-Faktor gesenkt (Honorar/8.000, höchstens 8×: Doku ca. 3,5×, Serie ca. 4,5×). Bot-Vergleich auf Serien-Niveau: Sparfuchs (billigste Crew, löst mit Geld) Note Ø 67,8 · Top-Crew (teuerste Crew, löst mit Zeit) Ø 69,3 – beide Wege sind spielbar.
+- Karriere-Bot: `CREW=billig|top` und `WAHL=geld|zeit` für Strategie-Vergleiche.
+
 ## Neu in 0.16.0 – Knappere Planung
 
 - **Weniger Puffer:** Szenen dauern 12–20 % länger (je Stufe, `DS.SZENEN_ZEIT`). Sterne und Regie-Tempo machen weniger schneller (★5 nur noch 7 % statt 22 %, Regie-Tempo halb). Ein starker Beleuchter verkürzt Umbauten weniger. Die Arbeitszeit bleibt 10 Std.

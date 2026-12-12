@@ -210,10 +210,10 @@ DS.ShootScene = new Phaser.Class({
       var c = DS.crewById(r.id, plan.crew[r.id]);
       self.neuePerson(r.id, DS.crewKey(r.id, c.id), 8.7 + (i % 3) * 0.42, 6.4 + Math.floor(i / 3) * 0.6 + (i % 2) * 0.2, c.name);
     });
-    var mo = DS.motivVon(this.kunde), lk = mo.looks || {}, pl = DS.plaetze(this.kunde.id);
+    var mo = DS.motivVon(this.kunde), lk = Object.assign({}, mo.looks || {}, this.kunde.looks || {}), pl = DS.plaetze(this.kunde.id); // Auftrag kann eigene Looks haben
     this.neuePerson('kunde', lk.kunde || 'kunde', pl.kunde[0], pl.kunde[1], this.kunde.marketing);
     this.neuePerson('chef', lk.chef || 'chef', pl.chef[0], pl.chef[1], this.kunde.chef);
-    this.neuePerson('darst', lk.darst || 'darst', pl.darst[0], pl.darst[1], mo.darst);
+    this.neuePerson('darst', lk.darst || 'darst', pl.darst[0], pl.darst[1], this.kunde.darst || mo.darst);
     this.neuePerson('ma1', 'ma1', pl.ma1[0], pl.ma1[1], 'Mitarbeiter');
     this.neuePerson('ma2', 'ma2', pl.ma2[0], pl.ma2[1], 'Mitarbeiterin');
     this.neuePerson('ma3', 'ma3', pl.ma3[0], pl.ma3[1], 'Mitarbeiter');
@@ -920,7 +920,14 @@ DS.ShootScene = new Phaser.Class({
     });
     L(DS.txt(this, x + 8, y + h - 13, 'Ohne Entscheidung regelt sich das von selbst. Meistens schlecht.', { color: DS.COL.grau, depth: D + 1 }));
     this.tut('ereignis', 'Probleme lösen', 'Jede Antwort hat Folgen: ⏰ Zeit, € Geld, ♥ Stimmung, ★ Kunde oder Qualität. „Risiko!“ kann gut oder schlecht ausgehen. Stehen Sterne einer Rolle dabei, hilft eine starke Person in dieser Rolle. Wer zu lange wartet, dem nimmt der Zufall die Entscheidung ab.', { y: 4, h: 96 });
-    if (DS.TEST) this.time.delayedCall(30, function () { if (self.dialog === objs) self.waehle(b, DS.pick(ev.opt)); });
+    if (DS.TEST) this.time.delayedCall(30, function () {
+      if (self.dialog !== objs) return;
+      // Test-Strategien fuer das Balancing: 'geld' loest mit Geld (wenig Zeit), 'zeit' spart Geld (nimmt Zeit in Kauf)
+      var w = DS.TEST_WAHL, o = DS.pick(ev.opt), z = function (x) { return (x.zeit || 0) + (x.risiko ? 8 : 0); };
+      if (w === 'geld') o = ev.opt.slice().sort(function (a, c) { return z(a) - z(c) || (a.geld || 0) - (c.geld || 0); })[0];
+      if (w === 'zeit') o = ev.opt.slice().sort(function (a, c) { return (c.geld || 0) - (a.geld || 0) || z(a) - z(c); })[0];
+      self.waehle(b, o);
+    });
   },
   schliesseDialog: function () {
     if (!this.dialog) return;

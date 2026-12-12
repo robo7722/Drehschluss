@@ -444,4 +444,22 @@ var DS = window.DS || (window.DS = {});
   for (var bid in BESCHREIBUNG) EINRICHTUNG[bid].beschreibung = BESCHREIBUNG[bid];
   for (var vid in EINRICHTUNG) { var mv = EINRICHTUNG[vid].moebel; if (!mv.some(function (m) { return m[0] === 'van'; })) mv.push(['van', 10, 6]); }
   for (var eid in EINRICHTUNG) { var E = EINRICHTUNG[eid], Z = DS.SETS[eid]; for (var ek in E) { if (ek === 'bodenPlus') { Z.boden = Z.boden || {}; for (var bk in E.bodenPlus) Z.boden[bk] = E.bodenPlus[bk]; } else Z[ek] = E[ek]; } }
+
+  // Gallileo testet Wasserrutschen (0.16.1): Spassbad unter freiem Himmel statt Kaeserei
+  var FL = function (a, b, f) { return B(a, b, 'fliesen', null, { fugen: f }); };
+  DS.SETS.kaese = {
+    typ: 'aussen', zonen: { buero: 'Rutschenturm', foyer: 'Kasse', kantine: 'Pommesbude', meeting: 'Messstation', aussen: 'Liegewiese' },
+    beschreibung: 'Spaßbad unter freiem Himmel: Rutschenturm mit Landebecken und Schwimmbecken, Kasse mit Aufsteller, Pommesbude mit Sonnenschirm und Tischen, Messstation mit Konsole, Monitor und Grafik-Tafel; Liegewiese mit Liegen und Bademeister-Hochsitz.',
+    boden: { buero: FL('#cfe9f2', '#c3e2ee', '#a8d4e4'), foyer: FL('#e6e9ec', '#dde1e5', '#c4ccd4'), kantine: FL('#e6dcc8', '#ddd2bc', '#c9bca2'), meeting: FL('#e6e9ec', '#dde1e5', '#c4ccd4'),
+      flur: FL('#e6e9ec', '#dde1e5', '#c4ccd4'), aussen: B('#4aa860', '#3f9a5a', 'gras'), streifen: B('#4aa860', '#3f9a5a', 'gras') },
+    umgebung: { strasse: false, ring: ['#4aa860', '#3f9a5a'], feld: function (gx, gy, r) { return r < 0.5 ? '#4aa860' : '#3f9a5a'; },
+      bauten: [{ x0: -6, y0: 2, x1: -2, y1: 6, h: 16, art: 'huegel' }, { x0: 0, y0: -8, x1: 5, y1: -3, h: 24, art: 'haus', farbe: '#f4f4f4', dach: '#3b5dc9', quer: true }, { x0: 10, y0: -5, x1: 11, y1: -4, h: 0, art: 'baum' }, { x0: 15, y0: 4, x1: 16, y1: 5, h: 0, art: 'baum' }] },
+    moebel: [['rutsche', 0, 0], ['becken', 2, 0], ['liege', 0, 4], ['liege', 2, 4],
+      ['kasse', 4, 0], ['aufsteller', 6, 0], ['schild', 7, 1], ['blumenkuebel', 4, 4],
+      ['pommesbude', 0, 6], ['sonnenschirm', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 9], ['sonnenschirm', 0, 10],
+      ['konsole', 4, 6], ['monitor', 6, 6], ['tafel', 7, 7], ['lichtturm', 4, 10],
+      ['hochsitz', 9, 1], ['liege', 8, 3], ['liege', 9, 3], ['sonnenschirm', 10, 3], ['van', 10, 6], ['liege', 8, 9], ['liege', 9, 9], ['busch', 11, 10], ['baum', 11, 0]],
+    umfeld: [['hecke', 1, -2], ['hecke', 2, -2], ['palme', 4, -2], ['hecke', -2, 1], ['blumen', -2, 2]],
+    logo: { stil: 'holz' }
+  };
 })();

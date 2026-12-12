@@ -1172,6 +1172,11 @@ function makeSetMoebel(scene) {
     h.L(0.25, 1.75, 0.85, 8, 20, '#ffcd75'); for (var x = 0.3; x < 1.7; x += 0.15) h.L(x, x + 0.08, 0.851, 10, 13 + (x * 10 % 3), BUNT[Math.round(x * 13) % BUNT.length]);
     h.schild(0.1, 1.9, 0.85, 17, 25, '#b13e53', '#f4f4f4', 'SPÄTI');
     box(pc, ax, ay, 0.05, 0.1, 1.95, 0.9, 26, 2, '#333c57'); });
+  makeObj(scene, 'pommesbude', 2, 1, 34, function (pc, ax, ay, P) { var h = HH(pc, P);
+    box(pc, ax, ay, 0.1, 0.15, 1.9, 0.85, 0, 26, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    h.L(0.25, 1.75, 0.85, 8, 20, '#ffcd75'); for (var x = 0.35; x < 1.7; x += 0.22) { h.L(x, x + 0.1, 0.851, 10, 15, '#b13e53'); h.L(x + 0.02, x + 0.08, 0.852, 15, 18, '#ffcd75'); }
+    h.schild(0.1, 1.9, 0.85, 17, 25, '#ffcd75', '#b13e53', 'POMMES');
+    box(pc, ax, ay, 0.05, 0.1, 1.95, 0.9, 26, 2, '#b13e53'); });
   makeObj(scene, 'sau', 1, 1, 16, function (pc, ax, ay, P) { var h = HH(pc, P);
     [[0.3, 0.35], [0.3, 0.6], [0.65, 0.35], [0.65, 0.6]].forEach(function (b) { box(pc, ax, ay, b[0], b[1], b[0] + 0.06, b[1] + 0.06, 0, 4, '#e0a08a'); });
     h.kreis(0.5, 0.5, 8, 6, '#f2b8a0', 4); h.kreis(0.82, 0.5, 9, 3, '#f2b8a0', 3); h.kreis(0.92, 0.5, 9, 1, '#e0a08a'); h.dot(0.8, 0.45, 11, '#1a1c2c'); h.dot(0.85, 0.42, 13, '#e0a08a'); h.dot(0.2, 0.5, 10, '#e0a08a'); h.kreis(0.45, 0.55, 6, 2, '#5c3a28', 1); });
@@ -1388,6 +1393,43 @@ function makeSetMoebel(scene) {
     pc.poly([P(0.05, 1.95, 26), P(1.95, 1.95, 26), P(1, 1, 38)], '#cfd6dd'); pc.poly([P(1.95, 0.05, 26), P(1.95, 1.95, 26), P(1, 1, 38)], '#f4f4f4');
     for (var u = 0.05; u < 1.95; u += 0.3) { h.L(u, Math.min(u + 0.15, 1.95), 1.95, 22, 26, '#b13e53'); h.R(1.95, u, Math.min(u + 0.15, 1.95), 22, 26, '#b13e53'); }
     h.L(0.05, 1.95, 1.95, 21, 22, '#8a2e40'); }, { ins: 0.05 });
+  // --- Spassbad (Gallileo testet Wasserrutschen) ---
+  // Wasserrutsche (2x2): Turm mit Leiter und Plattform, gelb-orange Rutschbahn windet sich nach vorne ins Landebecken
+  makeObj(scene, 'rutsche', 2, 2, 64, function (pc, ax, ay, P) { var h = HH(pc, P);
+    box(pc, ax, ay, 0.15, 1.55, 0.85, 1.95, 0, 2, '#41a6f6', '#29366f', '#3b5dc9', '#73eff7'); // Landebecken
+    box(pc, ax, ay, 0.1, 0.1, 0.6, 0.6, 0, 46, '#d6dee6', '#94b0c2', '#b4c0cc');
+    for (var z = 4; z < 44; z += 6) h.L(0.22, 0.48, 0.6, z, z + 1, '#566c86');
+    box(pc, ax, ay, 0.05, 0.05, 0.68, 0.68, 46, 3, '#41a6f6', '#29366f', '#3b5dc9', '#73eff7');
+    [[0.05, 0.05], [0.68, 0.05], [0.05, 0.68], [0.68, 0.68]].forEach(function (q) { h.ln(q[0], q[1], 49, q[0], q[1], 57, '#e6e9ec'); });
+    h.ln(0.05, 0.68, 57, 0.68, 0.68, 57, '#e6e9ec'); h.ln(0.68, 0.05, 57, 0.68, 0.68, 57, '#e6e9ec');
+    var eck = [[0.7, 0.3, 46], [1.0, 0.25, 42], [1.35, 0.25, 38], [1.7, 0.35, 34], [1.8, 0.65, 30], [1.8, 1.0, 25], [1.7, 1.3, 20], [1.45, 1.5, 15], [1.15, 1.6, 10], [0.85, 1.65, 6], [0.6, 1.7, 3]], pfad = [];
+    for (var e = 0; e < eck.length - 1; e++) for (var t = 0; t < 1; t += 0.25) pfad.push([eck[e][0] + (eck[e + 1][0] - eck[e][0]) * t, eck[e][1] + (eck[e + 1][1] - eck[e][1]) * t, eck[e][2] + (eck[e + 1][2] - eck[e][2]) * t, e]);
+    [2, 4, 6, 8].forEach(function (e) { var q = eck[e]; h.ln(q[0], q[1], 0, q[0], q[1], q[2], '#94b0c2'); }); // Stuetzen
+    pfad.sort(function (a, b) { return (a[0] + a[1]) - (b[0] + b[1]); }).forEach(function (q) {
+      var r = 0.13, g = q[3] % 2; box(pc, ax, ay, q[0] - r, q[1] - r, q[0] + r, q[1] + r, q[2], 4, g ? '#ffcd75' : '#ef7d57', g ? '#c9a050' : '#b13e53', g ? '#e0b860' : '#cf5a6e', false);
+    });
+    h.dot(0.5, 1.75, 3, '#c9f6fb'); h.dot(0.35, 1.7, 3, '#c9f6fb'); h.dot(0.7, 1.85, 3, '#c9f6fb'); h.dot(0.45, 1.7, 6, '#c9f6fb'); }, { ins: 0.05 });
+  // Schwimmbecken (2x2): gekachelter Rand, Wasser mit Bahnenleine und Leiter
+  makeObj(scene, 'becken', 2, 2, 12, function (pc, ax, ay, P) { var h = HH(pc, P);
+    box(pc, ax, ay, 0, 0, 2, 2, 0, 3, '#e6e9ec', '#b4c0cc', '#cfd6dd');
+    h.T(0.14, 0.14, 1.86, 1.86, 3, '#41a6f6');
+    h.ln(0.14, 0.95, 3, 1.86, 0.95, 3, '#ef7d57'); h.ln(0.14, 1.0, 3, 1.86, 1.0, 3, '#f4f4f4');
+    [[0.4, 0.45], [1.3, 0.4], [0.7, 1.45], [1.5, 1.4], [1.0, 0.6]].forEach(function (q) { h.ln(q[0], q[1], 3, q[0] + 0.18, q[1], 3, '#73eff7'); });
+    h.ln(1.86, 1.4, 3, 1.86, 1.4, 11, '#94b0c2'); h.ln(1.86, 1.6, 3, 1.86, 1.6, 11, '#94b0c2'); }, { schatten: false });
+  // Sonnenliege (1x1): weiss mit blauen Streifen, Rueckenlehne hochgestellt, Handtuch
+  makeObj(scene, 'liege', 1, 1, 14, function (pc, ax, ay, P) { var h = HH(pc, P);
+    [[0.15, 0.35], [0.85, 0.35], [0.15, 0.65], [0.85, 0.65]].forEach(function (q) { h.ln(q[0], q[1], 0, q[0], q[1], 4, '#94b0c2'); });
+    box(pc, ax, ay, 0.1, 0.3, 0.9, 0.7, 4, 1, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    for (var x = 0.3; x < 0.9; x += 0.16) h.T(x, 0.3, x + 0.07, 0.7, 5, '#41a6f6');
+    box(pc, ax, ay, 0.1, 0.3, 0.24, 0.7, 5, 8, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    h.T(0.5, 0.34, 0.75, 0.66, 5.2, '#ffcd75'); }, { ins: 0.25 });
+  // Bademeister-Hochsitz (1x1): rot-weisse Stelzen, Sitz mit Lehne, Rettungsring
+  makeObj(scene, 'hochsitz', 1, 1, 50, function (pc, ax, ay, P) { var h = HH(pc, P);
+    [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]].forEach(function (q, i) { for (var z = 0; z < 30; z += 6) h.ln(q[0], q[1], z, q[0], q[1], z + 5, (z / 6) % 2 ? '#f4f4f4' : '#b13e53'); });
+    for (var r = 5; r < 30; r += 6) h.L(0.3, 0.7, 0.8, r, r + 1, '#e6e9ec');
+    box(pc, ax, ay, 0.15, 0.15, 0.85, 0.85, 30, 3, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    box(pc, ax, ay, 0.15, 0.15, 0.85, 0.28, 33, 10, '#b13e53', '#8a2e40', '#9c3548');
+    h.kreis(0.5, 0.86, 18, 4, '#ef7d57', 4); h.kreis(0.5, 0.86, 18, 2, '#f4f4f4', 2); h.kreis(0.5, 0.86, 18, 1, '#1a1c2c', 1); }, { ins: 0.15 });
   // T-Rex in Iso-Ansicht: Seitenprofil entlang der x-Achse geschert, mit Koerpertiefe, 1-px-Umriss (Fussabdruck 4x1)
   makeObj(scene, 'dino', 4, 1, 84, function (pc, ax, ay, P) {
     var d = new PC(66, 48), G = '#6f9a3a', GH = '#8cb84a', GD = '#4f6a2a', L = '#d8c080', LD = '#b8a060';
@@ -2097,6 +2139,7 @@ DS.LOOKS = {
   rocker: { hair: 'k', skin: 'sk1', shirt: 'k', pants: 'db', longhair: true },
   popstar: { hair: 'y', skin: 'sk2', shirt: 'pu', pants: 'w', longhair: true },
   baeuerin: { hair: 'hg', skin: 'sk1', shirt: 'gl', pants: 'db', shoes: 'gd', acc: 'hut' },
+  bademeister: { hair: 'hb', skin: 'sk2', shirt: 'r', pants: 'r', acc: 'cap' },
   kommissar: { hair: 'hg', skin: 'sk1', shirt: 'lbr', pants: 'dk', acc: 'hut' },
   star: { hair: 'hbl', skin: 'sk1', shirt: 'w', pants: 'w' }
 };

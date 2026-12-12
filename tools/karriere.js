@@ -7,7 +7,7 @@ const path = require('path');
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 480, height: 270 } });
   const errors = []; p.on('pageerror', e => errors.push(e.message));
   await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?test=1&speed=' + (process.env.SPEED || 60)); await p.waitForTimeout(1500);
-  await p.evaluate((r) => { DS.save = DS.neueKarriere(); DS.save.ton = false; DS.save.musik = false; if (r[0]) { DS.save.ruf = r[0]; DS.save.stufe = DS.stufeFuerRuf(r[0]); DS.save.naechster = DS.naechsterKunde(DS.save); } if (r[1]) DS.save.geld = r[1]; }, [+process.env.START_RUF || 0, +process.env.START_GELD || 0]);
+  await p.evaluate((r) => { DS.save = DS.neueKarriere(); DS.save.ton = false; DS.save.musik = false; if (r[0]) { DS.save.ruf = r[0]; DS.save.stufe = DS.stufeFuerRuf(r[0]); DS.save.naechster = DS.naechsterKunde(DS.save); } if (r[1]) DS.save.geld = r[1]; DS.TEST_CREW = r[2]; DS.TEST_WAHL = r[3]; }, [+process.env.START_RUF || 0, +process.env.START_GELD || 0, process.env.CREW || '', process.env.WAHL || '']);
   const szene = () => p.evaluate(() => DS.game.scene.getScenes(true).map(s => s.scene.key).join(','));
   const log = [], stufenGesehen = new Set(), aufstiege = [];
   let finale = false;
@@ -19,7 +19,7 @@ const path = require('path');
     // Planung: beste nicht gesperrte Crew, Dispo-Reihenfolge mit den wenigsten Warnungen
     const plan = await p.evaluate(() => {
       const s = DS.game.scene.getScene('Plan'), pl = s.plan, k = DS.KUNDEN[pl.kunde];
-      DS.ROLLEN.forEach(r => { const l = pl.angebot[r.id].map(id => DS.crewById(r.id, id)).filter(c => !(c.ruf && DS.save.ruf < c.ruf)); l.sort((a, b) => b.staerke - a.staerke || a.gage - b.gage); pl.crew[r.id] = l[0].id; });
+      DS.ROLLEN.forEach(r => { const l = pl.angebot[r.id].map(id => DS.crewById(r.id, id)).filter(c => !(c.ruf && DS.save.ruf < c.ruf)); if (DS.TEST_CREW === 'billig') l.sort((a, b) => a.gage - b.gage); else l.sort((a, b) => b.staerke - a.staerke || a.gage - b.gage); pl.crew[r.id] = l[0].id; });
       const ids = k.szenen.map(z => z.id); let best = null, bestW = 1e9;
       function perm(a, n) { if (n <= 1) { for (let pi = 0; pi <= a.length; pi++) { const r = a.slice(); r.splice(pi, 0, 'pause'); pl.reihe = r;
         const z = DS.planSchaetzung(pl, k); const w = z.rows.reduce((x, row) => x + row.warn.length, 0) * 100 + Math.max(0, z.ende - z.feierabend); if (w < bestW) { bestW = w; best = r; } } return; }

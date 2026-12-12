@@ -947,8 +947,9 @@ DS.EVENTS.push({ id: 'ki_dino', art: ['kino'], typ: 'skurril', an: 'licht', tite
       brief: 'Kinder-Doku: Wie kommt der Honig ins Glas? Alles muss in einfachen Sätzen erklärt werden. Auch für die Erwachsenen.',
       tage: [['Kalle erklärt den Bienenstock', 'Honig schleudern im Stall', 'Bienenkästen reparieren', 'Honigbrot für alle Kinder', 'Bienenflug in Zeitlupe'],
         ['„Klingt komisch, ist aber so“', 'Wachs schmelzen', 'Kuh Elsa schnuppert am Honig', 'Honigverkostung mit Nachbarn', 'Blütenmeer am Feldrand']] },
-    kaese: { firma: 'Gallileo', logo: 'GALLILEO', titel: '„Gallileo: Wie wird Käse gemacht?“', marketing: 'Reporter Herr Fakt',
-      brief: 'Wissensmagazin. Jede Szene braucht eine Zahl, eine Grafik und das Wort „unglaublich“. Gottfried findet nichts davon unglaublich.' },
+    kaese: { firma: 'Gallileo', logo: 'GALLILEO', titel: '„Gallileo: Wie schnell ist die Wasserrutsche?“', marketing: 'Reporter Herr Fakt',
+      chef: 'Bademeister Bodo', chefGeht: 'muss zur Badeaufsicht', looks: { chef: 'bademeister', darst: 'popstar' }, darst: 'Testschwimmerin',
+      brief: 'Wissensmagazin im Spaßbad: Wie schnell ist die längste Rutsche der Stadt? Jede Szene braucht eine Zahl, eine Grafik und das Wort „unglaublich“. Bademeister Bodo findet nichts davon unglaublich.' },
     tatort: { firma: 'Krimi „Tatwort“', logo: 'TATWORT', titel: '„Tatwort: Tod im Mehrzweckraum“' },
     klinik: { firma: 'Serie „In aller Feindschaft“', logo: 'KLINIK', titel: '„In aller Feindschaft“',
       brief: 'Arztserie, Staffel 26. Jeder liebt jeden, alle sind verwandt, und keiner arbeitet je eine Schicht zu Ende.' },
@@ -959,7 +960,7 @@ DS.EVENTS.push({ id: 'ki_dino', art: ['kino'], typ: 'skurril', an: 'licht', tite
   };
   DS.KUNDEN.forEach(function (k) {
     var p = P[k.id]; if (!p) return;
-    ['firma', 'logo', 'titel', 'chef', 'chefGeht', 'marketing', 'brief'].forEach(function (f) { if (p[f]) k[f] = p[f]; });
+    ['firma', 'logo', 'titel', 'chef', 'chefGeht', 'marketing', 'brief', 'looks', 'darst'].forEach(function (f) { if (p[f]) k[f] = p[f]; });
     if (p.tage) p.tage.forEach(function (titel, t) { var l = t === 0 ? k.szenen : k.tage && k.tage[t - 1]; if (l) titel.forEach(function (x, i) { l[i].titel = x; }); });
   });
   // Pfennig ist jetzt die Bahn: kundeneigene Ereignisse anpassen
@@ -1072,8 +1073,8 @@ DS.stuntKosten = function (k) { return Math.round(k.honorar * 0.03 / 10) * 10; }
       [['Das erste Date (mit Sau)', 'foyer', 65, 'ton', 'chef'], ['Stall ausmisten im Duett', 'buero', 70, 'licht'], ['Das ganze Dorf hilft beim Heu', 'meeting', 60, 'regie', 'statisten'], ['Liebesbrief beim Abendbrot', 'kantine', 55, 'ton', 'abend'], ['Kühe kommen zum Melken', 'aussen', 55, 'runner', 'aussen', 'tiere']]],
     bienen: [[['Kalle erklärt den Bienenstock', 'foyer', 65, 'ton', 'chef'], ['Bienen schwärmen aus', 'buero', 70, 'runner', 'tiere'], ['Kuh Elsa gibt ein Interview', 'meeting', 65, 'ton', 'tiere'], ['Honigbrot-Picknick', 'kantine', 55, 'regie', 'mittag'], ['Der Honigwagen fährt heim', 'aussen', 60, 'kamera', 'aussen', 'abend']],
       [['„Klingt komisch, ist aber so“', 'foyer', 65, 'ton', 'chef'], ['Wachs schmelzen am Kasten', 'buero', 65, 'licht'], ['Kuh Elsa schnuppert am Honig', 'meeting', 75, 'kamera', 'tiere'], ['Honigverkostung mit Nachbarn', 'kantine', 55, 'regie', 'statisten'], ['Blüten, so weit das Auge reicht', 'aussen', 60, 'kamera', 'aussen', 'morgen']]],
-    kaese: [[['Gottfried redet Klartext', 'foyer', 70, 'ton', 'chef'], ['Interview im Gewölbe-Echo', 'buero', 70, 'ton', 'leise'], ['Die Käseharfe im Kessel', 'meeting', 70, 'kamera'], ['Verkostung mit Stammkunden', 'kantine', 55, 'regie', 'mittag'], ['Gottfried melkt von Hand', 'aussen', 55, 'runner', 'aussen', 'morgen', 'tiere']],
-      [['Gottfried gegen die Molkerei', 'foyer', 70, 'ton', 'chef'], ['Laibe wenden im Gewölbe', 'buero', 65, 'licht'], ['Lab, Bruch und Zeitlupe', 'meeting', 65, 'kamera'], ['Familienstreit am Käsebrett', 'kantine', 60, 'ton', 'leise'], ['Almabtrieb (geprobt)', 'aussen', 60, 'runner', 'aussen', 'tiere']]],
+    kaese: [[['Bodo erklärt die Baderegeln', 'foyer', 70, 'ton', 'chef'], ['Testfahrt mit Lichtschranke', 'buero', 70, 'kamera', 'stunt'], ['Herr Fakt misst nach', 'meeting', 65, 'licht'], ['Pommes-Test: Wie viel Fett?', 'kantine', 55, 'ton', 'mittag'], ['Badegäste als Testrutscher', 'aussen', 60, 'regie', 'aussen', 'statisten']],
+      [['Bodo rutscht selbst', 'buero', 70, 'kamera', 'chef', 'stunt'], ['Ansturm an der Kasse', 'foyer', 60, 'regie', 'statisten'], ['Die große Grafik: 42 km/h!', 'meeting', 65, 'licht', 'green'], ['Pommes für alle Tester', 'kantine', 55, 'ton', 'leise'], ['Sonnenuntergang über dem Becken', 'aussen', 55, 'kamera', 'aussen', 'abend']]],
     tatort: [[['„Wo waren Sie um 20 Uhr?“', 'foyer', 70, 'ton', 'chef'], ['Fallbesprechung an der Pinnwand', 'buero', 70, 'licht'], ['Die Leiche darf nicht atmen', 'meeting', 60, 'ton', 'leise'], ['Zeugen in der Kantine', 'kantine', 60, 'regie', 'mittag'], ['Absperrband und Blaulicht', 'aussen', 55, 'kamera', 'aussen', 'abend']],
       [['Das Geständnis', 'foyer', 70, 'ton', 'chef'], ['Spurensicherung mit Lupe', 'buero', 65, 'licht'], ['Die zweite Leiche', 'meeting', 60, 'licht'], ['Kommissare streiten beim Kaffee', 'kantine', 55, 'ton', 'leise'], ['Verfolgung über den Bauzaun', 'aussen', 65, 'kamera', 'aussen', 'stunt']]],
     klinik: [[['Dr. Schmalz gesteht seine Liebe', 'foyer', 70, 'ton', 'chef'], ['Visite am Krankenbett', 'buero', 70, 'licht'], ['Not-OP mit Herzmonitor', 'meeting', 60, 'ton', 'leise'], ['Klatsch beim Mittagstablett', 'kantine', 60, 'regie', 'mittag'], ['Rettungswagen mit Blaulicht', 'aussen', 55, 'kamera', 'aussen', 'stunt']],
@@ -1172,7 +1173,7 @@ DS.textBreite = function (str) {
 
 // ---------- Ereignisse an den Drehort binden (0.13.2) ----------
 // Sets, die komplett draussen liegen: dort gibt es keine Leuchtstoffroehren, Glastueren oder Etagen
-DS.DRAUSSEN = { blubb: 1, blechwolf: 1, kartoffel: 1, bienen: 1, kobra: 1, sternen: 1, western: 1, furios: 1, matratze: 1, zeitreise: 1, jurassic: 1 };
+DS.DRAUSSEN = { blubb: 1, blechwolf: 1, kartoffel: 1, bienen: 1, kaese: 1, kobra: 1, sternen: 1, western: 1, furios: 1, matratze: 1, zeitreise: 1, jurassic: 1 };
 (function () {
   function setze(id, f) { DS.EVENTS.forEach(function (e) { if (e.id === id) f(e); }); }
   [['ws_kunde_probe', ['frischfix']], ['ws_regal', ['frischfix']], ['ws_food', ['knusper']],
@@ -1612,7 +1613,7 @@ DS.EVENTS = DS.EVENTS.concat([{"id":"sh3_berta","art":["doku"],"kunde":["sonnenh
 
 // Geld in Ereignissen waechst mit der Auftragsgroesse (Imagefilm 1x, Doku ca. 5x, Kino bis 12x)
 DS.EV_ZEIT = 1.35; // Zeitkosten in Ereignissen
-DS.evFaktor = function (k) { return DS.clamp(Math.round(DS.honorar(k) / 5500 * 10) / 10, 1, 12); };
+DS.evFaktor = function (k) { return DS.clamp(Math.round(DS.honorar(k) / 8000 * 10) / 10, 1, 8); }; // Doku ca. 3,5x, Serie ca. 4,5x, Kino bis 8x
 
 // Diva-Ereignisse: nur wenn eine ★5-Person gebucht ist; {name} wird durch ihren Namen ersetzt
 DS.EVENTS = DS.EVENTS.concat([
@@ -1705,4 +1706,77 @@ DS.chefwegFuer = (function (alt) {
   e('kaffee', function (x) { x.text = 'Die Kaffeemaschine im Catering-Zelt klingt beim Mahlen wie ein startender Jet. Sie mahlt alle vier Minuten. Automatisch.'; });
   e('sponsor', function (x) { x.text = x.text.replace('steht vor der Tür', 'steht am Absperrband'); });
   e('ki_presse', function (x) { x.text = 'Paparazzi sitzen im Baum über der Kulisse. Ein Ast ist abgebrochen. Einer ist mitten in die Szene gefallen.'; x.opt.forEach(function (o) { if (o.info) o.info = o.info.replace('Dach geräumt', 'Baum geräumt'); }); });
+})();
+
+
+// ---------- Gallileo im Spassbad (0.16.1): Kaese-Ereignisse raus, eigene Spassbad-Ereignisse rein ----------
+(function () {
+  var weg = ['ks_keller', 'ks_harfe', 'ks3_unglaublich', 'ks3_loecher', 'ks3_echo', 'ks3_bruch', 'ks3_bruder', 'ks3_theke'];
+  DS.EVENTS = DS.EVENTS.filter(function (e) { return weg.indexOf(e.id) < 0; });
+  // laendliche Doku-Ereignisse nur noch bei den Bauernhof-Dokus
+  ['dk_kuh', 'dk_echt', 'dk_matsch', 'dk_hahn', 'dk_gummi', 'dk_wetter', 'dk_trecker', 'dk2_gewitter', 'dk2_mueller', 'dk2_drohne', 'dk3_glocken', 'dk3_zecke',
+    'dk3_schafe', 'dk3_vogel', 'dk3_dialekt', 'dk3_nebel', 'dk3_katze', 'dk3_landfrauen', 'dk3_funkloch'].forEach(function (id) { var e = DS.evSuche(id); if (e) e.kunde = ['sonnenhof', 'bienen']; });
+  var G = function (o) { o.art = ['doku']; o.kunde = ['kaese']; return o; };
+  DS.EVENTS = DS.EVENTS.concat([
+    G({ id: 'gl_lichtschranke', typ: 'real', an: 'licht', titel: 'Rekord-Möwe', text: 'Die Lichtschranke an der Rutsche misst 142 km/h. Herr Fakt jubelt. Es war eine Möwe.',
+      opt: [{ t: 'Lichtschranke neu kalibrieren', skill: 'licht', zeit: 20, info: 'Jetzt misst sie Rutscher. Und keine Möwen mehr.' },
+        { t: '142 km/h einfach senden', risiko: { p: 0.3, gut: { kunde: 8, info: 'Herr Fakt: „Unglaublich!“ Niemand prüft nach.' }, schlecht: { kunde: -10, info: 'Ein Zuschauer schreibt: „Das war eine Möwe.“ Mit Standbild.' } } },
+        { t: 'Mit der Stoppuhr messen', zeit: 10, qual: -1, info: 'Daumen drauf: ungefähr 41 km/h. Ungefähr.' }],
+      ignor: { kunde: -6, qual: -1, info: 'Die Grafik zeigt eine Möwe in Rekordzeit.' } }),
+    G({ id: 'gl_pfeife', typ: 'real', an: 'chef', titel: 'Nicht rennen!', text: 'Bodo pfeift. Laufen am Beckenrand ist verboten. Auch für den Kamerawagen. Auch für Herrn Fakt.',
+      opt: [{ t: 'Kamerawagen im Schritttempo', zeit: 15, info: 'Die Fahrt dauert. Bodo nickt zufrieden.' },
+        { t: 'Bodo pfeift im Bild', stimm: 3, kunde: 2, zeit: 5, info: 'Bodo pfeift jetzt mit Absicht. Sehr authentisch.' },
+        { t: 'Mit Bodo verhandeln', skill: 'regie', risiko: { p: 0.4, gut: { info: 'Bodo drückt ein Auge zu. Genau eins.' }, schlecht: { zeit: 20, stimm: -4, info: 'Bodo liest die Badeordnung vor. Komplett. Mit Anhang.' } } }],
+      ignor: { zeit: 20, stimm: -3, info: 'Bodo pfeift bei jedem Take. Der Ton weint.' } }),
+    G({ id: 'gl_badekappe', typ: 'skurril', an: 'kamera', titel: 'Die Badekappe', text: 'Die Testschwimmerin trägt die Badekappe mit Logo verkehrt herum. Im Bild steht jetzt „OƎLLILLAG“.',
+      opt: [{ t: 'Kappe neu aufsetzen, nochmal', zeit: 12, info: 'Logo richtig rum. Die Frisur nicht mehr.' },
+        { t: 'Bild in der Post spiegeln', geld: -120, info: 'Gespiegelt passt das Logo. Die Rutsche dreht jetzt links.' },
+        { t: 'Herr Fakt erklärt es als Test', kunde: -3, info: '„Spiegelschrift senkt den Wasserwiderstand.“ Unglaublich. Und falsch.' }],
+      ignor: { kunde: -5, info: 'Die Sendung heißt ab jetzt „Oellillag“. Zumindest auf der Kappe.' } }),
+    G({ id: 'gl_wasserdicht', typ: 'real', an: 'kamera', titel: 'Fast wasserdicht', text: 'Die Unterwasserkamera ist wasserdicht. Laut Verpackung. Laut Monitor nicht mehr.',
+      opt: [{ t: 'Ersatzkamera mieten', geld: -400, zeit: 10, info: 'Die neue ist wirklich dicht. Und teuer.' },
+        { t: 'Nur noch von oben filmen', qual: -1, info: 'Kein Unterwasserbild. Herr Fakt vermisst die Blubberblasen.' },
+        { t: 'Kamera in einen Gefrierbeutel', skill: 'kamera', risiko: { p: 0.5, gut: { info: 'Hält dicht. Sieht sogar ein bisschen nach Kunst aus.' }, schlecht: { geld: -300, info: 'Der Beutel hat ein Loch. Die Kamera jetzt auch.' } } }],
+      ignor: { qual: -1, zeit: 15, info: 'Die Kamera blubbert. Dann nicht mehr.' } }),
+    G({ id: 'gl_pommes', typ: 'skurril', an: 'runner', titel: 'Mittagsansturm', zeitVon: 690, zeitBis: 840, text: 'An der Pommesbude ist Mittagsansturm. Die Schlange steht quer durchs Bild. Mit Ketchup.',
+      opt: [{ t: 'Pommes für alle Wartenden', geld: -150, info: 'Die Schlange ist weg. Satt und glücklich.' },
+        { t: 'Schlange als Badeleben drehen', kunde: 2, qual: -1, info: 'Echt, laut, fettig. Herr Fakt zählt die Pommes.' },
+        { t: 'Warten, bis es ruhiger ist', zeit: 20, info: 'Nach 20 Minuten ist die Schlange kürzer. Der Hunger der Crew nicht.' }],
+      ignor: { zeit: 15, stimm: -2, info: 'Ein Badegast schreit „Mayo!“ in jeden Take.' } }),
+    G({ id: 'gl_rekord', typ: 'skurril', an: 'kunde', titel: 'Der Weltrekord', text: 'Herr Fakt will einen Weltrekord: 50 Leute gleichzeitig auf der Rutsche. Bodo will das nicht. Sehr deutlich.',
+      opt: [{ t: 'Kompromiss: zehn Leute', zeit: 15, kunde: 3, info: 'Zehn Leute, ein Gekreische. Bodo zählt nach.' },
+        { t: 'Herr Fakt rutscht selbst', risiko: { p: 0.5, gut: { kunde: 8, info: 'Er schreit „Unglaublich!“ den ganzen Weg runter. Bestes Bild des Tages.' }, schlecht: { zeit: 20, kunde: -2, info: 'Er bleibt in der dritten Kurve stecken. Bodo muss ihn rausholen.' } } },
+        { t: 'Nein, Sicherheit geht vor', kunde: -6, stimm: 2, info: 'Bodo nickt dir anerkennend zu. Herr Fakt schmollt im Schatten.' }],
+      ignor: { kunde: -8, info: 'Herr Fakt plant den Rekord eben selbst. Bodo pfeift ihn ab.' } }),
+    G({ id: 'gl_quietschen', typ: 'real', an: 'ton', titel: 'Das Quietschen', text: 'Jeder Rutscher quietscht in der dritten Kurve. Laut. Wie ein Gummientchen in Not.',
+      opt: [{ t: 'Mehr Wasser auf die Rutsche', zeit: 15, info: 'Mit mehr Wasser gleiten alle leise. Und schneller.' },
+        { t: 'Ton später ersetzen', geld: -200, info: 'Das Tonstudio legt Rauschen drüber. Klingt nach Meer.' },
+        { t: 'Quietschen als Messwert verkaufen', kunde: -2, info: 'Herr Fakt: „Je lauter, desto schneller.“ Er glaubt es selbst.' }],
+      ignor: { qual: -1, info: 'Die ganze Sendung quietscht.' } }),
+    G({ id: 'gl_sonnencreme', typ: 'real', an: 'licht', titel: 'Alles glänzt', text: 'Alle Badegäste glänzen von Sonnencreme. Im Gegenlicht sieht das Becken aus wie eine Discokugel.',
+      opt: [{ t: 'Licht abschatten', skill: 'licht', zeit: 15, info: 'Großer Schirm, weiches Licht. Kein Glanz mehr.' },
+        { t: 'Puder für alle im Bild', geld: -100, zeit: 10, info: 'Die Maske pudert 30 Badegäste. Einer niest.' },
+        { t: 'Glanz als Sommer-Look', kunde: -2, info: 'Herr Fakt nennt es „unglaublich sommerlich“.' }],
+      ignor: { qual: -1, info: 'Das Becken blendet. Die Zuschauer setzen Sonnenbrillen auf.' } }),
+    G({ id: 'gl_arschbombe', typ: 'skurril', an: 'regie', titel: 'Arschbomben-Alarm', text: 'Eine Schulklasse veranstaltet einen Arschbomben-Wettbewerb. Mitten im Messbecken. Die Wellen fälschen jede Messung.',
+      opt: [{ t: 'Klasse als Statisten einbauen', zeit: 15, stimm: 4, info: 'Zwölf Kinder, eine Welle. Der beste Take des Tages.' },
+        { t: 'Bodo pfeift ab', zeit: 5, kunde: -2, info: 'Stille im Becken. Zwölf enttäuschte Gesichter.' },
+        { t: 'Arschbomben statt Rutsche messen', skill: 'regie', risiko: { p: 0.4, gut: { kunde: 6, info: 'Neue Rubrik: „Wie groß ist die Welle?“ Herr Fakt ist entzückt.' }, schlecht: { zeit: 20, info: 'Die Messung dauert. Die Klasse will jeder dreimal.' } } }],
+      ignor: { zeit: 20, kunde: -4, info: 'Die Lichtschranke misst nur noch Wellen.' } }),
+    G({ id: 'gl_zahl', typ: 'real', an: 'kunde', titel: 'Keine Zahl', text: 'Herr Fakt braucht für jede Szene eine Zahl. Bei der Pommesbude fällt ihm keine ein. Er ist verzweifelt.',
+      opt: [{ t: 'Pommes zählen lassen', zeit: 15, info: '4.382 Pommes am Tag. Ungefähr. Herr Fakt strahlt.' },
+        { t: 'Eine Zahl erfinden', risiko: { p: 0.5, gut: { kunde: 5, info: '„Eine Million Liter Ketchup!“ Unglaublich. Niemand prüft nach.' }, schlecht: { kunde: -8, info: 'Der Pommesbudenbesitzer widerspricht. Im Bild.' } } },
+        { t: 'Grafik-Team anrufen', geld: -150, info: 'Das Grafik-Team liefert eine Zahl. Und eine Rechnung.' }],
+      ignor: { kunde: -5, info: 'Die Szene hat keine Zahl. Herr Fakt spricht darüber den ganzen Tag.' } }),
+    G({ id: 'gl_drehkreuz', typ: 'real', an: 'runner', titel: 'Das Drehkreuz', frueh: 60, text: 'Das Drehkreuz an der Kasse lässt die Crew nicht rein. Es will Badegeld. Pro Person. Pro Koffer.',
+      opt: [{ t: 'Badegeld zahlen', geld: -120, info: 'Alle drin. Mit Quittung und Gratis-Schwimmnudel.' },
+        { t: 'Koffer über den Zaun heben', zeit: 15, stimm: -2, info: 'Die Crew hebt. Der Rücken des Beleuchters protestiert.' },
+        { t: 'Bodo holen', zeit: 10, info: 'Bodo hat den Schlüssel. Und Zeit. Sehr viel Zeit.' }],
+      ignor: { zeit: 25, info: 'Die halbe Crew steht vor dem Drehkreuz und zählt Kleingeld.' } }),
+    G({ id: 'gl_wellenbad', typ: 'skurril', an: 'ton', titel: 'Achtung, Wellen!', text: 'Alle 30 Minuten startet das Wellenbad. Mit Gong und Durchsage: „Achtung, Wellen!“ Laut. Über das ganze Bad.',
+      opt: [{ t: 'Takes zwischen die Wellen legen', zeit: 15, info: 'Die Crew dreht im 30-Minuten-Takt. Alle zählen mit.' },
+        { t: 'Spende für den Förderverein', geld: -150, info: 'Bodo stellt die Durchsage ab. Für heute. Und für 150 Euro.' },
+        { t: 'Gong als Startsignal nutzen', kunde: 2, qual: -1, info: 'Gong, Rutschen, Messen. Klingt nach Wissenschaft.' }],
+      ignor: { zeit: 15, qual: -1, info: '„Achtung, Wellen!“ ist jetzt in jedem dritten Take.' } })
+  ]);
 })();
