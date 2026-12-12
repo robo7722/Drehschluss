@@ -26,6 +26,19 @@ Stufe 1 „Imagefilm“ ist komplett durchspielbar:
 
 Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Steuerkanzlei Dr. Pfennig.
 
+## Neu in 0.10 (Sets logisch eingerichtet)
+- **Alle 23 Sets neu eingerichtet** nach festen Regeln, geprüft mit `node tools/setcheck.js` (0 Fehler erforderlich):
+  Möbel mit dem Rücken an Wand/Kante und echter Vorderseite in den Raum, Arbeitsplätze mit Bürostuhl (Bildschirm zeigt zum Stuhl),
+  vor allem Benutzbaren eine freie, erreichbare Kachel, Türen und Laufwege frei, Drehfläche der Crew frei, Pflanzen nur auf Naturboden
+  oder im Beet, Fahrzeuge nur auf Straße/Schotter mit Abstand, Tiere auf der Wiese, Zäune/Leitplanken als Reihe, Einzelstücke (Bühne mit
+  Schlagzeug, Dino, Tor …) nur einmal, gleiche Requisiten höchstens 2×, Dichte je Raum, Wanddeko nicht hinter Möbeln oder vor Fenstern,
+  nichts unter den Anzeigen, nichts ragt über seine Fläche.
+- **Echte Tiefe:** Zwischenwände (Cutaway) und Glasfront sind tiefensortierte Objekte statt Hintergrundbild; Iso-Tiefe wird topologisch sortiert.
+- **Logo-Schild** jedes Auftrags außerhalb des Spielfelds oben links; Umfeld (Bäume, Laternen, Hydranten …) hinter den Wänden.
+- Neue Requisiten: Bürostuhl, Kamera von hinten, Bücherregal, Aktenschrank, Kaffee-Ecke, Mülltonnen in Farben, Karton, Feuerlöscher,
+  Werkzeugwagen, Ficus, Softbox, Mischpult, Catering, Müllsack, Blumenkübel, Hydrant, Briefkasten, Bauzaun, Schubkarre u. a.;
+  T-Rex in Iso-Ansicht, Hubschrauber auf 2×2-Landeplatz, Aufschriften in kleiner Pixelschrift.
+
 ## Neu in 0.8 / 0.9
 - Aufstieg nach Aufträgen: alle Aufträge einer Stufe mit mindestens 3 Klappen gedreht = nächste Stufe; darunter wird der Dreh wiederholt.
 - **Eigenes Set für jeden der 23 Aufträge** (`src/sets.js`): Gebäude, Studiohalle oder draußen, eigene Böden (Fliesen, Teppich, Holz, Beton, Gras, Sand, Schnee, Erde, Bühne), Wandstile (Fenster, Ziegel, Kacheln, Vorhang, Holz), Logo an der Wand oder auf einer Werbetafel, eigene Umgebung, eigene Raumnamen und rund 45 neue Requisiten.
@@ -69,6 +82,7 @@ Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Ste
 `index.html?test=1&speed=40` spielt automatisch (zufällige Entscheidungen, schnelle Uhr, Speicherstand wird nicht angefasst).
 
 ## Prüfwerkzeuge
+- `node tools/setcheck.js` prüft alle Sets auf logische Einrichtung (Regeln stehen oben in der Datei); `FREI=1` zeigt freie Kacheln
 - `node tools/textcheck.js` misst jeden Spieltext mit der Pixelschrift gegen seinen Platz (Überlauf, Zeilenzahl)
 - `node tools/alle_screens.js <ordner>` fotografiert jeden Bildschirm, alle Ereignisse und Ergebnisse zur Sichtprüfung
 - `node tools/speichertest.js <ordner>` prüft Speichern und Fortsetzen mitten im Drehtag

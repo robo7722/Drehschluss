@@ -131,7 +131,59 @@ DS.ShootScene = new Phaser.Class({
   baueMoebel: function () {
     var M = (DS.SETS[this.kunde.id] && DS.SETS[this.kunde.id].moebel) || DS.motivVon(this.kunde).moebel;
     var self = this;
-    M.forEach(function (m) { self.setzeObj(m[0], m[1], m[2]); });
+    M.forEach(function (m) { self.setzeObj(m[3] === 'd' && DS.objDefs[m[0] + '_d'] ? m[0] + '_d' : m[0], m[1], m[2]); });
+    // Umfeld ausserhalb des Spielfelds ist in den Hintergrund gemalt (hinter den Waenden)
+    // Glasfront zum Aussenbereich als echte, tiefensortierte Scheiben (duenne Ebene bei x = 8)
+    var SET = DS.SETS[this.kunde.id] || {};
+    if ((SET.typ || 'innen') === 'innen' && SET.glas !== false) for (var y = 0; y < DS.MAP_H; y++) {
+      if (y === 5) continue;
+      var g = this.setzeObj('glas', 7, y), e = g.tiefe; e.x0 = 7.999; e.x1 = 8.0;
+    }
+    this.baueZwischenwaende();
+    this.sortiereTiefe();
+  },
+  // Niedrige Zwischenwaende (Cutaway) zwischen Raeumen und Flur, mit Tueroeffnungen; tiefensortiert wie Moebel
+  baueZwischenwaende: function () {
+    var SET = DS.SETS[this.kunde.id] || {}, typ = SET.typ || 'innen';
+    if (typ !== 'innen' || SET.raeume === false) return;
+    var W2 = SET.waende || {}, inn = (DS.UMGEBUNG[this.kunde.id] || {}).innen || {};
+    var fh = (W2.hinten || inn.wandHinten || ['#c9d1da'])[0], fl = (W2.links || inn.wandLinks || ['#aeb9c6'])[0];
+    var kx = 'wandx_' + this.kunde.id, ky = 'wandy_' + this.kunde.id;
+    DS.makeZwischenwand(this, kx, fh, 'x'); DS.makeZwischenwand(this, ky, fl, 'y');
+    var self = this;
+    function x(gx, L) { var g = self.setzeObj(kx, gx, L - 1), e = g.tiefe; e.y0 = L - 0.001; e.y1 = L; }
+    function y(gy, L) { var g = self.setzeObj(ky, L - 1, gy), e = g.tiefe; e.x0 = L - 0.001; e.x1 = L; }
+    for (var gx = 0; gx < 8; gx++) { if (gx !== 2 && gx !== 5) { x(gx, 5); x(gx, 6); } }
+    for (var gy = 0; gy < 11; gy++) if (gy !== 5) y(gy, 4);
+  },
+  // Iso-Reihenfolge fuer Objekte, deren Bilder sich ueberdecken: A liegt hinter B, wenn A ganz links/hinter B steht
+  hinter: function (a, b) { return a.x1 <= b.x0 + 0.001 || a.y1 <= b.y0 + 0.001; },
+  sortiereTiefe: function () {
+    var L = this.tiefe || [], n = L.length, self = this, i, j;
+    L.forEach(function (e) { e.basis = self.iso(e.x1, e.y1).y - 2; e.d = e.basis; });
+    var ueber = function (a, b) { var p = a.b, q = b.b; return !(p.right <= q.x || q.right <= p.x || p.bottom <= q.y || q.bottom <= p.y); };
+    // Topologisch: wiederholt anheben, bis alle Paare stimmen (kleine Listen, wenige Durchlaeufe)
+    for (var runde = 0; runde < n + 2; runde++) {
+      var geaendert = false;
+      for (i = 0; i < n; i++) for (j = 0; j < n; j++) {
+        if (i === j) continue; var a = L[i], b = L[j];
+        if (!ueber(a, b) || !self.hinter(a, b) || self.hinter(b, a)) continue;
+        if (b.d <= a.d) { b.d = a.d + 0.01; geaendert = true; }
+      }
+      if (!geaendert) break;
+    }
+    L.forEach(function (e) { e.img.setDepth(e.d); });
+  },
+  // Tiefe eines bewegten Requisits (Kamera, Lampe ...) zwischen den festen Objekten
+  tiefeObj: function (e) {
+    var lo = -1e9, hi = 1e9, L = this.tiefe || [], self = this, base = this.iso(e.x1, e.y1).y - 2;
+    L.forEach(function (f) {
+      if (f === e) return; var p = e.b, q = f.b;
+      if (p.right <= q.x || q.right <= p.x || p.bottom <= q.y || q.bottom <= p.y) return;
+      if (self.hinter(f, e)) lo = Math.max(lo, f.img.depth); else if (self.hinter(e, f)) hi = Math.min(hi, f.img.depth);
+    });
+    var z = base; if (z <= lo) z = lo + 0.005; if (z >= hi && hi > lo) z = (lo + hi) / 2;
+    return z;
   },
 
   // ---------- Figuren ----------
@@ -154,20 +206,20 @@ DS.ShootScene = new Phaser.Class({
       var c = DS.crewById(r.id, plan.crew[r.id]);
       self.neuePerson(r.id, r.id, 8.7 + (i % 3) * 0.42, 6.4 + Math.floor(i / 3) * 0.6 + (i % 2) * 0.2, c.name);
     });
-    var mo = DS.motivVon(this.kunde), lk = mo.looks || {};
-    this.neuePerson('kunde', lk.kunde || 'kunde', 6.6, 2.8, this.kunde.marketing);
-    this.neuePerson('chef', lk.chef || 'chef', 4.7, 1.4, this.kunde.chef);
-    this.neuePerson('darst', lk.darst || 'darst', 2.6, 1.6, mo.darst);
-    this.neuePerson('ma1', 'ma1', 0.6, 1.5, 'Mitarbeiter');
-    this.neuePerson('ma2', 'ma2', 2.5, 1.4, 'Mitarbeiterin');
-    this.neuePerson('ma3', 'ma3', 1.6, 3.5, 'Mitarbeiter');
+    var mo = DS.motivVon(this.kunde), lk = mo.looks || {}, pl = DS.plaetze(this.kunde.id);
+    this.neuePerson('kunde', lk.kunde || 'kunde', pl.kunde[0], pl.kunde[1], this.kunde.marketing);
+    this.neuePerson('chef', lk.chef || 'chef', pl.chef[0], pl.chef[1], this.kunde.chef);
+    this.neuePerson('darst', lk.darst || 'darst', pl.darst[0], pl.darst[1], mo.darst);
+    this.neuePerson('ma1', 'ma1', pl.ma1[0], pl.ma1[1], 'Mitarbeiter');
+    this.neuePerson('ma2', 'ma2', pl.ma2[0], pl.ma2[1], 'Mitarbeiterin');
+    this.neuePerson('ma3', 'ma3', pl.ma3[0], pl.ma3[1], 'Mitarbeiter');
     this.leute.ma1.fest = this.leute.ma2.fest = this.leute.ma3.fest = true;
   },
   baueProps: function () {
     this.props = {
-      kamera: this.setzeObj('kamera', 9.0, 7.6),
+      kamera: this.setzeObj('kamera_hinten', 9.0, 7.6),
       lampe: this.setzeObj('lampe', 8.6, 8.3),
-      monitor: this.setzeObj('monitor', 10.3, 8.2),
+      monitor: this.setzeObj('monitor_d', 10.3, 8.2),
       stuhl: this.setzeObj('regiestuhl', 10.8, 8.6)
     };
   },
@@ -176,7 +228,7 @@ DS.ShootScene = new Phaser.Class({
     var e = img.tiefe, self = this;
     if (e) { e.x0 = gx; e.y0 = gy; e.x1 = gx + d.fw; e.y1 = gy + d.fd; }
     this.tweens.add({ targets: img, x: p.x, y: p.y, duration: 500, onComplete: function () {
-      if (e) e.b = img.getBounds();
+      if (e) { e.b = img.getBounds(); img.setDepth(self.tiefeObj(e)); }
       for (var k in self.leute) { var o = self.leute[k]; if (!o.weg) o.spr.setDepth(self.tiefeFuer(o)); }
     } });
     img.setDepth(this.iso(gx + d.fw, gy + d.fd).y - 2);
@@ -189,8 +241,8 @@ DS.ShootScene = new Phaser.Class({
     function tuer(z) { var d = DS.ZONES[z].door; return [d[0] + 0.5, d[1] + 0.5]; }
     function flur(z) { var d = DS.ZONES[z].door; return [z === 'aussen' ? 7.5 : d[0] + 0.5, 5.5]; }
     if (von !== nach) {
-      if (von !== 'flur') { pfad.push(tuer(von)); pfad.push(flur(von)); }
-      if (nach !== 'flur') { pfad.push(flur(nach)); pfad.push(tuer(nach)); }
+      if (von !== 'flur') { pfad.push(DS.schrittRein(von)); pfad.push(tuer(von)); pfad.push(flur(von)); }
+      if (nach !== 'flur') { pfad.push(flur(nach)); pfad.push(tuer(nach)); pfad.push(DS.schrittRein(nach)); }
     }
     pfad.push([zx, zy]);
     o.pfad = pfad;
@@ -222,22 +274,12 @@ DS.ShootScene = new Phaser.Class({
 
   // Crew an den Drehort stellen
   stelleAuf: function (zone) {
-    var s = DS.ZONES[zone].spot, x = s[0], y = s[1];
-    var subj = (this.st.item && this.st.item.chef && this.st.chefDa) ? 'chef' : 'darst';
-    var pos = {
-      kamera: [x + 1.3, y + 0.9], licht: [x - 0.9, y + 1.2], ton: [x + 0.3, y - 0.9],
-      regie: [x + 2.0, y + 0.2], runner: [x + 1.6, y + 1.6], kunde: [x + 2.4, y - 0.5]
-    };
-    if (zone === 'meeting' || zone === 'kantine') { pos.licht = [x - 1.0, y - 0.6]; pos.runner = [x - 0.6, y + 0.8]; }
-    for (var id in pos) if (!(id === 'kunde' && this.leute.kunde.weg)) this.geheZu(id, pos[id][0], pos[id][1]);
-    this.geheZu(subj, x, y);
-    if (subj === 'chef') this.geheZu('darst', x - 1.4, y - 1.2);
-    this.setzeProp('kamera', DS.clamp(x + 0.6, 0, 11.5), DS.clamp(y + 0.3, 0, 10.5));
-    this.setzeProp('lampe', DS.clamp(x - 1.4, 0, 11.5), DS.clamp(y + 0.6, 0, 10.5));
-    this.setzeProp('monitor', DS.clamp(x + 2.4, 0, 11.4), DS.clamp(y + 0.8, 0, 10.4));
-    this.setzeProp('stuhl', DS.clamp(x + 2.6, 0, 11.4), DS.clamp(y + 1.4, 0, 10.4));
-    if (zone === 'kantine') { this.geheZu('ma1', 0.7, 8.7); this.geheZu('ma2', 1.4, 8.3); this.geheZu('ma3', 2.6, 8.6); }
+    var F = DS.formation(this.kunde.id, zone, this.st.item && this.st.item.chef && this.st.chefDa);
+    for (var id in F.leute) if (!(id === 'kunde' && this.leute.kunde.weg)) this.geheZu(id, F.leute[id][0], F.leute[id][1]);
+    for (var pk in F.props) this.setzeProp(pk, F.props[pk][0], F.props[pk][1]);
+    if (zone === 'kantine') { var pk2 = DS.plaetze(this.kunde.id).kantine; this.geheZu('ma1', pk2[0][0], pk2[0][1]); this.geheZu('ma2', pk2[1][0], pk2[1][1]); this.geheZu('ma3', pk2[2][0], pk2[2][1]); }
   },
+
 
   // ---------- HUD ----------
   baueHud: function () {
@@ -631,7 +673,8 @@ DS.ShootScene = new Phaser.Class({
   },
   geheZuPause: function () {
     var self = this;
-    DS.ROLLEN.forEach(function (r, i) { self.geheZu(r.id, 0.8 + (i % 3) * 0.9, 7.3 + Math.floor(i / 3) * 1.6); });
+    var pp = DS.plaetze(this.kunde.id).pause;
+    DS.ROLLEN.forEach(function (r, i) { var q = pp[i % pp.length]; self.geheZu(r.id, q[0], q[1]); });
   },
 
   oeffneDialog: function (b) {
@@ -900,9 +943,8 @@ DS.ShootScene = new Phaser.Class({
       var ids = ['ma1', 'ma2', 'ma3'];
       var m = this.leute[DS.pick(ids)];
       if (m && !m.pfad.length && this.st.phase !== 'pause' && !(this.st.item && this.st.item.kantine)) {
-        var homes = { ma1: [0.6, 1.5], ma2: [2.5, 1.4], ma3: [1.6, 3.5] };
-        var h = homes[m.id];
-        this.geheZu(m.id, h[0] + (Math.random() - 0.5) * 0.6, h[1] + (Math.random() - 0.5) * 0.6);
+        var h = DS.plaetze(this.kunde.id)[m.id];
+        this.geheZu(m.id, h[0] + (Math.random() - 0.5) * 0.3, h[1] + (Math.random() - 0.5) * 0.3);
       }
     }
     this.aktualisiereHud();
