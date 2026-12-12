@@ -758,7 +758,7 @@ DS.ausStufenGekauft = function () { return DS.AUSRUESTUNG.reduce(function (s, a)
 DS.ausWert = function (id, werte) { return werte[Math.min(DS.aus(id), werte.length - 1)]; };
 DS.honorar = function (k) { return Math.round(k.honorar * DS.ausWert('website', [1, 1.1, 1.2])); };
 // Gagen: groessere Produktionen zahlen hoehere Tagessaetze (haelt die Marge bei 40-50 %)
-DS.GAGE_FAKTOR = [1, 1, 1.15, 1.8, 1.8, 1.5];
+DS.GAGE_FAKTOR = [1, 1, 1.15, 1.8, 1.8, 1.8];
 DS.gageVon = function (c, k) {
   var f = k ? DS.GAGE_FAKTOR[DS.kundeStufe(k)] || 1 : 1;
   return Math.round(c.gage * f * DS.ausWert('agentur', [1, 0.9, 0.8]) / 10) * 10;

@@ -32,6 +32,14 @@ Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Ste
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.12.0 (Economy)
+
+- **Honorar nach Ergebnis:** 5 Klappen +15 %, 4 Klappen +5 %, 3 Klappen 100 %, 2 Klappen −15 %, 1 Klappe −30 %.
+- **Gagen je Stufe:** Größere Produktionen zahlen höhere Tagessätze (Faktor 1 / 1 / 1,15 / 1,8 / 1,8 / 1,8). So bleibt die Marge bei etwa 45–60 %, und die Budget-Wertung zählt wieder.
+- **Ausrüstung mit Ausbaustufen:** Catering-Küche, Headsets, LED-Lichtwand, Werbekampagne, Technik-LKW, Exklusivvertrag Agentur und Studiohalle. Insgesamt 372.000 € statt 107.000 €. Alte Spielstände werden übernommen.
+- Bot-Karriere: Die Ausrüstung ist erst kurz vor Ende komplett, statt bei Auftrag 14 mit 432.000 € Rest.
+- Tutorials, Briefing („mehr Klappen = mehr €“), Ergebnis-Bildschirm (Bonus-Anzeige), Sparziel und Statistik angepasst.
+
 ## Neu in 0.11.6
 
 - Crew-Tab: Sterne und Gage in den Rollen-Knöpfen sitzen nicht mehr auf dem Rand.
