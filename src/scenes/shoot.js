@@ -1023,7 +1023,7 @@ DS.ShootScene = new Phaser.Class({
     var ROLLE = { stunt: 'kamera', statisten: 'regie', green: 'licht', leise: 'ton' }, extraQ = 0, self = this;
     (sz.h || []).forEach(function (h) { var r = ROLLE[h]; if (!r) return; var w = cw.staerke[r] || 1;
       if (w >= 5 || (w === 4 && Math.random() < 0.75)) extraQ += 1; else if (w <= 2) { extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht' }[h], DS.COL.orange); } });
-    var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.5) + extraQ, 1, 5);
+    var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.4) + extraQ, 1, 5); // +Qualitaet hebt ★4 nicht mehr allein auf 5★
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
     if (sz.aussen && DS.hat('drohne') && Math.random() < 0.5) { q = Math.min(5, q + 1); DS.toast(this, 'Drohnenflug: Die Außenszene wird besser', DS.COL.hgruen); }
     // Tagesform: schlechte Stimmung und Pech beim Take kosten eine Klappe
