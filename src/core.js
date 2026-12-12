@@ -250,10 +250,10 @@ DS.toast = function (scene, str, color) {
     slot = 0; while (scene._tslots[slot]) slot++; if (slot > 4) slot = 4;
   }
   var y = (scene._toastY || 22) + slot * 13;
-  var t = DS.txt(scene, 240, y, str, { align: 'center', color: color || DS.COL.gelb, depth: 901 });
+  var t = DS.txt(scene, 240, y, str, { align: 'center', color: color || DS.COL.gelb, depth: 903 }); // ueber Blasen-Beschriftungen (901)
   var bw = Math.round(t.width) + 12;
   var cx = Math.round(DS.clamp(scene._toastX || 240, bw / 2 + 3, 477 - bw / 2)); t.x = cx;
-  var bg = scene.add.graphics().setDepth(900);
+  var bg = scene.add.graphics().setDepth(902);
   DS.rrect(bg, cx - bw / 2, y - 3, bw, 13, 0x000000, 0.3);
   DS.rrect(bg, cx - bw / 2, y - 3, bw, 12, 0x0d0e18, 0.92);
   DS.rrect(bg, cx - bw / 2 + 1, y - 2, bw - 2, 10, 0x262b44, 0.95, 1);
