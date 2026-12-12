@@ -27,6 +27,21 @@ const path = require('path');
         });
       }
       sammle(scene.children.list);
+      // Text muss innerhalb seines Kastens bleiben (mind. 1 Pixel Abstand zum Rand)
+      const kaesten = [];
+      (function sp(l) { l.forEach(o => { if (o.list) sp(o.list); else if (o.panelRect && sichtbar(o)) { let ox = 0, oy = 0, c = o.parentContainer; while (c) { ox += c.x; oy += c.y; c = c.parentContainer; } kaesten.push({ r: o.panelRect, ox, oy, d: tiefe(o) }); } }); })(scene.children.list);
+      texte.forEach(t => {
+        if (t.d >= 900) return; // Einblendungen schweben absichtlich ueber allem
+        const cx = t.bb.centerX, cy = t.bb.centerY;
+        const pass = kaesten.filter(k => k.d <= t.d + 0.5 && cx >= k.r.x + k.ox && cx <= k.r.x + k.ox + k.r.w && cy >= k.r.y + k.oy && cy <= k.r.y + k.oy + k.r.h)
+          .sort((a, b) => (b.d - a.d) || (a.r.w * a.r.h - b.r.w * b.r.h));
+        if (!pass.length) return;
+        const k = pass[0], x0 = k.r.x + k.ox, y0 = k.r.y + k.oy;
+        const raus = [];
+        if (t.bb.y < y0 + 2) raus.push('oben'); if (t.bb.bottom - 3 > y0 + k.r.h - 1) raus.push('unten');
+        if (t.bb.x < x0 + 2) raus.push('links'); if (t.bb.right > x0 + k.r.w - 2) raus.push('rechts');
+        if (raus.length) out.push(name + ': Text am Rand (' + raus.join(',') + ') „' + t.o.text.slice(0, 40) + '“');
+      });
       // Schatten-Kopien rausfiltern
       const echt = texte.filter(t => !texte.some(u => u !== t && u.o.text === t.o.text && Math.abs(u.bb.x + 1 - t.bb.x) <= 1 && Math.abs(u.bb.y + 1 - t.bb.y) <= 2 && u.o.schatten === t.o));
       for (let i = 0; i < echt.length; i++) for (let j = i + 1; j < echt.length; j++) {
@@ -47,7 +62,7 @@ const path = require('path');
   await p.evaluate(() => { DS.save = DS.neueKarriere(); }); await go('Titel'); await pruefe('Titel neu');
   await p.evaluate(() => { DS.save.auftraege = 3; DS.save.ruf = 140; DS.save.stufe = 3; DS.save.geld = 123456; }); await go('Titel'); await pruefe('Titel Stand');
   await p.evaluate(() => DS.game.scene.getScene('Titel').zeigeSpielstaende()); await pruefe('Spielstände');
-  const n = await p.evaluate(() => DS.KUNDEN.length);
+  const n = +process.env.NK || await p.evaluate(() => DS.KUNDEN.length);
   for (let k = 0; k < n; k++) {
     await p.evaluate((k) => { DS.save = DS.neueKarriere(); DS.save.geld = 99999; DS.save.ruf = 210; DS.save.stufe = DS.kundeStufe(DS.KUNDEN[k]); DS.save.naechster = k; }, k);
     await go('Plan'); await p.waitForTimeout(3200); // Einblendung abwarten

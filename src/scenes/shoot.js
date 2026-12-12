@@ -61,7 +61,7 @@ DS.ShootScene = new Phaser.Class({
     else {
       this.status('Ankunft am Set. Aufbau läuft...');
       this.titelkarte();
-      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer und die Pause. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen über den Leuten – antippen und entscheiden.', { ziel: [352, 21, 126, 66], y: 100, h: 96, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 1); } }); });
+      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer und die Pause. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen über den Leuten – antippen und entscheiden.', { ziel: [352, 21, 126, 66], y: 100, h: 96, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 2); } }); });
       if (!DS.save.auftraege) DS.toast(this, 'Tipp: ♥ und ★ oben antippen = Erklärung', DS.COL.hell);
     }
     this.licht();
@@ -261,9 +261,9 @@ DS.ShootScene = new Phaser.Class({
     });
     DS.button(this, 300, 1, 48, 15, '☰ Menü', function () { self.oeffneMenue(); }, { color: DS.COL.panel2, depth: D + 2 });
     this.speedBtns = [];
-    var defs = [[0, 'II'], [1, '▶'], [2, '▶▶'], [4, '▶▶▶']];
+    var defs = [[0, 'II'], [2, '▶'], [4, '▶▶']];
     defs.forEach(function (d, i) {
-      var b = DS.button(self, 352 + i * 31, 1, 29, 15, d[1], function () { self.setSpeed(d[0]); }, { color: DS.COL.panel2, depth: D + 2 });
+      var b = DS.button(self, 352 + i * 42, 1, 40, 15, d[1], function () { self.setSpeed(d[0]); }, { color: DS.COL.panel2, depth: D + 2 });
       b.speed = d[0]; self.speedBtns.push(b);
     });
     // Hinweisbalken fuer offene Probleme (antippbar)
@@ -297,7 +297,7 @@ DS.ShootScene = new Phaser.Class({
       self.zeitZu = !self.zeitZu; self.zeitPanel.setVisible(!self.zeitZu); self.zeitKlein.setVisible(self.zeitZu);
       zz.setSize(126, self.zeitZu ? 12 : 66);
     });
-    this.setSpeed(1);
+    this.setSpeed(2);
   },
   setSpeed: function (v) {
     this.speed = v;

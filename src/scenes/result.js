@@ -147,7 +147,7 @@ DS.ResultScene = new Phaser.Class({
     DS.button(this, 282, 246, 190, 20, geschafft ? 'Nächster Auftrag ▶' : 'Nochmal drehen ▶', function () { DS.wechsel(self, 'Plan'); }, { color: geschafft ? DS.COL.gruen : DS.COL.orange });
     DS.txt(this, 464, 216, geschafft ? 'Nächster Kunde:' : 'Unter ' + DS.MIN_KLAPPEN + ' Klappen – nochmal:', { align: 'right', color: geschafft ? DS.COL.hell : DS.COL.orange });
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
-    if (!geschafft) this.time.delayedCall(2400, function () { DS.sfx('schlecht'); DS.toast(self, 'Mindestens ' + DS.MIN_KLAPPEN + ' Klappen nötig! Der Kunde will den Dreh wiederholen.', DS.COL.orange); });
+    if (!geschafft) this.time.delayedCall(2400, function () { DS.sfx('schlecht'); DS.toast(self, 'Unter ' + DS.MIN_KLAPPEN + ' Klappen: Der Dreh wird wiederholt!', DS.COL.orange); });
     DS.sfx('ende');
     if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Der Kunde zählt am meisten. Dein Gewinn kommt aufs Konto (dafür gibt es Ausrüstung), guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf – mit neuen Drehorten und Kunden.', { ziel: [8, 204, 464, 34], y: 70, h: 96 }); });
   },

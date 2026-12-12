@@ -151,6 +151,7 @@ DS.verlauf = function (g, x, y, w, h, c1, c2, a) {
 DS.panel = function (scene, x, y, w, h, opt) {
   opt = opt || {};
   var g = scene.add.graphics();
+  g.panelRect = { x: x, y: y, w: w, h: h }; // fuer die Clipping-Pruefung
   var fill = opt.fill != null ? opt.fill : DS.COL.panel;
   var rand = opt.rand != null ? opt.rand : DS.COL.rand;
   var al = opt.alpha != null ? opt.alpha : 1;

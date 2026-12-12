@@ -75,11 +75,11 @@ DS.PlanScene = new Phaser.Class({
     L(DS.txt(this, 24, 18, 'Ausrüstung für deine Produktionsfirma', { color: DS.COL.gelb, depth: D + 1 }));
     L(DS.txt(this, 456, 18, 'Konto ' + DS.euro(DS.save.geld), { align: 'right', color: DS.save.geld >= 0 ? DS.COL.hgruen : DS.COL.rot, depth: D + 1 }));
     DS.AUSRUESTUNG.forEach(function (a, i) {
-      var y = 34 + i * 22, hat = DS.hat(a.id), geht = DS.save.geld >= a.preis;
-      L(DS.panel(self, 20, y, 440, 21, { fill: hat ? 0x1f3a2c : 0x1f2338, rand: hat ? DS.COL.gruen : DS.COL.rand, depth: D + 1, schatten: false }));
-      L(DS.txt(self, 26, y + 1, a.name, { color: hat ? DS.COL.hgruen : DS.COL.text, depth: D + 2 }));
-      L(DS.txt(self, 26, y + 11, a.wirkung, { color: DS.COL.hell, depth: D + 2 }));
-      L(DS.txt(self, 384, y + 6, DS.euro(a.preis), { align: 'right', color: hat ? DS.COL.grau : (geht ? DS.COL.gelb : DS.COL.orange), depth: D + 2 }));
+      var y = 31 + Math.round(i * 22.5), hat = DS.hat(a.id), geht = DS.save.geld >= a.preis;
+      L(DS.panel(self, 20, y, 440, 22, { fill: hat ? 0x1f3a2c : 0x1f2338, rand: hat ? DS.COL.gruen : DS.COL.rand, depth: D + 1, schatten: false }));
+      L(DS.txt(self, 26, y + 3, a.name, { color: hat ? DS.COL.hgruen : DS.COL.text, depth: D + 2 }));
+      L(DS.txt(self, 26, y + 12, a.wirkung, { color: DS.COL.hell, depth: D + 2 }));
+      L(DS.txt(self, 384, y + 7, DS.euro(a.preis), { align: 'right', color: hat ? DS.COL.grau : (geht ? DS.COL.gelb : DS.COL.orange), depth: D + 2 }));
       var b = L(DS.button(self, 390, y + 3, 66, 15, hat ? '✓ gekauft' : 'Kaufen', function () {
         DS.save.geld -= a.preis; DS.save.ausruestung = DS.save.ausruestung || {}; DS.save.ausruestung[a.id] = true; DS.speichern();
         DS.sfx('geld'); self.kontoTxt.setText('Konto ' + DS.euro(DS.save.geld));

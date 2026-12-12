@@ -56,7 +56,7 @@ DS.TitleScene = new Phaser.Class({
     var kr = this.add.sprite(410, 58, 'klappe', 0).setScale(2).setFlipX(true);
     this.time.addEvent({ delay: 2600, loop: true, callback: function () {
       kl.setFrame(1); kr.setFrame(1);
-      self.time.delayedCall(260, function () { kl.setFrame(0); kr.setFrame(0); self.cameras.main.shake(60, 0.003); });
+      self.time.delayedCall(260, function () { kl.setFrame(0); kr.setFrame(0); DS.sfx('klappe'); self.cameras.main.shake(60, 0.003); });
     } });
     // Ein paar Figuren als Deko
     var deko = ['regie', 'kamera', 'ton', 'licht', 'runner'];

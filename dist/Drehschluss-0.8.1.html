@@ -1638,7 +1638,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.8.0';
+DS.VERSION = '0.8.1';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -3614,6 +3614,7 @@ DS.verlauf = function (g, x, y, w, h, c1, c2, a) {
 DS.panel = function (scene, x, y, w, h, opt) {
   opt = opt || {};
   var g = scene.add.graphics();
+  g.panelRect = { x: x, y: y, w: w, h: h }; // fuer die Clipping-Pruefung
   var fill = opt.fill != null ? opt.fill : DS.COL.panel;
   var rand = opt.rand != null ? opt.rand : DS.COL.rand;
   var al = opt.alpha != null ? opt.alpha : 1;
@@ -3930,20 +3931,20 @@ DS.sfx = function (art) {
 // Ersatz und Filmklappe: per WebAudio erzeugt
 DS.sfxSynth = function (a, g, art) {
   var t = a.currentTime;
-  if (art === 'klappe' || art === 'wisch') {
-    var dauer = art === 'klappe' ? 0.09 : 0.25;
-    var len = Math.floor(a.sampleRate * dauer), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) {
-      var k = i / len;
-      d[i] = (Math.random() * 2 - 1) * (art === 'klappe' ? Math.pow(1 - k, 4) * (i < 30 ? 1.6 : 1) : Math.sin(Math.PI * k) * 0.5);
-    }
+  if (art === 'klappe') { // Filmklappe wie in der ersten Version: kurzes, scharfes Klacken
+    var len = Math.floor(a.sampleRate * 0.08), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
     var src = a.createBufferSource(); src.buffer = buf;
-    var f = a.createBiquadFilter(); f.type = 'bandpass';
-    f.frequency.setValueAtTime(art === 'klappe' ? 2200 : 600, t);
-    if (art === 'wisch') f.frequency.exponentialRampToValueAtTime(3000, t + dauer);
-    src.connect(f); f.connect(g); g.gain.value = art === 'klappe' ? 1.0 : 0.25; src.start(t);
-    // Holz-Klonk
-    if (art === 'klappe') { var o2 = a.createOscillator(), g2 = a.createGain(); o2.type = 'triangle'; o2.frequency.setValueAtTime(320, t); o2.frequency.exponentialRampToValueAtTime(120, t + 0.06); g2.gain.setValueAtTime(0.5, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.08); o2.connect(g2); g2.connect(a.destination); o2.start(t); o2.stop(t + 0.1); }
+    var f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800;
+    src.connect(f); f.connect(g); g.gain.value = 0.9; src.start(t);
+    return;
+  }
+  if (art === 'wisch') {
+    var len2 = Math.floor(a.sampleRate * 0.25), buf2 = a.createBuffer(1, len2, a.sampleRate), d2 = buf2.getChannelData(0);
+    for (var i2 = 0; i2 < len2; i2++) d2[i2] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i2 / len2) * 0.5;
+    var src2 = a.createBufferSource(); src2.buffer = buf2;
+    var f2 = a.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.setValueAtTime(600, t); f2.frequency.exponentialRampToValueAtTime(3000, t + 0.25);
+    src2.connect(f2); f2.connect(g); g.gain.value = 0.25; src2.start(t);
     return;
   }
   var o = a.createOscillator(); o.connect(g);
@@ -4130,7 +4131,7 @@ DS.TitleScene = new Phaser.Class({
     var kr = this.add.sprite(410, 58, 'klappe', 0).setScale(2).setFlipX(true);
     this.time.addEvent({ delay: 2600, loop: true, callback: function () {
       kl.setFrame(1); kr.setFrame(1);
-      self.time.delayedCall(260, function () { kl.setFrame(0); kr.setFrame(0); self.cameras.main.shake(60, 0.003); });
+      self.time.delayedCall(260, function () { kl.setFrame(0); kr.setFrame(0); DS.sfx('klappe'); self.cameras.main.shake(60, 0.003); });
     } });
     // Ein paar Figuren als Deko
     var deko = ['regie', 'kamera', 'ton', 'licht', 'runner'];
@@ -4304,11 +4305,11 @@ DS.PlanScene = new Phaser.Class({
     L(DS.txt(this, 24, 18, 'Ausrüstung für deine Produktionsfirma', { color: DS.COL.gelb, depth: D + 1 }));
     L(DS.txt(this, 456, 18, 'Konto ' + DS.euro(DS.save.geld), { align: 'right', color: DS.save.geld >= 0 ? DS.COL.hgruen : DS.COL.rot, depth: D + 1 }));
     DS.AUSRUESTUNG.forEach(function (a, i) {
-      var y = 34 + i * 22, hat = DS.hat(a.id), geht = DS.save.geld >= a.preis;
-      L(DS.panel(self, 20, y, 440, 21, { fill: hat ? 0x1f3a2c : 0x1f2338, rand: hat ? DS.COL.gruen : DS.COL.rand, depth: D + 1, schatten: false }));
-      L(DS.txt(self, 26, y + 1, a.name, { color: hat ? DS.COL.hgruen : DS.COL.text, depth: D + 2 }));
-      L(DS.txt(self, 26, y + 11, a.wirkung, { color: DS.COL.hell, depth: D + 2 }));
-      L(DS.txt(self, 384, y + 6, DS.euro(a.preis), { align: 'right', color: hat ? DS.COL.grau : (geht ? DS.COL.gelb : DS.COL.orange), depth: D + 2 }));
+      var y = 31 + Math.round(i * 22.5), hat = DS.hat(a.id), geht = DS.save.geld >= a.preis;
+      L(DS.panel(self, 20, y, 440, 22, { fill: hat ? 0x1f3a2c : 0x1f2338, rand: hat ? DS.COL.gruen : DS.COL.rand, depth: D + 1, schatten: false }));
+      L(DS.txt(self, 26, y + 3, a.name, { color: hat ? DS.COL.hgruen : DS.COL.text, depth: D + 2 }));
+      L(DS.txt(self, 26, y + 12, a.wirkung, { color: DS.COL.hell, depth: D + 2 }));
+      L(DS.txt(self, 384, y + 7, DS.euro(a.preis), { align: 'right', color: hat ? DS.COL.grau : (geht ? DS.COL.gelb : DS.COL.orange), depth: D + 2 }));
       var b = L(DS.button(self, 390, y + 3, 66, 15, hat ? '✓ gekauft' : 'Kaufen', function () {
         DS.save.geld -= a.preis; DS.save.ausruestung = DS.save.ausruestung || {}; DS.save.ausruestung[a.id] = true; DS.speichern();
         DS.sfx('geld'); self.kontoTxt.setText('Konto ' + DS.euro(DS.save.geld));
@@ -4658,7 +4659,7 @@ DS.ShootScene = new Phaser.Class({
     else {
       this.status('Ankunft am Set. Aufbau läuft...');
       this.titelkarte();
-      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer und die Pause. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen über den Leuten – antippen und entscheiden.', { ziel: [352, 21, 126, 66], y: 100, h: 96, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 1); } }); });
+      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer und die Pause. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen über den Leuten – antippen und entscheiden.', { ziel: [352, 21, 126, 66], y: 100, h: 96, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 2); } }); });
       if (!DS.save.auftraege) DS.toast(this, 'Tipp: ♥ und ★ oben antippen = Erklärung', DS.COL.hell);
     }
     this.licht();
@@ -4858,9 +4859,9 @@ DS.ShootScene = new Phaser.Class({
     });
     DS.button(this, 300, 1, 48, 15, '☰ Menü', function () { self.oeffneMenue(); }, { color: DS.COL.panel2, depth: D + 2 });
     this.speedBtns = [];
-    var defs = [[0, 'II'], [1, '▶'], [2, '▶▶'], [4, '▶▶▶']];
+    var defs = [[0, 'II'], [2, '▶'], [4, '▶▶']];
     defs.forEach(function (d, i) {
-      var b = DS.button(self, 352 + i * 31, 1, 29, 15, d[1], function () { self.setSpeed(d[0]); }, { color: DS.COL.panel2, depth: D + 2 });
+      var b = DS.button(self, 352 + i * 42, 1, 40, 15, d[1], function () { self.setSpeed(d[0]); }, { color: DS.COL.panel2, depth: D + 2 });
       b.speed = d[0]; self.speedBtns.push(b);
     });
     // Hinweisbalken fuer offene Probleme (antippbar)
@@ -4894,7 +4895,7 @@ DS.ShootScene = new Phaser.Class({
       self.zeitZu = !self.zeitZu; self.zeitPanel.setVisible(!self.zeitZu); self.zeitKlein.setVisible(self.zeitZu);
       zz.setSize(126, self.zeitZu ? 12 : 66);
     });
-    this.setSpeed(1);
+    this.setSpeed(2);
   },
   setSpeed: function (v) {
     this.speed = v;
@@ -5650,7 +5651,7 @@ DS.ResultScene = new Phaser.Class({
     DS.button(this, 282, 246, 190, 20, geschafft ? 'Nächster Auftrag ▶' : 'Nochmal drehen ▶', function () { DS.wechsel(self, 'Plan'); }, { color: geschafft ? DS.COL.gruen : DS.COL.orange });
     DS.txt(this, 464, 216, geschafft ? 'Nächster Kunde:' : 'Unter ' + DS.MIN_KLAPPEN + ' Klappen – nochmal:', { align: 'right', color: geschafft ? DS.COL.hell : DS.COL.orange });
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
-    if (!geschafft) this.time.delayedCall(2400, function () { DS.sfx('schlecht'); DS.toast(self, 'Mindestens ' + DS.MIN_KLAPPEN + ' Klappen nötig! Der Kunde will den Dreh wiederholen.', DS.COL.orange); });
+    if (!geschafft) this.time.delayedCall(2400, function () { DS.sfx('schlecht'); DS.toast(self, 'Unter ' + DS.MIN_KLAPPEN + ' Klappen: Der Dreh wird wiederholt!', DS.COL.orange); });
     DS.sfx('ende');
     if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Der Kunde zählt am meisten. Dein Gewinn kommt aufs Konto (dafür gibt es Ausrüstung), guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf – mit neuen Drehorten und Kunden.', { ziel: [8, 204, 464, 34], y: 70, h: 96 }); });
   },

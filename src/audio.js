@@ -53,20 +53,20 @@ DS.sfx = function (art) {
 // Ersatz und Filmklappe: per WebAudio erzeugt
 DS.sfxSynth = function (a, g, art) {
   var t = a.currentTime;
-  if (art === 'klappe' || art === 'wisch') {
-    var dauer = art === 'klappe' ? 0.09 : 0.25;
-    var len = Math.floor(a.sampleRate * dauer), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) {
-      var k = i / len;
-      d[i] = (Math.random() * 2 - 1) * (art === 'klappe' ? Math.pow(1 - k, 4) * (i < 30 ? 1.6 : 1) : Math.sin(Math.PI * k) * 0.5);
-    }
+  if (art === 'klappe') { // Filmklappe wie in der ersten Version: kurzes, scharfes Klacken
+    var len = Math.floor(a.sampleRate * 0.08), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
     var src = a.createBufferSource(); src.buffer = buf;
-    var f = a.createBiquadFilter(); f.type = 'bandpass';
-    f.frequency.setValueAtTime(art === 'klappe' ? 2200 : 600, t);
-    if (art === 'wisch') f.frequency.exponentialRampToValueAtTime(3000, t + dauer);
-    src.connect(f); f.connect(g); g.gain.value = art === 'klappe' ? 1.0 : 0.25; src.start(t);
-    // Holz-Klonk
-    if (art === 'klappe') { var o2 = a.createOscillator(), g2 = a.createGain(); o2.type = 'triangle'; o2.frequency.setValueAtTime(320, t); o2.frequency.exponentialRampToValueAtTime(120, t + 0.06); g2.gain.setValueAtTime(0.5, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.08); o2.connect(g2); g2.connect(a.destination); o2.start(t); o2.stop(t + 0.1); }
+    var f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800;
+    src.connect(f); f.connect(g); g.gain.value = 0.9; src.start(t);
+    return;
+  }
+  if (art === 'wisch') {
+    var len2 = Math.floor(a.sampleRate * 0.25), buf2 = a.createBuffer(1, len2, a.sampleRate), d2 = buf2.getChannelData(0);
+    for (var i2 = 0; i2 < len2; i2++) d2[i2] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i2 / len2) * 0.5;
+    var src2 = a.createBufferSource(); src2.buffer = buf2;
+    var f2 = a.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.setValueAtTime(600, t); f2.frequency.exponentialRampToValueAtTime(3000, t + 0.25);
+    src2.connect(f2); f2.connect(g); g.gain.value = 0.25; src2.start(t);
     return;
   }
   var o = a.createOscillator(); o.connect(g);
