@@ -1849,3 +1849,12 @@ DS.chefwegFuer = (function (alt) {
       ignor: { kunde: -4, zeit: 10, info: 'Herr Fakt testet jetzt alles. Auch, ob Pommes warm sind.' } })
   ]);
 })();
+
+// Drehort je Auftrag (statt nur je Auftragsart): die Sets unterscheiden sich innerhalb einer Stufe
+DS.ORTE = {
+  knusper: 'Werbestudio, Halle 2', blubb: 'Kunstschnee-Winterwald', blechwolf: 'Industrieruine am Stadtrand', luna: 'TV-Studio mit Showtreppe',
+  kartoffel: 'Hinterhof in der Stadt', bienen: 'Bienenwiese am Feldrand', kaese: 'Spaßbad „Rutschenparadies“', klinik: 'Krankenhaus-Kulisse',
+  wg: 'Altbau-WG in Bottrop', kobra: 'Gesperrte Autobahn hinterm Studio', sternen: 'Wüstenplanet im Steinbruch', western: 'Grünes Hügelland',
+  amour: 'Casino-Kulisse mit Heliport', furios: 'Rennstrecke im Gewerbegebiet', matratze: 'Dächer der Kulissenstadt', zeitreise: 'Kleinstadt-Kulisse 1955',
+  jurassic: 'Dschungel auf dem Parkplatz'
+};

@@ -54,10 +54,13 @@ DS.PlanScene = new Phaser.Class({
   baueKopf: function () {
     var self = this, k = this.kunde;
     DS.panel(this, 0, 0, 480, 30, { fill: 0x1a1c2c });
-    DS.txt(this, 6, 4, 'VORABEND · ' + DS.STUFEN[DS.kundeStufe(k)].name + ' ' + k.titel, { color: DS.COL.gelb });
+    var kopf = DS.txt(this, 6, 4, 'VORABEND · ' + DS.STUFEN[DS.kundeStufe(k)].name + ' ' + k.titel, { color: DS.COL.gelb });
     DS.txt(this, 6, 16, k.firma + (this.tage > 1 ? ' · Drehtag ' + this.tag + '/' + this.tage : ''), { color: this.tage > 1 ? DS.COL.hblau : DS.COL.hell });
     this.kontoTxt = DS.txt(this, 474, 4, 'Konto ' + DS.euro(DS.save.geld), { align: 'right', color: DS.COL.hell });
     this.kontoTxt.setText = (function (o) { return function (v) { return o(v + ' · Ruf ' + DS.save.ruf); }; })(this.kontoTxt.setText.bind(this.kontoTxt)); this.kontoTxt.setText('Konto ' + DS.euro(DS.save.geld));
+    // Kopfzeile kuerzen, bis sie nicht mehr in die Konto-Anzeige ragt
+    var frei = (DS.save.schnell ? 474 : this.kontoTxt.x - this.kontoTxt.width) - 8, ktit = k.titel;
+    while (kopf.x + kopf.width > frei && ktit.length > 8) { ktit = ktit.slice(0, -2); kopf.setText(DS.clean('VORABEND · ' + DS.STUFEN[DS.kundeStufe(k)].name + ' ' + ktit.replace(/[ ,:–-]+$/, '') + '…')); }
     if (!DS.save.schnell) DS.rufBalken(this, 330, 16, 144);
     this.tabs = {};
     var defs = [['briefing', '1 Briefing'], ['crew', '2 Crew'], ['dispo', '3 Dispo']];
@@ -203,11 +206,15 @@ DS.PlanScene = new Phaser.Class({
     L(DS.panel(this, 6, 54, 300, 182));
     L(DS.txt(this, 14, 60, 'Der Auftrag', { color: DS.COL.gelb }));
     var so = (DS.save.schnellSonder && DS.SONDER.filter(function (x) { return x.id === DS.save.schnellSonder; })[0]) || DS.wendungVon(this.plan);
-    L(DS.txt(this, 14, 74, this.tag > 1 ? DS.rueckblick(this.plan) : (so ? '▶▶ ' + so.titel + ': ' + so.text : k.brief), { maxWidth: 284, color: so && this.tag <= 1 ? DS.COL.gelb : DS.COL.text }));
-    L(DS.txt(this, 14, 116, 'Drehort: ' + m.ort + (this.tage > 1 ? ' · Drehtag ' + this.tag + ' von ' + this.tage : ''), { maxWidth: 284, color: this.tage > 1 ? DS.COL.hblau : DS.COL.hell }));
+    // Auftrag (bzw. Rueckblick am Folgetag), darunter eine Wendung oder ein Sonder-Szenario – nicht statt des Auftrags
+    var yb = 74, tb = L(DS.txt(this, 14, yb, this.tag > 1 ? DS.rueckblick(this.plan) : k.brief, { maxWidth: 284, color: DS.COL.text }));
+    yb += tb.height + 4;
+    if (so && this.tag <= 1) { var tw = L(DS.txt(this, 14, yb, '▶▶ ' + so.titel + ': ' + so.text, { maxWidth: 284, color: DS.COL.gelb })); yb += tw.height + 4; }
+    yb = Math.max(yb, 104);
+    L(DS.txt(this, 14, yb, 'Drehort: ' + (DS.ORTE[k.id] || m.ort) + (this.tage > 1 ? ' · Tag ' + this.tag + '/' + this.tage : ''), { maxWidth: 284, color: this.tage > 1 ? DS.COL.hblau : DS.COL.hell }));
     // Regeln des Tages: kurz und knapp
-    var g = L(this.add.graphics()); g.fillStyle(0x566c86, 0.5); g.fillRect(14, 132, 284, 1);
-    L(DS.txt(this, 14, 140, 'Heute wichtig', { color: DS.COL.gelb }));
+    var yr = Math.max(132, yb + 16), g = L(this.add.graphics()); g.fillStyle(0x566c86, 0.5); g.fillRect(14, yr, 284, 1);
+    L(DS.txt(this, 14, yr + 8, 'Heute wichtig', { color: DS.COL.gelb }));
     // Regeln aus den heutigen Szenen: Star, Zeitfenster, weitere Herausforderungen
     var heute = {}; (k.szenen || []).forEach(function (sz) { (sz.h || []).forEach(function (h) { heute[h] = true; }); });
     var regeln = [['★', k.chef + ' ' + DS.starText(k), DS.COL.gelb]];
@@ -215,9 +222,11 @@ DS.PlanScene = new Phaser.Class({
     var rest = ['tiere', 'stunt', 'statisten', 'green', 'leise'].filter(function (h) { return heute[h]; });
     if (rest.length) regeln.push([rest.map(function (h) { return DS.HERAUS[h].icon; }).join(''), rest.map(function (h) { return { green: 'Green', leise: 'Ton' }[h] || DS.HERAUS[h].name; }).join(', '), DS.COL.hblau]);
     regeln.push(['⏰', 'Pause nach 6 Std., Überstunden ab ' + (DS.ARBEITSZEIT / 60) + ' Std.', DS.COL.hblau]);
-    regeln.slice(0, 5).forEach(function (r, i) {
-      var ic = L(DS.txt(self, 16, 154 + i * 13, r[0], { color: r[2] }));
-      L(DS.txt(self, Math.max(30, 16 + ic.width + 6), 154 + i * 13, r[1], { maxWidth: 266, color: DS.COL.text }));
+    var platz = Math.max(2, Math.min(5, Math.floor((238 - (yr + 22)) / 13))); // so viele Zeilen, wie ins Feld passen
+    if (regeln.length > platz) regeln = regeln.filter(function (r) { return r[0] !== '⏰'; }); // die allgemeine Pausenregel zuerst weglassen
+    regeln.slice(0, platz).forEach(function (r, i) {
+      var ic = L(DS.txt(self, 16, yr + 22 + i * 13, r[0], { color: r[2] }));
+      L(DS.txt(self, Math.max(30, 16 + ic.width + 6), yr + 22 + i * 13, r[1], { maxWidth: 266, color: DS.COL.text }));
     });
     // Wetter
     L(DS.panel(this, 312, 54, 162, 62));

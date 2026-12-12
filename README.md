@@ -35,6 +35,12 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.7
+
+- **Drehort je Auftrag:** Vorher kam der Drehort aus der Auftragsart (alle Dokus „Sonnenhof (Bauernhof)“, alle Serien „Studio Babelsdorf“ …). Jetzt steht der richtige Ort da, z. B. „Spaßbad „Rutschenparadies““, „Bienenwiese am Feldrand“, „Gesperrte Autobahn hinterm Studio“ (`DS.ORTE`).
+- **Briefing:** Bei einer Wendung oder einem Sonder-Szenario steht der Auftrag jetzt weiter da, die Wendung gelb darunter (vorher ersetzte sie den Auftragstext). Der Rest rutscht passend nach; bei wenig Platz entfällt zuerst die allgemeine Pausenregel.
+- **Kopfzeile:** Lange Titel werden gekürzt, statt in die Konto-Anzeige zu ragen. Drehtag kompakt als „Tag 1/2“.
+
 ## Neu in 0.16.6
 
 - **Tiere als Hürde:** Szenen mit Tieren (♞) werden jetzt wie Stunt, Statisten, Greenscreen und Ton gewertet – über den Runner. Ein ★5-Runner holt die Extra-Klappe, ★1–2 lassen die Tiere machen, was sie wollen. Damit lohnt ★5 auch bei den Dokus.
