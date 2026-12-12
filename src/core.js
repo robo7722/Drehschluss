@@ -346,7 +346,7 @@ DS.crewWerte = function (plan) {
   for (var i = 0; i < DS.ROLLEN.length; i++) {
     var r = DS.ROLLEN[i].id, c = plan.crew[r] ? DS.crewById(r, plan.crew[r]) : null;
     if (!c) { w.voll = false; w.staerke[r] = 0; continue; }
-    w.gagen += Math.round(c.gage * (DS.hat && DS.hat('agentur') ? 0.9 : 1)); w.staerke[r] = c.staerke; w.laune += c.laune || 0;
+    w.gagen += DS.gageVon(c, DS.KUNDEN[plan.kunde]); w.staerke[r] = c.staerke; w.laune += c.laune || 0;
     if (r === 'regie') { w.tempo = c.tempo || 1; w.qual = c.qual || 0; }
     if (c.eso) w.eso = true;
   }
@@ -362,9 +362,9 @@ DS.szeneTempo = function (sz, cw, stimm) {
 DS.umbauZeit = function (von, nach, cw) {
   if (von === nach) return 10;
   var basis = (von === 'aussen' || nach === 'aussen') ? 35 : 25;
-  return Math.round(basis * (1.3 - 0.1 * (cw.staerke.licht || 1)) * (DS.hat('led') ? 0.85 : 1) * (DS.hat('sprinter') ? 0.9 : 1));
+  return Math.round(basis * (1.3 - 0.1 * (cw.staerke.licht || 1)) * DS.ausWert('led', [1, 0.85, 0.75]) * DS.ausWert('sprinter', [1, 0.9, 0.8]));
 };
-DS.aufbauZeit = function (cw) { return Math.round(DS.AUFBAU * (1.3 - 0.1 * (cw.staerke.licht || 1)) * (DS.hat('led') ? 0.85 : 1)); };
+DS.aufbauZeit = function (cw) { return Math.round(DS.AUFBAU * (1.3 - 0.1 * (cw.staerke.licht || 1)) * DS.ausWert('led', [1, 0.85, 0.75])); };
 DS.szeneById = function (kunde, id) { for (var k = 0; k < kunde.szenen.length; k++) if (kunde.szenen[k].id === id) return kunde.szenen[k]; return null; };
 
 // Zeitplan ab einem Zeitpunkt durchrechnen (fuer Dispo-Planung und Live-Prognose)

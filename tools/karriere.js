@@ -15,7 +15,7 @@ const path = require('path');
     await p.evaluate(() => { const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false; s.scene.start('Plan'); });
     await p.waitForTimeout(500);
     // Ausruestung kaufen, die bezahlbar ist (Reserve 1.000 €)
-    await p.evaluate(() => { DS.AUSRUESTUNG.forEach(a => { if (!DS.hat(a.id) && DS.save.geld - a.preis >= 1000) { DS.save.geld -= a.preis; DS.save.ausruestung[a.id] = true; } }); });
+    await p.evaluate(() => { for (;;) { const n = DS.ausAngebote().sort((a, b) => a.preis - b.preis)[0]; if (!n || DS.save.geld - n.preis < 1000) break; DS.ausKaufen(n); (DS._kauf = DS._kauf || []).push(n.id + n.stufe + '@' + (DS.save.auftraege || 0)); } });
     // Planung: beste nicht gesperrte Crew, Dispo-Reihenfolge mit den wenigsten Warnungen
     const plan = await p.evaluate(() => {
       const s = DS.game.scene.getScene('Plan'), pl = s.plan, k = DS.KUNDEN[pl.kunde];
@@ -55,7 +55,7 @@ const path = require('path');
   console.log(aufstiege.join('\n'));
   console.log('Stufen gespielt:', [...stufenGesehen].map(s => s + 1).join(', '), '· Goldene Klappe:', finale ? 'ja ✓' : 'nein');
   if (finale) { await p.evaluate(() => { const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false; s.scene.start('Abspann'); }); await p.waitForTimeout(1500); console.log('Abspann:', await szene()); }
-  console.log('Ausrüstung:', await p.evaluate(() => Object.keys(DS.save.ausruestung).join(', ')));
+  console.log('Ausrüstung:', await p.evaluate(() => (DS._kauf || []).join(', ') + ' · ' + DS.ausStufenGekauft() + '/' + DS.ausStufenGesamt()));
   console.log('Seitenfehler:', errors.length ? errors.join(' | ') : 'keine');
   await b.close();
 })();

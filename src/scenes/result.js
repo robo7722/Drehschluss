@@ -12,8 +12,11 @@ DS.wertung = function (r) {
   if (r.offen) gesamt = Math.min(gesamt, 50);
   var hart = DS.kundeStufe(k) * 2; // hoehere Stufen: anspruchsvollere Kunden
   var klappen = gesamt >= 82 + hart ? 5 : gesamt >= 68 + hart ? 4 : gesamt >= 54 + hart ? 3 : gesamt >= 40 + hart / 2 ? 2 : 1;
-  var ruf = [-3, 1, 5, 9, 14][klappen - 1] + (DS.hat('buero') ? 2 : 0);
-  return { gewinn: gewinn, budget: budget, zeit: zeit, stimm: stimm, kunde: kunde, gesamt: gesamt, klappen: klappen, ruf: ruf, ueber: ueber };
+  var ruf = [-3, 1, 5, 9, 14][klappen - 1] + DS.ausWert('buero', [0, 2, 4]);
+  // Honorar nach Ergebnis: guter Dreh bringt mehr Geld, schlechter weniger
+  var bonus = Math.round(DS.honorar(k) * (DS.ERGEBNIS_BONUS[klappen] || 0) / 10) * 10;
+  gewinn += bonus;
+  return { bonus: bonus, gewinn: gewinn, budget: budget, zeit: zeit, stimm: stimm, kunde: kunde, gesamt: gesamt, klappen: klappen, ruf: ruf, ueber: ueber };
 };
 
 // Alle Drehtage einer Produktion zu einer Wertung zusammenfassen
@@ -127,14 +130,14 @@ DS.ResultScene = new Phaser.Class({
     if (extra.length) { var et = DS.txt(this, 274, 140, extra[0], { maxWidth: 190, color: DS.COL.orange }); et.setAlpha(0); this.tweens.add({ targets: et, alpha: 1, delay: 2900, duration: 400 }); }
 
     // Sparziel: naechste Ausruestung
-    var ziel = DS.AUSRUESTUNG.filter(function (a) { return !DS.hat(a.id); })[0];
+    var ziel = DS.ausAngebote().sort(function (a, b) { return a.preis - b.preis; })[0];
     if (ziel) {
       var fehlt = ziel.preis - s.geld;
       DS.txt(this, 368, 178, fehlt <= 0 ? '€ Kaufbar: ' + ziel.name + '!' : '€ Sparziel: ' + ziel.name + ' (noch ' + DS.euro(fehlt) + ')', { align: 'center', maxWidth: 196, color: fehlt <= 0 ? DS.COL.hgruen : DS.COL.hell });
     }
     // Belohnung
     DS.panel(this, 8, 204, 464, 34, { fill: 0x29366f });
-    DS.txt(this, 16, 209, 'Karriere: ' + (w.gewinn >= 0 ? '+' : '') + DS.euro(w.gewinn) + ' · Ruf ' + (w.ruf >= 0 ? '+' : '') + w.ruf + ' · Konto ' + DS.euro(s.geld), { color: DS.COL.gelb });
+    DS.txt(this, 16, 209, 'Karriere: ' + (w.gewinn >= 0 ? '+' : '') + DS.euro(w.gewinn) + (w.bonus ? ' (Ergebnis ' + (w.bonus > 0 ? '+' : '–') + DS.euro(Math.abs(w.bonus)) + ')' : '') + ' · Ruf ' + (w.ruf >= 0 ? '+' : '') + w.ruf + ' · Konto ' + DS.euro(s.geld), { color: DS.COL.gelb });
     // Ruf-Balken fuellt sich (bei Aufstieg erst bis zum Ende, dann neue Stufe)
     var rb = DS.rufBalken(this, 16, 222, 250, { stufe: alteStufe, erledigt: erledigtVorher });
     var zielFrac = DS.rufStand(0, alteStufe, s.erledigt).frac, startFrac = DS.rufStand(0, alteStufe, erledigtVorher).frac, anim = { f: startFrac };
@@ -149,7 +152,7 @@ DS.ResultScene = new Phaser.Class({
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
     if (!geschafft) this.time.delayedCall(2400, function () { DS.sfx('schlecht'); DS.toast(self, 'Unter ' + DS.MIN_KLAPPEN + ' Klappen: Der Dreh wird wiederholt!', DS.COL.orange); });
     DS.sfx('ende');
-    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Der Kunde zählt am meisten. Dein Gewinn kommt aufs Konto (dafür gibt es Ausrüstung), guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf – mit neuen Drehorten und Kunden.', { ziel: [8, 204, 464, 34], y: 70, h: 96 }); });
+    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Mehr Klappen = mehr Honorar: 5 Klappen bringen +15 %, unter 3 gibt es Abzug. Der Gewinn geht aufs Konto (für Ausrüstung), guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf.', { ziel: [8, 204, 464, 34], y: 70, h: 96 }); });
   },
   // Zwischenstand nach einem Drehtag einer mehrtaegigen Produktion
   zwischenTag: function (r, k, tag, tage) {
@@ -245,7 +248,7 @@ DS.AbspannScene = new Phaser.Class({
     var zeilen = [
       ['DREHSCHLUSS', DS.COL.gelb, 2], ['', 0], ['Deine Karriere', DS.COL.gelb], ['Aufträge: ' + s.auftraege, DS.COL.text], ['Ruf: ' + s.ruf, DS.COL.text],
       ['Konto: ' + DS.euro(s.geld), DS.COL.text], ['Drehtage mit 5 Klappen: ' + fuenf, DS.COL.text],
-      ['Ausrüstung: ' + Object.keys(s.ausruestung || {}).length + ' von ' + DS.AUSRUESTUNG.length, DS.COL.text], ['', 0],
+      ['Ausrüstung: ' + DS.ausStufenGekauft() + ' von ' + DS.ausStufenGesamt() + ' Stufen', DS.COL.text], ['', 0],
       ['Stufen', DS.COL.gelb]
     ];
     DS.STUFEN.forEach(function (st) { zeilen.push([st.name + ' ✓', DS.COL.hgruen]); });

@@ -20,7 +20,7 @@ DS.ShootScene = new Phaser.Class({
     DS.einblenden(this, 'dreh');
 
     // ----- Zustand -----
-    var startLaune = DS.clamp(70 + (DS.hat('kaffee') ? 8 : 0) + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
+    var startLaune = DS.clamp(70 + DS.ausWert('kaffee', [0, 8, 14]) + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
     if (this.plan.stimmVortag != null) startLaune = Math.round((startLaune + this.plan.stimmVortag) / 2); // Laune vom Vortag wirkt nach
     var w = this.plan.wetter;
     var regnet = Math.random() * 100 < w.chance;
@@ -649,7 +649,7 @@ DS.ShootScene = new Phaser.Class({
   effZeit: function (o) {
     var z = o.zeit || 0;
     if (o.skill && z > 0) z = Math.max(0, Math.round(z * (1.4 - 0.2 * (this.cw.staerke[o.skill] || 1))));
-    if (z > 0 && DS.hat('funk')) z = Math.round(z * 0.85);
+    if (z > 0 && DS.hat('funk')) z = Math.round(z * DS.ausWert('funk', [1, 0.85, 0.75]));
     return z;
   },
   wende: function (e, opt) {

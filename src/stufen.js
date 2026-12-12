@@ -727,18 +727,44 @@ DS.chefwegFuer = function (k) {
 // ---------- Ausruestung: wofuer man Geld verdient ----------
 // Dauerhafte Verbesserungen der eigenen Produktionsfirma, am Vorabend kaufbar.
 DS.AUSRUESTUNG = [
-  { id: 'akkus', name: 'Akku- und Kartenkoffer', preis: 1500, wirkung: 'Kein Ärger mehr mit leeren Akkus und vollen Karten.' },
-  { id: 'kaffee', name: 'Siebträger fürs Set', preis: 2500, wirkung: 'Crew startet mit ♥ +8 in jeden Drehtag.' },
-  { id: 'funk', name: 'Profi-Funkset', preis: 4000, wirkung: 'Probleme lösen geht 15 % schneller.' },
-  { id: 'led', name: 'LED-Lichtkoffer', preis: 6000, wirkung: 'Aufbau und Umbau 15 % schneller.' },
-  { id: 'website', name: 'Showreel und Website', preis: 8000, wirkung: '+10 % Honorar bei jedem Auftrag.' },
-  { id: 'sprinter', name: 'Eigener Film-Sprinter', preis: 12000, wirkung: 'Umbau weitere 10 % schneller, kein Abschleppen.' },
-  { id: 'agentur', name: 'Vertrag mit Crew-Agentur', preis: 16000, wirkung: 'Alle Gagen 10 % günstiger.' },
-  { id: 'drohne', name: 'Eigene Kameradrohne', preis: 22000, wirkung: 'Außenszenen eine Klappe besser.' },
-  { id: 'buero', name: 'Eigenes Produktionsbüro', preis: 35000, wirkung: '+2 Ruf nach jedem Auftrag.' }
+  { id: 'akkus', stufen: [{ name: 'Akku- und Kartenkoffer', preis: 1500, wirkung: 'Kein Ärger mehr mit leeren Akkus und vollen Karten.' }] },
+  { id: 'kaffee', stufen: [{ name: 'Siebträger fürs Set', preis: 2500, wirkung: 'Crew startet mit ♥ +8 in jeden Drehtag.' },
+    { name: 'Eigene Catering-Küche', preis: 12000, wirkung: 'Crew startet mit ♥ +14 in jeden Drehtag.' }] },
+  { id: 'funk', stufen: [{ name: 'Profi-Funkset', preis: 4000, wirkung: 'Probleme lösen geht 15 % schneller.' },
+    { name: 'Headsets für die ganze Crew', preis: 18000, wirkung: 'Probleme lösen geht 25 % schneller.' }] },
+  { id: 'led', stufen: [{ name: 'LED-Lichtkoffer', preis: 6000, wirkung: 'Aufbau und Umbau 15 % schneller.' },
+    { name: 'LED-Lichtwand', preis: 25000, wirkung: 'Aufbau und Umbau 25 % schneller.' }] },
+  { id: 'website', stufen: [{ name: 'Showreel und Website', preis: 8000, wirkung: '+10 % Honorar bei jedem Auftrag.' },
+    { name: 'Werbekampagne', preis: 30000, wirkung: '+20 % Honorar bei jedem Auftrag.' }] },
+  { id: 'sprinter', stufen: [{ name: 'Eigener Film-Sprinter', preis: 12000, wirkung: 'Umbau weitere 10 % schneller, kein Abschleppen.' },
+    { name: 'Technik-LKW', preis: 35000, wirkung: 'Umbau weitere 20 % schneller, kein Abschleppen.' }] },
+  { id: 'agentur', stufen: [{ name: 'Vertrag mit Crew-Agentur', preis: 16000, wirkung: 'Alle Gagen 10 % günstiger.' },
+    { name: 'Exklusivvertrag mit der Agentur', preis: 45000, wirkung: 'Alle Gagen 20 % günstiger.' }] },
+  { id: 'drohne', stufen: [{ name: 'Eigene Kameradrohne', preis: 22000, wirkung: 'Außenszenen eine Klappe besser.' }] },
+  { id: 'buero', stufen: [{ name: 'Eigenes Produktionsbüro', preis: 35000, wirkung: '+2 Ruf nach jedem Auftrag.' },
+    { name: 'Eigene Studiohalle', preis: 100000, wirkung: '+4 Ruf nach jedem Auftrag.' }] }
 ];
-DS.hat = function (id) { return !!(DS.save && DS.save.ausruestung && DS.save.ausruestung[id]); };
-DS.honorar = function (k) { return Math.round(k.honorar * (DS.hat('website') ? 1.1 : 1)); };
+// Ausbaustufe eines Teils (0 = nicht gekauft); alte Spielstaende speicherten true = Stufe 1
+DS.aus = function (id) { var v = DS.save && DS.save.ausruestung && DS.save.ausruestung[id]; return v === true ? 1 : (v | 0); };
+DS.hat = function (id) { return DS.aus(id) > 0; };
+DS.ausItem = function (id) { for (var i = 0; i < DS.AUSRUESTUNG.length; i++) if (DS.AUSRUESTUNG[i].id === id) return DS.AUSRUESTUNG[i]; return null; };
+// naechste kaufbare Stufe eines Teils, oder null wenn voll ausgebaut
+DS.ausNaechste = function (a) { var st = DS.aus(a.id); return st < a.stufen.length ? Object.assign({ id: a.id, stufe: st + 1, max: a.stufen.length }, a.stufen[st]) : null; };
+DS.ausAngebote = function () { return DS.AUSRUESTUNG.map(DS.ausNaechste).filter(Boolean); };
+DS.ausKaufen = function (n) { DS.save.geld -= n.preis; DS.save.ausruestung = DS.save.ausruestung || {}; DS.save.ausruestung[n.id] = n.stufe; };
+DS.ausStufenGesamt = function () { return DS.AUSRUESTUNG.reduce(function (s, a) { return s + a.stufen.length; }, 0); };
+DS.ausStufenGekauft = function () { return DS.AUSRUESTUNG.reduce(function (s, a) { return s + DS.aus(a.id); }, 0); };
+// Wirkungen je Ausbaustufe
+DS.ausWert = function (id, werte) { return werte[Math.min(DS.aus(id), werte.length - 1)]; };
+DS.honorar = function (k) { return Math.round(k.honorar * DS.ausWert('website', [1, 1.1, 1.2])); };
+// Gagen: groessere Produktionen zahlen hoehere Tagessaetze (haelt die Marge bei 40-50 %)
+DS.GAGE_FAKTOR = [1, 1, 1.15, 1.8, 1.8, 1.5];
+DS.gageVon = function (c, k) {
+  var f = k ? DS.GAGE_FAKTOR[DS.kundeStufe(k)] || 1 : 1;
+  return Math.round(c.gage * f * DS.ausWert('agentur', [1, 0.9, 0.8]) / 10) * 10;
+};
+// Honorar nach Ergebnis
+DS.ERGEBNIS_BONUS = { 1: -0.3, 2: -0.15, 3: 0, 4: 0.05, 5: 0.15 };
 
 // ---------- Mehrtaegige Produktionen: Doku und Serie 2 Tage, Kino 3 Tage ----------
 (function () {
