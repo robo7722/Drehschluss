@@ -682,7 +682,7 @@ DS.ShootScene = new Phaser.Class({
     // nur Ereignisse, die zu diesem Kunden und dieser Art Dreh passen
     var pool = DS.EVENTS.filter(function (e) {
       var weg = (DS.hat('akkus') && (e.id === 'akku' || e.id === 'karte')) || (DS.hat('sprinter') && (e.id === 'abschlepp' || e.id === 'parkplatz'));
-      return !weg && (!e.eso || cw.eso) && (!e.kunde || e.kunde.indexOf(kid) >= 0) && (!e.art || e.art.indexOf(art) >= 0) && !(e.drinnen && DS.DRAUSSEN && DS.DRAUSSEN[kid]);
+      return !weg && !e.diva && (!e.eso || cw.eso) && (!e.kunde || e.kunde.indexOf(kid) >= 0) && (!e.art || e.art.indexOf(art) >= 0) && !(e.drinnen && DS.DRAUSSEN && DS.DRAUSSEN[kid]);
     });
     var real = frischeZuerst(pool.filter(function (e) { return e.typ === 'real'; }));
     var sk = frischeZuerst(pool.filter(function (e) { return e.typ === 'skurril'; }));
@@ -698,6 +698,10 @@ DS.ShootScene = new Phaser.Class({
     var von = this.plan.start + 40, bis = Math.max(von + 300, est - 10);
     var schritt = (bis - von) / wahl.length;
     this.queue = wahl.map(function (e, i) { return { ev: e, at: Math.round(von + schritt * i + Math.random() * schritt * 0.8), tries: 0 }; });
+    // Stars mit Allueren: pro ★5-Person ein Diva-Ereignis (hoechstens zwei)
+    var divaEv = frischeZuerst(DS.EVENTS.filter(function (e) { return e.diva; }));
+    for (var dv = 0; dv < Math.min(2, (cw.divas || []).length) && dv < divaEv.length; dv++) this.queue.push({ ev: divaEv[dv], at: Math.round(von + Math.random() * (bis - von)), tries: 0 });
+    this.queue.sort(function (a, b) { return a.at - b.at; });
   },
   merkeEvent: function (id) {
     var v = DS.save.evVerlauf || (DS.save.evVerlauf = []);
@@ -738,7 +742,28 @@ DS.ShootScene = new Phaser.Class({
       return;
     }
   },
+  // Ereignis an den Auftrag anpassen: Geld waechst mit der Auftragsgroesse, Ignorieren und Fehlschlaege treffen haerter,
+  // Diva-Ereignisse bekommen den Namen der gebuchten Person
+  skaliere: function (ev) {
+    if (!ev || ev._skaliert) return ev;
+    var f = DS.evFaktor(this.kunde), cw = this.cw, plan = this.plan;
+    var x = JSON.parse(JSON.stringify(ev)); x._skaliert = true;
+    function geld(o) { if (o && o.geld) o.geld = Math.round(o.geld * f / 10) * 10; }
+    function hart(o, m) { if (!o) return; ['stimm', 'kunde', 'zeit'].forEach(function (k) { if (k === 'zeit' ? o[k] > 0 : o[k] < 0) o[k] = Math.round(o[k] * m); }); if (o.geld < 0) o.geld = Math.round(o.geld * m / 10) * 10; }
+    (x.opt || []).forEach(function (o) { geld(o); if (o.risiko) { geld(o.risiko.gut); geld(o.risiko.schlecht); hart(o.risiko.schlecht, 1.4); } });
+    geld(x.ignor); hart(x.ignor, 1.5);
+    if (x.diva) {
+      var rollen = (cw.divas || []), r = rollen.length ? rollen[(x.id.length + (plan.kunde || 0)) % rollen.length] : 'regie';
+      var c = DS.crewById(r, plan.crew[r]), name = c ? c.name : 'Der Star';
+      var ers = function (t) { return t ? t.replace(/\{name\}/g, name) : t; };
+      x.an = r; x.titel = ers(x.titel); x.text = ers(x.text);
+      (x.opt || []).forEach(function (o) { o.t = ers(o.t); o.info = ers(o.info); if (o.risiko) { o.risiko.gut.info = ers(o.risiko.gut.info); o.risiko.schlecht.info = ers(o.risiko.schlecht.info); } });
+      if (x.ignor) x.ignor.info = ers(x.ignor.info);
+    }
+    return x;
+  },
   zeigeBlase: function (ev) {
+    ev = this.skaliere(ev);
     var self = this, an = ev.an;
     // Zusaetzliche Figur auftauchen lassen
     if (ev.spawn) {
@@ -976,9 +1001,13 @@ DS.ShootScene = new Phaser.Class({
     var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.5) + extraQ, 1, 5);
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
     if (sz.aussen && DS.hat('drohne')) q = Math.min(5, q + 1);
+    // Tagesform: schlechte Stimmung und Pech beim Take kosten eine Klappe
+    if (st.stimm < 40 && q > 1) { q -= 1; DS.toast(this, '♥ Miese Stimmung: Die Szene leidet', DS.COL.orange); }
+    else if (Math.random() < 0.2 && q > 1) { q -= 1; DS.toast(this, 'Pech beim Take: Es fehlt das gewisse Etwas', DS.COL.orange); }
     st.fertig[sz.id] = true; st.qual[sz.id] = q;
     if (st.ist && st.ist[sz.id]) st.ist[sz.id].bis = st.clock;
-    st.kunde = DS.clamp(st.kunde + (q - 3) * 3, 0, 100);
+    // hoehere Stufen erwarten mehr: bei der Doku reichen ★4 kaum noch
+    st.kunde = DS.clamp(st.kunde + Math.round((q - 3 - 0.25 * DS.kundeStufe(this.kunde)) * 3), 0, 100);
     DS.toast(this, 'Im Kasten: ' + sz.titel + '  ' + '★★★★★'.slice(0, q), DS.COL.hgruen);
     DS.sfx('gut');
     st.item = null;

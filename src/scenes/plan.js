@@ -175,12 +175,15 @@ DS.PlanScene = new Phaser.Class({
     if (this.tab === 'briefing' && !DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 })) {
       // Ausruestung erklaeren, sobald man sich das erste Teil leisten kann
       var geld = DS.save ? DS.save.geld : 0, leistbar = DS.ausAngebote().some(function (a) { return geld >= a.preis; });
+      if (DS.save && DS.save.auftraege > 0 && DS.tutorial(this, 'schwerer', 'Neu: Es wird ernst', 'Ereignisse kosten jetzt so viel, wie der Auftrag groß ist. Ignorieren und Fehlschläge treffen härter, Pech beim Take und miese Stimmung kosten eine Klappe. Der Kunde erwartet auf höheren Stufen mehr, und 5 Klappen gibt es nur noch für richtig gute Drehs.', { y: 140, h: 96 })) return;
       if (this.tag > 1 && DS.tutorial(this, 'folgetag', 'Der nächste Drehtag', 'Neuer Tag, gleiche Crew: Gebucht ist sie für alle Drehtage. Oben steht der Rückblick, die Laune vom Vortag wirkt nach. Szenen und Wetter sind neu – plane die Dispo für heute neu.', { ziel: [6, 54, 300, 182], y: 140, h: 80 })) return;
       if (leistbar) DS.tutorial(this, 'ausruestung', 'Geld investieren', 'Dein Konto reicht für die erste Ausrüstung! Oben über den lila Knopf kaufst du dauerhafte Vorteile: schnellere Umbauten, bessere Laune, mehr Honorar. Was du kaufst, wirkt bei allen weiteren Aufträgen.', { ziel: [244, 34, 88, 16], y: 120, h: 88 });
     }
     if (this.tab === 'crew') {
       var self2 = this, bed = DS.crewBedarf(DS.KUNDEN[this.plan.kunde]), mitBedarf = DS.ROLLEN.some(function (r) { return bed[r.id].anzahl; });
       var bedTut = function () { if (mitBedarf) DS.tutorial(self2, 'crewbedarf', 'Besondere Szenen', 'Dieser Auftrag hat besondere Szenen. Links bei jeder Rolle stehen ihre Symbole (✸ Kamera, ☺ Regie, ▣ Licht, ♪ Ton, ♞ Runner), oben rechts die Empfehlung. Bei mehreren Drehtagen zählen alle Tage.', { ziel: [6, 54, 150, 182], y: 140, h: 88 }); };
+      var listeJetzt = (this.plan.angebot[this.rolle] || []).map(function (id) { return DS.crewById(self2.rolle, id); });
+      if (listeJetzt.some(DS.istDiva) && DS.save.tutorial && DS.save.tutorial.crew && DS.tutorial(this, 'diva', 'Stars mit Allüren', '★5-Leute sind die Besten – und wissen das. „Allüren“ heißt: Sie drücken die Stimmung der Crew (♥ –4) und bringen eigene Ereignisse mit, etwa Nachverhandlungen oder Sonderwünsche. Manchmal ist ★4 die klügere Wahl.', { ziel: [162, 54, 312, 182], y: 140, h: 88 })) return;
       if (!DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = schneller und schönere Bilder, aber teurer. Regie und Kamera zählen bei jeder Szene. Manche bringen Stimmung mit (♥ + oder –).', { ziel: [162, 54, 312, 182], y: 140, h: 80, danach: bedTut })) bedTut();
     }
     if (this.tab === 'dispo') {
@@ -284,7 +287,8 @@ DS.PlanScene = new Phaser.Class({
       var gewaehlt = plan.crew[self.rolle] === c.id;
       L(DS.panel(self, 166, y, 304, 52, { fill: gewaehlt ? 0x29366f : 0x1f2338, rand: gewaehlt ? DS.COL.gelb : DS.COL.rand }));
       L(self.add.sprite(176, y + 48, 'p_' + DS.crewKey(self.rolle, c.id), 0).setOrigin(0.5, 1).setAlpha(gesperrt ? 0.45 : 1));
-      L(DS.txt(self, 185, y + 4, c.name, { color: gesperrt ? DS.COL.grau : DS.COL.text }));
+      var nameT = L(DS.txt(self, 185, y + 4, c.name, { color: gesperrt ? DS.COL.grau : DS.COL.text }));
+      if (DS.istDiva(c)) L(DS.txt(self, 185 + nameT.width + 6, y + 4, 'Allüren', { color: DS.COL.orange }));
       L(DS.txt(self, 185, y + 14, c.beruf, { color: DS.COL.hell }));
       L(DS.txt(self, 276, y + 14, '★★★★★', { color: 0x3a3f55 }));
       L(DS.txt(self, 276, y + 14, '★★★★★'.slice(0, c.staerke), { color: DS.COL.gelb }));

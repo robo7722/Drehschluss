@@ -1607,3 +1607,40 @@ DS.EVENTS = DS.EVENTS.concat([{"id":"sh3_berta","art":["doku"],"kunde":["sonnenh
   e('teigmaschine', function (x) { info(x.opt[1], 'Die Maschine macht Pause. Die Masse ruht.'); });
   e('einmal_take', function (x) { if (x.opt[0].risiko) x.opt[0].risiko.gut.info = 'Der Take war perfekt. Alle gönnen sich einen Kaffee.'; });
 })();
+
+// Geld in Ereignissen waechst mit der Auftragsgroesse (Imagefilm 1x, Doku ca. 5x, Kino bis 12x)
+DS.evFaktor = function (k) { return DS.clamp(Math.round(DS.honorar(k) / 5500 * 10) / 10, 1, 12); };
+
+// Diva-Ereignisse: nur wenn eine ★5-Person gebucht ist; {name} wird durch ihren Namen ersetzt
+DS.EVENTS = DS.EVENTS.concat([
+  { id: 'dv_wohnwagen', diva: true, typ: 'skurril', an: 'regie', titel: 'Zu kleiner Wohnwagen', text: '{name} findet den Wohnwagen zu klein. Und zu beige. In einem kleineren Wohnwagen kann {name} „nicht kreativ sein“.',
+    opt: [{ t: 'Größeren Wohnwagen mieten', geld: -400, info: '{name} zieht um. Mit drei Koffern und einer Palme.' },
+      { t: 'Gut zureden', skill: 'regie', risiko: { p: 0.5, gut: { info: '{name} gibt nach. Vorerst.' }, schlecht: { zeit: 25, stimm: -4, info: '{name} schmollt eine halbe Stunde im zu kleinen Wohnwagen.' } } },
+      { t: 'Einfach ohne {name} anfangen', qual: -1, stimm: 3, kunde: -3, info: 'Die Crew legt los. Die Szene wird schwächer, die Laune besser.' }],
+    ignor: { zeit: 30, stimm: -5, info: '{name} kommt erst nach einer halben Stunde raus.' } },
+  { id: 'dv_sonderwunsch', diva: true, typ: 'skurril', an: 'regie', titel: 'Sonderwunsch', text: '{name} will für die nächste Einstellung eine aufwendige Extra-Fahrt. „Sonst ist das nicht meine Kunst.“',
+    opt: [{ t: 'Die Fahrt bauen', zeit: 35, qual: 1, info: 'Die Fahrt ist wunderschön. Und dauert.' },
+      { t: 'Kompromiss: kurze Fahrt', zeit: 15, stimm: -2, info: 'Halbe Fahrt, halbe Kunst. {name} seufzt hörbar.' },
+      { t: 'Nein sagen', stimm: -7, info: '{name} redet den Rest des Tages nur das Nötigste. Die Crew leidet mit.' }],
+    ignor: { zeit: 15, stimm: -6, info: '{name} baut die Fahrt eigenmächtig. Halb.' } },
+  { id: 'dv_nachverhandlung', diva: true, typ: 'real', an: 'regie', titel: 'Nachverhandlung', text: '{name} hat Gagen verglichen und will heute mehr Geld. Sofort. Sonst wird nicht weitergearbeitet.',
+    opt: [{ t: 'Zahlen', geld: -500, stimm: -3, info: '{name} lächelt. Die anderen haben es gesehen.' },
+      { t: 'Hart bleiben', skill: 'regie', risiko: { p: 0.5, gut: { info: '{name} gibt nach. Grummelnd.' }, schlecht: { zeit: 35, stimm: -5, info: '{name} streikt eine halbe Stunde im Auto.' } } },
+      { t: 'Bonus bei 5 Klappen versprechen', kunde: -2, stimm: -1, info: '{name} ist besänftigt. Der Kunde hat zugehört und runzelt die Stirn.' }],
+    ignor: { zeit: 40, stimm: -6, info: '{name} sitzt im Auto und telefoniert mit dem Agenten.' } },
+  { id: 'dv_kritik', diva: true, typ: 'real', an: 'regie', titel: 'Ungefragte Kritik', text: '{name} erklärt der übrigen Crew, wie man richtig arbeitet. Laut. Vor allen. Auch dem Kunden.',
+    opt: [{ t: 'Unter vier Augen bremsen', zeit: 10, info: '{name} ist pikiert, aber leiser.' },
+      { t: '{name} öffentlich loben', stimm: -5, kunde: 2, info: '{name} strahlt. Die Crew nicht.' },
+      { t: 'Laufen lassen', stimm: -9, info: 'Die Crew verdreht die Augen. Gemeinsam.' }],
+    ignor: { stimm: -10, info: 'Die Crew redet beim Catering über nichts anderes.' } },
+  { id: 'dv_presse', diva: true, typ: 'skurril', an: 'regie', titel: 'Interview für {name}', text: 'Ein Magazin will {name} interviewen. Jetzt. Am Set. {name} hat schon zugesagt.',
+    opt: [{ t: 'Interview erlauben, 25 Minuten', zeit: 25, kunde: 4, info: 'Gute Presse für die Produktion. Der Kunde freut sich.' },
+      { t: 'Auf nach Drehschluss verschieben', stimm: -3, info: '{name} ist beleidigt. Die Reporterin wartet am Catering.' },
+      { t: 'Interview mit der ganzen Crew', zeit: 30, stimm: 5, info: 'Die Crew darf auch mal in die Kamera. {name} teilt ungern.' }],
+    ignor: { zeit: 25, info: '{name} gibt das Interview trotzdem. Mitten im Umbau.' } },
+  { id: 'dv_verschlafen', diva: true, typ: 'real', an: 'regie', titel: '{name} ist nicht da', text: '{name} hat „die Zeit vergessen“ und sitzt noch beim Frühstück im Hotel. Ohne {name} geht es nicht weiter.',
+    opt: [{ t: 'Warten', zeit: 35, info: '{name} kommt. Gut gelaunt. Als Einzige.' },
+      { t: 'Taxi schicken', geld: -150, zeit: 15, info: '{name} wird abgeholt. Mit Croissant.' },
+      { t: 'Ohne {name} umstellen', zeit: 10, qual: -1, info: 'Die Szene geht weiter. Ohne den Star-Touch.' }],
+    ignor: { zeit: 45, stimm: -4, info: 'Alle warten. {name} kommt mit Sonnenbrille.' } }
+]);

@@ -270,8 +270,8 @@ DS.toast = function (scene, str, color) {
 // ---------- Tutorial beim ersten Spielen: kurze Karte mit Markierung ----------
 // Tutorials, die nach dem ersten Release dazukamen, mit ihrem Stand. Wer "Tutorial aus" gedrueckt hat,
 // sieht neue Tutorials trotzdem genau einmal – bis er erneut "Tutorial aus" drueckt.
-DS.TUTORIAL_NEU = { ausruestung: 1, crewbedarf: 1, fenster: 1, dispofarben: 1, kosten: 2, ereignis: 2, warten: 2, kostendreh: 2, dispolive: 2, abrechnung: 2, folgetag: 2 };
-DS.TUTORIAL_STAND = 2;
+DS.TUTORIAL_NEU = { ausruestung: 1, crewbedarf: 1, fenster: 1, dispofarben: 1, kosten: 2, ereignis: 2, warten: 2, kostendreh: 2, dispolive: 2, abrechnung: 2, folgetag: 2, diva: 3, schwerer: 3 };
+DS.TUTORIAL_STAND = 3;
 DS.tutorial = function (scene, key, titel, text, opt) {
   opt = opt || {};
   var s = DS.save; if (!s || DS.TEST) return false;
@@ -347,12 +347,16 @@ DS.vignette = function (scene, depth, staerke) {
 
 // ---------- Planung berechnen (Schaetzung) ----------
 // plan = { kunde: index, crew: {rolle: id}, reihe: ['s1','pause','s2',...], start: min }
+// Stars mit Allueren: ★5-Leute druecken die Crew-Stimmung und bringen eigene Diva-Ereignisse mit
+DS.DIVA_LAUNE = -4;
+DS.istDiva = function (c) { return !!c && c.staerke >= 5; };
 DS.crewWerte = function (plan) {
   var w = { laune: 0, gagen: 0, staerke: {}, tempo: 1, qual: 0, eso: false, voll: true };
   for (var i = 0; i < DS.ROLLEN.length; i++) {
     var r = DS.ROLLEN[i].id, c = plan.crew[r] ? DS.crewById(r, plan.crew[r]) : null;
     if (!c) { w.voll = false; w.staerke[r] = 0; continue; }
-    w.gagen += DS.gageVon(c, DS.KUNDEN[plan.kunde]); w.staerke[r] = c.staerke; w.laune += c.laune || 0;
+    w.gagen += DS.gageVon(c, DS.KUNDEN[plan.kunde]); w.staerke[r] = c.staerke; w.laune += (c.laune || 0) + (DS.istDiva(c) ? DS.DIVA_LAUNE : 0);
+    if (DS.istDiva(c)) (w.divas = w.divas || []).push(r);
     if (r === 'regie') { w.tempo = c.tempo || 1; w.qual = c.qual || 0; }
     if (c.eso) w.eso = true;
   }
