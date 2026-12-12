@@ -35,6 +35,10 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.14.6
+
+- Dispo live: Die Wartezeit („⏰ wartet 27 Min.“) wird gerundet. Vorher stand dort eine lange Kommazahl, die den Szenentitel überdeckte. Titel werden außerdem automatisch gekürzt, falls der Status rechts mehr Platz braucht.
+
 ## Neu in 0.14.5
 
 - Crew-Angebot: Nie mehr drei Leute mit gleichen Sternen in einer Rolle. Vorher konnte z. B. der stärkste Runner der Stufe fehlen (war beim letzten Mal gebucht), und alle drei Angebote hatten ★3 – dann zeigten alle „Probleme: 80 % Zeit“.

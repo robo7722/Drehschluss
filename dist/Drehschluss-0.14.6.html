@@ -2333,7 +2333,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.14.5';
+DS.VERSION = '0.14.6';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -7168,21 +7168,24 @@ DS.ShootScene = new Phaser.Class({
     // Liste
     this.plan.reihe.forEach(function (id, i) {
       var z = self.dispoZeilen[i], r = zeileVon(id), sz = id === 'pause' ? null : DS.szeneById(k, id);
-      var titel = sz ? sz.titel : 'Pause', ico = sz ? DS.szeneIcons(sz) : '', t2 = kurz((ico ? ico + ' ' : '') + titel, 28);
+      var titel = sz ? sz.titel : 'Pause', ico = sz ? DS.szeneIcons(sz) : '', voll = (ico ? ico + ' ' : '') + titel, t2 = kurz(voll, 28);
+      // Titel kuerzen, bis er nicht mehr in den Status rechts ragt
+      function passt() { for (var n = 27; n > 6 && z[1].x + z[1].width > z[2].x - z[2].width - 4; n--) z[1].setText(kurz(voll, n)); }
       var dtxt = '', diff = 0;
       var fertig = id === 'pause' ? (st.pauseDone && ist.pause) : st.fertig[id], laeuft = (id === 'pause' && st.phase === 'pause') || (st.item && st.item.id === id);
       if (fertig) {
         z[0].setText(DS.uhr(ist[id].von)); z[0].setTint(DS.COL.grau); z[1].setText(t2); z[1].setTint(DS.COL.grau);
-        z[2].setText('✓'); z[2].setTint(DS.COL.grau); return;
+        z[2].setText('✓'); z[2].setTint(DS.COL.grau); passt(); return;
       }
       if (laeuft) {
         z[0].setText(DS.uhr(r ? r.von : (ist[id] ? ist[id].von : st.clock))); z[0].setTint(DS.COL.gelb); z[1].setText(t2); z[1].setTint(DS.COL.gelb);
         if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else { z[2].setText(dtxt + (st.phase === 'umbau' ? 'Umbau' : (st.phase === 'warten' ? 'wartet' : (st.phase === 'pause' ? 'Pause' : 'läuft')))); z[2].setTint(DS.COL.gelb); }
-        return;
+        passt(); return;
       }
       z[0].setText(r ? DS.uhr(r.von) : '–'); z[0].setTint(DS.COL.hell);
       z[1].setText(t2); z[1].setTint(id === 'pause' ? DS.COL.hgruen : DS.COL.text);
-      if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else if (r && r.warte >= 5) { z[2].setText('wartet ' + r.warte + ' Min.'); z[2].setTint(DS.COL.hblau); } else { z[2].setText(dtxt + '✓'); z[2].setTint(diff >= 5 ? DS.COL.gelb : DS.COL.hgruen); }
+      if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else if (r && r.warte >= 5) { z[2].setText('⏰ wartet ' + Math.round(r.warte) + ' Min.'); z[2].setTint(DS.COL.hblau); } else { z[2].setText(dtxt + '✓'); z[2].setTint(diff >= 5 ? DS.COL.gelb : DS.COL.hgruen); }
+      passt();
     });
   },
   kostenTut: function () {
