@@ -15,6 +15,20 @@ const probleme = [];
 const chk = (wo, s, max) => { const w = W(s); if (w > max) probleme.push(`${wo}: ${w}px > ${max}px  „${s}“`); };
 const chkL = (wo, s, max, maxZ) => { const z = zeilen(s, max); if (z > maxZ) probleme.push(`${wo}: ${z} Zeilen > ${maxZ}  „${s.slice(0, 70)}…“`); };
 
+// Tutorials: Text muss zwischen Titel und Knoepfen in den Kasten passen (Text ab y+20, Knoepfe ab y+h-21, Zeile 11 px)
+{
+  const fs = require('fs'), path = require('path');
+  ['src/scenes/plan.js', 'src/scenes/shoot.js', 'src/scenes/result.js'].forEach(f => {
+    const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    const re = /DS\.tutorial\(\w+, '(\w+)', '[^']*', '((?:[^'\\]|\\.)*)', \{([^}]*)\}/g; let m;
+    while ((m = re.exec(src))) {
+      const hm = /h: (\d+)/.exec(m[3]), h = hm ? +hm[1] : 88, ym = /y: (\d+)/.exec(m[3]), y = ym ? +ym[1] : 150;
+      const z = zeilen(m[2], 340), frei = Math.floor((h - 41) / 11);
+      if (z > frei) probleme.push(`Tutorial ${m[1]} (${f}): ${z} Zeilen, Platz für ${frei} (h ${h})`);
+      if (y + h > 242) probleme.push(`Tutorial ${m[1]} (${f}): ragt unten heraus (y ${y} + h ${h})`);
+    }
+  });
+}
 // Ereignisse
 const alle = DS.EVENTS.concat(Object.values(DS.SPECIAL));
 for (const e of alle) {

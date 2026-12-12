@@ -86,6 +86,10 @@ const path = require('path');
     await p.waitForTimeout(2800);
     await p.evaluate(() => { const s = DS.aktiveSzene; s.setSpeed(0); s.queue = []; s.st.clock = 1150; s.st.blocked = 125; s.st.kosten = -4321; }); await p.waitForTimeout(600);
     await pruefe(id + ' Drehtag');
+    // ausgeklappte Dispo im Drehtag (mit Verzug, Ueberstunden, Warnungen)
+    await p.evaluate(() => { const s = DS.aktiveSzene; s.dispoAuf = true; s.dispoBox.setVisible(true); s.dispoKnopf.setPosition(2, 103); s.aktualisiereHud(); }); await p.waitForTimeout(200);
+    await pruefe(id + ' Drehtag Dispo');
+    await p.evaluate(() => { const s = DS.aktiveSzene; s.dispoAuf = false; s.dispoBox.setVisible(false); s.dispoKnopf.setPosition(2, 229); });
     if (k % 3 === 0) { await p.evaluate(() => { const s = DS.aktiveSzene; s.oeffneMenue(); }); await pruefe(id + ' Menü'); }
     // Ergebnis
     await p.evaluate(() => { const plan = DS.save.plan; const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false;

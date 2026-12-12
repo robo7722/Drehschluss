@@ -64,7 +64,7 @@ DS.ShootScene = new Phaser.Class({
     else {
       this.status('Ankunft am Set. Aufbau läuft...');
       this.titelkarte();
-      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer und die Pause. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen über den Leuten – antippen und entscheiden. Bis zur ersten Szene geht es über ☰ Menü zurück zur Dispo.', { ziel: [352, 21, 126, 66], y: 100, h: 96, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 2); } }); });
+      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer und die Pause. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen – antippen und entscheiden. „Dispo ▲“ unten links zeigt, ob Verzug etwas kostet. Bis zur ersten Szene geht es über ☰ Menü zurück zur Dispo.', { ziel: [352, 21, 126, 66], y: 96, h: 108, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 2); } }); });
       if (!DS.save.auftraege) DS.toast(this, 'Tipp: ♥ und ★ oben antippen = Erklärung', DS.COL.hell);
     }
     this.licht();
@@ -348,7 +348,7 @@ DS.ShootScene = new Phaser.Class({
     // Dispo live: unten links ausklappbar (Zeitleiste mit Verfuegbarkeiten + Liste), damit man sieht, ob Verzug etwas kostet
     var DD = 890;
     this.dispoBox = this.add.container(0, 0).setDepth(DD).setVisible(false);
-    this.dispoBox.add(DS.panel(this, 2, 116, 300, 128, { fill: 0x1a1c2c, alpha: 0.8 }));
+    this.dispoBox.add(DS.panel(this, 2, 116, 300, 128, { fill: 0x1a1c2c, schatten: false }).setAlpha(0.6)); // als Ganzes transparent (einzelne Schichten summieren sich sonst)
     this.dispoG = this.add.graphics(); this.dispoBox.add(this.dispoG);
     this.dispoTitel = DS.txt(this, 8, 120, 'Dispo live', { color: DS.COL.gelb }); this.dispoBox.add(this.dispoTitel);
     this.dispoZeit = DS.txt(this, 296, 120, '', { align: 'right', color: DS.COL.hgruen }); this.dispoBox.add(this.dispoZeit);

@@ -32,6 +32,23 @@ Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Ste
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.13.0
+
+- **Dispo live im Drehtag:** Der Knopf „Dispo ▲“ unten links klappt eine Mini-Dispo aus, zu 80 % deckend:
+  - Zeitleiste: gedrehte Szenen (echte Zeiten), laufende Szene und Prognose für den Rest, Jetzt-Strich.
+  - Verfügbarkeiten darunter: Star, Zeitfenster, Regen (gestrichelt = möglich).
+  - Späteste Pausenzeit (grüner Strich), Feierabend (rot), Überstunden (oranger Bereich).
+  - Liste mit voraussichtlicher Startzeit und ⚠-Grund, auch für die laufende Szene.
+  - Titel mit „fertig … · Puffer/Überstd.“, Legende unten.
+  - Neue Probleme durch Verzug werden einmal eingeblendet. Unten rechts steht „⚠ n in Dispo“, so ist auch Vorlauf als Problem erkennbar (z. B. Star noch nicht da).
+- **Erste Stufe nach dem Lern-Auftrag etwas fordernder:**
+  - Klappen-Schwellen wie auf Stufe 2.
+  - Ein Ereignis mehr.
+  - Kundenzufriedenheit startet bei 54 statt 60 %.
+  - Starke Crew der ersten Stufe etwa 10–15 % teurer.
+  - Bot: Ø Note 74 statt 77, gelegentlich 3 Klappen.
+- Clipping-Check prüft jetzt auch die ausgeklappte Drehtag-Dispo.
+
 ## Neu in 0.12.6
 
 - **Fairere Gagen:** Veteranen aus früheren Stufen verlangen mindestens den Marktpreis der aktuellen Stufe (Euro pro Stern). Vorher behielten sie ihre alte Gage und waren oft billiger als Schwächere. Jetzt gibt es in keinem möglichen Angebot mehr jemanden mit mehr Sternen zum gleichen oder niedrigeren Preis.
