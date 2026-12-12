@@ -32,6 +32,12 @@ Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Ste
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.11.6
+
+- Crew-Tab: Sterne und Gage in den Rollen-Knöpfen sitzen nicht mehr auf dem Rand.
+- Neues Tutorial „Geld investieren“: zeigt auf den Ausrüstung-Knopf, sobald das Konto für das erste Teil reicht.
+- Shop-Tutorial mit Kauftipp.
+
 ## Neu in 0.11.5
 
 - Crew-Tab: Freie Rollen zeigen keine Platzhalter-Figur mehr.

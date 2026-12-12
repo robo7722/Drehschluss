@@ -2330,7 +2330,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.11.5';
+DS.VERSION = '0.11.6';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -5668,7 +5668,7 @@ DS.PlanScene = new Phaser.Class({
   // Laden: dauerhafte Ausruestung fuer die eigene Produktionsfirma
   zeigeShop: function () {
     var self = this, D = 1500, items = [];
-    this.time.delayedCall(50, function () { DS.tutorial(self, 'shop', 'Ausrüstung', 'Mit dem Gewinn aus deinen Aufträgen kaufst du hier dauerhafte Vorteile für deine Firma. Je teurer, desto stärker.', { y: 100, h: 72 }); });
+    this.time.delayedCall(50, function () { DS.tutorial(self, 'shop', 'Ausrüstung', 'Jedes Teil kaufst du nur einmal, es wirkt dann für immer. Tipp: Zuerst, was jeden Drehtag hilft (Laune, Tempo). Teure Teile lohnen sich erst ab den größeren Aufträgen.', { y: 100, h: 80 }); });
     function L(o) { items.push(o); return o; }
     function zu() { items.forEach(function (o) { o.destroy(); }); }
     L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.7).setOrigin(0, 0).setDepth(D).setInteractive());
@@ -5740,7 +5740,11 @@ DS.PlanScene = new Phaser.Class({
     if (this.tab === 'crew') this.zeigeCrew();
     if (this.tab === 'dispo') this.zeigeDispo();
     var self = this;
-    if (this.tab === 'briefing') DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 });
+    if (this.tab === 'briefing' && !DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 })) {
+      // Ausruestung erklaeren, sobald man sich das erste Teil leisten kann
+      var geld = DS.save ? DS.save.geld : 0, leistbar = DS.AUSRUESTUNG.some(function (a) { return !DS.hat(a.id) && geld >= a.preis; });
+      if (leistbar) DS.tutorial(this, 'ausruestung', 'Geld investieren', 'Dein Konto reicht für die erste Ausrüstung! Oben über den lila Knopf kaufst du dauerhafte Vorteile: schnellere Umbauten, bessere Laune, mehr Honorar. Was du kaufst, wirkt bei allen weiteren Aufträgen.', { ziel: [244, 34, 88, 16], y: 120, h: 88 });
+    }
     if (this.tab === 'crew') {
       var self2 = this, bed = DS.crewBedarf(DS.KUNDEN[this.plan.kunde]), mitBedarf = DS.ROLLEN.some(function (r) { return bed[r.id].anzahl; });
       var bedTut = function () { if (mitBedarf) DS.tutorial(self2, 'crewbedarf', 'Besondere Szenen', 'Dieser Auftrag hat besondere Szenen. Links bei jeder Rolle stehen ihre Symbole (✸ Kamera, ☺ Regie, ▣ Licht, ♪ Ton, ♞ Runner), oben rechts die Empfehlung. Bei mehreren Drehtagen zählen alle Tage.', { ziel: [6, 54, 150, 182], y: 140, h: 88 }); };
@@ -5808,15 +5812,15 @@ DS.PlanScene = new Phaser.Class({
       var c = plan.crew[r.id] ? DS.crewById(r.id, plan.crew[r.id]) : null;
       var b = L(DS.button(self, 10, y, 142, 32, '', function () { self.rolle = r.id; self.zeigeTab(); }, { color: self.rolle === r.id ? DS.COL.blau : DS.COL.panel2 }));
       if (c) L(self.add.sprite(22, y + 30, 'p_' + DS.crewKey(r.id, c.id), 0).setOrigin(0.5, 1));
-      L(DS.txt(self, 34, y + 3, r.name, { color: DS.COL.gelb }));
+      L(DS.txt(self, 34, y + 1, r.name, { color: DS.COL.gelb }));
       var bed = bedarf[r.id];
-      if (bed.icons) L(DS.txt(self, 148, y + 3, bed.icons.length > 4 ? bed.icons.slice(0, 3) + '+' : bed.icons, { align: 'right', color: DS.COL.gelb }));
+      if (bed.icons) L(DS.txt(self, 148, y + 1, bed.icons.length > 4 ? bed.icons.slice(0, 3) + '+' : bed.icons, { align: 'right', color: DS.COL.gelb }));
       if (c) {
-        L(DS.txt(self, 34, y + 13, c.name, { color: DS.COL.text }));
-        L(DS.txt(self, 34, y + 22, DS.sterne(c.staerke).slice(0, c.staerke), { color: DS.COL.gelb }));
-        L(DS.txt(self, 148, y + 22, DS.euro(c.gage), { align: 'right', color: DS.COL.hell }));
+        L(DS.txt(self, 34, y + 10, c.name, { color: DS.COL.text }));
+        L(DS.txt(self, 34, y + 19, DS.sterne(c.staerke).slice(0, c.staerke), { color: DS.COL.gelb }));
+        L(DS.txt(self, 148, y + 19, DS.euro(c.gage), { align: 'right', color: DS.COL.hell }));
       } else {
-        L(DS.txt(self, 34, y + 15, '– noch frei –', { color: DS.COL.orange }));
+        L(DS.txt(self, 34, y + 11, '– noch frei –', { color: DS.COL.orange }));
       }
     });
     // Kandidaten
