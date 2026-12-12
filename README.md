@@ -35,6 +35,10 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.14.2
+
+- Titelbild aufgeräumt: Die Infozeile unter „Weiter“ ist weg, „▶▶ Schnellspiel“ ist jetzt ein großer Knopf direkt darunter. Spielstände, Musik und Ton folgen darunter.
+
 ## Neu in 0.14.1
 
 - **216 weitere Ereignisse**, insgesamt 429. Pro Auftrag gibt es jetzt 90–121 passende Ereignisse (vorher 65–92), dadurch deutlich weniger Wiederholungen.

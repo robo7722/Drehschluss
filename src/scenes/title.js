@@ -74,27 +74,24 @@ DS.TitleScene = new Phaser.Class({
 
     var s = DS.save;
     var hatSpiel = s.auftraege > 0 || s.plan || s.dreh;
-    var y = 106;
-    var band = this.add.graphics(); DS.rrect(band, 70, y + 24, 340, 14, 0x0d0e18, 0.55);
+    var y = 102;
     if (hatSpiel) {
       DS.button(this, 160, y, 160, 22, 'Weiter ▶', function () { self.weiter(); }, { color: DS.COL.gruen });
-      DS.txt(this, 240, y + 27, 'Spielstand ' + DS.platz + ': ' + DS.platzInfo(s), { align: 'center', color: DS.COL.hell, shadow: true });
     } else {
       DS.button(this, 160, y, 160, 22, 'Neues Spiel ▶', function () { DS.save = DS.neueKarriere(); DS.speichern(); DS.wechsel(self, 'Plan'); }, { color: DS.COL.gruen });
-      DS.txt(this, 240, y + 27, 'Du bist Aufnahmeleiter. Plane abends, rette tagsüber den Dreh.', { align: 'center', color: DS.COL.hell, shadow: true });
     }
-    DS.button(this, 160, y + 41, 78, 17, 'Spielstände', function () { self.zeigeSpielstaende(); }, { color: DS.COL.blau });
-    DS.button(this, 242, y + 41, 78, 17, '▶▶ Schnell', function () { self.zeigeSchnell(); }, { color: DS.COL.lila });
-    var musikBtn = DS.button(this, 160, y + 62, 78, 17, '♪ Musik: ' + (s.musik ? 'an' : 'aus'), function () {
+    DS.button(this, 160, y + 26, 160, 22, '▶▶ Schnellspiel', function () { self.zeigeSchnell(); }, { color: DS.COL.lila });
+    DS.button(this, 160, y + 52, 160, 17, 'Spielstände', function () { self.zeigeSpielstaende(); }, { color: DS.COL.blau });
+    var musikBtn = DS.button(this, 160, y + 73, 78, 17, '♪ Musik: ' + (s.musik ? 'an' : 'aus'), function () {
       DS.save.musik = !DS.save.musik; DS.speichern(); musikBtn.setLabel('♪ Musik: ' + (DS.save.musik ? 'an' : 'aus')); DS.musikAktualisieren();
     }, { color: DS.COL.panel2 });
-    var tonBtn = DS.button(this, 242, y + 62, 78, 17, 'Ton: ' + (s.ton ? 'an' : 'aus'), function () {
+    var tonBtn = DS.button(this, 242, y + 73, 78, 17, 'Ton: ' + (s.ton ? 'an' : 'aus'), function () {
       DS.save.ton = !DS.save.ton; DS.speichern(); tonBtn.setLabel('Ton: ' + (DS.save.ton ? 'an' : 'aus')); DS.sfx('klick');
     }, { color: DS.COL.panel2 });
     if (DS.installEvent && !DS.istApp()) {
-      var ib = DS.button(this, 160, y + 83, 160, 17, '▼ Als App installieren', function () {
+      var ib = DS.button(this, 160, y + 94, 160, 17, '▼ Als App installieren', function () {
         DS.installieren(function (ok) { DS.toast(self, ok ? 'Wird installiert ✓' : 'Installation abgebrochen', ok ? DS.COL.hgruen : DS.COL.orange); ib.setVisible(false); });
-      }, { color: DS.COL.lila });
+      }, { color: DS.COL.panel2 });
     }
     if (DS.startHinweis) { DS.toast(this, DS.startHinweis, DS.COL.hblau); DS.startHinweis = null; }
     var fb = this.add.graphics(); DS.rrect(fb, 2, 255, 160, 13, 0x0d0e18, 1); DS.rrect(fb, 444, 255, 34, 13, 0x0d0e18, 1);
