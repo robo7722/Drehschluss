@@ -1,6 +1,6 @@
 // Drehschluss – Service Worker: offline spielbar, neue Version = neuer Cache
 // VERSION wird von tools/version.js aus src/data.js uebernommen.
-const VERSION = '0.16.4';
+const VERSION = '0.16.5';
 const CACHE = 'drehschluss-' + VERSION;
 const DATEIEN = [
   './', 'index.html', 'manifest.webmanifest', 'lib/phaser.min.js',

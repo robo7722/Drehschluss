@@ -35,6 +35,15 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.5 – ★5 macht den Unterschied
+
+- **Hürden-Szenen** (Stunt, Statisten, Greenscreen, leiser Ton): Die Extra-Klappe holt nur noch ein ★5-Profi; ★3–4 meistern sie ohne Bonus, ★1–2 verpatzen sie. Crew-Hinweis: „★5 holt eine Klappe mehr“.
+- **Pech beim Take** hängt an der Schlüsselrolle der Szene: ★3 16 %, ★4 8 %, ★5 0 %.
+- **Meisterleistung:** Eine 5★-Szene mit ★5 in der Schlüsselrolle bringt beim Kunden +4 (sonst +2).
+- „+Qualität“ der Regie +0,4 statt +0,5 (hebt eine reine ★4-Crew nicht mehr allein auf 5★).
+- Allüren milder: ♥ –2 je Star (vorher –4).
+- Bot-Vergleich (kluge Entscheidungen, Teilwertungen im Protokoll): Kino ★5-Crew Note Ø 76 / Kunde Ø 81 gegen ★4-Crew 74 / 72 – aber Budget 12 gegen 29. Bei der Doku (Budget zählt 30 %) ist die ★4-Crew klüger (77 gegen 69). ★5 ist besser, aber teuer; gemischte Crews mit ★5 in den Schlüsselrollen sind das Ziel.
+
 ## Neu in 0.16.4
 
 - **Gallileo mit allen Klischees:** „Gallileo: Der große Wasserrutschen-Test“. Moderatorin Funda Vanrutsch ist der Star und rutscht im Selbstversuch selbst, Bademeister Bodo und Reporter Herr Fakt sind dabei. Szenen wie „Erstes Team im Rutschentest“, „So lang wie 0,8 Fußballfelder“, „XXL-Pommes im Fett-Check“, „Besucher in Fußballfeldern“, „Fake-Check: Macht Pommes schnell?“, „Fazit im Abendrot: Unglaublich!“.
