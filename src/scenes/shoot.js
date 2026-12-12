@@ -1020,9 +1020,9 @@ DS.ShootScene = new Phaser.Class({
     var st = this.st, sz = st.item, cw = this.cw;
     var basis = (cw.staerke.regie + cw.staerke.kamera + (cw.staerke[sz.skill] || 1)) / 3;
     // Herausforderungen: die entscheidende Rolle hebt oder senkt die Klappe
-    var ROLLE = { stunt: 'kamera', statisten: 'regie', green: 'licht', leise: 'ton' }, extraQ = 0, self = this;
+    var ROLLE = DS.HERAUS_ROLLE, extraQ = 0, self = this; // inkl. Tiere -> Runner
     (sz.h || []).forEach(function (h) { var r = ROLLE[h]; if (!r) return; var w = cw.staerke[r] || 1;
-      if (w >= 5) extraQ += 1; /* nur ein ★5-Profi holt aus der Huerde die Extra-Klappe; ★3-4 meistern sie ohne Bonus */ else if (w <= 2) { extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht' }[h], DS.COL.orange); } });
+      if (w >= 5) extraQ += 1; /* nur ein ★5-Profi holt aus der Huerde die Extra-Klappe; ★3-4 meistern sie ohne Bonus */ else if (w <= 2) { extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht', tiere: 'Die Tiere machen, was sie wollen' }[h], DS.COL.orange); } });
     var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.4) + extraQ, 1, 5); // +Qualitaet hebt ★4 nicht mehr allein auf 5★
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
     if (sz.aussen && DS.hat('drohne') && Math.random() < 0.5) { q = Math.min(5, q + 1); DS.toast(this, 'Drohnenflug: Die Außenszene wird besser', DS.COL.hgruen); }
