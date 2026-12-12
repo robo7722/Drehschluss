@@ -32,6 +32,17 @@ Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Ste
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.11.4
+
+- Jedes der 72 Crew-Mitglieder hat einen eigenen Look, passend zum Namen (Frau/Mann) und zur Beschreibung:
+  - Frisuren: Zopf, Dutt, Bob, Locken, Bart, Schnurrbart, Glatze
+  - Mützen, Hüte, Stirnbänder
+  - Gags, z. B. Karl mit Hund, Olaf mit alter Kamera, Jonas mit Joghurt, Sir Sound mit Monokel, Onkel Heinz mit Stock
+- Porträt auf jeder Kandidaten-Karte im Crew-Tab; am Set laufen die gebuchten Leute mit ihrem Look.
+- Brillen entfernt (sahen aus wie Streifen).
+- 30 neue Crew-Mitglieder (eins je Stufe und Rolle), jeweils mit Look und Gag.
+- Balance: Bei gleichen Sternen gibt es immer einen Unterschied (Preis, Tempo, Qualität oder Stimmung). Der Stärkste der Stufe ist immer im Angebot (Stufe 0: in jedem zweiten), die beste Sterne-Summe bleibt also wie vorher. Abwechslung im Angebot: +25 bis +43 %.
+
 ## Neu in 0.11.3
 
 - Tutorials in Stufen:

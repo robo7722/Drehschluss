@@ -207,7 +207,7 @@ DS.ShootScene = new Phaser.Class({
     var self = this, plan = this.plan;
     DS.ROLLEN.forEach(function (r, i) {
       var c = DS.crewById(r.id, plan.crew[r.id]);
-      self.neuePerson(r.id, r.id, 8.7 + (i % 3) * 0.42, 6.4 + Math.floor(i / 3) * 0.6 + (i % 2) * 0.2, c.name);
+      self.neuePerson(r.id, DS.crewKey(r.id, c.id), 8.7 + (i % 3) * 0.42, 6.4 + Math.floor(i / 3) * 0.6 + (i % 2) * 0.2, c.name);
     });
     var mo = DS.motivVon(this.kunde), lk = mo.looks || {}, pl = DS.plaetze(this.kunde.id);
     this.neuePerson('kunde', lk.kunde || 'kunde', pl.kunde[0], pl.kunde[1], this.kunde.marketing);

@@ -283,23 +283,71 @@ DS.makePerson = function (scene, key, look) {
     pc.px(ox + 7, 9, shade(pal.t, 1.25)); pc.px(ox + 8, 9, shade(pal.t, 1.25));
     for (var sy = 10; sy <= 13; sy++) pc.px(ox + (sy < 12 ? 11 : 9), sy, shade(pal.t, 0.8));
     pc.rect(ox + 6, 14, 4, 1, shade(pal.p, 0.7));
-    var acc = look.acc;
+    var acc = look.acc, kf = look.kf || 'r', hc = pal.h;
+    // Frisuren und Gesichter (eigener Look je Crew-Mitglied)
+    if (look.locken) { pc.rect(ox + 5, 1, 6, 1, hc); pc.rect(ox + 4, 2, 1, 4, hc); pc.rect(ox + 11, 2, 1, 4, hc); pc.px(ox + 10, 4, hc); }
+    if (look.bob) { pc.rect(ox + 4, 3, 1, 5, hc); pc.rect(ox + 11, 3, 1, 5, hc); pc.rect(ox + 5, 5, 1, 3, hc); pc.rect(ox + 10, 5, 1, 3, hc); }
+    if (look.zopf) { pc.px(ox + 11, 3, hc); pc.px(ox + 11, 4, hc); pc.rect(ox + 12, 4, 1, 5, hc); pc.px(ox + 11, 9, hc); pc.px(ox + 11, 4, shade(hc, 0.7)); }
+    if (look.dutt) { pc.rect(ox + 7, 0, 2, 2, hc); pc.px(ox + 6, 1, hc); pc.px(ox + 9, 1, hc); pc.px(ox + 7, 0, shade(hc, 1.3)); }
+    if (look.bart) { pc.px(ox + 5, 6, hc); pc.px(ox + 10, 6, hc); pc.rect(ox + 6, 7, 4, 1, hc); pc.rect(ox + 7, 8, 2, 1, hc); pc.rect(ox + 7, 6, 2, 1, shade(hc, 0.8)); }
+    if (look.schnurr) { pc.rect(ox + 6, 6, 4, 1, hc); }
     if (look.bald) { pc.rect(ox + 6, 2, 4, 1, pal.s); pc.rect(ox + 5, 3, 6, 1, pal.s); }
     if (look.longhair) { pc.rect(ox + 5, 5, 1, 4, pal.h); pc.rect(ox + 10, 5, 1, 4, pal.h); }
+    var accs = [].concat(acc || []);
+    accs.forEach(function (acc) {
+    // lustige Details passend zur Beschreibung (meist in der linken Hand)
+    if (acc === 'altkamera') { pc.rect(ox + 1, 10, 4, 3, 'dk'); pc.px(ox + 2, 11, 'lb'); pc.rect(ox + 2, 9, 2, 1, 'k'); }
+    if (acc === 'stift') { pc.rect(ox + 3, 9, 1, 4, 'o'); pc.px(ox + 3, 8, 'k'); pc.rect(ox + 2, 10, 1, 3, 'g'); pc.px(ox + 2, 9, 'k'); }
+    if (acc === 'joghurt') { pc.rect(ox + 1, 11, 3, 3, 'w'); pc.rect(ox + 1, 10, 3, 1, '#e57cc0'); }
+    if (acc === 'pokal') { pc.rect(ox + 1, 9, 4, 2, 'y'); pc.px(ox + 2, 11, 'y'); pc.px(ox + 3, 11, 'y'); pc.rect(ox + 1, 12, 4, 1, 'o'); pc.px(ox + 2, 9, 'w'); }
+    if (acc === 'kaffee') { pc.rect(ox + 1, 11, 3, 3, 'w'); pc.rect(ox + 1, 11, 3, 1, 'dbr'); pc.px(ox + 2, 9, 'gr'); }
+    if (acc === 'megafon') { pc.rect(ox + 1, 10, 3, 3, 'w'); pc.rect(ox + 1, 9, 1, 5, 'w'); pc.px(ox + 3, 13, 'r'); }
+    if (acc === 'gimbal') { pc.rect(ox + 3, 8, 1, 5, 'k'); pc.rect(ox + 1, 6, 3, 2, 'dk'); pc.px(ox + 1, 6, 'lb'); }
+    if (acc === 'zweig') { pc.px(ox + 11, 1, 'g'); pc.px(ox + 12, 0, 'g'); pc.px(ox + 11, 0, 'lg'); pc.px(ox + 4, 2, 'g'); }
+    if (acc === 'filmrolle') { pc.rect(ox + 1, 7, 4, 4, 'dk'); pc.rect(ox + 1, 8, 2, 2, 'gr'); }
+    if (acc === 'monokel') { pc.px(ox + 10, 5, 'y'); pc.px(ox + 10, 4, 'y'); pc.px(ox + 11, 6, 'y'); pc.px(ox + 11, 7, 'y'); }
+    if (acc === 'taschenlampe') { pc.rect(ox + 1, 11, 3, 2, 'dk'); pc.px(ox + 1, 11, 'y'); pc.px(ox + 1, 12, 'y'); }
+    if (acc === 'tuete') { pc.rect(ox + 1, 10, 4, 4, 'y'); pc.px(ox + 1, 11, 'r'); pc.px(ox + 2, 12, 'g'); pc.px(ox + 1, 13, 'lb'); }
+    if (acc === 'stativ') { pc.line(ox + 1, 15, ox + 6, 8, 'gr'); pc.line(ox + 3, 15, ox + 7, 8, 'dg'); }
+    if (acc === 'folie') { pc.rect(ox + 1, 8, 4, 5, 'o'); pc.px(ox + 1, 9, 'y'); }
+    if (acc === 'reflektor') { pc.rect(ox + 1, 6, 4, 8, 'w'); pc.px(ox + 1, 8, 'gr'); pc.px(ox + 2, 11, 'gr'); }
+    if (acc === 'stock') { pc.line(ox + 3, 12, ox + 2, 21, 'br'); pc.px(ox + 4, 12, 'br'); }
+    if (acc === 'hund') { pc.rect(ox + 1, 18, 4, 2, 'br'); pc.rect(ox + 1, 16, 2, 2, 'br'); pc.px(ox + 1, 16, 'k'); pc.px(ox + 1, 20, 'br'); pc.px(ox + 4, 20, 'br'); pc.px(ox + 5, 17, 'br'); pc.px(ox + 1, 18, 'dbr'); }
+    if (acc === 'amp') { pc.rect(ox + 1, 10, 4, 4, 'k'); pc.rect(ox + 1, 11, 2, 2, 'dg'); pc.rect(ox + 1, 9, 2, 1, 'gr'); }
+    if (acc === 'halm') { pc.px(ox + 10, 7, 'y'); pc.px(ox + 11, 7, 'y'); pc.px(ox + 12, 6, 'y'); }
+    if (acc === 'mappe') { pc.rect(ox + 1, 10, 3, 4, 'r'); pc.rect(ox + 1, 10, 3, 1, 'y'); pc.px(ox + 2, 12, 'w'); }
+    if (acc === 'kegel') { pc.px(ox + 2, 9, 'o'); pc.px(ox + 2, 10, 'w'); pc.rect(ox + 1, 11, 3, 1, 'o'); pc.rect(ox + 1, 12, 3, 1, 'w'); pc.rect(ox + 1, 13, 5, 1, 'o'); }
+    if (acc === 'schal') { pc.rect(ox + 5, 9, 6, 1, 'r'); pc.rect(ox + 5, 10, 1, 4, 'r'); }
+    if (acc === 'lupe') { pc.px(ox + 2, 8, 'gr'); pc.px(ox + 1, 9, 'gr'); pc.px(ox + 3, 9, 'gr'); pc.px(ox + 2, 10, 'gr'); pc.px(ox + 2, 9, 'c'); pc.px(ox + 3, 11, 'br'); }
+    if (acc === 'kabel') { pc.line(ox + 5, 9, ox + 10, 13, 'g'); pc.line(ox + 6, 9, ox + 10, 12, 'gd'); }
+    if (acc === 'handy') { pc.rect(ox + 2, 10, 2, 3, 'k'); pc.px(ox + 2, 10, 'lb'); }
+    if (acc === 'strahlen') { pc.px(ox + 2, 2, 'y'); pc.px(ox + 13, 2, 'y'); pc.px(ox + 1, 5, 'y'); pc.px(ox + 14, 5, 'y'); pc.px(ox + 3, 0, 'y'); pc.px(ox + 12, 0, 'y'); }
+    if (acc === 'konfetti') { pc.px(ox + 2, 1, 'r'); pc.px(ox + 13, 2, 'y'); pc.px(ox + 1, 6, 'lb'); pc.px(ox + 14, 7, 'g'); pc.px(ox + 3, 3, 'y'); pc.px(ox + 12, 5, '#e57cc0'); }
+    if (acc === 'discokugel') { pc.px(ox + 2, 8, 'dg'); pc.rect(ox + 1, 9, 3, 3, 'gr'); pc.px(ox + 1, 9, 'w'); pc.px(ox + 3, 10, 'c'); pc.px(ox + 2, 11, 'dg'); }
+    if (acc === 'birne') { pc.px(ox + 2, 9, 'y'); pc.rect(ox + 1, 10, 3, 2, 'y'); pc.px(ox + 1, 10, 'w'); pc.px(ox + 2, 12, 'gr'); }
+    if (acc === 'gaffa') { pc.rect(ox + 1, 10, 3, 3, 'gr'); pc.px(ox + 2, 11, 'dg'); }
+    if (acc === 'korb') { pc.rect(ox + 1, 11, 4, 3, 'br'); pc.px(ox + 2, 10, 'w'); pc.px(ox + 3, 10, 'cr'); pc.px(ox + 1, 10, 'dbr'); }
+    if (acc === 'blumen') { pc.px(ox + 5, 10, 'y'); pc.px(ox + 9, 11, 'w'); pc.px(ox + 7, 12, 'y'); pc.px(ox + 10, 10, 'w'); }
+    if (acc === 'messer') { pc.px(ox + 6, 9, 'k'); pc.px(ox + 9, 9, 'k'); pc.px(ox + 6, 10, 'k'); pc.px(ox + 9, 10, 'k'); pc.rect(ox + 6, 11, 4, 2, 'dk'); pc.px(ox + 7, 11, 'c'); pc.px(ox + 8, 11, 'c'); }
+    if (acc === 'fell') { pc.rect(ox + 1, 8, 3, 3, 'lbr'); pc.px(ox + 1, 8, 'cr'); pc.px(ox + 2, 11, 'dbr'); }
+    if (acc === 'mond') { pc.px(ox + 13, 1, 'y'); pc.px(ox + 14, 2, 'y'); pc.px(ox + 14, 3, 'y'); pc.px(ox + 13, 4, 'y'); }
+    if (acc === 'muetze') { pc.rect(ox + 5, 1, 6, 3, kf); pc.rect(ox + 5, 3, 6, 1, shade(kf, 0.7)); pc.px(ox + 8, 0, kf); }
+    if (acc === 'stirnband') { pc.rect(ox + 5, 3, 6, 1, kf); }
     if (acc === 'beret') { pc.rect(ox + 5, 1, 7, 2, 'k'); pc.px(ox + 8, 0, 'k'); pc.rect(ox + 5, 9, 6, 1, 'r'); }
-    if (acc === 'cap') { pc.rect(ox + 5, 2, 6, 2, 'r'); pc.rect(ox + 3, 3, 3, 1, 'r'); }
+    if (acc === 'cap') { pc.rect(ox + 5, 2, 6, 2, kf); pc.rect(ox + 3, 3, 3, 1, kf); }
     if (acc === 'phones') { pc.rect(ox + 5, 1, 6, 1, 'k'); pc.rect(ox + 4, 4, 2, 3, 'k'); pc.rect(ox + 10, 4, 2, 3, 'k'); }
-    if (acc === 'boom') { pc.line(ox + 11, 12, ox + 15, 0, 'gr'); pc.rect(ox + 13, 0, 3, 2, 'dg'); }
+    if (acc === 'boom') { pc.line(ox + 11, 12, ox + 14, 1, 'gr'); pc.rect(ox + 12, 0, 3, 2, 'dg'); }
     if (acc === 'gloves') { pc.px(ox + 4, 12, 'k'); pc.px(ox + 11, 12, 'k'); pc.rect(ox + 6, 13, 4, 1, 'y'); }
     if (acc === 'walkie') { pc.rect(ox + 11, 10, 2, 3, 'k'); pc.px(ox + 12, 8, 'k'); pc.px(ox + 12, 9, 'k'); }
     if (acc === 'tie') { pc.px(ox + 7, 9, 'r'); pc.px(ox + 8, 9, 'r'); pc.rect(ox + 7, 10, 2, 3, 'r'); pc.px(ox + 6, 9, 'w'); pc.px(ox + 9, 9, 'w'); }
     if (acc === 'clip') { pc.rect(ox + 11, 10, 3, 4, 'cr'); pc.rect(ox + 12, 9, 1, 1, 'dg'); }
-    if (acc === 'glasses') { pc.rect(ox + 5, 5, 3, 1, 'k'); pc.rect(ox + 9, 5, 3, 1, 'k'); }
-    if (acc === 'sonnenbrille') { pc.rect(ox + 5, 5, 6, 1, 'k'); pc.px(ox + 6, 5, '#41a6f6'); pc.px(ox + 9, 5, '#41a6f6'); }
+    if (acc === 'glasses') { pc.rect(ox + 5, 5, 6, 1, 'c'); pc.px(ox + 6, 5, 'k'); pc.px(ox + 9, 5, 'k'); pc.rect(ox + 5, 4, 2, 1, 'dk'); pc.rect(ox + 9, 4, 2, 1, 'dk'); pc.px(ox + 7, 5, 'dk'); pc.px(ox + 8, 5, 'dk'); }
+    if (acc === 'sonnenbrille') { pc.rect(ox + 5, 5, 2, 2, 'k'); pc.rect(ox + 9, 5, 2, 2, 'k'); pc.px(ox + 7, 5, 'dk'); pc.px(ox + 8, 5, 'dk'); pc.px(ox + 5, 5, '#41a6f6'); pc.px(ox + 9, 5, '#41a6f6'); }
     if (acc === 'hut') { pc.rect(ox + 3, 3, 10, 1, '#8a5a3c'); pc.rect(ox + 5, 1, 6, 2, '#a87850'); pc.rect(ox + 5, 2, 6, 1, '#5c3a28'); }
     if (acc === 'hare') { // Hasenkostuem
       pc.rect(ox + 6, 0, 1, 3, 'w'); pc.rect(ox + 9, 0, 1, 3, 'w');
     }
+    });
   }
   // keine Umrisspunkte am Hals/Kinn (sahen aus wie zweite Augen)
   pc.outlineWeich(0.42, 230, function (x, y) { var lx = x % fw; return y >= 6 && y <= 8 && lx >= 4 && lx <= 11; });
@@ -1941,6 +1989,88 @@ DS.makeAllArt = function (scene) {
   makeTitleBg(scene);
   // Figuren
   for (var k in DS.LOOKS) DS.makePerson(scene, 'p_' + k, DS.LOOKS[k]);
+  // jedes Crew-Mitglied mit eigenem Look
+  for (var r in DS.CREW) DS.CREW[r].forEach(function (c) { DS.makePerson(scene, 'p_' + DS.crewKey(r, c.id), DS.crewLook(r, c.id)); });
+};
+
+// ---------- Crew-Looks: passend zu Name (Frau/Mann) und Beschreibung ----------
+// [Geschlecht, Haar, Haut, Shirt, Hose, Extras]
+DS.CREW_LOOK = {
+  regie: {
+    fred: ['m', 'hb', 'sk1', 'dk', 'k', 'schnurr'], svenja: ['w', 'hbl', 'sk1', 'w', 'k', 'longhair beret'],
+    konstantin: ['m', 'hb', 'sk1', 'w', 'k', 'beret schnurr schal'], greta: ['w', 'hr', 'sk1', 'y', 'db', 'locken stift'],
+    jonas: ['m', 'hbl', 'sk1', 'lb', 'dk', 'joghurt'], carla: ['w', 'k', 'sk2', 'r', 'k', 'bob pokal'],
+    dj: ['m', 'k', 'sk3', 'pu', 'k', 'phones'], vera: ['w', '#e57cc0', 'sk1', '#e57cc0', '#b13e80', 'bob'],
+    hans: ['m', 'hg', 'sk1', 'lbr', 'dk', 'bart kaffee'], ines: ['w', 'lbr', 'sk1', 'gl', 'db', 'dutt'],
+    rolf: ['m', 'hg', 'sk1', 'db', 'dk', 'bald'], nina: ['w', 'k', 'sk1', 'r', 'k', 'longhair'],
+    otto: ['m', 'w', 'sk1', 'k', 'k', 'bart beret megafon'], sun: ['w', 'k', 'sk1', 'tl', 'k', 'bob clip'],
+    paula: ['w', 'hr', 'sk1', 'g', 'dk', 'zopf clip'], tarik: ['m', 'k', 'sk2', 'o', 'dk', 'bart megafon'],
+    lola: ['w', '#a06cd5', 'sk1', 'k', 'pu', 'bob stirnband:c'], erwin: ['m', 'hg', 'sk1', 'dk', 'k', 'bart muetze:dg'],
+    bea: ['w', 'hbl', 'sk1', 'r', 'k', 'longhair konfetti'], franz: ['m', 'hb', 'sk1', 'k', 'dk', 'schnurr schal kaffee']
+  },
+  kamera: {
+    olaf: ['m', 'hb', 'sk1', 'g', 'db', 'cap schnurr altkamera'], jacky: ['w', 'hbl', 'sk1', 'b', 'k', 'zopf cap:db'],
+    mehmet: ['m', 'k', 'sk2', 'dk', 'k', 'bart gimbal'], ben: ['m', 'lbr', 'sk1', 'o', 'db', 'muetze:tl'],
+    leni: ['w', 'hb', 'sk1', 'w', 'dk', 'dutt lupe'], ferdi: ['m', 'hr', 'sk1', 'y', 'b', 'locken'],
+    zoe: ['w', 'k', 'sk3', 'lb', 'k', 'zopf stirnband:w'], kalle: ['m', 'hbl', 'sk1', 'r', 'db', 'muetze:dk'],
+    anke: ['w', 'lbr', 'sk1', 'gl', 'gd', 'zopf hut zweig'], pit: ['m', 'hb', 'sk1', 'gd', 'lbr', 'bart muetze:gl'],
+    erik: ['m', 'k', 'sk1', 'dg', 'k', 'bart'], mira: ['w', 'hr', 'sk1', 'y', 'k', 'zopf'],
+    lars: ['m', 'hg', 'sk1', 'k', 'dk', 'schnurr beret filmrolle'], yara: ['w', 'k', 'sk3', 'o', 'dk', 'locken longhair'],
+    gabi: ['w', 'hbl', 'sk1', 'o', 'b', 'zopf cap:y'], jan: ['m', 'lbr', 'sk1', 'tl', 'dk', 'muetze:r'],
+    nele: ['w', 'k', 'sk3', 'pu', 'k', 'locken longhair', 'c'], hubert: ['m', 'hb', 'sk1', 'gd', 'lbr', 'bart hut zweig'],
+    svea: ['w', 'hr', 'sk1', 'db', 'k', 'dutt'], kofi: ['m', 'k', 'sk3', 'w', 'k', 'bart beret']
+  },
+  ton: {
+    kai: ['m', 'hb', 'sk1', 'o', 'dk', 'phones taschenlampe'], lisa: ['w', 'hbl', 'sk1', 'pu', 'k', 'zopf tuete'],
+    bernd: ['m', 'hg', 'sk1', 'db', 'k', 'bald schnurr'], olli: ['m', 'hr', 'sk1', 'tl', 'dk', 'locken phones'],
+    susi: ['w', 'hb', 'sk1', 'dk', 'k', 'bob'], det: ['m', 'hb', 'sk1', 'r', 'k', 'bald phones'],
+    basti: ['m', 'k', 'sk2', 'r', 'db', 'longhair bart'], rike: ['w', 'k', 'sk1', 'pu', 'k', 'bob'],
+    gustav: ['m', 'hg', 'sk1', 'gl', 'lbr', 'bald bart phones'], tanja: ['w', 'hbl', 'sk1', 'g', 'k', 'dutt'],
+    mo: ['m', 'k', 'sk3', 'y', 'k', 'phones'], ella: ['w', 'lbr', 'sk2', 'lb', 'k', 'longhair'],
+    sir: ['m', 'w', 'sk1', 'k', 'k', 'bald bart monokel'], kim: ['w', 'k', 'sk1', 'r', 'dk', 'zopf'],
+    hanne: ['w', 'hg', 'sk1', 'r', 'dk', 'dutt'], ali: ['m', 'k', 'sk2', 'g', 'k', 'phones'],
+    jojo: ['w', 'hbl', 'sk1', 'y', 'db', 'locken longhair'], wolf: ['m', 'hb', 'sk1', 'gl', 'lbr', 'bart muetze:br fell'],
+    ruth: ['w', 'k', 'sk2', 'pu', 'k', 'bob'], leon: ['m', 'hbl', 'sk1', 'dk', 'k', '']
+  },
+  licht: {
+    tobi: ['m', 'hbl', 'sk1', 'y', 'b', 'cap:lb strahlen'], dragana: ['w', 'hb', 'sk1', 'dg', 'k', 'zopf stativ'],
+    uwe: ['m', 'hg', 'sk1', 'dk', 'k', 'schnurr'], lux: ['m', 'lbr', 'sk1', 'y', 'dk', 'locken'],
+    helle: ['w', 'hbl', 'sk1', 'w', 'lb', 'longhair'], jens: ['m', 'hb', 'sk1', 'r', 'k', 'muetze:k kabel'],
+    laser: ['m', 'hb', 'sk1', 'pu', 'k', 'longhair bart'], rosa: ['w', 'hr', 'sk1', '#e57cc0', 'k', 'longhair taschenlampe'],
+    sonja: ['w', 'hbl', 'sk2', 'o', 'dk', 'zopf hut'], kurt: ['m', 'hb', 'sk1', 'dk', 'k', 'bald bart'],
+    noir: ['m', 'k', 'sk1', 'lbr', 'dk', 'hut schnurr'], pia: ['w', 'k', 'sk2', 'o', 'dk', 'bob folie'],
+    gaffer: ['m', 'hb', 'sk3', 'dg', 'k', 'bart cap:y'], ronja: ['w', 'hbl', 'sk1', 'w', 'db', 'locken longhair reflektor'],
+    mona: ['w', 'hb', 'sk2', 'db', 'k', 'longhair mond'], ole: ['m', 'hr', 'sk1', 'y', 'dk', 'locken'],
+    disco: ['w', 'hbl', 'sk1', 'pu', '#e57cc0', 'locken longhair discokugel'], gerd: ['m', 'w', 'sk1', 'dk', 'k', 'bald schnurr birne'],
+    jule: ['w', 'k', 'sk1', 'dg', 'k', 'zopf'], amadou: ['m', 'k', 'sk3', 'y', 'k', 'bart messer']
+  },
+  runner: {
+    heinz: ['m', 'w', 'sk1', 'lbr', 'dk', 'bald schnurr stock'], paul: ['m', 'hb', 'sk1', 'b', 'dk', 'cap:b'],
+    mia: ['w', 'hb', 'sk1', 'y', 'b', 'zopf handy'], flitz: ['m', 'hbl', 'sk1', 'o', 'b', 'cap:o', 'r'],
+    ayse: ['w', 'k', 'sk2', 'tl', 'k', 'longhair'], karl: ['m', 'hb', 'sk1', 'db', 'k', 'cap:dk bart hund'],
+    roadie: ['m', 'hb', 'sk1', 'k', 'k', 'longhair bart amp'], lea: ['w', 'hr', 'sk1', 'lg', 'k', 'zopf stirnband:lb'],
+    bauer: ['m', 'hg', 'sk1', 'gl', 'db', 'hut halm'], tim: ['m', 'hbl', 'sk1', 'g', 'db', 'cap:g'],
+    agnes: ['w', 'hb', 'sk1', 'db', 'k', 'dutt phones'], marco: ['m', 'k', 'sk2', 'w', 'dk', 'mappe'],
+    pb: ['w', 'hbl', 'sk1', 'k', 'k', 'bob kaffee'], dennis: ['m', 'k', 'sk3', 'o', 'k', 'kegel'],
+    nils: ['m', 'hbl', 'sk1', 'lg', 'b', 'cap:r'], frieda: ['w', 'hr', 'sk1', 'b', 'k', 'zopf gaffa'],
+    bruno: ['m', 'hb', 'sk1', 'o', 'db', 'locken bart blumen'], hilde: ['w', 'hg', 'sk1', 'gl', 'db', 'dutt korb'],
+    raffi: ['m', 'k', 'sk2', 'r', 'k', 'stirnband:w'], cleo: ['w', 'k', 'sk3', 'w', 'k', 'bob handy']
+  }
+};
+DS.ROLLEN_WERKZEUG = { ton: 'boom', licht: 'gloves', runner: 'walkie' };
+DS.crewKey = function (rolle, id) { return 'c_' + rolle + '_' + id; };
+DS.crewLook = function (rolle, id) {
+  var d = (DS.CREW_LOOK[rolle] || {})[id];
+  if (!d) return DS.LOOKS[rolle];
+  var look = { weiblich: d[0] === 'w', hair: d[1], skin: d[2], shirt: d[3], pants: d[4], acc: [] };
+  if (d[6]) look.shoes = d[6];
+  (d[5] || '').split(' ').filter(Boolean).forEach(function (x) {
+    var t = x.split(':');
+    if (['longhair', 'locken', 'bob', 'zopf', 'dutt', 'bart', 'schnurr', 'bald'].indexOf(t[0]) >= 0) look[t[0]] = true;
+    else { look.acc.push(t[0]); if (t[1]) look.kf = t[1]; }
+  });
+  if (DS.ROLLEN_WERKZEUG[rolle]) look.acc.push(DS.ROLLEN_WERKZEUG[rolle]);
+  return look;
 };
 
 DS.LOOKS = {
@@ -1951,7 +2081,7 @@ DS.LOOKS = {
   runner: { hair: 'k', skin: 'sk3', shirt: 'y', pants: 'b', acc: 'walkie' },
   kunde: { hair: 'hr', skin: 'sk1', shirt: 'pu', pants: 'k', acc: 'clip', longhair: true },
   chef: { hair: 'hg', skin: 'sk1', shirt: 'db', pants: 'db', acc: 'tie', bald: true },
-  darst: { hair: 'hb', skin: 'sk2', shirt: 'lb', pants: 'dk', acc: 'glasses', longhair: true },
+  darst: { hair: 'hb', skin: 'sk2', shirt: 'lb', pants: 'dk', longhair: true },
   ma1: { hair: 'k', skin: 'sk3', shirt: 'w', pants: 'dg' },
   ma2: { hair: 'hbl', skin: 'sk1', shirt: 'r', pants: 'dk', longhair: true },
   ma3: { hair: 'hb', skin: 'sk2', shirt: 'tl', pants: 'k' },
@@ -1960,10 +2090,10 @@ DS.LOOKS = {
   neffe: { hair: 'hbl', skin: 'sk1', shirt: 'lg', pants: 'b', acc: 'cap' },
   // Looks der spaeteren Stufen
   filiale: { hair: 'hr', skin: 'sk1', shirt: 'g', pants: 'dk', acc: 'clip', longhair: true },
-  agentur: { hair: 'k', skin: 'sk2', shirt: 'k', pants: 'k', acc: 'glasses' },
-  rocker: { hair: 'k', skin: 'sk1', shirt: 'k', pants: 'db', acc: 'sonnenbrille', longhair: true },
-  popstar: { hair: 'y', skin: 'sk2', shirt: 'pu', pants: 'w', acc: 'sonnenbrille', longhair: true },
+  agentur: { hair: 'k', skin: 'sk2', shirt: 'k', pants: 'k' },
+  rocker: { hair: 'k', skin: 'sk1', shirt: 'k', pants: 'db', longhair: true },
+  popstar: { hair: 'y', skin: 'sk2', shirt: 'pu', pants: 'w', longhair: true },
   baeuerin: { hair: 'hg', skin: 'sk1', shirt: 'gl', pants: 'db', shoes: 'gd', acc: 'hut' },
   kommissar: { hair: 'hg', skin: 'sk1', shirt: 'lbr', pants: 'dk', acc: 'hut' },
-  star: { hair: 'hbl', skin: 'sk1', shirt: 'w', pants: 'w', acc: 'sonnenbrille' }
+  star: { hair: 'hbl', skin: 'sk1', shirt: 'w', pants: 'w' }
 };

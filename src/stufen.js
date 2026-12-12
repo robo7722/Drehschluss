@@ -290,7 +290,7 @@ DS.KUNDEN = DS.KUNDEN.concat([
       { id: 'det', stufe: 1, name: 'Detlef Dezibel', beruf: 'Tonmann', staerke: 2, gage: 450, eigen: 'Findet alles „zu leise“. Auch Explosionen.' },
       { id: 'basti', stufe: 2, name: 'Basti Bass', beruf: 'Tonmeister', staerke: 4, gage: 1100, laune: 4, eigen: 'Kennt jede Band persönlich. Sagt er. Stimmung +4.' },
       { id: 'rike', stufe: 2, name: 'Rike Rausch', beruf: 'Tonfrau', staerke: 3, gage: 800, eigen: 'Rauschen ist für sie Musik. Leider wirklich.' },
-      { id: 'gustav', stufe: 3, name: 'Gustav Grille', beruf: 'Naturtonmeister', staerke: 5, gage: 1500, ruf: 120, eigen: 'Hört eine Grille in drei Kilometern. Und hasst sie.' },
+      { id: 'gustav', stufe: 3, name: 'Gustav Grille', beruf: 'Naturton-Profi', staerke: 5, gage: 1500, ruf: 120, eigen: 'Hört eine Grille in drei Kilometern. Und hasst sie.' },
       { id: 'tanja', stufe: 3, name: 'Tanja Angel', beruf: 'Tonfrau', staerke: 3, gage: 900, eigen: 'Hält die Tonangel stundenlang. Trainiert dafür mit Spaghetti.' },
       { id: 'mo', stufe: 4, name: 'Mo Mischpult', beruf: 'Tonmeister', staerke: 4, gage: 1500, eigen: 'Hat 64 Regler. Benutzt zwei. Die richtigen.' },
       { id: 'ella', stufe: 4, name: 'Ella Echo', beruf: 'Tonfrau', staerke: 3, gage: 1100, eigen: 'Wiederholt jede Anweisung. Wiederholt jede Anweisung.' },
@@ -325,6 +325,50 @@ DS.KUNDEN = DS.KUNDEN.concat([
     ]
   };
   for (var r in neu) DS.CREW[r] = DS.CREW[r].concat(neu[r]);
+  // 0.11.4: eine weitere Person je Stufe und Rolle, fuer mehr Abwechslung im Angebot
+  var mehr = {
+    regie: [
+      { id: 'paula', stufe: 0, name: 'Paula Probe', beruf: 'Regisseurin', staerke: 2, gage: 400, tempo: 1.0, eigen: 'Probt jede Szene zwölfmal. Dreht sie dann einmal.' },
+      { id: 'tarik', stufe: 1, name: 'Tarik Take', beruf: 'Regisseur', staerke: 3, gage: 1000, tempo: 1.1, eigen: 'Ruft „Action!“ so laut, dass die Nachbarn mitspielen.' },
+      { id: 'lola', stufe: 2, name: 'Lola Loop', beruf: 'Video-Regie', staerke: 4, gage: 1400, tempo: 1.1, eigen: 'Dreht alles rückwärts. Sieht vorwärts trotzdem gut aus.' },
+      { id: 'erwin', stufe: 3, name: 'Erwin Ernst', beruf: 'Doku-Regisseur', staerke: 3, gage: 1200, tempo: 0.95, qual: 1, eigen: 'Lacht nie. Hat einmal gelächelt. Das war 1998.' },
+      { id: 'bea', stufe: 4, name: 'Bea Blockbuster', beruf: 'Regisseurin', staerke: 4, gage: 2200, tempo: 1.2, laune: 3, eigen: 'Will überall eine Explosion. Kompromiss: Konfetti. Stimmung +3.' },
+      { id: 'franz', stufe: 5, name: 'Franz Fellner', beruf: 'Kino-Regisseur', staerke: 4, gage: 3000, tempo: 1.1, qual: 1, eigen: 'Nennt jeden Kaffee „eine Hommage“.' }
+    ],
+    kamera: [
+      { id: 'gabi', stufe: 0, name: 'Gabi Gegenlicht', beruf: 'Kamerafrau', staerke: 2, gage: 420, laune: 3, eigen: 'Filmt am liebsten direkt in die Sonne. Strahlt mit. Stimmung +3.' },
+      { id: 'jan', stufe: 1, name: 'Jan Schwenk', beruf: 'Kameramann', staerke: 3, gage: 850, eigen: 'Schwenkt so elegant, dass die Möbel ihm nachschauen.' },
+      { id: 'nele', stufe: 2, name: 'Nele Neon', beruf: 'Kamerafrau', staerke: 4, gage: 1300, eigen: 'Hat Leuchtstreifen an der Kamera. Und an den Schuhen.' },
+      { id: 'hubert', stufe: 3, name: 'Hubert Hochsitz', beruf: 'Tierfilmer', staerke: 4, gage: 1200, laune: -3, eigen: 'Baut sich überall einen Hochsitz. Auch im Büro. Stimmung -3.' },
+      { id: 'svea', stufe: 4, name: 'Svea Slowmo', beruf: 'Kamerafrau', staerke: 4, gage: 1650, laune: -3, eigen: 'Filmt so langsam, dass ein Niesen zehn Minuten dauert. Stimmung -3.' },
+      { id: 'kofi', stufe: 5, name: 'Kofi Kinoformat', beruf: 'Kino-Kameramann', staerke: 4, gage: 2550, laune: 3, eigen: 'Rahmt alles mit den Fingern ein. Auch das Essen. Stimmung +3.' }
+    ],
+    ton: [
+      { id: 'hanne', stufe: 0, name: 'Hanne Hall', beruf: 'Tonfrau', staerke: 2, gage: 260, laune: -2, eigen: 'Klatscht in jedem Raum einmal. Zum Messen, sagt sie. Stimmung -2.' },
+      { id: 'ali', stufe: 1, name: 'Ali Atmo', beruf: 'Tonmann', staerke: 3, gage: 650, eigen: 'Hat 300 Stunden Kühlschrankbrummen. Alle verschieden.' },
+      { id: 'jojo', stufe: 2, name: 'Jojo Jingle', beruf: 'Tonfrau', staerke: 3, gage: 880, laune: 3, eigen: 'Summt beim Angeln Werbemelodien. Leise. Meistens. Stimmung +3.' },
+      { id: 'wolf', stufe: 3, name: 'Wolf Windschutz', beruf: 'Tonmeister', staerke: 4, gage: 1300, eigen: 'Hat für jedes Mikro ein Fell. Die Fellchen haben Namen.' },
+      { id: 'ruth', stufe: 4, name: 'Ruth Rauschfrei', beruf: 'Tonmeisterin', staerke: 4, gage: 1400, laune: -3, eigen: 'Hört ein Handy auf lautlos. Durch zwei Wände. Stimmung -3.' },
+      { id: 'leon', stufe: 5, name: 'Leon Lautlos', beruf: 'Tonmann', staerke: 3, gage: 1500, eigen: 'Bewegt sich so leise, dass man ihn vergisst. Fast.' }
+    ],
+    licht: [
+      { id: 'mona', stufe: 0, name: 'Mona Mondschein', beruf: 'Beleuchterin', staerke: 2, gage: 380, laune: 2, eigen: 'Macht aus jeder Lampe einen Mond. Auch tagsüber. Stimmung +2.' },
+      { id: 'ole', stufe: 1, name: 'Ole Ohm', beruf: 'Beleuchter', staerke: 3, gage: 650, eigen: 'Rechnet Strom im Kopf aus. Die Sicherung rechnet anders.' },
+      { id: 'disco', stufe: 2, name: 'Disco-Dörte', beruf: 'Lichtdesignerin', staerke: 4, gage: 1200, eigen: 'Hat eine Spiegelkugel im Kofferraum. Für Notfälle.' },
+      { id: 'gerd', stufe: 3, name: 'Gerd Glühbirne', beruf: 'Oberbeleuchter', staerke: 3, gage: 950, eigen: 'Sammelt alte Glühbirnen. Wechselt sie nie aus.' },
+      { id: 'jule', stufe: 4, name: 'Jule Schatten', beruf: 'Beleuchterin', staerke: 4, gage: 1600, eigen: 'Baut Schatten wie andere Sandburgen.' },
+      { id: 'amadou', stufe: 5, name: 'Amadou Ampere', beruf: 'Chef-Beleuchter', staerke: 4, gage: 2400, laune: 3, eigen: 'Trägt sein Lichtmessgerät wie eine Medaille. Stimmung +3.' }
+    ],
+    runner: [
+      { id: 'nils', stufe: 0, name: 'Nils Nebenbei', beruf: 'Praktikant', staerke: 2, gage: 200, eigen: 'Macht alles nebenbei. Auch das, was er gerade macht.' },
+      { id: 'frieda', stufe: 1, name: 'Frieda Fix', beruf: 'Set-Runnerin', staerke: 3, gage: 380, eigen: 'Repariert alles mit Gaffa. Auch schlechte Laune.' },
+      { id: 'bruno', stufe: 2, name: 'Bruno Bulli', beruf: 'Fahrer', staerke: 3, gage: 600, laune: 3, eigen: 'Fährt einen Bulli mit Blumen drauf. Immer pünktlich. Stimmung +3.' },
+      { id: 'hilde', stufe: 3, name: 'Hilde Hofladen', beruf: 'Set-Runnerin', staerke: 3, gage: 520, eigen: 'Bringt jeden Morgen frische Eier mit. Woher, sagt sie nicht.' },
+      { id: 'raffi', stufe: 4, name: 'Raffi Rapid', beruf: 'Set-Runner', staerke: 4, gage: 900, eigen: 'Kennt jede Abkürzung. Auch durch Gebäude.' },
+      { id: 'cleo', stufe: 5, name: 'Cleo Concierge', beruf: 'Assistentin', staerke: 4, gage: 1200, laune: 3, eigen: 'Bucht Hotel, Heli und Hundesitter. Gleichzeitig. Stimmung +3.' }
+    ]
+  };
+  for (var r2 in mehr) DS.CREW[r2] = DS.CREW[r2].concat(mehr[r2]);
 })();
 
 // Angebot je Auftrag: 3 Leute pro Rolle. Eigene Stufe zuerst, ein Veteran aus frueheren Stufen,
@@ -339,6 +383,9 @@ DS.crewAngebot = function (kunde, letzte) {
     function belegt(c) { return letzte[r.id] === c.id && Math.random() < 0.65; }
     var wahl = DS.shuffle(eigen.filter(function (c) { return !belegt(c); }));
     if (st === 0) wahl = DS.shuffle(alle.filter(function (c) { return !c.stufe && !belegt(c); }));
+    // Balance: die/der Staerkste der Stufe ist immer im Angebot, der Rest wechselt
+    var top = wahl.reduce(function (m, c) { return !m || c.staerke > m.staerke ? c : m; }, null);
+    if (top && (st > 0 || Math.random() < 0.5)) wahl = [top].concat(wahl.filter(function (c) { return c !== top; }));
     var veteran = DS.shuffle(alt.filter(function (c) { return !belegt(c) && c.staerke >= 3; }))[0];
     var liste = wahl.slice(0, st === 0 ? 3 : 2);
     if (veteran && liste.length < 3) liste.push(veteran);

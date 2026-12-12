@@ -1,7 +1,7 @@
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.11.3';
+DS.VERSION = '0.11.4';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -25,7 +25,7 @@ DS.CREW = {
   regie: [
     { id: 'fred', name: 'Fred Kowalczyk', beruf: 'Regisseur', staerke: 2, gage: 450, tempo: 0.9, qual: 1, eigen: 'Dreht jeden Take „noch einmal für die Sicherheit“. Langsam, aber gründlich.' },
     { id: 'svenja', name: 'Svenja Lindqvist', beruf: 'Regisseurin', staerke: 4, gage: 900, tempo: 1.1, eigen: 'Spricht nur in Filmzitaten. Meistens falsch zitiert.' },
-    { id: 'konstantin', name: 'Konstantin v. Hagen', beruf: 'Regisseur', staerke: 5, gage: 1400, tempo: 1.15, laune: -6, ruf: 25, eigen: 'Hat mal einen Kurzfilm in Cannes gesehen. Erzählt es jedem. Stimmung -6.' }
+    { id: 'konstantin', name: 'Konstantin v. Hagen', beruf: 'Regisseur', staerke: 5, gage: 1400, tempo: 1.15, laune: -6, ruf: 25, eigen: 'War mal in Cannes. Als Zuschauer. Erzählt es jedem. Stimmung -6.' }
   ],
   kamera: [
     { id: 'olaf', name: 'Olaf Pietsch', beruf: 'Kameramann', staerke: 2, gage: 380, eigen: 'Bringt seine eigene Kamera mit. Baujahr 2009. Er nennt sie „die Gute“.' },

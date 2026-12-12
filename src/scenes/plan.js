@@ -206,7 +206,7 @@ DS.PlanScene = new Phaser.Class({
       var y = 58 + i * 35;
       var c = plan.crew[r.id] ? DS.crewById(r.id, plan.crew[r.id]) : null;
       var b = L(DS.button(self, 10, y, 142, 32, '', function () { self.rolle = r.id; self.zeigeTab(); }, { color: self.rolle === r.id ? DS.COL.blau : DS.COL.panel2 }));
-      L(self.add.sprite(22, y + 30, 'p_' + r.id, 0).setOrigin(0.5, 1));
+      L(self.add.sprite(22, y + 30, 'p_' + (c ? DS.crewKey(r.id, c.id) : r.id), 0).setOrigin(0.5, 1).setAlpha(c ? 1 : 0.35));
       L(DS.txt(self, 34, y + 3, r.name, { color: DS.COL.gelb }));
       var bed = bedarf[r.id];
       if (bed.icons) L(DS.txt(self, 148, y + 3, bed.icons.length > 4 ? bed.icons.slice(0, 3) + '+' : bed.icons, { align: 'right', color: DS.COL.gelb }));
@@ -239,10 +239,11 @@ DS.PlanScene = new Phaser.Class({
       var gesperrt = c.ruf && DS.save.ruf < c.ruf;
       var gewaehlt = plan.crew[self.rolle] === c.id;
       L(DS.panel(self, 166, y, 304, 52, { fill: gewaehlt ? 0x29366f : 0x1f2338, rand: gewaehlt ? DS.COL.gelb : DS.COL.rand }));
-      L(DS.txt(self, 172, y + 4, c.name, { color: gesperrt ? DS.COL.grau : DS.COL.text }));
-      L(DS.txt(self, 172, y + 14, c.beruf, { color: DS.COL.hell }));
-      L(DS.txt(self, 262, y + 14, '★★★★★', { color: 0x3a3f55 }));
-      L(DS.txt(self, 262, y + 14, '★★★★★'.slice(0, c.staerke), { color: DS.COL.gelb }));
+      L(self.add.sprite(176, y + 48, 'p_' + DS.crewKey(self.rolle, c.id), 0).setOrigin(0.5, 1).setAlpha(gesperrt ? 0.45 : 1));
+      L(DS.txt(self, 185, y + 4, c.name, { color: gesperrt ? DS.COL.grau : DS.COL.text }));
+      L(DS.txt(self, 185, y + 14, c.beruf, { color: DS.COL.hell }));
+      L(DS.txt(self, 276, y + 14, '★★★★★', { color: 0x3a3f55 }));
+      L(DS.txt(self, 276, y + 14, '★★★★★'.slice(0, c.staerke), { color: DS.COL.gelb }));
       L(DS.txt(self, 466, y + 4, 'Gage ' + DS.euro(c.gage), { align: 'right', color: DS.COL.hell }));
       // Wirkung auf die Zeit
       var wtxt, wcol = DS.COL.text;
@@ -257,7 +258,7 @@ DS.PlanScene = new Phaser.Class({
         }
       }
       L(DS.txt(self, 466, y + 14, wtxt, { align: 'right', color: gesperrt ? DS.COL.grau : wcol }));
-      L(DS.txt(self, 172, y + 25, c.eigen, { maxWidth: 210, color: gesperrt ? DS.COL.grau : 0xc9d3dc }));
+      L(DS.txt(self, 185, y + 25, c.eigen, { maxWidth: 207, color: gesperrt ? DS.COL.grau : 0xc9d3dc }));
       var lbl = gesperrt ? 'ab Ruf ' + c.ruf : (gewaehlt ? '✓ dabei' : 'Buchen');
       var btn = L(DS.button(self, 394, y + 32, 72, 16, lbl, function () {
         plan.crew[self.rolle] = c.id;
