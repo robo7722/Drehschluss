@@ -27,10 +27,10 @@ DS.ShootScene = new Phaser.Class({
     this.st = {
       clock: this.plan.start, phase: 'aufbau', timer: DS.aufbauZeit(this.cw), pausenMin: 0, ueberNext: DS.ARBEITSZEIT + 30,
       idx: -1, item: null, zone: 'aussen', progress: 0, need: 0, blocked: 0, qualMod: 0,
-      kosten: 0, stimm: startLaune, kunde: 60 - 3 * DS.kundeStufe(this.kunde), arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
+      kosten: 0, stimm: startLaune, kunde: (DS.kundeStufe(this.kunde) === 0 && DS.save && DS.save.auftraege > 0 ? 54 : 60 - 3 * DS.kundeStufe(this.kunde)), arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
       regenAb: regnet ? w.ab + Math.round((Math.random() - 0.5) * 60) : 99999, regnet: false, regenEvent: false,
       chefDa: true, chefBleibt: false, chefEvent: false,
-      fertig: {}, qual: {}, log: [], ende: null, kantineBonus: null
+      fertig: {}, qual: {}, ist: {}, log: [], ende: null, kantineBonus: null
     };
     this.soll = DS.planSchaetzung(this.plan, this.kunde);
     this.speed = 1;
@@ -345,49 +345,108 @@ DS.ShootScene = new Phaser.Class({
       self.zeitZu = !self.zeitZu; self.zeitPanel.setVisible(!self.zeitZu); self.zeitKlein.setVisible(self.zeitZu);
       zz.setSize(126, self.zeitZu ? 12 : 66);
     });
-    // Live-Dispo unter der Zeiten-Uebersicht: zeigt, ob durch Verzug etwas verpasst wird (antippen = ein-/ausklappen)
-    var dy = zy + 69, n = this.plan.reihe.length, dh = 14 + n * 10;
-    this.dispoPanel = this.add.container(0, 0).setDepth(ZD);
-    this.dispoPanel.add(DS.panel(this, zx, dy, 126, dh, { fill: 0x1a1c2c, alpha: 0.92 }));
-    this.dispoKopf = DS.txt(this, zx + 5, dy + 3, 'Dispo live', { color: DS.COL.gelb }); this.dispoKopf.setDepth(ZD + 1);
+    // Dispo live: unten links ausklappbar (Zeitleiste mit Verfuegbarkeiten + Liste), damit man sieht, ob Verzug etwas kostet
+    var DD = 890;
+    this.dispoBox = this.add.container(0, 0).setDepth(DD).setVisible(false);
+    this.dispoBox.add(DS.panel(this, 2, 116, 300, 128, { fill: 0x1a1c2c, alpha: 0.8 }));
+    this.dispoG = this.add.graphics(); this.dispoBox.add(this.dispoG);
+    this.dispoTitel = DS.txt(this, 8, 120, 'Dispo live', { color: DS.COL.gelb }); this.dispoBox.add(this.dispoTitel);
+    this.dispoZeit = DS.txt(this, 296, 120, '', { align: 'right', color: DS.COL.hgruen }); this.dispoBox.add(this.dispoZeit);
+    // Legende unten im Kasten
+    var lgx = 8, kd = this.kunde, leg = [['★ Star', DS.COL.gelb]];
+    DS.FENSTER.forEach(function (h) { if ((kd.szenen || []).some(function (sz) { return (sz.h || []).indexOf(h) >= 0; })) leg.push([DS.HERAUS[h].icon, DS.HERAUS[h].farbe]); });
+    leg.push(['☂ Regen', DS.COL.hblau], ['| Pause spät.', DS.COL.hgruen], ['| Feierabend', DS.COL.rot], ['– Überstd.', DS.COL.orange]);
+    leg.forEach(function (e) { var lt = DS.txt(self, lgx, 232, e[0], { color: e[1] }); self.dispoBox.add(lt); lgx += lt.width + 6; });
+    this._legendeBreite = lgx;
+    for (var hh = 7; hh <= 21; hh += 2) this.dispoBox.add(DS.txt(this, DS.clamp(8 + Math.round((hh - 7) / 14 * 288), 11, 292), 154, String(hh), { align: 'center', color: DS.COL.grau }));
     this.dispoZeilen = [];
-    for (var di = 0; di < n; di++) {
-      var dz1 = DS.txt(self, zx + 5, dy + 13 + di * 10, '', { color: DS.COL.hell }), dz2 = DS.txt(self, zx + 32, dy + 13 + di * 10, '', { color: DS.COL.text });
-      self.dispoPanel.add([dz1, dz2]); self.dispoZeilen.push([dz1, dz2]);
+    for (var di = 0; di < this.plan.reihe.length; di++) {
+      var dz1 = DS.txt(self, 8, 164 + di * 11, '', { color: DS.COL.hell }), dz2 = DS.txt(self, 38, 164 + di * 11, '', { color: DS.COL.text }), dz3 = DS.txt(self, 296, 164 + di * 11, '', { align: 'right', color: DS.COL.hgruen });
+      self.dispoBox.add([dz1, dz2, dz3]); self.dispoZeilen.push([dz1, dz2, dz3]);
     }
-    var dzz = this.add.zone(zx, dy, 126, dh).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(ZD + 1);
-    dzz.on('pointerup', function () {
-      self.dispoZu = !self.dispoZu; self.dispoPanel.setVisible(!self.dispoZu);
-      dzz.setSize(126, self.dispoZu ? 12 : dh); self.zeigeDispo(self.prog);
-    });
+    this.dispoKnopf = DS.button(this, 2, 229, 62, 13, 'Dispo ▲', function () {
+      self.dispoAuf = !self.dispoAuf; self.dispoBox.setVisible(self.dispoAuf);
+      self.dispoKnopf.setPosition(2, self.dispoAuf ? 103 : 229); self.dispoKnopf.setLabel(self.dispoAuf ? 'Dispo ▼' : 'Dispo ▲');
+      self.zeigeDispo(self.prog);
+    }, { color: DS.COL.panel2, depth: DD + 1 });
     this.setSpeed(2);
   },
-  // Live-Dispo: gedreht ✓, laeuft ▶, kommt noch mit Prognose-Uhrzeit; ⚠ wenn durch Verzug etwas verpasst wird
+  // Dispo live: gedreht ✓ (echte Zeiten), laeuft ▶, Rest als Prognose; ⚠ wenn durch Verzug etwas verpasst wird
   zeigeDispo: function (p) {
     if (!this.dispoZeilen) return;
-    var self = this, st = this.st, rows = (p && p.rows) || [], probleme = 0;
+    var self = this, st = this.st, k = this.kunde, rows = ((p && p.aktuell) ? [p.aktuell] : []).concat((p && p.rows) || []), probleme = 0, ist = st.ist || {};
     function kurz(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
-    this.plan.reihe.forEach(function (id, i) {
-      var z = self.dispoZeilen[i], r = rows.filter(function (x) { return x.id === id || (x.sz && x.sz.id === id); })[0];
-      var sz = id === 'pause' ? null : DS.szeneById(self.kunde, id), titel = sz ? sz.titel : 'Pause';
-      var ico = sz ? DS.szeneIcons(sz) : '';
-      if (id === 'pause' ? st.pauseDone : st.fertig[id]) { z[0].setText('✓'); z[0].setTint(DS.COL.hgruen); z[1].setText(kurz(titel, 16)); z[1].setTint(DS.COL.grau); return; }
-      if ((id === 'pause' && st.phase === 'pause') || (st.item && st.item.id === id)) { z[0].setText('▶'); z[0].setTint(DS.COL.gelb); z[1].setText(kurz((ico ? ico + ' ' : '') + titel, 16)); z[1].setTint(DS.COL.gelb); return; }
-      z[0].setText(r ? DS.uhr(r.von) : '–'); z[0].setTint(DS.COL.hell);
-      if (r && r.warn.length) { probleme++; z[1].setText(kurz('⚠ ' + r.warn[0].kurz, 16)); z[1].setTint(DS.COL.orange); }
-      else { z[1].setText(kurz((ico ? ico + ' ' : '') + titel, 16)); z[1].setTint(id === 'pause' ? DS.COL.hgruen : DS.COL.text); }
-    });
-    this.dispoKopf.setText(this.dispoZu ? (probleme ? 'Dispo ⚠ ' + probleme + ' ▼' : 'Dispo ✓ ▼') : (probleme ? 'Dispo live · ⚠ ' + probleme : 'Dispo live · alles ✓'));
-    this.dispoKopf.setTint(probleme ? DS.COL.orange : DS.COL.gelb);
-    // Neue Warnungen (durch Verzug entstanden) einmal einblenden
+    function zeileVon(id) { return rows.filter(function (x) { return id === 'pause' ? x.id === 'pause' : (x.sz && x.sz.id === id); })[0]; }
+    rows.forEach(function (r) { if (r.warn.length) probleme++; });
+    if (this.dispoKnopf) { this.dispoKnopf.setLabel((this.dispoAuf ? 'Dispo ▼' : 'Dispo ▲') + (probleme ? ' ⚠' + probleme : '')); }
+    // Neue Warnungen (durch Verzug entstanden) einmal einblenden – auch wenn die Dispo zu ist
     var jetzt = {};
     rows.forEach(function (r) { if (r.warn.length) jetzt[(r.id === 'pause' ? 'pause' : r.sz.id) + '|' + r.warn[0].kurz] = r; });
     if (this._dispoWarn) {
-      var neu = Object.keys(jetzt).filter(function (k) { return !self._dispoWarn[k]; });
+      var neu = Object.keys(jetzt).filter(function (x) { return !self._dispoWarn[x]; });
       if (neu.length === 1) { var r2 = jetzt[neu[0]]; DS.toast(this, '⚠ Durch Verzug: ' + (r2.id === 'pause' ? 'Pause' : r2.sz.titel) + ' – ' + r2.warn[0].kurz, DS.COL.orange); }
-      else if (neu.length > 1) DS.toast(this, '⚠ Durch Verzug: ' + neu.length + ' neue Probleme – siehe Dispo rechts', DS.COL.orange);
+      else if (neu.length > 1) DS.toast(this, '⚠ Durch Verzug: ' + neu.length + ' neue Probleme – siehe Dispo', DS.COL.orange);
     }
     this._dispoWarn = jetzt;
+    if (!this.dispoAuf) return;
+    this.dispoTitel.setText(probleme ? 'Dispo live · ⚠ ' + probleme : 'Dispo live · ✓');
+    if (p) {
+      var puf = Math.round(p.feierabend - p.ende); function hm(m) { m = Math.abs(m); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); }
+      this.dispoZeit.setText('fertig ' + DS.uhr(p.ende) + (puf >= 0 ? ' · Puffer ' + hm(puf) : ' · ' + hm(puf) + ' Überstd.'));
+      this.dispoZeit.setTint(puf >= 0 ? DS.COL.hgruen : DS.COL.orange);
+    }
+    this.dispoTitel.setTint(probleme ? DS.COL.orange : DS.COL.gelb);
+    // Zeitleiste wie in der Planung
+    var g = this.dispoG, X0 = 8, X1 = 296, T0 = 7 * 60, T1 = 21 * 60, BY = 134, BH = 8;
+    function X(t) { return Math.round(X0 + (DS.clamp(t, T0, T1) - T0) / (T1 - T0) * (X1 - X0)); }
+    g.clear();
+    g.fillStyle(0x000000, 0.5); g.fillRect(X0, BY, X1 - X0, BH);
+    var nr = 0;
+    this.plan.reihe.forEach(function (id) {
+      var von, bis, r = zeileVon(id), fertig = id === 'pause' ? (st.pauseDone && ist.pause) : st.fertig[id];
+      if (ist[id] && (fertig || (id === 'pause' && st.phase === 'pause'))) { von = ist[id].von; bis = ist[id].bis || Math.max(st.clock, von + 1); }
+      else if (r) { von = r.von; bis = r.bis; }
+      else return;
+      if (id === 'pause') { g.fillStyle(DS.COL.hgruen, fertig ? 0.5 : 1); g.fillRect(X(von), BY, Math.max(1, X(bis) - X(von)), BH); return; }
+      g.fillStyle(nr++ % 2 ? 0x94b0c2 : 0xd6dee6, fertig ? 0.45 : 1); g.fillRect(X(von), BY, Math.max(1, X(bis) - X(von) - 1), BH);
+      if (r && r.warn.length) { g.fillStyle(DS.COL.rot, 1); g.fillRect(X(von), BY - 2, Math.max(1, X(bis) - X(von) - 1), 2); }
+    });
+    // Verfuegbarkeiten unter der Leiste: Star gelb, Zeitfenster in ihrer Farbe, Regen blau (gestrichelt = nur moeglich)
+    var sf = DS.starFenster(k), sv = Math.max(this.plan.start, (sf && sf.von) || 0), sb = (sf && sf.bis) || T1;
+    if (this.chefSpaeter === undefined || true) { g.fillStyle(DS.COL.gelb, 1); g.fillRect(X(sv), BY + BH + 1, Math.max(0, X(Math.min(sb, T1)) - X(sv)), 2); }
+    DS.FENSTER.forEach(function (h) { if ((k.szenen || []).some(function (sz) { return (sz.h || []).indexOf(h) >= 0; })) { var H = DS.HERAUS[h]; g.fillStyle(H.farbe, 1); g.fillRect(X(H.von), BY + BH + 4, X(H.bis) - X(H.von), 2); } });
+    var w = this.plan.wetter || {}, rx = X((w.ab || T1) - 30);
+    g.fillStyle(DS.COL.hblau, 1);
+    if (st.regnet) g.fillRect(X(st.regenAb), BY + BH + 7, X1 - X(st.regenAb), 2);
+    else if (w.regen) g.fillRect(rx, BY + BH + 7, X1 - rx, 2);
+    else if (w.chance) for (var dx = rx; dx < X1; dx += 6) g.fillRect(dx, BY + BH + 7, Math.min(3, X1 - dx), 2);
+    if (p) {
+      // Ueberstunden: Bereich zwischen Feierabend und voraussichtlichem Ende
+      if (p.ende > p.feierabend) { g.fillStyle(DS.COL.orange, 0.35); g.fillRect(X(p.feierabend), BY - 1, X(p.ende) - X(p.feierabend), BH + 2); g.fillStyle(DS.COL.orange, 1); g.fillRect(X(p.feierabend), BY + BH, X(p.ende) - X(p.feierabend), 1); }
+      g.fillStyle(DS.COL.rot, 1); g.fillRect(X(p.feierabend), BY - 3, 1, BH + 13);
+      // spaeteste Pausenzeit (solange die Pause noch aussteht)
+      if (p.pause && !p.pause.fertig && !p.pause.jetzt && p.pause.spaet) { g.fillStyle(DS.COL.hgruen, 1); g.fillRect(X(p.pause.spaet), BY - 3, 1, BH + 6); g.fillRect(X(p.pause.spaet) - 1, BY - 3, 3, 1); }
+    }
+    g.fillStyle(0xffffff, 1); g.fillRect(X(st.clock), BY - 4, 1, BH + 14);
+    // Liste
+    this.plan.reihe.forEach(function (id, i) {
+      var z = self.dispoZeilen[i], r = zeileVon(id), sz = id === 'pause' ? null : DS.szeneById(k, id);
+      var titel = sz ? sz.titel : 'Pause', ico = sz ? DS.szeneIcons(sz) : '', t2 = kurz((ico ? ico + ' ' : '') + titel, 28);
+      var dtxt = '', diff = 0;
+      var fertig = id === 'pause' ? (st.pauseDone && ist.pause) : st.fertig[id], laeuft = (id === 'pause' && st.phase === 'pause') || (st.item && st.item.id === id);
+      if (fertig) {
+        z[0].setText(DS.uhr(ist[id].von)); z[0].setTint(DS.COL.grau); z[1].setText(t2); z[1].setTint(DS.COL.grau);
+        z[2].setText('✓'); z[2].setTint(DS.COL.grau); return;
+      }
+      if (laeuft) {
+        z[0].setText(DS.uhr(r ? r.von : (ist[id] ? ist[id].von : st.clock))); z[0].setTint(DS.COL.gelb); z[1].setText(t2); z[1].setTint(DS.COL.gelb);
+        if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else { z[2].setText(dtxt + (st.phase === 'umbau' ? 'Umbau' : (st.phase === 'pause' ? 'Pause' : 'läuft'))); z[2].setTint(DS.COL.gelb); }
+        return;
+      }
+      z[0].setText(r ? DS.uhr(r.von) : '–'); z[0].setTint(DS.COL.hell);
+      z[1].setText(t2); z[1].setTint(id === 'pause' ? DS.COL.hgruen : DS.COL.text);
+      if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else { z[2].setText(dtxt + '✓'); z[2].setTint(diff >= 5 ? DS.COL.gelb : DS.COL.hgruen); }
+    });
   },
   setSpeed: function (v) {
     this.speed = v;
@@ -407,7 +466,15 @@ DS.ShootScene = new Phaser.Class({
     var rest = DS.zeitplan(plan, this.kunde, cw, { t: t, zone: zone, idx: idx, arbeitSeit: st.arbeitSeit, pauseDone: st.pauseDone, pausenMin: st.pausenMin, stimm: st.stimm });
     var pr = rest.rows.filter(function (x) { return x.id === 'pause'; })[0];
     var pause = st.phase === 'pause' ? { jetzt: true } : (st.pauseDone ? { fertig: true } : { von: pr ? pr.von : null, spaet: plan.start + DS.PAUSE_NACH + st.pausenMin });
-    return { verzug: sollEnde != null ? Math.round(t - sollEnde) : 0, ende: rest.ende, feierabend: rest.feierabend, pause: pause, rows: rest.rows };
+    // Laufende Szene (Umbau oder Dreh) ebenfalls pruefen: verpasst sie durch Verzug etwas?
+    var aktuell = null;
+    if (st.item && (st.phase === 'umbau' || st.phase === 'szene')) {
+      var t0 = st.phase === 'umbau' ? st.clock + st.blocked + Math.max(0, st.timer) : (st.ist && st.ist[st.item.id] ? st.ist[st.item.id].von : st.clock);
+      var akt = DS.zeitplan({ reihe: [st.item.id], start: plan.start, wetter: plan.wetter }, this.kunde, cw, { t: t0, zone: st.item.zone, idx: 0, arbeitSeit: st.arbeitSeit, pauseDone: true, pausenMin: st.pausenMin, stimm: st.stimm });
+      aktuell = akt.rows[0] || null;
+      if (aktuell && st.phase === 'szene') { aktuell.bis = t; aktuell.warn = aktuell.warn.filter(function (w) { return !/zu früh|noch nicht/.test(w.kurz); }); }
+    }
+    return { verzug: sollEnde != null ? Math.round(t - sollEnde) : 0, ende: rest.ende, feierabend: rest.feierabend, pause: pause, rows: rest.rows, aktuell: aktuell };
   },
   sollBis: function (idx) {
     var r = this.soll.rows.filter(function (x) { return x.idx === idx; })[0];
@@ -476,7 +543,9 @@ DS.ShootScene = new Phaser.Class({
     this.hBar.set(st.phase === 'szene' || st.phase === 'umbau' ? v : 0);
     this.prog = this.prognose();
     var pt = this.planText(this.prog);
-    this.hPlan.setText(pt.kurz || ''); this.hPlan.setTint(pt.c);
+    // Vorlauf/Verzug ist nur gut, wenn dadurch nichts verpasst wird (Star, Licht, Regen, Pause)
+    var nWarn = this.prog && this.prog.rows ? this.prog.rows.concat(this.prog.aktuell ? [this.prog.aktuell] : []).filter(function (r) { return r.warn.length; }).length : 0;
+    this.hPlan.setText((pt.kurz || '') + (nWarn && pt.kurz ? ' · ⚠ ' + nWarn + ' in Dispo' : '')); this.hPlan.setTint(nWarn ? DS.COL.orange : pt.c);
     this.zeigeZeiten(this.prog);
     this.zeigeDispo(this.prog);
     // Punkte fuer Szenen
@@ -816,6 +885,7 @@ DS.ShootScene = new Phaser.Class({
     if (id === 'pause') {
       if (st.pauseDone && st.clock - st.arbeitSeit < 60) { this.naechstes(); return; } // gerade erst Pause gemacht
       st.phase = 'pause'; st.timer = DS.PAUSE_DAUER; st.item = null;
+      st.ist = st.ist || {}; st.ist.pause = { von: st.clock, bis: st.clock + DS.PAUSE_DAUER };
       st.stimm = DS.clamp(st.stimm + 10, 0, 100); st.pauseDone = true; st.arbeitSeit = st.clock + DS.PAUSE_DAUER;
       this.geheZuPause();
       this.status('Mittagspause. ♥+10');
@@ -833,6 +903,7 @@ DS.ShootScene = new Phaser.Class({
   szeneStart: function () {
     var st = this.st, sz = st.item, self = this;
     st.phase = 'szene'; st.progress = 0; st.need = sz.dauer;
+    st.ist = st.ist || {}; st.ist[sz.id] = { von: st.clock };
     var nr = Object.keys(st.fertig).length + 1;
     this.status('Szene ' + nr + ': ' + sz.titel);
     this.klappe('Szene ' + nr + ', Klappe 1 – und bitte!');
@@ -864,6 +935,7 @@ DS.ShootScene = new Phaser.Class({
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
     if (sz.aussen && DS.hat('drohne')) q = Math.min(5, q + 1);
     st.fertig[sz.id] = true; st.qual[sz.id] = q;
+    if (st.ist && st.ist[sz.id]) st.ist[sz.id].bis = st.clock;
     st.kunde = DS.clamp(st.kunde + (q - 3) * 3, 0, 100);
     DS.toast(this, 'Im Kasten: ' + sz.titel + '  ' + '★★★★★'.slice(0, q), DS.COL.hgruen);
     DS.sfx('gut');
