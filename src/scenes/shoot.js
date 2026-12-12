@@ -656,7 +656,7 @@ DS.ShootScene = new Phaser.Class({
     // nur Ereignisse, die zu diesem Kunden und dieser Art Dreh passen
     var pool = DS.EVENTS.filter(function (e) {
       var weg = (DS.hat('akkus') && (e.id === 'akku' || e.id === 'karte')) || (DS.hat('sprinter') && (e.id === 'abschlepp' || e.id === 'parkplatz'));
-      return !weg && (!e.eso || cw.eso) && (!e.kunde || e.kunde.indexOf(kid) >= 0) && (!e.art || e.art.indexOf(art) >= 0);
+      return !weg && (!e.eso || cw.eso) && (!e.kunde || e.kunde.indexOf(kid) >= 0) && (!e.art || e.art.indexOf(art) >= 0) && !(e.drinnen && DS.DRAUSSEN && DS.DRAUSSEN[kid]);
     });
     var real = frischeZuerst(pool.filter(function (e) { return e.typ === 'real'; }));
     var sk = frischeZuerst(pool.filter(function (e) { return e.typ === 'skurril'; }));

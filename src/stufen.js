@@ -1163,3 +1163,194 @@ DS.textBreite = function (str) {
   });
   return Math.max(0, w - 1);
 };
+
+// ---------- Ereignisse an den Drehort binden (0.13.2) ----------
+// Sets, die komplett draussen liegen: dort gibt es keine Leuchtstoffroehren, Glastueren oder Etagen
+DS.DRAUSSEN = { blubb: 1, blechwolf: 1, kartoffel: 1, bienen: 1, kobra: 1, sternen: 1, western: 1, furios: 1, matratze: 1, zeitreise: 1, jurassic: 1 };
+(function () {
+  function setze(id, f) { DS.EVENTS.forEach(function (e) { if (e.id === id) f(e); }); }
+  [['ws_kunde_probe', ['frischfix']], ['ws_regal', ['frischfix']], ['ws_food', ['knusper']],
+   ['tauben', ['kowalski', 'kruemel', 'pfennig', 'frischfix']], ['zwerge', ['kowalski', 'kruemel', 'pfennig', 'frischfix']],
+   ['autokran', ['kowalski', 'kruemel', 'pfennig', 'frischfix']],
+   ['dk_ferkel', ['sonnenhof']], ['se_publikum', ['wg']], ['se_crash', ['kobra']], ['se_blut', ['tatort', 'klinik', 'kobra']],
+   ['ki_nitro', ['furios']], ['ki_zeit', ['zeitreise']], ['ki_dino', ['jurassic']], ['ki_zeitlupe', ['matratze']], ['ki_pferd', ['western', 'zeitreise']]
+  ].forEach(function (z) { setze(z[0], function (e) { e.kunde = z[1]; }); });
+  ['flackern', 'spiegel', 'sicherung'].forEach(function (id) { setze(id, function (e) { e.drinnen = true; }); });
+  setze('mv_fans', function (e) { e.text = '200 Fans haben vom Dreh erfahren und drängen sich am Absperrgitter. Sie wollen rein. Sehr laut.'; });
+  setze('mv_nachbar', function (e) { e.text = 'Ein Nachbar steht im Bademantel am Absperrband. Es ist zu laut. Es ist ein Musikvideo. Er versteht es nicht.'; });
+  setze('se_continuity', function (e) { e.text = e.text.replace('die Kommissarin', 'die Hauptdarstellerin'); });
+  setze('ki_presse', function (e) { e.text = e.text.replace('auf dem Dach des Saloons', 'auf dem Dach der Kulisse'); });
+})();
+
+// ---------- Eigene Ereignisse je Auftrag (0.13.2): passend zum Set, gegen Wiederholungen ----------
+(function () {
+  function E(kunde, id, typ, an, titel, text, opt, ignor) {
+    var k = DS.KUNDEN.filter(function (x) { return x.id === kunde; })[0];
+    DS.EVENTS.push({ id: id, art: [k.stufe || 'imagefilm'], kunde: [kunde], typ: typ, an: an, titel: titel, text: text, opt: opt, ignor: ignor });
+  }
+  // Werbespots
+  E('frischfix', 'lx_pfand', 'skurril', 'runner', 'Pfandautomat', 'Der Pfandautomat am Eingang piept bei jeder Flasche. Eine Rentnerin bringt 300 Flaschen. Einzeln.',
+    [{ t: 'Rentnerin als Statistin einbauen', zeit: 5, kunde: 6, info: 'Sie lächelt in die Kamera. Natürlich. Unbezahlbar.' },
+     { t: 'Pfandbon abkaufen, Automat aus', geld: -60, spar: 5, info: 'Für 7,50 € Pfand zahlt ihr 60 €. Ruhe.' },
+     { t: 'Ton wegfiltern', skill: 'ton', zeit: 10, info: 'Das Piepen ist weg. Fast.' }], { zeit: 25, info: 'Piep. Piep. Piep. Die Takes sind unbrauchbar.' });
+  E('frischfix', 'lx_banane', 'real', 'kunde', 'Braune Bananen', 'Frau Kirr hat die Bananen für ihre Szene in die Sonne gelegt. Jetzt sind sie braun. „Reifer ist ehrlicher.“',
+    [{ t: 'Neue Bananen aus dem Laden holen', zeit: 10, geld: -15, info: 'Gelb, krumm, perfekt.' },
+     { t: 'Mit Farbe nachhelfen', skill: 'licht', zeit: 5, risiko: { p: 0.5, gut: { info: 'Im Licht sehen sie frisch aus.' }, schlecht: { qual: -1, info: 'Sie sehen jetzt gelb lackiert aus. Weil sie es sind.' } } },
+     { t: 'Frau Kirr überreden: Bananenbrot!', kunde: -4, stimm: 4, info: 'Sie ist beleidigt. Die Crew isst Bananenbrot.' }], { kunde: -10, info: 'Im Spot liegen braune Bananen. Frau Kirr findet es „authentisch“.' });
+  E('knusper', 'kn_tiger', 'real', 'runner', 'Tiger schwitzt', 'Im Tigerkostüm sind es 38 Grad. Der Tiger will nur noch mit Ventilator weiterspielen. Der Ventilator ist im Bild.',
+    [{ t: 'Kühlpause mit Eis am Stiel', zeit: 15, stimm: 6, info: 'Der Tiger ist wieder froh. Und klebrig.' },
+     { t: 'Ventilator hinter die Packung stellen', skill: 'kamera', zeit: 5, info: 'Die Mähne weht heroisch. Zufall wird Stil.' },
+     { t: 'Durchziehen, Kostüm ist Kostüm', stimm: -8, kunde: -3, info: 'Der Tiger lächelt. Gequält.' }], { stimm: -12, info: 'Der Tiger bricht mitten im Take zusammen. Dramatisch.' });
+  E('knusper', 'kn_milch', 'skurril', 'licht', 'Milch ist Leim', 'Für die perfekte Zeitlupe nimmt die Food-Stylistin Holzleim statt Milch. Die Flakes kleben jetzt an der Schüssel. Und am Ton.',
+    [{ t: 'Echte Milch, mehr Takes', zeit: 20, info: 'Die Flakes werden matschig, aber ehrlich.' },
+     { t: 'Gegenlicht, damit es nach Milch aussieht', skill: 'licht', zeit: 5, info: 'Strahlend weiß. Und völlig ungenießbar.' },
+     { t: 'Agentur fragen', zeit: 10, kunde: 3, info: 'Die Agentur findet Leim „mutig“.' }], { qual: -1, info: 'Der Leim glänzt komisch im Bild.' });
+  E('blubb', 'kb_schnee', 'real', 'licht', 'Kunstschnee schmilzt', 'Es sind 31 Grad. Der Kunstschnee auf den Tannen wird zu Kunst-Matsch. Der Weihnachtsmann schwitzt durch den Bart.',
+    [{ t: 'Neuen Schnee aus der Kanone', geld: -120, zeit: 10, info: 'Frischer Pulverschnee. Für zehn Minuten.' },
+     { t: 'Schatten bauen und schneller drehen', skill: 'licht', spar: 5, info: 'Im Schatten hält der Winter durch.' },
+     { t: 'Sommer-Weihnacht als Idee verkaufen', risiko: { p: 0.4, gut: { kunde: 10, info: 'Die Agentur liebt „Weihnachten unter Palmen“.' }, schlecht: { kunde: -12, info: 'Herr Sprudel will Schnee. Echten.' } } }], { qual: -1, info: 'Die Tannen tropfen sichtbar.' });
+  E('blubb', 'kb_truck', 'skurril', 'runner', 'Truck-Hupe', 'Der Weihnachtstruck hat eine Melodiehupe. Sie spielt „Jingle Bells“. Sie lässt sich nicht abstellen.',
+    [{ t: 'Fahrer sucht die Sicherung', zeit: 15, info: 'Nach 15 Minuten: Stille. Und ein Seufzen der ganzen Crew.' },
+     { t: 'Hupe in den Spot einbauen', skill: 'ton', kunde: 5, info: 'Der Jingle passt erstaunlich gut zur Musik.' },
+     { t: 'Truck wegfahren lassen', zeit: 10, qual: -1, info: 'Ohne Truck fehlt das Herz des Spots.' }], { zeit: 20, stimm: -6, info: 'Jingle Bells. Den ganzen Tag. Alle summen genervt mit.' });
+  // Musikvideos
+  E('blechwolf', 'bw_feuer', 'real', 'licht', 'Feuerfässer qualmen', 'Die Feuerfässer qualmen pechschwarz. Der Wind dreht. Die Band ist nicht mehr zu sehen. Nur noch zu hören. Gerade so.',
+    [{ t: 'Fässer umstellen', zeit: 15, info: 'Der Rauch zieht ab. Die Muskeln glänzen wieder.' },
+     { t: 'Rauch als Effekt nutzen', skill: 'licht', kunde: 6, info: 'Silhouetten im Rauch. Zill ist begeistert.' },
+     { t: 'Weiterdrehen und hoffen', risiko: { p: 0.5, gut: { info: 'Der Wind dreht zurück.' }, schlecht: { qual: -1, stimm: -4, info: 'Alle husten im Takt.' } } }], { qual: -1, info: 'Die halbe Szene ist schwarzer Rauch.' });
+  E('blechwolf', 'bw_rrr', 'skurril', 'ton', 'Das rollende R', 'Zill rollt das R so heftig, dass die Mikros übersteuern. „Rrrammstein“ hat er bei der Tonprobe gesagt. Der Pegel ist tot.',
+    [{ t: 'Mikro weiter weg stellen', skill: 'ton', zeit: 5, info: 'Das R rollt jetzt in sicherer Entfernung.' },
+     { t: 'Zill bitten, leiser zu rollen', risiko: { p: 0.3, gut: { info: 'Er rollt nur noch mittel.' }, schlecht: { kunde: -8, info: 'Zill ist beleidigt. Er rollt jetzt aus Prinzip lauter.' } } },
+     { t: 'Neues Mikro besorgen', geld: -90, zeit: 15, info: 'Das Ersatzmikro hält dem R stand.' }], { qual: -1, info: 'Jedes R knarzt im Ton.' });
+  E('luna', 'ln_treppe', 'real', 'runner', 'Glitzertreppe glatt', 'Auf der Showtreppe liegt so viel Glitzer, dass sie spiegelglatt ist. Helene soll sie in High Heels hinabschweben.',
+    [{ t: 'Treppe absaugen', zeit: 15, info: 'Sicher, aber nur noch halb so glitzernd.' },
+     { t: 'Rutschfeste Sohlen aufkleben', geld: -40, zeit: 5, info: 'Sie schwebt. Ohne zu rutschen.' },
+     { t: 'Einfach vorsichtig sein', risiko: { p: 0.6, gut: { info: 'Elegant wie immer.' }, schlecht: { zeit: 20, stimm: -6, info: 'Sie rutscht. Lächelnd. Bis ganz nach unten.' } } }], { zeit: 25, info: 'Erst ein Sturz, dann eine lange Pause.' });
+  E('luna', 'ln_publikum', 'skurril', 'kunde', 'Schunkel-Publikum', 'Das Studiopublikum schunkelt im falschen Takt. Seit dem dritten Refrain. Und es ist ansteckend.',
+    [{ t: 'Einklatscher anheizen lassen', zeit: 10, kunde: 4, info: 'Nach drei Anläufen schunkeln alle gleich.' },
+     { t: 'Nur Nahaufnahmen von Helene', skill: 'kamera', info: 'Wer schunkelt, ist nicht mehr im Bild.' },
+     { t: 'Metronom auf die Leinwand', geld: -30, zeit: 5, info: 'Das Publikum folgt dem Blinken. Fast.' }], { qual: -1, info: 'Im Video schunkelt die halbe Halle gegen den Takt.' });
+  E('kartoffel', 'kf_spaeti', 'skurril', 'runner', 'Späti-Besitzer', 'Der Späti-Besitzer will, dass sein Laden im Video vorkommt. Sonst dreht er die Musik in seinem Laden auf. Er hat die Boxen schon raus.',
+    [{ t: 'Späti groß ins Bild', kunde: -3, zeit: 5, info: 'Brot findet es „real“. Die Plattenfirma nicht.' },
+     { t: 'Apfelschorle für alle kaufen', geld: -80, stimm: 5, info: 'Er ist versöhnt. Die Crew auch.' },
+     { t: 'Verhandeln', skill: 'regie', zeit: 5, info: 'Ein kurzer Schwenk über sein Schild. Alle zufrieden.' }], { zeit: 20, info: 'Schlager aus dem Späti. Laut. Stundenlang.' });
+  E('kartoffel', 'kf_bus', 'real', 'ton', 'Tonstudio im Bus', 'Im Tonstudio-Bus ist die Batterie leer. Kein Strom, kein Beat. Brot rappt jetzt a cappella. Er klingt wie eine Kartoffel.',
+    [{ t: 'Starthilfe vom Tuning-Auto', zeit: 15, info: 'Der Bass bebt wieder. Das Tuning-Auto auch.' },
+     { t: 'Aggregat mieten', geld: -150, zeit: 5, info: 'Strom aus der Kiste. Brummt leise.' },
+     { t: 'A cappella als Stil verkaufen', risiko: { p: 0.4, gut: { kunde: 8, info: '„Unplugged!“ Die Fans lieben es.' }, schlecht: { kunde: -10, info: 'Die Plattenfirma will den Beat zurück.' } } }], { qual: -1, info: 'Die Szene hat keinen Beat. Und kein Gefühl.' });
+  // Dokus
+  E('sonnenhof', 'sh_kandidat', 'skurril', 'regie', 'Der Kandidat', 'Der Kandidat für Hilde ist da. Er hat Blumen dabei. Für die Sau. Hilde ist irritiert. Die Sau nicht.',
+    [{ t: 'Einfach laufen lassen', kunde: 8, zeit: 10, info: 'Echtes Fernsehen. Die Redaktion jubelt.' },
+     { t: 'Die Szene neu stellen', skill: 'regie', zeit: 5, info: 'Jetzt bekommt Hilde die Blumen. Sie lacht.' },
+     { t: 'Pause für alle', stimm: 4, zeit: 15, info: 'Die Sau frisst die Blumen. Problem gelöst.' }], { kunde: -6, info: 'Der Moment ist weg. Die Blumen auch.' });
+  E('sonnenhof', 'sh_gestank', 'real', 'ton', 'Güllewagen', 'Der Nachbar fährt Gülle. Direkt neben dem Interview. Die Crew atmet nur noch durch den Mund. Der Ton hört das.',
+    [{ t: 'Warten, bis er fertig ist', zeit: 20, info: 'Danach riecht es nur noch normal nach Bauernhof.' },
+     { t: 'Interview in die Küche verlegen', skill: 'ton', zeit: 10, info: 'Drinnen ist es ruhig. Und es riecht nach Kuchen.' },
+     { t: 'Nachbar fragen, ob er mitspielt', risiko: { p: 0.5, gut: { kunde: 6, info: 'Er erzählt vom Landleben. Großartig.' }, schlecht: { zeit: 15, info: 'Er erzählt vom Landleben. Sehr lange.' } } }], { stimm: -8, info: 'Alle drehen mit Wäscheklammer auf der Nase.' });
+  E('bienen', 'bn_schwarm', 'real', 'runner', 'Schwarm am Mikro', 'Ein Bienenschwarm hat sich am Tonangel-Mikro niedergelassen. Tausend Bienen. Die Tonfrau hält sehr, sehr still.',
+    [{ t: 'Imkerin holen', zeit: 15, info: 'Sie streicht den Schwarm in eine Kiste. Wie Butter.' },
+     { t: 'Großaufnahme vom Schwarm', skill: 'kamera', kunde: 8, info: 'Die beste Einstellung der ganzen Doku.' },
+     { t: 'Mikro langsam ablegen und gehen', zeit: 10, stimm: -4, info: 'Das Mikro gehört jetzt den Bienen.' }], { zeit: 25, stimm: -6, info: 'Keiner traut sich ans Mikro.' });
+  E('bienen', 'bn_kuh', 'skurril', 'regie', 'Kuh im Bild', 'Kuh Elsa hat entdeckt, dass die Kamera brummt. Sie leckt am Objektiv. Gründlich.',
+    [{ t: 'Objektiv putzen, weiterdrehen', zeit: 10, info: 'Sauber. Bis zum nächsten Lecken.' },
+     { t: 'Elsa die Szene überlassen', kunde: 6, qual: 1, info: 'Die Kuh-Perspektive wird zum Highlight.' },
+     { t: 'Zaun umstellen', zeit: 15, info: 'Elsa schaut beleidigt von der Seite zu.' }], { qual: -1, info: 'Alles ist leicht verschmiert. Kuh-Filter.' });
+  E('kaese', 'ks_keller', 'real', 'licht', 'Kalter Käsekeller', 'Im Käsekeller sind es 9 Grad. Die Lampen beschlagen, die Linse beschlägt, Gottfried beschlägt.',
+    [{ t: 'Linse anwärmen', skill: 'kamera', zeit: 5, info: 'Mit Handwärmern klappt es.' },
+     { t: 'Heizstrahler aufstellen', geld: -50, risiko: { p: 0.6, gut: { info: 'Warm genug für die Technik.' }, schlecht: { kunde: -8, info: 'Gottfried: „Der Käse schwitzt!“' } } },
+     { t: 'Kurze Takes, dann raus', zeit: 10, stimm: -3, info: 'Die Crew friert in Schichten.' }], { qual: -1, info: 'Alles im Keller ist neblig.' });
+  E('kaese', 'ks_harfe', 'skurril', 'ton', 'Die Käseharfe', 'Gottfried spielt auf der Käseharfe ein Lied. Er hört nicht mehr auf. Es hat 34 Strophen. Alle über Lab.',
+    [{ t: 'Als Abspannmusik verwenden', skill: 'ton', kunde: 6, info: 'Die Redaktion liebt es. Strophe 1 bis 3.' },
+     { t: 'Höflich unterbrechen', risiko: { p: 0.5, gut: { info: 'Er lacht und legt die Harfe weg.' }, schlecht: { kunde: -8, info: 'Er spielt beleidigt weiter. Moll.' } } },
+     { t: 'Mitsingen, dann Schluss', zeit: 15, stimm: 6, info: 'Die Crew kann jetzt alle Strophen über Lab.' }], { zeit: 25, info: 'Strophe 34. Endlich.' });
+  // Serien
+  E('tatort', 'tt_leiche', 'skurril', 'regie', 'Die Leiche niest', 'Die Leiche hat Heuschnupfen. Sie niest in jedem Take. Die Kommissare lachen jedes Mal.',
+    [{ t: 'Antihistaminikum aus der Apotheke', geld: -20, zeit: 15, info: 'Die Leiche ist wieder still. Wie es sich gehört.' },
+     { t: 'Mit Tuch abdecken', skill: 'regie', zeit: 5, info: 'Ein dramatisches Tuch. Und darunter ein Niesen.' },
+     { t: 'Niesen ins Drehbuch: „Er lebt!“', risiko: { p: 0.3, gut: { kunde: 10, info: 'Der Sender liebt den Twist.' }, schlecht: { kunde: -10, info: 'Der Sender will eine richtige Leiche.' } } }], { zeit: 20, info: 'Hatschi. Schnitt. Hatschi. Schnitt.' });
+  E('tatort', 'tt_blaulicht', 'real', 'licht', 'Blaulicht blinkt falsch', 'Das Blaulicht am Polizeiwagen blinkt im Takt der Kamera. Auf dem Monitor ist es immer aus.',
+    [{ t: 'Verschluss anpassen', skill: 'kamera', zeit: 5, info: 'Jetzt blinkt es auch im Bild.' },
+     { t: 'Blaues Licht von außen dazu', skill: 'licht', zeit: 10, info: 'Mit Folie und Lampe: Blaulicht deluxe.' },
+     { t: 'In der Nachbearbeitung retten', geld: -100, info: 'Der Cutter malt das Blaulicht nach. Teuer.' }], { qual: -1, info: 'Ein Polizeieinsatz ohne Blaulicht.' });
+  E('klinik', 'kl_piepen', 'real', 'ton', 'Herzmonitor piept', 'Der Requisiten-Herzmonitor piept in einem echten Rhythmus. Der Notarzt-Berater sagt: „Der Patient hat Vorhofflimmern.“',
+    [{ t: 'Monitor stumm, Ton später', skill: 'ton', zeit: 5, info: 'Das Piepen kommt sauber aus der Konserve.' },
+     { t: 'Berater einbauen', kunde: 6, zeit: 10, info: 'Jetzt stimmt alles. Medizinisch korrekt kitschig.' },
+     { t: 'Ignorieren, Fernsehen ist Fernsehen', kunde: -4, info: 'Ein paar Ärzte werden Leserbriefe schreiben.' }], { kunde: -6, info: 'Im Netz lachen alle über das Flimmern.' });
+  E('klinik', 'kl_kittel', 'skurril', 'runner', 'Kittel vertauscht', 'Die Wäscherei hat die Arztkittel vertauscht. Dr. Schmalz trägt jetzt einen Kittel mit „Lieselotte“ auf der Brust.',
+    [{ t: 'Namensschild überkleben', zeit: 5, info: 'Jetzt steht da „Dr. Schm…“. Reicht.' },
+     { t: 'Kittel aus dem echten Krankenhaus leihen', geld: -40, zeit: 15, info: 'Echt. Und sehr gestärkt.' },
+     { t: 'Ins Drehbuch: Er hat ihn geliehen', skill: 'regie', kunde: 4, info: 'Neue Nebenhandlung: Wer ist Lieselotte?' }], { qual: -1, info: '„Lieselotte“ ist in jeder Nahaufnahme.' });
+  E('wg', 'wg_kater', 'skurril', 'regie', 'Echter Kater', 'Die Darsteller haben gestern die WG-Party „zur Einfühlung“ echt gefeiert. Heute spielen sie den Kater. Sehr echt.',
+    [{ t: 'Kaffee und Brötchen für alle', geld: -40, zeit: 10, stimm: 6, info: 'Die Augen gehen langsam wieder auf.' },
+     { t: 'Kater-Szene vorziehen', skill: 'regie', spar: 5, kunde: 4, info: 'Method Acting! Die Szene ist großartig.' },
+     { t: 'Strenge Ansage', stimm: -8, info: 'Alle sind wach. Und schlecht gelaunt.' }], { zeit: 20, info: 'Alle spielen in Zeitlupe.' });
+  E('wg', 'wg_vermieter', 'real', 'kunde', 'Echter Vermieter', 'Der echte Vermieter der Altbau-Kulisse steht in der Tür. Er will wissen, wer die Dielen mit Bierkästen zerkratzt.',
+    [{ t: 'Unterschreiben, dass ihr das zahlt', geld: -150, info: 'Er geht. Mit einer Kopie.' },
+     { t: 'Als Gaststar einladen', risiko: { p: 0.5, gut: { kunde: 8, info: 'Er spielt den Vermieter. Grandios grimmig.' }, schlecht: { zeit: 20, info: 'Er will jede Szene nochmal. Mit Zollstock.' } } },
+     { t: 'Teppich drüberlegen', skill: 'runner', zeit: 5, info: 'Was man nicht sieht, ist nicht da.' }], { zeit: 25, stimm: -4, info: 'Er misst jede Diele aus. Während ihr dreht.' });
+  E('kobra', 'ko_leitplanke', 'real', 'runner', 'Autobahn nicht gesperrt', 'Die Autobahnmeisterei hat die Sperrung für morgen eingetragen. Heute fahren echte Lastwagen. Neben dem Stunt.',
+    [{ t: 'Polizei um Hilfe bitten', zeit: 20, info: 'Die Polizei sperrt. Und will Autogramme.' },
+     { t: 'Nur Nahaufnahmen hinter der Leitplanke', skill: 'kamera', zeit: 5, qual: -1, info: 'Sicher, aber ohne große Totale.' },
+     { t: 'Lastwagen in den Hintergrund einbauen', risiko: { p: 0.5, gut: { kunde: 8, info: 'Echter Verkehr! Mehr Action geht nicht.' }, schlecht: { zeit: 25, info: 'Ein Lastwagen hupt die ganze Szene kaputt.' } } }], { zeit: 30, info: 'Stunt verschoben, bis der Verkehr nachlässt.' });
+  E('kobra', 'ko_pylonen', 'skurril', 'kamera', 'Pylonen-Klau', 'Jemand hat alle Pylonen der Unfallstelle eingesammelt. Die Raststätte verkauft sie jetzt als „Kobra-Souvenir“.',
+    [{ t: 'Pylonen zurückkaufen', geld: -90, zeit: 10, info: 'Mit Rabatt. Weil ihr das Original seid.' },
+     { t: 'Mit Kreide auf den Asphalt malen', skill: 'licht', zeit: 5, info: 'Im Gegenlicht sieht es fast wie Pylonen aus.' },
+     { t: 'Szene ohne Absperrung', kunde: -6, info: 'Der Sender fragt nach Sicherheit. Zu Recht.' }], { qual: -1, info: 'Die Unfallstelle wirkt sehr spontan.' });
+  // Kino
+  E('sternen', 'st_sand', 'real', 'kamera', 'Sand im Getriebe', 'Der Wüstenwind bläst Sand in jede Ritze. In die Kamera, die Droiden und das Leuchtschwert. Alles knirscht.',
+    [{ t: 'Kamera in Folie packen', skill: 'kamera', zeit: 10, info: 'Sieht aus wie ein Pausenbrot. Funktioniert.' },
+     { t: 'Windschutz aus Planen bauen', zeit: 15, stimm: -3, info: 'Die Wüste hat jetzt eine Wand.' },
+     { t: 'Sand als Atmosphäre nutzen', risiko: { p: 0.5, gut: { kunde: 8, info: 'Episch. Die Dünen leben.' }, schlecht: { geld: -200, info: 'Das Objektiv ist zerkratzt.' } } }], { qual: -1, info: 'Alles knirscht und rauscht.' });
+  E('sternen', 'st_alien', 'skurril', 'regie', 'Alien hat Hunger', 'Das Alien in der Weltraum-Kneipe kann im Kostüm nichts essen. Es isst trotzdem. Durch die Nase des Kostüms.',
+    [{ t: 'Pause zum Abschminken', zeit: 20, stimm: 5, info: 'Das Alien isst Gulasch. Wie ein Mensch.' },
+     { t: 'Strohhalm durchs Kostüm', geld: -10, zeit: 5, info: 'Es trinkt Suppe. Durch den Rüssel. Perfekt.' },
+     { t: 'Alien bleibt hungrig', stimm: -6, info: 'Das Alien knurrt. Echt.' }], { stimm: -8, info: 'Das Alien isst während der Szene. Sichtbar.' });
+  E('western', 'hr_tuer', 'skurril', 'kamera', 'Zu runde Tür', 'Die Hobbit-Tür ist so klein, dass Gandulf nur auf Knien durchkommt. Er hat ein künstliches Knie. Und eine Meinung.',
+    [{ t: 'Perspektive tricksen', skill: 'kamera', zeit: 5, info: 'Von unten gefilmt wirkt die Tür riesig. Und Gandulf erst recht.' },
+     { t: 'Tür vergrößern lassen', geld: -150, zeit: 15, info: 'Die Tür ist jetzt nur noch rund, nicht mehr klein.' },
+     { t: 'Double kriecht', zeit: 10, kunde: -3, info: 'Man sieht es. Aber nur ein bisschen.' }], { stimm: -6, info: 'Gandulf kriecht schimpfend durch jede Einstellung.' });
+  E('western', 'hr_socke', 'real', 'runner', 'Die Socke ist weg', 'Die Hauptrequisite, der Ring aus Ringelsocke, ist verschwunden. Zuletzt gesehen: in der Waschmaschine des Caterings.',
+    [{ t: 'Neue Socke stricken lassen', geld: -60, zeit: 20, info: 'Oma Hertha strickt in Rekordzeit.' },
+     { t: 'Wäsche durchsuchen', skill: 'runner', zeit: 10, info: 'Gefunden. Zwischen 40 Geschirrtüchern.' },
+     { t: 'Mit anderer Socke drehen', kunde: -6, info: 'Die Fans werden es bemerken. Und posten.' }], { qual: -1, info: 'Der „Schaaatz“ hat jetzt eine andere Farbe.' });
+  E('amour', 'jb_martini', 'skurril', 'regie', 'Geschüttelt, nicht gerührt', 'James Blond besteht auf einem echten Martini für die Bar-Szene. Er hat schon drei echte Martinis getestet.',
+    [{ t: 'Wasser mit Olive reichen', skill: 'regie', zeit: 5, info: 'Er merkt es nicht. Er spielt großartig.' },
+     { t: 'Szene schnell vorziehen', spar: 5, kunde: 4, info: 'Charmant und noch gerade so standfest.' },
+     { t: 'Kaffeepause für den Star', zeit: 20, info: 'Blond wird wieder zu Blond.' }], { qual: -1, info: '„Blond. Jamesh Blond.“' });
+  E('amour', 'jb_katze', 'real', 'runner', 'Die Katze des Bösewichts', 'Die weiße Katze des Bösewichts will nicht auf dem Schoß sitzen. Sie sitzt auf der Kamera. Lieber.',
+    [{ t: 'Katzenminze auf den Schoß', geld: -15, zeit: 10, info: 'Die Katze schnurrt böse. Perfekt.' },
+     { t: 'Plüschkatze nehmen', kunde: -6, info: 'Man sieht es. Der Bösewicht schämt sich.' },
+     { t: 'Mit Katze auf der Kamera drehen', skill: 'kamera', risiko: { p: 0.4, gut: { kunde: 8, info: 'Ein Schwanz wedelt durchs Bild. Kult.' }, schlecht: { zeit: 20, info: 'Die Katze springt. Ins Set. Und weg.' } } }], { zeit: 25, info: 'Die Szene wartet auf die Katze. Die Katze nicht.' });
+  E('furios', 'ff_familie', 'skurril', 'regie', 'Familien-Monolog', 'Dom will seinen Satz über Familie verlängern. Von 8 auf 400 Wörter. Er hat ihn auswendig gelernt. Er fängt jetzt an.',
+    [{ t: 'Alles drehen, später kürzen', zeit: 20, kunde: 6, info: 'Dom ist glücklich. Der Cutter weint.' },
+     { t: 'Nach Wort 8 „Cut!“', skill: 'regie', risiko: { p: 0.5, gut: { info: 'Dom nickt. „Familie versteht das.“' }, schlecht: { stimm: -8, info: 'Dom fühlt sich verraten. Von der Familie.' } } },
+     { t: 'Monolog in die Grillszene verlegen', zeit: 10, info: 'Beim Grillen redet er sowieso.' }], { zeit: 30, info: '400 Wörter. Familie.' });
+  E('furios', 'ff_gummi', 'real', 'licht', 'Reifenqualm', 'Der Burnout erzeugt so viel Reifenqualm, dass der Nachbar die Feuerwehr gerufen hat. Die Feuerwehr bringt Bratwurst mit.',
+    [{ t: 'Feuerwehr zum Grillen einladen', zeit: 15, stimm: 5, info: 'Alle essen. Der Qualm zieht ab.' },
+     { t: 'Qualm mit Gegenlicht nutzen', skill: 'licht', kunde: 8, info: 'Das Bild des Films. Wirklich.' },
+     { t: 'Weniger Gas', qual: -1, info: 'Kein Qualm, aber auch kein Burnout.' }], { zeit: 25, info: 'Die Feuerwehr löscht. Gründlich.' });
+  E('matratze', 'mx_mantel', 'skurril', 'runner', 'Der lange Mantel', 'Nemos Ledermantel ist so lang, dass er bei jedem Sprung im Lüftungskasten hängen bleibt.',
+    [{ t: 'Mantel kürzen', geld: -40, zeit: 10, kunde: -3, info: 'Etwas weniger cool. Aber er fliegt.' },
+     { t: 'Windmaschine von unten', skill: 'licht', zeit: 5, info: 'Der Mantel weht dramatisch nach oben. Weg vom Kasten.' },
+     { t: 'Sprung nur im Greenscreen', zeit: 15, info: 'Sicher, aber ohne echtes Dach.' }], { zeit: 20, info: 'Nemo hängt. Wieder.' });
+  E('matratze', 'mx_gruen', 'real', 'licht', 'Grünes Code-Licht', 'Das grüne Code-Licht färbt alles grün. Auch den Greenscreen-Kampf. Jetzt ist Nemo unsichtbar.',
+    [{ t: 'Code-Licht aus für die Szene', skill: 'licht', zeit: 5, info: 'Nemo ist wieder da. Ganz in Schwarz.' },
+     { t: 'Blauen Hintergrund nehmen', geld: -120, zeit: 15, info: 'Bluescreen. Wie früher.' },
+     { t: 'Als Effekt lassen', risiko: { p: 0.4, gut: { kunde: 8, info: 'Unsichtbarer Kampf! Avantgarde!' }, schlecht: { qual: -1, info: 'Der Produzent sieht nur grünen Matsch.' } } }], { qual: -1, info: 'Halb Nemo, halb Hintergrund.' });
+  E('zeitreise', 'zr_uhr', 'real', 'kamera', 'Die Uhr geht richtig', 'Die Rathausuhr soll für die Szene 22:04 zeigen. Sie zeigt die echte Uhrzeit. Und lässt sich nicht verstellen.',
+    [{ t: 'Zeiger mit Klebeband fixieren', zeit: 10, info: '22:04. Für immer. Oder bis zum Regen.' },
+     { t: 'Uhr nur unscharf zeigen', skill: 'kamera', info: 'Man ahnt die Zeit. Das reicht.' },
+     { t: 'Szene um 22:04 drehen', zeit: 30, stimm: -6, info: 'Echte Zeit. Echte Überstunden.' }], { kunde: -8, info: 'Die Fans zählen die Minuten. Laut.' });
+  E('zeitreise', 'zr_trabi', 'skurril', 'runner', 'Trabi springt nicht an', 'Der Zeitmaschinen-Trabi springt nicht an. 88 km/h sind so nicht zu schaffen. Eher 0.',
+    [{ t: 'Anschieben, alle Mann', zeit: 15, stimm: 4, info: 'Die Crew schiebt. Doc gestikuliert.' },
+     { t: 'Abschleppseil hinter den Van', skill: 'runner', zeit: 10, info: 'Der Trabi fliegt. Gezogen.' },
+     { t: 'Mechaniker rufen', geld: -120, zeit: 5, info: 'Ein Tropfen Öl, ein Tritt, läuft.' }], { zeit: 30, info: 'Zeitreise verschoben. Ohne Zeitmaschine.' });
+  E('jurassic', 'jp_glas', 'real', 'ton', 'Das Wasserglas', 'Für die Szene mit dem zitternden Wasserglas braucht es tiefe Bässe. Der Subwoofer bringt nur das Catering-Zelt zum Wackeln.',
+    [{ t: 'Gitarrensaite unter das Glas spannen', skill: 'ton', zeit: 10, info: 'Pling. Das Wasser zittert. Kinogeschichte.' },
+     { t: 'Jemand hüpft unter dem Tisch', zeit: 5, stimm: 3, info: 'Es funktioniert. Und alle lachen.' },
+     { t: 'Effekt nachträglich', geld: -150, info: 'Das Wasser zittert digital.' }], { qual: -1, info: 'Das Glas zittert nicht. Der Regisseur schon.' });
+  E('jurassic', 'jp_huhn', 'skurril', 'runner', 'Raptoren-Hühner', 'Die Hühner, die die Raptoren spielen, sind ausgebüxt. Sie jagen jetzt die Statisten. Ziemlich überzeugend.',
+    [{ t: 'Hühner mit Körnern einfangen', zeit: 15, info: 'Gackernd zurück im Gehege.' },
+     { t: 'Weiterdrehen, ist doch echt', skill: 'kamera', kunde: 8, info: 'Panik in den Augen der Statisten. Unbezahlbar.' },
+     { t: 'Hühner in die Pause schicken', zeit: 10, stimm: -3, info: 'Die Statisten trauen sich nicht mehr in die Nähe.' }], { zeit: 25, stimm: -6, info: 'Chaos. Gackerndes Chaos.' });
+})();
