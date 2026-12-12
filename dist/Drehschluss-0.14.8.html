@@ -2333,7 +2333,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.14.7';
+DS.VERSION = '0.14.8';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -4789,6 +4789,51 @@ DS.EVENTS = DS.EVENTS.concat([{"id":"sh3_berta","art":["doku"],"kunde":["sonnenh
 // Ereignisse, die nur vor bzw. nach der Mittagspause Sinn ergeben
 (function () {
   [['wg3_kueche', 'nachPause']].forEach(function (z) { var e = DS.evSuche(z[0]); if (e) e[z[1]] = true; });
+})();
+
+// Ereignisse mit Uhrzeit-Bezug: Zeitfenster setzen und feste Uhrzeiten in relative Angaben umschreiben,
+// damit der Text zur Spieluhr passt (Drehtage laufen tagsueber, auch bei Nacht-Sets)
+(function () {
+  var H = function (h, m) { return h * 60 + (m || 0); };
+  function e(id, f) { var x = DS.evSuche(id); if (x) f(x); }
+  function info(o, t) { o.info = t; }
+  // Zeitfenster
+  e('dk3_glocken', function (x) { x.zeitVon = H(11, 40); x.zeitBis = H(12, 20); info(x.opt[0], 'Die Crew wartet kurz. Die Glocken hören irgendwann auf.'); });
+  e('ko3_sonnenuntergang', function (x) { x.zeitVon = H(16, 30); });
+  e('dk3_nebel', function (x) { x.zeitBis = H(10, 30); });
+  e('ki_catering', function (x) { x.zeitBis = H(10, 30); });
+  e('al3_festplatte', function (x) { x.zeitVon = H(12); });
+  e('gleiche_ecke', function (x) { x.zeitVon = H(11, 30); });
+  e('mx3_rave', function (x) { x.seit = 330; });
+  e('kn3_crunch', function (x) { x.seit = 120; });
+  e('catering', function (x) { x.vorPause = true; });
+  e('al_lunch', function (x) { x.vorPause = true; });
+  e('if3_wlan', function (x) { x.zeitVon = H(11, 30); x.zeitBis = H(14); x.text = 'Die Teleprompter-App braucht WLAN. Das Gäste-Passwort hat nur die IT. Die IT ist in der Mittagspause. Noch eine Stunde.'; });
+  e('lu3_rentnerbus', function (x) { x.zeitBis = H(15, 30); x.offen = 'Fan-Choreo'; x.text = 'Das Studiopublikum kam mit dem Seniorenbus. Der fährt um 16 Uhr zurück. Die Fan-Choreo ist noch nicht im Kasten.'; info(x.opt[1], 'Er bleibt zwei Stunden länger. Gegen Bares und Kuchen.'); });
+  e('if3_drehkreuz', function (x) { x.seit = 240; x.text = 'Die Besucherausweise der Crew gelten nur vier Stunden. Die sind gerade um. Das Drehkreuz lässt niemanden mehr durch.'; });
+  e('al3_kaffeealle', function (x) { x.seit = 90; x.vorPause = false; x.zeitBis = H(12); x.text = 'Der Kaffee ist alle. Es ist noch nicht mal Mittag. Die Crew hat für vier Stunden Kaffee getrunken. In zwei Stunden.'; });
+  e('al3_unwetter', function (x) { x.zeitBis = H(16); x.text = 'Der Wetterdienst warnt für den frühen Abend vor Sturm. Der Plan geht länger. Die Rückfahrt der Crew geht über die Autobahn.'; x.opt[1].risiko.gut.info = 'Alles im Kasten, bevor es losgeht. Heldenhaft.'; });
+  // Nacht-Uhrzeiten bei Nacht-Sets: der Drehtag laeuft trotzdem tagsueber
+  e('ff3k_zuschauer', function (x) { x.seit = 300; x.text = 'Die Zuschauer-Komparsen an der Strecke sollen jubeln. Sie stehen seit Stunden da. Die Hälfte schläft auf den Reifenstapeln.'; });
+  e('bw3_morgengrauen', function (x) {
+    x.titel = 'Zu hell fürs Feuerwerk'; x.text = 'Das Feuerwerk über dem Hof soll im Dunkeln knallen. Es ist aber taghell. Und der Pyrotechniker will heute noch nach Hause.';
+    x.opt[0].t = 'Feuerwerk ans Ende legen'; info(x.opt[0], 'Umbau im Laufschritt. Es knallt in der Dämmerung.');
+    x.opt[2].t = 'Einfach jetzt zünden'; x.opt[2].risiko.gut.info = 'Vor dunklen Gewitterwolken. Sieht teuer aus.'; x.opt[2].risiko.schlecht.info = 'Feuerwerk bei Tageslicht. Man sieht Rauch.';
+    x.ignor.info = 'Das Feuerwerk verpufft am hellen Himmel.';
+  });
+  e('hr3_feuerwerk', function (x) { x.text = 'Das Feuerwerk über der Festwiese ist für die Dämmerung geplant. Frau Saga will es jetzt. Am helllichten Tag. „Man sieht es doch.“'; x.opt[2].risiko.gut.info = 'Man sieht nur grauen Rauch. Sie gibt nach: Es knallt in der Dämmerung.'; });
+  // feste Uhrzeiten in Folgen und Texten -> relativ
+  e('parkplatz', function (x) { x.ignor.info = 'Der Chef parkt den Van mit seinem Auto zu. Bis Feierabend.'; });
+  e('ws_food', function (x) { x.ignor.info = 'Flake 300 klebt kurz vor Feierabend.'; });
+  e('mv_nebel', function (x) { x.ignor.info = 'Nebel für den Rest des Tages.'; });
+  e('dk_matsch', function (x) { x.ignor.info = 'Der Van steckt stundenlang fest.'; });
+  e('ki_wohnwagen', function (x) { x.ignor.info = 'Die Meditation dauert noch eine Stunde.'; });
+  e('se_crash', function (x) { x.ignor.info = 'Der Wagen qualmt stundenlang.'; });
+  e('mv_gage', function (x) { x.text = 'Die geliehene Goldkette muss in zwei Stunden zurück zum Juwelier. Sie ist bereits leicht verbogen.'; });
+  e('autokran', function (x) { x.text = 'Ein Autokran parkt direkt vor dem Firmenschild. Er bleibt drei Stunden. Der Fahrer macht Brotzeit.'; });
+  e('ki_explosion', function (x) { x.text = 'Die Explosion ist erst in drei Stunden dran. Der Pyrotechniker ist jetzt schon nervös. Er hat „ein bisschen mehr“ eingepackt.'; });
+  e('teigmaschine', function (x) { info(x.opt[1], 'Die Maschine macht Pause. Die Masse ruht.'); });
+  e('einmal_take', function (x) { if (x.opt[0].risiko) x.opt[0].risiko.gut.info = 'Der Take war perfekt. Alle gönnen sich einen Kaffee.'; });
 })();
 
 </script>
@@ -7448,11 +7493,17 @@ DS.ShootScene = new Phaser.Class({
     for (var i = 0; i < this.queue.length; i++) {
       var q = this.queue[i];
       if (st.clock < q.at) continue;
+      var start = this.plan.start, kd = this.kunde;
+      var szeneOffen = function (teil) { var sz = kd.szenen.filter(function (x) { return x.titel.indexOf(teil) >= 0; })[0]; return !sz || !st.fertig[sz.id]; };
       // Ort und Tageszeit muessen passen (z. B. „Pause faellig“ nur vor der Pause, „nach der Mittagspause“ nur danach)
       var passt = function (e) {
         if (e.zone && !(st.item && st.item.zone === e.zone)) return false;
         if (e.vorPause && (st.pauseDone || st.phase === 'pause' || st.clock - st.arbeitSeit < 240)) return false;
         if (e.nachPause && !st.pauseDone) return false;
+        if (e.zeitVon != null && st.clock < e.zeitVon) return false; // feste Uhrzeit im Text (z. B. Mittagslaeuten)
+        if (e.zeitBis != null && st.clock > e.zeitBis) return false;
+        if (e.seit != null && st.clock - start < e.seit) return false; // „seit Stunden“: erst nach so vielen Minuten Drehtag
+        if (e.offen && !szeneOffen(e.offen)) return false; // nur solange diese Szene noch nicht gedreht ist
         return true;
       };
       var zoneOk = passt(q.ev);

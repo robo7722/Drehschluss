@@ -35,6 +35,16 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.14.8
+
+- Alle 65 Ereignisse mit Uhrzeit-Bezug geprüft. Ereignisse können jetzt Zeitfenster haben (`zeitVon`, `zeitBis`), erst nach einer Mindest-Drehzeit kommen (`seit`) oder nur, solange eine Szene noch offen ist (`offen`).
+  - Mit Zeitfenster: Mittagsläuten (nur gegen 12 Uhr), Morgennebel und Hummer-Frühstück (nur morgens), Explosion im Abendrot (erst ab 16:30), IT in der Mittagspause, Unwetterwarnung, Kaffee ist alle, Festplatte mit Material vom Vormittag u. a.
+  - „Seit Stunden“-Ereignisse erst nach entsprechender Drehzeit (Müder Rave, Kein Crunch, Müde Zuschauer, Besucherausweis).
+  - „Der Bus fährt um vier“ nur vor 15:30 und nur, solange die Fan-Choreo noch nicht gedreht ist.
+  - „Catering im Stau“ und „Falsches Catering“ nur vor der Mittagspause.
+- Nacht-Uhrzeiten bei Tagdrehs umgeschrieben („halb drei nachts“, „Feuerwerk um fünf, Sonnenaufgang um Viertel nach“ → „Zu hell fürs Feuerwerk“).
+- Feste Uhrzeiten in Folgen und Texten relativ formuliert („bis 17 Uhr“ → „stundenlang“, „um 15 Uhr zurück“ → „in zwei Stunden zurück“ usw.).
+
 ## Neu in 0.14.7
 
 - Keine doppelten Pausen mehr:

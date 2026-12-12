@@ -710,11 +710,17 @@ DS.ShootScene = new Phaser.Class({
     for (var i = 0; i < this.queue.length; i++) {
       var q = this.queue[i];
       if (st.clock < q.at) continue;
+      var start = this.plan.start, kd = this.kunde;
+      var szeneOffen = function (teil) { var sz = kd.szenen.filter(function (x) { return x.titel.indexOf(teil) >= 0; })[0]; return !sz || !st.fertig[sz.id]; };
       // Ort und Tageszeit muessen passen (z. B. „Pause faellig“ nur vor der Pause, „nach der Mittagspause“ nur danach)
       var passt = function (e) {
         if (e.zone && !(st.item && st.item.zone === e.zone)) return false;
         if (e.vorPause && (st.pauseDone || st.phase === 'pause' || st.clock - st.arbeitSeit < 240)) return false;
         if (e.nachPause && !st.pauseDone) return false;
+        if (e.zeitVon != null && st.clock < e.zeitVon) return false; // feste Uhrzeit im Text (z. B. Mittagslaeuten)
+        if (e.zeitBis != null && st.clock > e.zeitBis) return false;
+        if (e.seit != null && st.clock - start < e.seit) return false; // „seit Stunden“: erst nach so vielen Minuten Drehtag
+        if (e.offen && !szeneOffen(e.offen)) return false; // nur solange diese Szene noch nicht gedreht ist
         return true;
       };
       var zoneOk = passt(q.ev);
