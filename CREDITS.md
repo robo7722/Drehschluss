@@ -19,3 +19,6 @@
   Alle drei rein instrumental (per Spracherkennung geprüft), lautstärke-normalisiert, mit kurzem Ein- und Ausblenden für die Schleife.
 - **Soundeffekte** (`assets/ton/`): Klick, Sprechblase, Erfolg, Misserfolg, Fanfare, Kasse, Wisch, Warnung, Stern – erzeugt mit **ElevenLabs Sound Effects** (eleven_text_to_sound_v2), gekürzt und normalisiert.
 - Nutzung laut ElevenLabs-Bedingungen des zahlenden Kontos. Die Filmklappe und alle Ersatzklänge (wenn die Dateien fehlen, z. B. beim Öffnen per Doppelklick ohne Einzeldatei-Build) entstehen weiter live per WebAudio (`src/audio.js`).
+
+## Parodien
+Alle Auftraggeber, Bands, Sendungen und Filme im Spiel sind Parodien mit abgewandelten Namen. Es werden keine echten Logos, Figuren, Bilder oder Musikstücke verwendet; Ähnlichkeiten sind als humorvolle Anspielung gemeint.

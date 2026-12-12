@@ -57,7 +57,7 @@ DS.EVENTS = DS.EVENTS.concat([
     text: 'Der Chef vergisst seinen Text. Seit Take 14. Der Satz hat sieben Wörter.',
     opt: [
       { t: 'Text auf ein Pappschild schreiben', zeit: 10, info: 'Er liest ab. Man sieht es ein bisschen.' },
-      { t: 'Satz kürzen auf drei Wörter', kunde: -3, zeit: 5, skill: 'regie', info: '„Wir. Sind. Kowalski.“ Kraftvoll.' },
+      { t: 'Satz kürzen auf drei Wörter', kunde: -3, zeit: 5, skill: 'regie', info: '„Wir. Sind. Firma.“ Kraftvoll.' },
       { t: 'Ihn einfach frei reden lassen', risiko: { p: 0.4, gut: { kunde: 12, info: 'Er redet von Herzen. Alle haben Gänsehaut.' }, schlecht: { zeit: 30, info: 'Er erzählt vom Firmengründer. Von 1952 an.' } } }
     ],
     ignor: { zeit: 30, stimm: -4, info: 'Take 15 bis 31. Ihr zählt nicht mehr mit.' } },
@@ -203,7 +203,7 @@ DS.EVENTS = DS.EVENTS.concat([
     text: 'Der Chef besteht darauf, im Imagefilm einen Zaubertrick vorzuführen. Er zieht eine Münze aus dem Ohr des Kameramanns.',
     opt: [
       { t: 'Zaubertrick drehen, später rausschneiden', zeit: 15, kunde: 6, info: 'Er ist glücklich. Der Schnitt wird es auch sein.' },
-      { t: 'Zaubertrick als Abspann', zeit: 10, kunde: 10, qual: -1, info: '„Kowalski – wir zaubern Lösungen.“ Hmm.' },
+      { t: 'Zaubertrick als Abspann', zeit: 10, kunde: 10, qual: -1, info: '„Wir zaubern Lösungen.“ Hmm.' },
       { t: 'Ehrlich sagen: passt nicht', kunde: -10, stimm: 3, info: 'Er zaubert seine gute Laune weg.' }
     ],
     ignor: { zeit: 15, info: 'Er zaubert trotzdem. Dreimal.' } },

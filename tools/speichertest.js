@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
-  const out = process.argv[2];
+  const out = process.argv[2] || require('os').tmpdir() + '/ds-speichertest'; require('fs').mkdirSync(out, { recursive: true });
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 960, height: 540 } });
   const p = await ctx.newPage();
   const errors = []; p.on('pageerror', e => errors.push(e.message));
@@ -13,6 +13,7 @@ const path = require('path');
   await p.screenshot({ path: out + '/s0_titel.png' });
   await p.mouse.click(240 * 2, 118 * 2); await p.waitForTimeout(400); // Neues Spiel
   await p.evaluate(() => {
+    DS.save.tutorial = { aus: true };
     const plan = DS.save.plan; plan.crew = { regie: 'svenja', kamera: 'jacky', ton: 'bernd', licht: 'uwe', runner: 'mia' };
     plan.reihe = ['s5','s1','s2','pause','s4','s3']; DS.speichern();
     DS.game.scene.getScene('Plan').scene.start('Dreh', { plan });

@@ -10,6 +10,7 @@ DS.STUFEN = [
   { id: 'serie', name: 'Serie/Tatort', ruf: 150, motiv: 'studio' },
   { id: 'kino', name: 'Kinofilm', ruf: 200, motiv: 'backlot' }
 ];
+DS.evSuche = function (id) { for (var i = 0; i < DS.EVENTS.length; i++) if (DS.EVENTS[i].id === id) return DS.EVENTS[i]; return null; };
 DS.ZIEL_RUF = 260; // Goldene Klappe: Ende der Karriere (danach freies Spiel)
 DS.stufeIndex = function (id) { for (var i = 0; i < DS.STUFEN.length; i++) if (DS.STUFEN[i].id === id) return i; return 0; };
 DS.stufeFuerRuf = function (ruf) { var s = 0; for (var i = 0; i < DS.STUFEN.length; i++) if (ruf >= DS.STUFEN[i].ruf) s = i; return s; };
@@ -221,35 +222,35 @@ DS.KUNDEN = DS.KUNDEN.concat([
       { id: 's5', titel: 'Auszug auf der Straße', zone: 'aussen', dauer: 50, skill: 'kamera', aussen: true }
     ] },
   // --- Stufe 6: Kinofilm auf dem Studiogelaende ---
-  { id: 'sternen', stufe: 'kino', firma: 'Kino „Sternenstaub“', logo: 'STERNEN', farbe: 'b', titel: '„Sternenstaub“', honorar: 23500,
-    chef: 'Hollywood-Star Chad Brock', chefGeht: 'fliegt zurück nach L.A.', marketing: 'Produzent Mr. Money',
-    brief: 'Sci-Fi-Blockbuster. Budget: riesig. Zeitplan: lächerlich. Chad spielt einen Weltraumpiloten mit Höhenangst.',
+  { id: 'sternen', stufe: 'kino', firma: 'Kino „Krieg der Sternchen“', logo: 'STERNCHEN', farbe: 'b', titel: '„Krieg der Sternchen – Episode 47“', honorar: 23500,
+    chef: 'Star Chad Brock', chefGeht: 'fliegt zurück nach L.A.', marketing: 'Produzent Mr. Money',
+    brief: 'Weltraum-Saga, Teil 47. Chad spielt einen Jedi-Rentner mit Leuchtschwert aus dem Baumarkt. Die Fans zählen jede Schraube nach.',
     szenen: [
-      { id: 's1', titel: 'Chad steuert das Raumschiff', zone: 'buero', dauer: 75, skill: 'licht', chef: true },
-      { id: 's2', titel: 'Duell im Saloon (Zeitreise)', zone: 'foyer', dauer: 70, skill: 'kamera' },
-      { id: 's3', titel: 'Alienangriff vor Green Screen', zone: 'meeting', dauer: 80, skill: 'licht' },
-      { id: 's4', titel: 'Massenszene im Zelt', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
-      { id: 's5', titel: 'Explosion auf dem Backlot', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
+      { id: 's1', titel: 'Leuchtschwert-Duell im Cockpit', zone: 'buero', dauer: 75, skill: 'licht', chef: true },
+      { id: 's2', titel: 'Die Weltraum-Kneipe voller Aliens', zone: 'foyer', dauer: 70, skill: 'kamera' },
+      { id: 's3', titel: 'Raumschlacht vor Green Screen', zone: 'meeting', dauer: 80, skill: 'licht' },
+      { id: 's4', titel: 'Rebellen-Versammlung im Zelt', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Zwei Sonnen über dem Wüstenplaneten', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
     ] },
-  { id: 'western', stufe: 'kino', firma: 'Kino „Zwei Colts für Bottrop“', logo: 'WESTERN', farbe: 'o', titel: '„Zwei Colts für Bottrop“', honorar: 24500,
-    chef: 'Western-Legende Hank', chefGeht: 'muss zum Pferd (es vermisst ihn)', marketing: 'Produzentin Frau Prärie',
-    brief: 'Ein Ruhrpott-Western. Staub, Sporen, Currywurst. Hank reitet seit 40 Jahren. Er kann es immer noch nicht.',
+  { id: 'western', stufe: 'kino', firma: 'Kino „Der Herr der Ringelsocken“', logo: 'RINGEL', farbe: 'g', titel: '„Der Herr der Ringelsocken“', honorar: 24500,
+    chef: 'Zauberer-Star Gandulf', chefGeht: 'muss zur Bart-Pflege', marketing: 'Produzentin Frau Saga',
+    brief: 'Fantasy-Epos in drei Teilen, gedreht an drei Tagen. Eine kleine Socke muss in einen Vulkan. Fragt nicht, warum.',
     szenen: [
-      { id: 's1', titel: 'Hank betritt den Saloon', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
-      { id: 's2', titel: 'Traum im Raumschiff (fragt nicht)', zone: 'buero', dauer: 65, skill: 'licht' },
-      { id: 's3', titel: 'Pferdeflug vor Green Screen', zone: 'meeting', dauer: 75, skill: 'kamera' },
-      { id: 's4', titel: 'Saloonschlägerei im Zelt', zone: 'kantine', dauer: 65, skill: 'kamera', kantine: true },
-      { id: 's5', titel: 'Showdown zu High Noon', zone: 'aussen', dauer: 60, skill: 'licht', aussen: true }
+      { id: 's1', titel: 'Gandulf: „Du kommst hier nicht vorbei!“', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Die Gefährten im Cockpit (Zeitreise)', zone: 'buero', dauer: 65, skill: 'licht' },
+      { id: 's3', titel: 'Adlerflug vor Green Screen', zone: 'meeting', dauer: 75, skill: 'kamera' },
+      { id: 's4', titel: 'Festessen im Auenland-Zelt', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Wanderung durchs Hügelland', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
     ] },
-  { id: 'amour', stufe: 'kino', firma: 'Kino „Liebe in Zeitlupe“', logo: 'AMOUR', farbe: 'r', titel: '„Liebe in Zeitlupe“', honorar: 25500,
-    chef: 'Diva Celine Fontaine', chefGeht: 'muss zur Gala nach Cannes', marketing: 'Verleih-Chef Herr Kasse',
-    brief: 'Französisches Liebesdrama. Jeder Blick dauert drei Minuten. Celine dreht nur mit Licht von links. Und nur bei Vollmond.',
+  { id: 'amour', stufe: 'kino', firma: 'Kino „James Blond“', logo: 'BLOND', farbe: 'r', titel: '„James Blond – Lizenz zum Grillen“', honorar: 25500,
+    chef: 'Agenten-Star Roger Moos', chefGeht: 'muss zum Smoking-Fitting', marketing: 'Produzentin Frau Golden',
+    brief: 'Agentenfilm Nr. 28. Blond rettet die Welt vor einem Bösewicht mit Grillzange. Geschüttelt, nicht gerührt. Die Bratwurst.',
     szenen: [
-      { id: 's1', titel: 'Celine schaut aus dem Fenster', zone: 'foyer', dauer: 75, skill: 'licht', chef: true },
-      { id: 's2', titel: 'Liebe im All (Traumsequenz)', zone: 'buero', dauer: 70, skill: 'kamera' },
-      { id: 's3', titel: 'Kuss vor dem Eiffelturm (grün)', zone: 'meeting', dauer: 70, skill: 'licht' },
-      { id: 's4', titel: 'Hochzeitsfeier im Zelt', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
-      { id: 's5', titel: 'Abschied im Regen (Regenmaschine)', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
+      { id: 's1', titel: '„Blond. James Blond.“', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Geheimes Labor im Cockpit', zone: 'buero', dauer: 65, skill: 'licht' },
+      { id: 's3', titel: 'Ski-Verfolgung vor Green Screen', zone: 'meeting', dauer: 75, skill: 'kamera' },
+      { id: 's4', titel: 'Casino-Gala im Zelt', zone: 'kantine', dauer: 65, skill: 'licht', kantine: true },
+      { id: 's5', titel: 'Sprung vom Wasserturm', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
     ] }
 ]);
 
@@ -447,7 +448,7 @@ DS.EVENTS = DS.EVENTS.concat([
       { t: 'Weiterdrehen im Blindflug', qual: -2, stimm: 3, info: 'Man sieht nichts. Aber es fühlt sich gut an.' }
     ], ignor: { zeit: 15, qual: -1, info: 'Nebel bis zum Abend.' } },
   { id: 'mv_haare', art: ['musikvideo'], typ: 'skurril', an: 'chef', titel: 'Haarspray-Notstand',
-    text: 'Das Haarspray ist alle. Die Frisur des Sängers fällt in sich zusammen wie ein Soufflé.',
+    text: 'Das Haarspray ist alle. Die Frisur des Sängers fällt in sich zusammen wie ein Pudding.',
     opt: [
       { t: 'Runner holt Spray', zeit: 12, skill: 'runner', info: 'Drei Dosen. Die Frisur steht. Für immer.' },
       { t: 'Mit Zuckerwasser stylen', spar: 5, stimm: -2, info: 'Hält bombig. Wespen lieben es.' },
@@ -690,3 +691,198 @@ DS.AUSRUESTUNG = [
 ];
 DS.hat = function (id) { return !!(DS.save && DS.save.ausruestung && DS.save.ausruestung[id]); };
 DS.honorar = function (k) { return Math.round(k.honorar * (DS.hat('website') ? 1.1 : 1)); };
+
+// ---------- Mehrtaegige Produktionen: Doku und Serie 2 Tage, Kino 3 Tage ----------
+(function () {
+  function sz(p, a) { // a = [titel, zone, dauer, skill, flag]
+    return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; });
+  }
+  var tage = {
+    sonnenhof: { honorar: 26800, tage: [sz('b', [['Hilde und die Kälbchen', 'foyer', 65, 'ton', 'chef'], ['Stallarbeit im Gegenlicht', 'buero', 70, 'licht'], ['Opa repariert alles', 'meeting', 60, 'kamera'], ['Abendbrot nach der Ernte', 'kantine', 55, 'ton', 'kantine'], ['Sonnenuntergang über der Weide', 'aussen', 55, 'kamera', 'aussen']])] },
+    bienen: { honorar: 27500, tage: [sz('b', [['Rosi erklärt den Schwarm', 'foyer', 65, 'ton', 'chef'], ['Wachs schmelzen', 'buero', 65, 'licht'], ['Die Königin im Makro', 'meeting', 75, 'kamera'], ['Honigverkostung mit Nachbarn', 'kantine', 55, 'ton', 'kantine'], ['Blütenmeer am Feldrand', 'aussen', 60, 'kamera', 'aussen']])] },
+    kaese: { honorar: 28400, tage: [sz('b', [['Gottfried gegen die Molkerei', 'foyer', 70, 'ton', 'chef'], ['Laibe wenden im Keller', 'buero', 65, 'licht'], ['Die Käseharfe', 'meeting', 65, 'kamera'], ['Familienstreit beim Essen', 'kantine', 60, 'ton', 'kantine'], ['Almabtrieb (geprobt)', 'aussen', 60, 'kamera', 'aussen']])] },
+    tatort: { honorar: 34500, tage: [sz('b', [['Das Geständnis', 'foyer', 70, 'ton', 'chef'], ['Spurensicherung im Revier', 'buero', 65, 'licht'], ['Die zweite Leiche', 'meeting', 60, 'licht'], ['Kommissare streiten beim Kaffee', 'kantine', 55, 'ton', 'kantine'], ['Verfolgungsjagd zu Fuß', 'aussen', 65, 'kamera', 'aussen']])] },
+    klinik: { honorar: 35500, tage: [sz('b', [['Not-OP mit Liebeserklärung', 'foyer', 70, 'ton', 'chef'], ['Zwillinge im Schwesternzimmer', 'buero', 65, 'kamera'], ['Gedächtnisverlust in der Maske', 'meeting', 60, 'licht'], ['Hochzeit in der Kantine', 'kantine', 60, 'ton', 'kantine'], ['Hubschrauberlandung (Pappe)', 'aussen', 55, 'kamera', 'aussen']])] },
+    wg: { honorar: 36500, tage: [sz('b', [['Tobi und der Vermieter', 'foyer', 65, 'ton', 'chef'], ['Putzplan-Krise', 'buero', 65, 'kamera'], ['Das Date im Bad', 'meeting', 60, 'licht'], ['Spieleabend mit Publikum', 'kantine', 65, 'ton', 'kantine'], ['Umzugskarton-Chaos', 'aussen', 50, 'kamera', 'aussen']])] },
+    sternen: { honorar: 68000, tage: [
+      sz('b', [['„Ich bin dein Hausmeister!“', 'buero', 75, 'licht', 'chef'], ['Kopfgeldjäger in der Weltraum-Kneipe', 'foyer', 70, 'kamera'], ['Todessternchen-Angriff (grün)', 'meeting', 80, 'kamera'], ['Ewok-Ersatz: Gartenzwerge im Zelt', 'kantine', 65, 'ton', 'kantine'], ['Laufender Blechhaufen im Sand', 'aussen', 60, 'licht', 'aussen']]),
+      sz('c', [['Der letzte Leuchtschwert-Kampf', 'foyer', 70, 'ton', 'chef'], ['Fluchtkapsel im Cockpit', 'buero', 70, 'licht'], ['Graben-Flug vor Green Screen', 'meeting', 75, 'kamera'], ['Ordensverleihung im Zelt', 'kantine', 60, 'ton', 'kantine'], ['Das Sternchen explodiert', 'aussen', 65, 'kamera', 'aussen']])] },
+    western: { honorar: 71000, tage: [
+      sz('b', [['Gandulf verliert seinen Hut', 'foyer', 70, 'ton', 'chef'], ['Die Socken-Karte im Cockpit-Set', 'buero', 65, 'licht'], ['Riesenspinne vor Green Screen', 'meeting', 75, 'kamera'], ['Orks beim Mittagessen', 'kantine', 60, 'ton', 'kantine'], ['Pferde-Ritt (zwei Ponys)', 'aussen', 60, 'kamera', 'aussen']]),
+      sz('c', [['„Mein Schaaatz!“ (die Socke)', 'foyer', 65, 'ton', 'chef'], ['Der Rat der Völker', 'buero', 65, 'licht'], ['Der Vulkan (grün, sehr grün)', 'meeting', 70, 'kamera'], ['Krönung im Festzelt', 'kantine', 60, 'ton', 'kantine'], ['Der lange Abschied am Hafen', 'aussen', 70, 'kamera', 'aussen']])] },
+    amour: { honorar: 74000, tage: [
+      sz('b', [['Bösewicht mit Grillzange und Katze', 'foyer', 75, 'licht', 'chef'], ['Q zeigt neue Gadgets', 'buero', 65, 'licht'], ['Unterwasser-Kampf vor Green Screen', 'meeting', 70, 'kamera'], ['Martini im Casino-Zelt', 'kantine', 60, 'ton', 'kantine'], ['Verfolgungsjagd im Sportwagen', 'aussen', 60, 'kamera', 'aussen']]),
+      sz('c', [['„Wir haben Sie erwartet, Mr. Blond“', 'foyer', 75, 'licht', 'chef'], ['Countdown der Grill-Bombe', 'buero', 65, 'kamera'], ['Fallschirmsprung vor Green Screen', 'meeting', 70, 'licht'], ['Die Gala-Explosion', 'kantine', 60, 'ton', 'kantine'], ['Kuss im Sonnenuntergang (Pflicht)', 'aussen', 60, 'kamera', 'aussen']])] }
+  };
+  DS.KUNDEN.forEach(function (k) { var t = tage[k.id]; if (t) { k.tage = t.tage; k.honorar = t.honorar; } });
+})();
+DS.tageVon = function (k) { return 1 + (k.tage ? k.tage.length : 0); };
+// Kunde mit den Szenen eines bestimmten Drehtags (alles andere wie beim Kunden)
+DS.tagKunde = function (k, tag) {
+  tag = tag || 1;
+  if (tag <= 1 || !k.tage) return k;
+  var t = Object.create(k); t.szenen = k.tage[tag - 2]; return t;
+};
+DS.planKunde = function (plan) { return DS.tagKunde(DS.KUNDEN[plan.kunde], plan.tag || 1); };
+// Kurzer Rueckblick auf die bisherigen Drehtage (fuer das Briefing am Folgeabend)
+DS.rueckblick = function (plan) {
+  var w = plan.tagWerte || [];
+  return w.map(function (t, i) { return 'Tag ' + (i + 1) + ': ★ ' + Math.round(t.kundeWert) + ' %, ♥ ' + Math.round(t.stimm) + ' %' + (t.offen ? ', ' + t.offen + ' Szene(n) offen' : ''); }).join(' · ') + '. Morgen geht es weiter.';
+};
+
+// ---------- Vierter Kinofilm: Parodie auf die grosse Autorennen-Filmreihe ----------
+(function () {
+  function sz(p, a) { return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; }); }
+  DS.KUNDEN.push({ id: 'furios', stufe: 'kino', firma: 'Kino „Fast & Furios“', logo: 'FURIOS', farbe: 'o', titel: '„Fast & Furios 14: Tiefergelegt“', honorar: 76000,
+    chef: 'Action-Star Dom Diesel', chefGeht: 'muss zum Familien-Grillen', marketing: 'Produzent Mr. Turbo',
+    brief: 'Teil 14 der Raser-Saga. Es geht um Familie. Und um einen Opel Manta mit Raketenantrieb. Die Physik hat Drehverbot.',
+    szenen: sz('s', [['Dom redet über Familie', 'foyer', 70, 'ton', 'chef'], ['Nitro-Knopf im Cockpit', 'buero', 65, 'licht'], ['Auto springt vom Hochhaus (grün)', 'meeting', 80, 'kamera'], ['Straßenrennen-Party im Zelt', 'kantine', 65, 'ton', 'kantine'], ['Burnout auf dem Backlot', 'aussen', 60, 'kamera', 'aussen']]),
+    tage: [
+      sz('b', [['Dom hebt ein Auto (aus Pappe)', 'foyer', 70, 'ton', 'chef'], ['Hacker-Garage im Cockpit-Set', 'buero', 65, 'licht'], ['Auto im Weltall vor Green Screen', 'meeting', 80, 'kamera'], ['Familien-Barbecue im Zelt', 'kantine', 60, 'ton', 'kantine'], ['Viertelmeile auf der Hauptstraße', 'aussen', 65, 'kamera', 'aussen']]),
+      sz('c', [['„Ich hab Familie.“ (Showdown)', 'foyer', 70, 'ton', 'chef'], ['Tresor am Abschleppseil', 'buero', 70, 'licht'], ['U-Boot gegen Manta (grün)', 'meeting', 75, 'kamera'], ['Siegerfeier mit Corona-Limo', 'kantine', 60, 'ton', 'kantine'], ['Der große Sprung über die Brücke', 'aussen', 70, 'kamera', 'aussen']])] });
+})();
+// Kino-Ereignis passend zur Raser-Saga
+DS.EVENTS.push({ id: 'ki_nitro', art: ['kino'], typ: 'skurril', an: 'kamera', titel: 'Zu viel Nitro',
+  text: 'Der Stunt-Manta hat so viel Nitro bekommen, dass er beim Anlassen schon 30 Meter weit fährt. Rückwärts.',
+  opt: [
+    { t: 'Rückwärts-Szene draus machen', spar: 10, kunde: 4, info: 'Der Produzent nennt es „ikonisch“.' },
+    { t: 'Mechaniker drosselt das Nitro', zeit: 15, geld: -120, info: 'Jetzt fährt er nur noch 15 Meter. Vorwärts.' },
+    { t: 'Den Star einfach daneben stellen', zeit: 5, skill: 'kamera', info: 'Dom posiert. Das Auto steht. Alles sieht schnell aus.' }
+  ], ignor: { zeit: 20, info: 'Der Manta parkt im Catering-Zelt.' } });
+
+// ---------- Fuenfter Kinofilm: Parodie auf die grosse Science-Fiction-Reihe mit den Pillen ----------
+(function () {
+  function sz(p, a) { return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; }); }
+  DS.KUNDEN.push({ id: 'matratze', stufe: 'kino', firma: 'Kino „Die Matratze“', logo: 'MATRATZE', farbe: 'g', titel: '„Die Matratze: Reloaded“', honorar: 78000,
+    chef: 'Star Nemo Anders', chefGeht: 'muss zum Sonnenbrillen-Fitting', marketing: 'Produzentin Frau Orakel',
+    brief: 'Ist die Welt echt? Nein, sie ist ein Studio. Nemo muss sich zwischen roter und blauer Pille entscheiden. Beides sind Tic Tacs.',
+    szenen: sz('s', [['Rote oder blaue Pille?', 'foyer', 70, 'ton', 'chef'], ['Grüner Zahlenregen im Cockpit', 'buero', 65, 'licht'], ['Kugeln ausweichen in Zeitlupe', 'meeting', 80, 'kamera'], ['Agent Schmidt im Zelt (100 Mal)', 'kantine', 65, 'ton', 'kantine'], ['Das klingelnde Telefon', 'aussen', 55, 'kamera', 'aussen']]),
+    tage: [
+      sz('b', [['„Es gibt keinen Löffel“', 'foyer', 70, 'ton', 'chef'], ['Kung-Fu per Download', 'buero', 70, 'licht'], ['Wandlauf vor Green Screen', 'meeting', 75, 'kamera'], ['Das Orakel backt Kekse', 'kantine', 60, 'ton', 'kantine'], ['Verfolgung auf dem Dach', 'aussen', 65, 'kamera', 'aussen']]),
+      sz('c', [['Nemo fliegt (an Seilen)', 'foyer', 70, 'ton', 'chef'], ['Der Architekt redet sehr lange', 'buero', 70, 'licht'], ['Endkampf im Regen (grün)', 'meeting', 80, 'kamera'], ['Rave in der Unterwelt', 'kantine', 60, 'ton', 'kantine'], ['Sonnenaufgang über Maschinen', 'aussen', 60, 'kamera', 'aussen']])] });
+})();
+DS.EVENTS.push({ id: 'ki_zeitlupe', art: ['kino'], typ: 'skurril', an: 'licht', titel: 'Bullet Time',
+  text: 'Für die Zeitlupe stehen 120 Fotokameras im Kreis. Eine hat den Akku vergessen. Natürlich die wichtigste.',
+  opt: [
+    { t: 'Lücke als „Glitch“ verkaufen', spar: 10, kunde: -3, info: 'Die Fans halten es für eine geheime Botschaft.' },
+    { t: 'Runner holt Akku', zeit: 15, skill: 'runner', info: '120 von 120. Die Zeitlupe ist perfekt.' },
+    { t: 'Mit Handy nachfotografieren', zeit: 5, qual: -1, info: 'Ein Bild ist hochkant. Man sieht es.' }
+  ], ignor: { qual: -1, info: 'Mitten in der Zeitlupe ruckelt es.' } });
+
+// ---------- Sechster Kinofilm: Parodie auf die grosse Zeitreise-Filmreihe ----------
+(function () {
+  function sz(p, a) { return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; }); }
+  DS.KUNDEN.push({ id: 'zeitreise', stufe: 'kino', firma: 'Kino „Vorwärts in die Vergangenheit“', logo: 'ZEITREISE', farbe: 'lb', titel: '„Vorwärts in die Vergangenheit“', honorar: 80000,
+    chef: 'Star Marvin McFliege', chefGeht: 'muss pünktlich ins Jahr 1955', marketing: 'Produzent Herr Fluxkompensator',
+    brief: 'Ein Teenager reist mit einem Zeitreise-Trabi in die Vergangenheit. Der Trabi braucht 88 km/h. Er schafft 62. Bergab.',
+    szenen: sz('s', [['Doc Blitz erklärt die Zeitreise', 'foyer', 70, 'ton', 'chef'], ['Die Garage voller Uhren', 'buero', 65, 'licht'], ['Der Trabi verschwindet (grün)', 'meeting', 80, 'kamera'], ['Tanzabend 1955 im Zelt', 'kantine', 65, 'ton', 'kantine'], ['Blitzeinschlag in die Kirchturmuhr', 'aussen', 60, 'licht', 'aussen']]),
+    tage: [
+      sz('b', [['„1,21 Kilowatt!“', 'foyer', 70, 'ton', 'chef'], ['Fluxkompensator lötet sich selbst', 'buero', 65, 'licht'], ['Schwebebrett vor Green Screen', 'meeting', 75, 'kamera'], ['Marvin spielt Gitarre zu laut', 'kantine', 60, 'ton', 'kantine'], ['Verfolgung mit dem Schwebebrett', 'aussen', 65, 'kamera', 'aussen']]),
+      sz('c', [['Doc Blitz kommt aus der Zukunft', 'foyer', 70, 'ton', 'chef'], ['Brief aus dem Jahr 1885', 'buero', 65, 'licht'], ['Fliegender Trabi (sehr grün)', 'meeting', 80, 'kamera'], ['Familienfoto wird wieder scharf', 'kantine', 60, 'ton', 'kantine'], ['88 km/h auf dem Backlot (bergab)', 'aussen', 65, 'kamera', 'aussen']])] });
+})();
+DS.EVENTS.push({ id: 'ki_zeit', art: ['kino'], typ: 'skurril', an: 'regie', titel: 'Anachronismus',
+  text: 'In der Szene von 1955 trägt ein Komparse eine Smartwatch. Und sie piept. Und er geht ran.',
+  opt: [
+    { t: 'Er ist jetzt auch ein Zeitreisender', spar: 10, kunde: 3, info: 'Neue Nebenfigur! Die Fans spekulieren jahrelang.' },
+    { t: 'Uhr abnehmen, neu drehen', zeit: 10, skill: 'regie', info: 'Jetzt ist es wieder 1955. Fast.' },
+    { t: 'Später wegretuschieren', geld: -200, info: 'Die Uhr verschwindet. Die Rechnung nicht.' }
+  ], ignor: { qual: -1, info: 'Die Smartwatch bleibt im Film. Ein Fehler für die Ewigkeit.' } });
+
+// ---------- Siebter Kinofilm: Parodie auf die grosse Dinosaurier-Filmreihe ----------
+(function () {
+  function sz(p, a) { return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; }); }
+  DS.KUNDEN.push({ id: 'jurassic', stufe: 'kino', firma: 'Kino „Jurassic Parkplatz“', logo: 'JURASSIC', farbe: 'g', titel: '„Jurassic Parkplatz“', honorar: 82000,
+    chef: 'Star Dr. Alan Grabbel', chefGeht: 'muss zur Fossilien-Messe', marketing: 'Produzent Mr. Hammond-Meier',
+    brief: 'Ein Milliardär klont Dinosaurier auf einem Supermarkt-Parkplatz. Was soll schon schiefgehen. Der T-Rex ist aus Gummi und hat Launen.',
+    szenen: sz('s', [['„Willkommen im Jurassic Parkplatz!“', 'foyer', 70, 'ton', 'chef'], ['Kontrollraum mit Bildschirmschoner', 'buero', 65, 'licht'], ['Brachiosaurus vor Green Screen', 'meeting', 80, 'kamera'], ['Raptoren in der Großküche', 'kantine', 65, 'ton', 'kantine'], ['Das zitternde Wasserglas', 'aussen', 60, 'kamera', 'aussen']]),
+    tage: [
+      sz('b', [['„Das Leben findet einen Weg“', 'foyer', 70, 'ton', 'chef'], ['Strom aus, Zäune aus', 'buero', 65, 'licht'], ['T-Rex jagt den Jeep (grün)', 'meeting', 80, 'kamera'], ['Dino-Eier im Zelt ausbrüten', 'kantine', 60, 'ton', 'kantine'], ['Flucht über den Elektrozaun', 'aussen', 65, 'kamera', 'aussen']]),
+      sz('c', [['Grabbel versteckt sich im Baum', 'foyer', 70, 'ton', 'chef'], ['Neustart im Kontrollraum', 'buero', 65, 'licht'], ['Raptor öffnet die Tür (grün)', 'meeting', 75, 'kamera'], ['Der T-Rex brüllt im Foyer-Zelt', 'kantine', 60, 'ton', 'kantine'], ['Hubschrauber in den Sonnenuntergang', 'aussen', 60, 'kamera', 'aussen']])] });
+})();
+DS.EVENTS.push({ id: 'ki_dino', art: ['kino'], typ: 'skurril', an: 'licht', titel: 'Der Gummi-T-Rex',
+  text: 'Der animatronische T-Rex hat sich im Regen verschluckt. Er nickt jetzt nur noch. Ununterbrochen. Wie ein Wackeldackel.',
+  opt: [
+    { t: 'Nicken als „Drohgebärde“ drehen', spar: 10, kunde: -3, info: 'Im Kino gruselt sich niemand. Aber alle lachen.' },
+    { t: 'Techniker föhnt ihn trocken', zeit: 20, geld: -100, info: 'Er brüllt wieder. Etwas heiser.' },
+    { t: 'Nur Schatten an der Wand', zeit: 5, skill: 'licht', qual: 1, info: 'Ein Schatten macht mehr Angst als jeder Gummi-Dino.' }
+  ], ignor: { qual: -1, info: 'Der Dino nickt im ganzen Film zustimmend.' } });
+
+// ---------- Alle Auftraege als Parodien auf bekannte Firmen, Musiker und Fernsehformate ----------
+(function () {
+  var P = {
+    kowalski: { firma: 'Würst Schraubenwelt', logo: 'WÜRST', titel: '„Wir verschrauben die Welt“', chef: 'Seniorchef Reinhold Würst', marketing: 'Frau Brettschneider',
+      brief: 'Imagefilm für den Schrauben-Riesen aus dem Ländle. Der Chef will „modern, aber schwäbisch“. Das Marketing will „jung, aber mit Dübel“.',
+      tage: [['Chef-Statement am Firmenlogo', 'Vertrieb bei der „kreativen Arbeit“', 'Interview Personalchefin', 'Lockere Mittagspause (gestellt)', 'Totale vom Schraubenlager']] },
+    kruemel: { firma: 'Krampf Backstuben', logo: 'KRAMPF', titel: '„Backen mit Krampf (und Hefe)“', chef: 'Bäckermeister Krampf', marketing: 'Frau Krampf junior',
+      brief: 'Die Zentrale der Bäckereikette soll „nach frischen Brötchen aussehen“. Es ist ein Bürogebäude mit Teppichboden.',
+      tage: [['Meister Krampf begrüßt die Welt', 'Brötchen-Logistik am Bildschirm', 'Azubi-Interview: „Warum Mehl?“', 'Gemeinsames Frühstück (um 12 Uhr)', 'Lieferwagen fährt ins Morgenrot']] },
+    pfennig: { firma: 'Deutsche Bahnsteig AG', logo: 'BAHNSTEIG', titel: '„Pünktlich wie nie“', chef: 'Vorstand Dr. Weiche', marketing: 'Herr Gleis',
+      brief: 'Imagefilm für die Bahn-Zentrale zum Thema Pünktlichkeit. Ihr müsst also pünktlich fertig werden. Die Ironie ist allen bewusst.',
+      tage: [['Dr. Weiche erklärt die Verspätung', 'Fahrplan-Chaos am Bildschirm', 'Interview mit dem Zugbegleiter', 'Mittagspause im Bordbistro-Stil', 'Bahnsteig-Schild im Gegenlicht']] },
+    frischfix: { firma: 'Lidle Supermarkt', logo: 'LIDLE', titel: '„Lidle lohnt sich (fast)“',
+      brief: 'TV-Spot für den Discounter. Die Agentur will „Emotion“. Die Filialleiterin will „mehr Bananen im Angebot“. Beides gleichzeitig.' },
+    knusper: { firma: "Knellogg's Cornflakes", logo: 'KNELLOGGS', titel: '„Weckt den Tiger in dir (halb)“', chef: 'Gründer Kalle Knellogg',
+      brief: 'Frühstücks-Spot. Das Flake muss in Zeitlupe fallen und der Tiger (Kostüm, 38 Grad) muss gute Laune haben.',
+      tage: [['Der Tiger beißt ins Flake', 'Familie greift begeistert zu', 'Flakes fallen in Zeitlupe', 'Kinder jubeln an der Kasse', 'Lieferwagen voller Crunch']] },
+    blubb: { firma: 'Kola-Kola', logo: 'KOLA KOLA', titel: '„Mach mal Pause (aber kurz)“',
+      brief: 'Weihnachtsspot im Hochsommer. Die Brause muss perlen, die Kundschaft muss strahlen, und der Weihnachtstruck muss irgendwie auf den Parkplatz.',
+      tage: [['Herr Sprudel öffnet die Flasche', 'Kühlregal voller Glück', 'Perlen in Makro', 'Anstoßen an der Kasse', 'Der Weihnachtstruck im Juli']] },
+    blechwolf: { firma: 'Dammstein', logo: 'DAMMSTEIN', titel: '„Du hast (keine Zeit)“', chef: 'Frontmann Zill', marketing: 'Bandmanager Ricky',
+      brief: 'Video der härtesten Band des Landes. Viel Feuer, viel rollendes R, viel Lautstärke. Die Pyrotechnik hat eine eigene Versicherung.',
+      tage: [['Zill singt mit Flammenwerfer', 'Gitarrenriff an der Bar', 'Backstage: Band beim Muskelöl', 'Fans im Moshpit', 'Feuerwerk im Hinterhof']] },
+    luna: { firma: 'Helene Fischstäbchen', logo: 'HELENE', titel: '„Atemlos durch den Drehtag“', chef: 'Schlagerstar Helene', chefGeht: 'muss zur Samstagabend-Show',
+      brief: 'Schlager-Video. Helene will Glitzer, Konfetti und einen Hubschrauber. Die Plattenfirma will Glitzer, aber billiger.',
+      tage: [['Helene im Glitzerregen', 'Schunkeln an der Bar', 'Umziehen in 30 Sekunden', 'Fan-Choreo zum Refrain', 'Helene im Regen (bestellt)']] },
+    kartoffel: { firma: 'Capital Brot', logo: 'BROT', titel: '„Brot, Brot, Brot“', chef: 'Rapper Capital Brot', chefGeht: 'muss zur Shisha-Bar-Eröffnung',
+      brief: 'Deutschrap-Video. Goldketten, ein tiefergelegter Lieferwagen und sehr viel Autotune. Bitte nichts davon essen.',
+      tage: [['Brot rappt auf der Bühne', 'Apfelschorle statt Champagner', 'Autotune-Session im Backstage', 'Crowd geht ab', 'Tiefergelegter Lieferwagen im Hof']] },
+    sonnenhof: { firma: 'Doku „Bauer sucht Sau“', logo: 'BAUER', titel: '„Bauer sucht Sau“', marketing: 'Moderatorin Frau Kuppel',
+      brief: 'Kuppel-Doku. Bäuerin Hilde sucht keinen Mann, sondern ihre entlaufene Sau Berta. Die Redaktion will trotzdem Romantik.',
+      tage: [['Hilde stellt sich vor', 'Morgens im Stall', 'Der Traktor will nicht', 'Mittagessen mit den Kandidaten', 'Suche nach Berta auf der Weide'],
+        ['Das erste Date (mit Sau)', 'Stallarbeit im Gegenlicht', 'Opa repariert alles', 'Abendbrot mit Liebesbrief', 'Sonnenuntergang über der Weide']] },
+    bienen: { firma: 'Die Sendung mit der Kuh', logo: 'KUH', titel: '„Die Sendung mit der Kuh“', chef: 'Moderator Kalle Erklär', chefGeht: 'muss zur nächsten Sachgeschichte',
+      brief: 'Kinder-Doku: Wie kommt der Honig ins Glas? Alles muss in einfachen Sätzen erklärt werden. Auch für die Erwachsenen.',
+      tage: [['Kalle erklärt den Bienenstock', 'Honig schleudern im Stall', 'Bienenkästen reparieren', 'Honigbrot für alle Kinder', 'Bienenflug in Zeitlupe'],
+        ['„Klingt komisch, ist aber so“', 'Wachs schmelzen', 'Die Königin im Makro', 'Honigverkostung mit Nachbarn', 'Blütenmeer am Feldrand']] },
+    kaese: { firma: 'Gallileo', logo: 'GALLILEO', titel: '„Gallileo: Wie wird Käse gemacht?“', marketing: 'Reporter Herr Fakt',
+      brief: 'Wissensmagazin. Jede Szene braucht eine Zahl, eine Grafik und das Wort „unglaublich“. Gottfried findet nichts davon unglaublich.' },
+    tatort: { firma: 'Krimi „Tatwort“', logo: 'TATWORT', titel: '„Tatwort: Tod im Mehrzweckraum“' },
+    klinik: { firma: 'Serie „In aller Feindschaft“', logo: 'KLINIK', titel: '„In aller Feindschaft“',
+      brief: 'Arztserie, Staffel 26. Jeder liebt jeden, alle sind verwandt, und keiner arbeitet je eine Schicht zu Ende.' },
+    wg: { firma: 'Serie „Bottrop – Tag & Nacht“', logo: 'BOTTROP', titel: '„Bottrop – Tag & Nacht“', chef: 'Laiendarsteller Tobi Tusch',
+      brief: 'Scripted Reality. Alle schreien, keiner kann Text, und jede Szene endet mit einem langen Blick in die Kamera.',
+      tage: [['Tobis Drama am Küchentisch', 'Streit um den Kühlschrank', 'Verwechslung in der Maske', 'WG-Party mit Kamerablick', 'Auszug mit Tränen'],
+        ['Tobi und der Vermieter', 'Putzplan-Krise', 'Das Date im Bad', 'Spieleabend mit Kamerablick', 'Umzugskarton-Chaos']] }
+  };
+  DS.KUNDEN.forEach(function (k) {
+    var p = P[k.id]; if (!p) return;
+    ['firma', 'logo', 'titel', 'chef', 'chefGeht', 'marketing', 'brief'].forEach(function (f) { if (p[f]) k[f] = p[f]; });
+    if (p.tage) p.tage.forEach(function (titel, t) { var l = t === 0 ? k.szenen : k.tage && k.tage[t - 1]; if (l) titel.forEach(function (x, i) { l[i].titel = x; }); });
+  });
+  // Pfennig ist jetzt die Bahn: kundeneigene Ereignisse anpassen
+  function ev(id, text, infos) { var e = DS.evSuche(id); if (!e) return; e.text = text; infos.forEach(function (x, i) { if (x && e.opt[i]) { if (x.t) e.opt[i].t = x.t; if (x.info) e.opt[i].info = x.info; } }); }
+  ev('frist', 'Heute ist Fahrplanwechsel. Alle Mitarbeiter rennen mit neuen Fahrplänen durchs Bild. Im Laufschritt.', [null, null, { info: 'Der Runner kennt jetzt alle Gleise auswendig.' }]);
+  ev('taschenrechner', 'Dr. Weiche will im Film vorrechnen, warum 40 Minuten Verspätung „statistisch pünktlich“ sind. Dafür prüft er gratis euer Budget.',
+    [{ info: 'Er findet 250 Euro. Und rechnet im Bild eine Verspätung schön. Stolz.' }]);
+  ev('aktenturm', 'Im Büro steht ein Turm aus alten Fahrplänen, zwei Meter hoch. Der Beleuchter will eine Lampe darauf stellen. „Spart ein Stativ.“',
+    [{ risiko: null }, { info: 'Sieht sehr nach Bahn aus. Perfekt.' }]);
+  var at = DS.evSuche('aktenturm'); if (at) { at.opt[0].risiko.gut.info = 'Hält. Fahrpläne sind stabiler als Züge.'; at.opt[0].risiko.schlecht.info = 'Der Turm fällt. Alle Fahrpläne gemischt. Merkt keiner.'; }
+})();
+
+// ---------- Vierte Serie: Parodie auf die Autobahn-Actionserie ----------
+(function () {
+  function sz(p, a) { return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; }); }
+  DS.KUNDEN.push({ id: 'kobra', stufe: 'serie', firma: 'Serie „Alarm für Kobra 11½“', logo: 'KOBRA', farbe: 'b', titel: '„Alarm für Kobra 11½“', honorar: 38500,
+    chef: 'Star-Kommissar Ben Blech', chefGeht: 'muss zum Stunt-Briefing', marketing: 'Senderchefin Frau Crash',
+    brief: 'Die Autobahnpolizei-Serie. Pro Folge müssen mindestens drei Autos fliegen, heute sind es sieben. Die Autobahn ist eine gesperrte Straße hinterm Studio.',
+    szenen: sz('s', [['Blech springt über die Motorhaube', 'foyer', 70, 'ton', 'chef'], ['Lagebesprechung im Revier', 'buero', 65, 'licht'], ['Unfallopfer in der Maske', 'meeting', 60, 'licht'], ['Zeugen in der Raststätte', 'kantine', 60, 'ton', 'kantine'], ['Auto fliegt über die Leitplanke', 'aussen', 70, 'kamera', 'aussen']]),
+    tage: [sz('b', [['Verhör mit Sonnenbrille', 'foyer', 65, 'ton', 'chef'], ['Partner streiten im Revier', 'buero', 65, 'kamera'], ['Schminken für die Explosion', 'meeting', 60, 'licht'], ['Schlägerei an der Raststätte', 'kantine', 60, 'kamera', 'kantine'], ['Sieben Autos in einer Szene', 'aussen', 75, 'kamera', 'aussen']])] });
+})();
+DS.EVENTS.push({ id: 'se_crash', art: ['serie'], typ: 'skurril', an: 'kamera', titel: 'Der Stuntwagen',
+  text: 'Der Stuntwagen soll spektakulär über die Leitplanke fliegen. Er bleibt stattdessen mit qualmendem Auspuff davor stehen. Und hupt.',
+  opt: [
+    { t: 'Zweiten Wagen aus dem Fundus holen', zeit: 20, geld: -300, info: 'Dieser fliegt. Sehr weit. Zu weit.' },
+    { t: 'Aus fünf Kamerawinkeln schneiden', spar: 10, skill: 'kamera', info: 'Im Schnitt fliegt er fünfmal. Klassisch.' },
+    { t: 'Hupen als Pointe drehen', kunde: -4, stimm: 6, info: 'Bester Outtake der Staffel.' }
+  ], ignor: { zeit: 20, info: 'Der Wagen qualmt den ganzen Vormittag.' } });
+(function () { [['frist', 'Fahrplanwechsel'], ['taschenrechner', 'Schönrechnen'], ['aktenturm', 'Der Fahrplan-Turm']].forEach(function (x) { var e = DS.evSuche(x[0]); if (e) e.titel = x[1]; }); })();

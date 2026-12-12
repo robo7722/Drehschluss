@@ -39,7 +39,7 @@
 // Drehschluss – eigene 5x7-Pixelschrift (von Claude gezeichnet), als RetroFont fuer Phaser
 var DS = window.DS || (window.DS = {});
 
-DS.FONT_CHARS = ' !"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzÄÖÜäöüß€„“…–·×★♥☂⏰♪▲▼▶◀✓✗⚠¤☰|→';
+DS.FONT_CHARS = ' !"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzÄÖÜäöüß€„“…–·×★♥☂⏰♪▲▼▶◀✓✗⚠¤☰|→½';
 
 (function () {
   var G = {};
@@ -161,6 +161,7 @@ DS.FONT_CHARS = ' !"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcd
   g('|', '..X.. ..X.. ..X.. ..X.. ..X.. ..X.. ..X..');
   g('☰', '..... XXXXX ..... XXXXX ..... XXXXX .....');
   g('¤', 'X.X.X X.X.X XXX.X .X.XX .X..X .X..X .X..X');
+  g('½', 'X.... X..X. X.X.. ..XX. .X..X X..X. ...XX');
   DS.GLYPHS = G;
 })();
 
@@ -1637,7 +1638,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.6.0';
+DS.VERSION = '0.7.0';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -2050,7 +2051,7 @@ DS.EVENTS = DS.EVENTS.concat([
     text: 'Der Chef vergisst seinen Text. Seit Take 14. Der Satz hat sieben Wörter.',
     opt: [
       { t: 'Text auf ein Pappschild schreiben', zeit: 10, info: 'Er liest ab. Man sieht es ein bisschen.' },
-      { t: 'Satz kürzen auf drei Wörter', kunde: -3, zeit: 5, skill: 'regie', info: '„Wir. Sind. Kowalski.“ Kraftvoll.' },
+      { t: 'Satz kürzen auf drei Wörter', kunde: -3, zeit: 5, skill: 'regie', info: '„Wir. Sind. Firma.“ Kraftvoll.' },
       { t: 'Ihn einfach frei reden lassen', risiko: { p: 0.4, gut: { kunde: 12, info: 'Er redet von Herzen. Alle haben Gänsehaut.' }, schlecht: { zeit: 30, info: 'Er erzählt vom Firmengründer. Von 1952 an.' } } }
     ],
     ignor: { zeit: 30, stimm: -4, info: 'Take 15 bis 31. Ihr zählt nicht mehr mit.' } },
@@ -2196,7 +2197,7 @@ DS.EVENTS = DS.EVENTS.concat([
     text: 'Der Chef besteht darauf, im Imagefilm einen Zaubertrick vorzuführen. Er zieht eine Münze aus dem Ohr des Kameramanns.',
     opt: [
       { t: 'Zaubertrick drehen, später rausschneiden', zeit: 15, kunde: 6, info: 'Er ist glücklich. Der Schnitt wird es auch sein.' },
-      { t: 'Zaubertrick als Abspann', zeit: 10, kunde: 10, qual: -1, info: '„Kowalski – wir zaubern Lösungen.“ Hmm.' },
+      { t: 'Zaubertrick als Abspann', zeit: 10, kunde: 10, qual: -1, info: '„Wir zaubern Lösungen.“ Hmm.' },
       { t: 'Ehrlich sagen: passt nicht', kunde: -10, stimm: 3, info: 'Er zaubert seine gute Laune weg.' }
     ],
     ignor: { zeit: 15, info: 'Er zaubert trotzdem. Dreimal.' } },
@@ -2542,6 +2543,7 @@ DS.STUFEN = [
   { id: 'serie', name: 'Serie/Tatort', ruf: 150, motiv: 'studio' },
   { id: 'kino', name: 'Kinofilm', ruf: 200, motiv: 'backlot' }
 ];
+DS.evSuche = function (id) { for (var i = 0; i < DS.EVENTS.length; i++) if (DS.EVENTS[i].id === id) return DS.EVENTS[i]; return null; };
 DS.ZIEL_RUF = 260; // Goldene Klappe: Ende der Karriere (danach freies Spiel)
 DS.stufeIndex = function (id) { for (var i = 0; i < DS.STUFEN.length; i++) if (DS.STUFEN[i].id === id) return i; return 0; };
 DS.stufeFuerRuf = function (ruf) { var s = 0; for (var i = 0; i < DS.STUFEN.length; i++) if (ruf >= DS.STUFEN[i].ruf) s = i; return s; };
@@ -2753,35 +2755,35 @@ DS.KUNDEN = DS.KUNDEN.concat([
       { id: 's5', titel: 'Auszug auf der Straße', zone: 'aussen', dauer: 50, skill: 'kamera', aussen: true }
     ] },
   // --- Stufe 6: Kinofilm auf dem Studiogelaende ---
-  { id: 'sternen', stufe: 'kino', firma: 'Kino „Sternenstaub“', logo: 'STERNEN', farbe: 'b', titel: '„Sternenstaub“', honorar: 23500,
-    chef: 'Hollywood-Star Chad Brock', chefGeht: 'fliegt zurück nach L.A.', marketing: 'Produzent Mr. Money',
-    brief: 'Sci-Fi-Blockbuster. Budget: riesig. Zeitplan: lächerlich. Chad spielt einen Weltraumpiloten mit Höhenangst.',
+  { id: 'sternen', stufe: 'kino', firma: 'Kino „Krieg der Sternchen“', logo: 'STERNCHEN', farbe: 'b', titel: '„Krieg der Sternchen – Episode 47“', honorar: 23500,
+    chef: 'Star Chad Brock', chefGeht: 'fliegt zurück nach L.A.', marketing: 'Produzent Mr. Money',
+    brief: 'Weltraum-Saga, Teil 47. Chad spielt einen Jedi-Rentner mit Leuchtschwert aus dem Baumarkt. Die Fans zählen jede Schraube nach.',
     szenen: [
-      { id: 's1', titel: 'Chad steuert das Raumschiff', zone: 'buero', dauer: 75, skill: 'licht', chef: true },
-      { id: 's2', titel: 'Duell im Saloon (Zeitreise)', zone: 'foyer', dauer: 70, skill: 'kamera' },
-      { id: 's3', titel: 'Alienangriff vor Green Screen', zone: 'meeting', dauer: 80, skill: 'licht' },
-      { id: 's4', titel: 'Massenszene im Zelt', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
-      { id: 's5', titel: 'Explosion auf dem Backlot', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
+      { id: 's1', titel: 'Leuchtschwert-Duell im Cockpit', zone: 'buero', dauer: 75, skill: 'licht', chef: true },
+      { id: 's2', titel: 'Die Weltraum-Kneipe voller Aliens', zone: 'foyer', dauer: 70, skill: 'kamera' },
+      { id: 's3', titel: 'Raumschlacht vor Green Screen', zone: 'meeting', dauer: 80, skill: 'licht' },
+      { id: 's4', titel: 'Rebellen-Versammlung im Zelt', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Zwei Sonnen über dem Wüstenplaneten', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
     ] },
-  { id: 'western', stufe: 'kino', firma: 'Kino „Zwei Colts für Bottrop“', logo: 'WESTERN', farbe: 'o', titel: '„Zwei Colts für Bottrop“', honorar: 24500,
-    chef: 'Western-Legende Hank', chefGeht: 'muss zum Pferd (es vermisst ihn)', marketing: 'Produzentin Frau Prärie',
-    brief: 'Ein Ruhrpott-Western. Staub, Sporen, Currywurst. Hank reitet seit 40 Jahren. Er kann es immer noch nicht.',
+  { id: 'western', stufe: 'kino', firma: 'Kino „Der Herr der Ringelsocken“', logo: 'RINGEL', farbe: 'g', titel: '„Der Herr der Ringelsocken“', honorar: 24500,
+    chef: 'Zauberer-Star Gandulf', chefGeht: 'muss zur Bart-Pflege', marketing: 'Produzentin Frau Saga',
+    brief: 'Fantasy-Epos in drei Teilen, gedreht an drei Tagen. Eine kleine Socke muss in einen Vulkan. Fragt nicht, warum.',
     szenen: [
-      { id: 's1', titel: 'Hank betritt den Saloon', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
-      { id: 's2', titel: 'Traum im Raumschiff (fragt nicht)', zone: 'buero', dauer: 65, skill: 'licht' },
-      { id: 's3', titel: 'Pferdeflug vor Green Screen', zone: 'meeting', dauer: 75, skill: 'kamera' },
-      { id: 's4', titel: 'Saloonschlägerei im Zelt', zone: 'kantine', dauer: 65, skill: 'kamera', kantine: true },
-      { id: 's5', titel: 'Showdown zu High Noon', zone: 'aussen', dauer: 60, skill: 'licht', aussen: true }
+      { id: 's1', titel: 'Gandulf: „Du kommst hier nicht vorbei!“', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Die Gefährten im Cockpit (Zeitreise)', zone: 'buero', dauer: 65, skill: 'licht' },
+      { id: 's3', titel: 'Adlerflug vor Green Screen', zone: 'meeting', dauer: 75, skill: 'kamera' },
+      { id: 's4', titel: 'Festessen im Auenland-Zelt', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
+      { id: 's5', titel: 'Wanderung durchs Hügelland', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
     ] },
-  { id: 'amour', stufe: 'kino', firma: 'Kino „Liebe in Zeitlupe“', logo: 'AMOUR', farbe: 'r', titel: '„Liebe in Zeitlupe“', honorar: 25500,
-    chef: 'Diva Celine Fontaine', chefGeht: 'muss zur Gala nach Cannes', marketing: 'Verleih-Chef Herr Kasse',
-    brief: 'Französisches Liebesdrama. Jeder Blick dauert drei Minuten. Celine dreht nur mit Licht von links. Und nur bei Vollmond.',
+  { id: 'amour', stufe: 'kino', firma: 'Kino „James Blond“', logo: 'BLOND', farbe: 'r', titel: '„James Blond – Lizenz zum Grillen“', honorar: 25500,
+    chef: 'Agenten-Star Roger Moos', chefGeht: 'muss zum Smoking-Fitting', marketing: 'Produzentin Frau Golden',
+    brief: 'Agentenfilm Nr. 28. Blond rettet die Welt vor einem Bösewicht mit Grillzange. Geschüttelt, nicht gerührt. Die Bratwurst.',
     szenen: [
-      { id: 's1', titel: 'Celine schaut aus dem Fenster', zone: 'foyer', dauer: 75, skill: 'licht', chef: true },
-      { id: 's2', titel: 'Liebe im All (Traumsequenz)', zone: 'buero', dauer: 70, skill: 'kamera' },
-      { id: 's3', titel: 'Kuss vor dem Eiffelturm (grün)', zone: 'meeting', dauer: 70, skill: 'licht' },
-      { id: 's4', titel: 'Hochzeitsfeier im Zelt', zone: 'kantine', dauer: 65, skill: 'ton', kantine: true },
-      { id: 's5', titel: 'Abschied im Regen (Regenmaschine)', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
+      { id: 's1', titel: '„Blond. James Blond.“', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
+      { id: 's2', titel: 'Geheimes Labor im Cockpit', zone: 'buero', dauer: 65, skill: 'licht' },
+      { id: 's3', titel: 'Ski-Verfolgung vor Green Screen', zone: 'meeting', dauer: 75, skill: 'kamera' },
+      { id: 's4', titel: 'Casino-Gala im Zelt', zone: 'kantine', dauer: 65, skill: 'licht', kantine: true },
+      { id: 's5', titel: 'Sprung vom Wasserturm', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
     ] }
 ]);
 
@@ -2979,7 +2981,7 @@ DS.EVENTS = DS.EVENTS.concat([
       { t: 'Weiterdrehen im Blindflug', qual: -2, stimm: 3, info: 'Man sieht nichts. Aber es fühlt sich gut an.' }
     ], ignor: { zeit: 15, qual: -1, info: 'Nebel bis zum Abend.' } },
   { id: 'mv_haare', art: ['musikvideo'], typ: 'skurril', an: 'chef', titel: 'Haarspray-Notstand',
-    text: 'Das Haarspray ist alle. Die Frisur des Sängers fällt in sich zusammen wie ein Soufflé.',
+    text: 'Das Haarspray ist alle. Die Frisur des Sängers fällt in sich zusammen wie ein Pudding.',
     opt: [
       { t: 'Runner holt Spray', zeit: 12, skill: 'runner', info: 'Drei Dosen. Die Frisur steht. Für immer.' },
       { t: 'Mit Zuckerwasser stylen', spar: 5, stimm: -2, info: 'Hält bombig. Wespen lieben es.' },
@@ -3223,6 +3225,201 @@ DS.AUSRUESTUNG = [
 DS.hat = function (id) { return !!(DS.save && DS.save.ausruestung && DS.save.ausruestung[id]); };
 DS.honorar = function (k) { return Math.round(k.honorar * (DS.hat('website') ? 1.1 : 1)); };
 
+// ---------- Mehrtaegige Produktionen: Doku und Serie 2 Tage, Kino 3 Tage ----------
+(function () {
+  function sz(p, a) { // a = [titel, zone, dauer, skill, flag]
+    return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; });
+  }
+  var tage = {
+    sonnenhof: { honorar: 26800, tage: [sz('b', [['Hilde und die Kälbchen', 'foyer', 65, 'ton', 'chef'], ['Stallarbeit im Gegenlicht', 'buero', 70, 'licht'], ['Opa repariert alles', 'meeting', 60, 'kamera'], ['Abendbrot nach der Ernte', 'kantine', 55, 'ton', 'kantine'], ['Sonnenuntergang über der Weide', 'aussen', 55, 'kamera', 'aussen']])] },
+    bienen: { honorar: 27500, tage: [sz('b', [['Rosi erklärt den Schwarm', 'foyer', 65, 'ton', 'chef'], ['Wachs schmelzen', 'buero', 65, 'licht'], ['Die Königin im Makro', 'meeting', 75, 'kamera'], ['Honigverkostung mit Nachbarn', 'kantine', 55, 'ton', 'kantine'], ['Blütenmeer am Feldrand', 'aussen', 60, 'kamera', 'aussen']])] },
+    kaese: { honorar: 28400, tage: [sz('b', [['Gottfried gegen die Molkerei', 'foyer', 70, 'ton', 'chef'], ['Laibe wenden im Keller', 'buero', 65, 'licht'], ['Die Käseharfe', 'meeting', 65, 'kamera'], ['Familienstreit beim Essen', 'kantine', 60, 'ton', 'kantine'], ['Almabtrieb (geprobt)', 'aussen', 60, 'kamera', 'aussen']])] },
+    tatort: { honorar: 34500, tage: [sz('b', [['Das Geständnis', 'foyer', 70, 'ton', 'chef'], ['Spurensicherung im Revier', 'buero', 65, 'licht'], ['Die zweite Leiche', 'meeting', 60, 'licht'], ['Kommissare streiten beim Kaffee', 'kantine', 55, 'ton', 'kantine'], ['Verfolgungsjagd zu Fuß', 'aussen', 65, 'kamera', 'aussen']])] },
+    klinik: { honorar: 35500, tage: [sz('b', [['Not-OP mit Liebeserklärung', 'foyer', 70, 'ton', 'chef'], ['Zwillinge im Schwesternzimmer', 'buero', 65, 'kamera'], ['Gedächtnisverlust in der Maske', 'meeting', 60, 'licht'], ['Hochzeit in der Kantine', 'kantine', 60, 'ton', 'kantine'], ['Hubschrauberlandung (Pappe)', 'aussen', 55, 'kamera', 'aussen']])] },
+    wg: { honorar: 36500, tage: [sz('b', [['Tobi und der Vermieter', 'foyer', 65, 'ton', 'chef'], ['Putzplan-Krise', 'buero', 65, 'kamera'], ['Das Date im Bad', 'meeting', 60, 'licht'], ['Spieleabend mit Publikum', 'kantine', 65, 'ton', 'kantine'], ['Umzugskarton-Chaos', 'aussen', 50, 'kamera', 'aussen']])] },
+    sternen: { honorar: 68000, tage: [
+      sz('b', [['„Ich bin dein Hausmeister!“', 'buero', 75, 'licht', 'chef'], ['Kopfgeldjäger in der Weltraum-Kneipe', 'foyer', 70, 'kamera'], ['Todessternchen-Angriff (grün)', 'meeting', 80, 'kamera'], ['Ewok-Ersatz: Gartenzwerge im Zelt', 'kantine', 65, 'ton', 'kantine'], ['Laufender Blechhaufen im Sand', 'aussen', 60, 'licht', 'aussen']]),
+      sz('c', [['Der letzte Leuchtschwert-Kampf', 'foyer', 70, 'ton', 'chef'], ['Fluchtkapsel im Cockpit', 'buero', 70, 'licht'], ['Graben-Flug vor Green Screen', 'meeting', 75, 'kamera'], ['Ordensverleihung im Zelt', 'kantine', 60, 'ton', 'kantine'], ['Das Sternchen explodiert', 'aussen', 65, 'kamera', 'aussen']])] },
+    western: { honorar: 71000, tage: [
+      sz('b', [['Gandulf verliert seinen Hut', 'foyer', 70, 'ton', 'chef'], ['Die Socken-Karte im Cockpit-Set', 'buero', 65, 'licht'], ['Riesenspinne vor Green Screen', 'meeting', 75, 'kamera'], ['Orks beim Mittagessen', 'kantine', 60, 'ton', 'kantine'], ['Pferde-Ritt (zwei Ponys)', 'aussen', 60, 'kamera', 'aussen']]),
+      sz('c', [['„Mein Schaaatz!“ (die Socke)', 'foyer', 65, 'ton', 'chef'], ['Der Rat der Völker', 'buero', 65, 'licht'], ['Der Vulkan (grün, sehr grün)', 'meeting', 70, 'kamera'], ['Krönung im Festzelt', 'kantine', 60, 'ton', 'kantine'], ['Der lange Abschied am Hafen', 'aussen', 70, 'kamera', 'aussen']])] },
+    amour: { honorar: 74000, tage: [
+      sz('b', [['Bösewicht mit Grillzange und Katze', 'foyer', 75, 'licht', 'chef'], ['Q zeigt neue Gadgets', 'buero', 65, 'licht'], ['Unterwasser-Kampf vor Green Screen', 'meeting', 70, 'kamera'], ['Martini im Casino-Zelt', 'kantine', 60, 'ton', 'kantine'], ['Verfolgungsjagd im Sportwagen', 'aussen', 60, 'kamera', 'aussen']]),
+      sz('c', [['„Wir haben Sie erwartet, Mr. Blond“', 'foyer', 75, 'licht', 'chef'], ['Countdown der Grill-Bombe', 'buero', 65, 'kamera'], ['Fallschirmsprung vor Green Screen', 'meeting', 70, 'licht'], ['Die Gala-Explosion', 'kantine', 60, 'ton', 'kantine'], ['Kuss im Sonnenuntergang (Pflicht)', 'aussen', 60, 'kamera', 'aussen']])] }
+  };
+  DS.KUNDEN.forEach(function (k) { var t = tage[k.id]; if (t) { k.tage = t.tage; k.honorar = t.honorar; } });
+})();
+DS.tageVon = function (k) { return 1 + (k.tage ? k.tage.length : 0); };
+// Kunde mit den Szenen eines bestimmten Drehtags (alles andere wie beim Kunden)
+DS.tagKunde = function (k, tag) {
+  tag = tag || 1;
+  if (tag <= 1 || !k.tage) return k;
+  var t = Object.create(k); t.szenen = k.tage[tag - 2]; return t;
+};
+DS.planKunde = function (plan) { return DS.tagKunde(DS.KUNDEN[plan.kunde], plan.tag || 1); };
+// Kurzer Rueckblick auf die bisherigen Drehtage (fuer das Briefing am Folgeabend)
+DS.rueckblick = function (plan) {
+  var w = plan.tagWerte || [];
+  return w.map(function (t, i) { return 'Tag ' + (i + 1) + ': ★ ' + Math.round(t.kundeWert) + ' %, ♥ ' + Math.round(t.stimm) + ' %' + (t.offen ? ', ' + t.offen + ' Szene(n) offen' : ''); }).join(' · ') + '. Morgen geht es weiter.';
+};
+
+// ---------- Vierter Kinofilm: Parodie auf die grosse Autorennen-Filmreihe ----------
+(function () {
+  function sz(p, a) { return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; }); }
+  DS.KUNDEN.push({ id: 'furios', stufe: 'kino', firma: 'Kino „Fast & Furios“', logo: 'FURIOS', farbe: 'o', titel: '„Fast & Furios 14: Tiefergelegt“', honorar: 76000,
+    chef: 'Action-Star Dom Diesel', chefGeht: 'muss zum Familien-Grillen', marketing: 'Produzent Mr. Turbo',
+    brief: 'Teil 14 der Raser-Saga. Es geht um Familie. Und um einen Opel Manta mit Raketenantrieb. Die Physik hat Drehverbot.',
+    szenen: sz('s', [['Dom redet über Familie', 'foyer', 70, 'ton', 'chef'], ['Nitro-Knopf im Cockpit', 'buero', 65, 'licht'], ['Auto springt vom Hochhaus (grün)', 'meeting', 80, 'kamera'], ['Straßenrennen-Party im Zelt', 'kantine', 65, 'ton', 'kantine'], ['Burnout auf dem Backlot', 'aussen', 60, 'kamera', 'aussen']]),
+    tage: [
+      sz('b', [['Dom hebt ein Auto (aus Pappe)', 'foyer', 70, 'ton', 'chef'], ['Hacker-Garage im Cockpit-Set', 'buero', 65, 'licht'], ['Auto im Weltall vor Green Screen', 'meeting', 80, 'kamera'], ['Familien-Barbecue im Zelt', 'kantine', 60, 'ton', 'kantine'], ['Viertelmeile auf der Hauptstraße', 'aussen', 65, 'kamera', 'aussen']]),
+      sz('c', [['„Ich hab Familie.“ (Showdown)', 'foyer', 70, 'ton', 'chef'], ['Tresor am Abschleppseil', 'buero', 70, 'licht'], ['U-Boot gegen Manta (grün)', 'meeting', 75, 'kamera'], ['Siegerfeier mit Corona-Limo', 'kantine', 60, 'ton', 'kantine'], ['Der große Sprung über die Brücke', 'aussen', 70, 'kamera', 'aussen']])] });
+})();
+// Kino-Ereignis passend zur Raser-Saga
+DS.EVENTS.push({ id: 'ki_nitro', art: ['kino'], typ: 'skurril', an: 'kamera', titel: 'Zu viel Nitro',
+  text: 'Der Stunt-Manta hat so viel Nitro bekommen, dass er beim Anlassen schon 30 Meter weit fährt. Rückwärts.',
+  opt: [
+    { t: 'Rückwärts-Szene draus machen', spar: 10, kunde: 4, info: 'Der Produzent nennt es „ikonisch“.' },
+    { t: 'Mechaniker drosselt das Nitro', zeit: 15, geld: -120, info: 'Jetzt fährt er nur noch 15 Meter. Vorwärts.' },
+    { t: 'Den Star einfach daneben stellen', zeit: 5, skill: 'kamera', info: 'Dom posiert. Das Auto steht. Alles sieht schnell aus.' }
+  ], ignor: { zeit: 20, info: 'Der Manta parkt im Catering-Zelt.' } });
+
+// ---------- Fuenfter Kinofilm: Parodie auf die grosse Science-Fiction-Reihe mit den Pillen ----------
+(function () {
+  function sz(p, a) { return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; }); }
+  DS.KUNDEN.push({ id: 'matratze', stufe: 'kino', firma: 'Kino „Die Matratze“', logo: 'MATRATZE', farbe: 'g', titel: '„Die Matratze: Reloaded“', honorar: 78000,
+    chef: 'Star Nemo Anders', chefGeht: 'muss zum Sonnenbrillen-Fitting', marketing: 'Produzentin Frau Orakel',
+    brief: 'Ist die Welt echt? Nein, sie ist ein Studio. Nemo muss sich zwischen roter und blauer Pille entscheiden. Beides sind Tic Tacs.',
+    szenen: sz('s', [['Rote oder blaue Pille?', 'foyer', 70, 'ton', 'chef'], ['Grüner Zahlenregen im Cockpit', 'buero', 65, 'licht'], ['Kugeln ausweichen in Zeitlupe', 'meeting', 80, 'kamera'], ['Agent Schmidt im Zelt (100 Mal)', 'kantine', 65, 'ton', 'kantine'], ['Das klingelnde Telefon', 'aussen', 55, 'kamera', 'aussen']]),
+    tage: [
+      sz('b', [['„Es gibt keinen Löffel“', 'foyer', 70, 'ton', 'chef'], ['Kung-Fu per Download', 'buero', 70, 'licht'], ['Wandlauf vor Green Screen', 'meeting', 75, 'kamera'], ['Das Orakel backt Kekse', 'kantine', 60, 'ton', 'kantine'], ['Verfolgung auf dem Dach', 'aussen', 65, 'kamera', 'aussen']]),
+      sz('c', [['Nemo fliegt (an Seilen)', 'foyer', 70, 'ton', 'chef'], ['Der Architekt redet sehr lange', 'buero', 70, 'licht'], ['Endkampf im Regen (grün)', 'meeting', 80, 'kamera'], ['Rave in der Unterwelt', 'kantine', 60, 'ton', 'kantine'], ['Sonnenaufgang über Maschinen', 'aussen', 60, 'kamera', 'aussen']])] });
+})();
+DS.EVENTS.push({ id: 'ki_zeitlupe', art: ['kino'], typ: 'skurril', an: 'licht', titel: 'Bullet Time',
+  text: 'Für die Zeitlupe stehen 120 Fotokameras im Kreis. Eine hat den Akku vergessen. Natürlich die wichtigste.',
+  opt: [
+    { t: 'Lücke als „Glitch“ verkaufen', spar: 10, kunde: -3, info: 'Die Fans halten es für eine geheime Botschaft.' },
+    { t: 'Runner holt Akku', zeit: 15, skill: 'runner', info: '120 von 120. Die Zeitlupe ist perfekt.' },
+    { t: 'Mit Handy nachfotografieren', zeit: 5, qual: -1, info: 'Ein Bild ist hochkant. Man sieht es.' }
+  ], ignor: { qual: -1, info: 'Mitten in der Zeitlupe ruckelt es.' } });
+
+// ---------- Sechster Kinofilm: Parodie auf die grosse Zeitreise-Filmreihe ----------
+(function () {
+  function sz(p, a) { return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; }); }
+  DS.KUNDEN.push({ id: 'zeitreise', stufe: 'kino', firma: 'Kino „Vorwärts in die Vergangenheit“', logo: 'ZEITREISE', farbe: 'lb', titel: '„Vorwärts in die Vergangenheit“', honorar: 80000,
+    chef: 'Star Marvin McFliege', chefGeht: 'muss pünktlich ins Jahr 1955', marketing: 'Produzent Herr Fluxkompensator',
+    brief: 'Ein Teenager reist mit einem Zeitreise-Trabi in die Vergangenheit. Der Trabi braucht 88 km/h. Er schafft 62. Bergab.',
+    szenen: sz('s', [['Doc Blitz erklärt die Zeitreise', 'foyer', 70, 'ton', 'chef'], ['Die Garage voller Uhren', 'buero', 65, 'licht'], ['Der Trabi verschwindet (grün)', 'meeting', 80, 'kamera'], ['Tanzabend 1955 im Zelt', 'kantine', 65, 'ton', 'kantine'], ['Blitzeinschlag in die Kirchturmuhr', 'aussen', 60, 'licht', 'aussen']]),
+    tage: [
+      sz('b', [['„1,21 Kilowatt!“', 'foyer', 70, 'ton', 'chef'], ['Fluxkompensator lötet sich selbst', 'buero', 65, 'licht'], ['Schwebebrett vor Green Screen', 'meeting', 75, 'kamera'], ['Marvin spielt Gitarre zu laut', 'kantine', 60, 'ton', 'kantine'], ['Verfolgung mit dem Schwebebrett', 'aussen', 65, 'kamera', 'aussen']]),
+      sz('c', [['Doc Blitz kommt aus der Zukunft', 'foyer', 70, 'ton', 'chef'], ['Brief aus dem Jahr 1885', 'buero', 65, 'licht'], ['Fliegender Trabi (sehr grün)', 'meeting', 80, 'kamera'], ['Familienfoto wird wieder scharf', 'kantine', 60, 'ton', 'kantine'], ['88 km/h auf dem Backlot (bergab)', 'aussen', 65, 'kamera', 'aussen']])] });
+})();
+DS.EVENTS.push({ id: 'ki_zeit', art: ['kino'], typ: 'skurril', an: 'regie', titel: 'Anachronismus',
+  text: 'In der Szene von 1955 trägt ein Komparse eine Smartwatch. Und sie piept. Und er geht ran.',
+  opt: [
+    { t: 'Er ist jetzt auch ein Zeitreisender', spar: 10, kunde: 3, info: 'Neue Nebenfigur! Die Fans spekulieren jahrelang.' },
+    { t: 'Uhr abnehmen, neu drehen', zeit: 10, skill: 'regie', info: 'Jetzt ist es wieder 1955. Fast.' },
+    { t: 'Später wegretuschieren', geld: -200, info: 'Die Uhr verschwindet. Die Rechnung nicht.' }
+  ], ignor: { qual: -1, info: 'Die Smartwatch bleibt im Film. Ein Fehler für die Ewigkeit.' } });
+
+// ---------- Siebter Kinofilm: Parodie auf die grosse Dinosaurier-Filmreihe ----------
+(function () {
+  function sz(p, a) { return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; }); }
+  DS.KUNDEN.push({ id: 'jurassic', stufe: 'kino', firma: 'Kino „Jurassic Parkplatz“', logo: 'JURASSIC', farbe: 'g', titel: '„Jurassic Parkplatz“', honorar: 82000,
+    chef: 'Star Dr. Alan Grabbel', chefGeht: 'muss zur Fossilien-Messe', marketing: 'Produzent Mr. Hammond-Meier',
+    brief: 'Ein Milliardär klont Dinosaurier auf einem Supermarkt-Parkplatz. Was soll schon schiefgehen. Der T-Rex ist aus Gummi und hat Launen.',
+    szenen: sz('s', [['„Willkommen im Jurassic Parkplatz!“', 'foyer', 70, 'ton', 'chef'], ['Kontrollraum mit Bildschirmschoner', 'buero', 65, 'licht'], ['Brachiosaurus vor Green Screen', 'meeting', 80, 'kamera'], ['Raptoren in der Großküche', 'kantine', 65, 'ton', 'kantine'], ['Das zitternde Wasserglas', 'aussen', 60, 'kamera', 'aussen']]),
+    tage: [
+      sz('b', [['„Das Leben findet einen Weg“', 'foyer', 70, 'ton', 'chef'], ['Strom aus, Zäune aus', 'buero', 65, 'licht'], ['T-Rex jagt den Jeep (grün)', 'meeting', 80, 'kamera'], ['Dino-Eier im Zelt ausbrüten', 'kantine', 60, 'ton', 'kantine'], ['Flucht über den Elektrozaun', 'aussen', 65, 'kamera', 'aussen']]),
+      sz('c', [['Grabbel versteckt sich im Baum', 'foyer', 70, 'ton', 'chef'], ['Neustart im Kontrollraum', 'buero', 65, 'licht'], ['Raptor öffnet die Tür (grün)', 'meeting', 75, 'kamera'], ['Der T-Rex brüllt im Foyer-Zelt', 'kantine', 60, 'ton', 'kantine'], ['Hubschrauber in den Sonnenuntergang', 'aussen', 60, 'kamera', 'aussen']])] });
+})();
+DS.EVENTS.push({ id: 'ki_dino', art: ['kino'], typ: 'skurril', an: 'licht', titel: 'Der Gummi-T-Rex',
+  text: 'Der animatronische T-Rex hat sich im Regen verschluckt. Er nickt jetzt nur noch. Ununterbrochen. Wie ein Wackeldackel.',
+  opt: [
+    { t: 'Nicken als „Drohgebärde“ drehen', spar: 10, kunde: -3, info: 'Im Kino gruselt sich niemand. Aber alle lachen.' },
+    { t: 'Techniker föhnt ihn trocken', zeit: 20, geld: -100, info: 'Er brüllt wieder. Etwas heiser.' },
+    { t: 'Nur Schatten an der Wand', zeit: 5, skill: 'licht', qual: 1, info: 'Ein Schatten macht mehr Angst als jeder Gummi-Dino.' }
+  ], ignor: { qual: -1, info: 'Der Dino nickt im ganzen Film zustimmend.' } });
+
+// ---------- Alle Auftraege als Parodien auf bekannte Firmen, Musiker und Fernsehformate ----------
+(function () {
+  var P = {
+    kowalski: { firma: 'Würst Schraubenwelt', logo: 'WÜRST', titel: '„Wir verschrauben die Welt“', chef: 'Seniorchef Reinhold Würst', marketing: 'Frau Brettschneider',
+      brief: 'Imagefilm für den Schrauben-Riesen aus dem Ländle. Der Chef will „modern, aber schwäbisch“. Das Marketing will „jung, aber mit Dübel“.',
+      tage: [['Chef-Statement am Firmenlogo', 'Vertrieb bei der „kreativen Arbeit“', 'Interview Personalchefin', 'Lockere Mittagspause (gestellt)', 'Totale vom Schraubenlager']] },
+    kruemel: { firma: 'Krampf Backstuben', logo: 'KRAMPF', titel: '„Backen mit Krampf (und Hefe)“', chef: 'Bäckermeister Krampf', marketing: 'Frau Krampf junior',
+      brief: 'Die Zentrale der Bäckereikette soll „nach frischen Brötchen aussehen“. Es ist ein Bürogebäude mit Teppichboden.',
+      tage: [['Meister Krampf begrüßt die Welt', 'Brötchen-Logistik am Bildschirm', 'Azubi-Interview: „Warum Mehl?“', 'Gemeinsames Frühstück (um 12 Uhr)', 'Lieferwagen fährt ins Morgenrot']] },
+    pfennig: { firma: 'Deutsche Bahnsteig AG', logo: 'BAHNSTEIG', titel: '„Pünktlich wie nie“', chef: 'Vorstand Dr. Weiche', marketing: 'Herr Gleis',
+      brief: 'Imagefilm für die Bahn-Zentrale zum Thema Pünktlichkeit. Ihr müsst also pünktlich fertig werden. Die Ironie ist allen bewusst.',
+      tage: [['Dr. Weiche erklärt die Verspätung', 'Fahrplan-Chaos am Bildschirm', 'Interview mit dem Zugbegleiter', 'Mittagspause im Bordbistro-Stil', 'Bahnsteig-Schild im Gegenlicht']] },
+    frischfix: { firma: 'Lidle Supermarkt', logo: 'LIDLE', titel: '„Lidle lohnt sich (fast)“',
+      brief: 'TV-Spot für den Discounter. Die Agentur will „Emotion“. Die Filialleiterin will „mehr Bananen im Angebot“. Beides gleichzeitig.' },
+    knusper: { firma: "Knellogg's Cornflakes", logo: 'KNELLOGGS', titel: '„Weckt den Tiger in dir (halb)“', chef: 'Gründer Kalle Knellogg',
+      brief: 'Frühstücks-Spot. Das Flake muss in Zeitlupe fallen und der Tiger (Kostüm, 38 Grad) muss gute Laune haben.',
+      tage: [['Der Tiger beißt ins Flake', 'Familie greift begeistert zu', 'Flakes fallen in Zeitlupe', 'Kinder jubeln an der Kasse', 'Lieferwagen voller Crunch']] },
+    blubb: { firma: 'Kola-Kola', logo: 'KOLA KOLA', titel: '„Mach mal Pause (aber kurz)“',
+      brief: 'Weihnachtsspot im Hochsommer. Die Brause muss perlen, die Kundschaft muss strahlen, und der Weihnachtstruck muss irgendwie auf den Parkplatz.',
+      tage: [['Herr Sprudel öffnet die Flasche', 'Kühlregal voller Glück', 'Perlen in Makro', 'Anstoßen an der Kasse', 'Der Weihnachtstruck im Juli']] },
+    blechwolf: { firma: 'Dammstein', logo: 'DAMMSTEIN', titel: '„Du hast (keine Zeit)“', chef: 'Frontmann Zill', marketing: 'Bandmanager Ricky',
+      brief: 'Video der härtesten Band des Landes. Viel Feuer, viel rollendes R, viel Lautstärke. Die Pyrotechnik hat eine eigene Versicherung.',
+      tage: [['Zill singt mit Flammenwerfer', 'Gitarrenriff an der Bar', 'Backstage: Band beim Muskelöl', 'Fans im Moshpit', 'Feuerwerk im Hinterhof']] },
+    luna: { firma: 'Helene Fischstäbchen', logo: 'HELENE', titel: '„Atemlos durch den Drehtag“', chef: 'Schlagerstar Helene', chefGeht: 'muss zur Samstagabend-Show',
+      brief: 'Schlager-Video. Helene will Glitzer, Konfetti und einen Hubschrauber. Die Plattenfirma will Glitzer, aber billiger.',
+      tage: [['Helene im Glitzerregen', 'Schunkeln an der Bar', 'Umziehen in 30 Sekunden', 'Fan-Choreo zum Refrain', 'Helene im Regen (bestellt)']] },
+    kartoffel: { firma: 'Capital Brot', logo: 'BROT', titel: '„Brot, Brot, Brot“', chef: 'Rapper Capital Brot', chefGeht: 'muss zur Shisha-Bar-Eröffnung',
+      brief: 'Deutschrap-Video. Goldketten, ein tiefergelegter Lieferwagen und sehr viel Autotune. Bitte nichts davon essen.',
+      tage: [['Brot rappt auf der Bühne', 'Apfelschorle statt Champagner', 'Autotune-Session im Backstage', 'Crowd geht ab', 'Tiefergelegter Lieferwagen im Hof']] },
+    sonnenhof: { firma: 'Doku „Bauer sucht Sau“', logo: 'BAUER', titel: '„Bauer sucht Sau“', marketing: 'Moderatorin Frau Kuppel',
+      brief: 'Kuppel-Doku. Bäuerin Hilde sucht keinen Mann, sondern ihre entlaufene Sau Berta. Die Redaktion will trotzdem Romantik.',
+      tage: [['Hilde stellt sich vor', 'Morgens im Stall', 'Der Traktor will nicht', 'Mittagessen mit den Kandidaten', 'Suche nach Berta auf der Weide'],
+        ['Das erste Date (mit Sau)', 'Stallarbeit im Gegenlicht', 'Opa repariert alles', 'Abendbrot mit Liebesbrief', 'Sonnenuntergang über der Weide']] },
+    bienen: { firma: 'Die Sendung mit der Kuh', logo: 'KUH', titel: '„Die Sendung mit der Kuh“', chef: 'Moderator Kalle Erklär', chefGeht: 'muss zur nächsten Sachgeschichte',
+      brief: 'Kinder-Doku: Wie kommt der Honig ins Glas? Alles muss in einfachen Sätzen erklärt werden. Auch für die Erwachsenen.',
+      tage: [['Kalle erklärt den Bienenstock', 'Honig schleudern im Stall', 'Bienenkästen reparieren', 'Honigbrot für alle Kinder', 'Bienenflug in Zeitlupe'],
+        ['„Klingt komisch, ist aber so“', 'Wachs schmelzen', 'Die Königin im Makro', 'Honigverkostung mit Nachbarn', 'Blütenmeer am Feldrand']] },
+    kaese: { firma: 'Gallileo', logo: 'GALLILEO', titel: '„Gallileo: Wie wird Käse gemacht?“', marketing: 'Reporter Herr Fakt',
+      brief: 'Wissensmagazin. Jede Szene braucht eine Zahl, eine Grafik und das Wort „unglaublich“. Gottfried findet nichts davon unglaublich.' },
+    tatort: { firma: 'Krimi „Tatwort“', logo: 'TATWORT', titel: '„Tatwort: Tod im Mehrzweckraum“' },
+    klinik: { firma: 'Serie „In aller Feindschaft“', logo: 'KLINIK', titel: '„In aller Feindschaft“',
+      brief: 'Arztserie, Staffel 26. Jeder liebt jeden, alle sind verwandt, und keiner arbeitet je eine Schicht zu Ende.' },
+    wg: { firma: 'Serie „Bottrop – Tag & Nacht“', logo: 'BOTTROP', titel: '„Bottrop – Tag & Nacht“', chef: 'Laiendarsteller Tobi Tusch',
+      brief: 'Scripted Reality. Alle schreien, keiner kann Text, und jede Szene endet mit einem langen Blick in die Kamera.',
+      tage: [['Tobis Drama am Küchentisch', 'Streit um den Kühlschrank', 'Verwechslung in der Maske', 'WG-Party mit Kamerablick', 'Auszug mit Tränen'],
+        ['Tobi und der Vermieter', 'Putzplan-Krise', 'Das Date im Bad', 'Spieleabend mit Kamerablick', 'Umzugskarton-Chaos']] }
+  };
+  DS.KUNDEN.forEach(function (k) {
+    var p = P[k.id]; if (!p) return;
+    ['firma', 'logo', 'titel', 'chef', 'chefGeht', 'marketing', 'brief'].forEach(function (f) { if (p[f]) k[f] = p[f]; });
+    if (p.tage) p.tage.forEach(function (titel, t) { var l = t === 0 ? k.szenen : k.tage && k.tage[t - 1]; if (l) titel.forEach(function (x, i) { l[i].titel = x; }); });
+  });
+  // Pfennig ist jetzt die Bahn: kundeneigene Ereignisse anpassen
+  function ev(id, text, infos) { var e = DS.evSuche(id); if (!e) return; e.text = text; infos.forEach(function (x, i) { if (x && e.opt[i]) { if (x.t) e.opt[i].t = x.t; if (x.info) e.opt[i].info = x.info; } }); }
+  ev('frist', 'Heute ist Fahrplanwechsel. Alle Mitarbeiter rennen mit neuen Fahrplänen durchs Bild. Im Laufschritt.', [null, null, { info: 'Der Runner kennt jetzt alle Gleise auswendig.' }]);
+  ev('taschenrechner', 'Dr. Weiche will im Film vorrechnen, warum 40 Minuten Verspätung „statistisch pünktlich“ sind. Dafür prüft er gratis euer Budget.',
+    [{ info: 'Er findet 250 Euro. Und rechnet im Bild eine Verspätung schön. Stolz.' }]);
+  ev('aktenturm', 'Im Büro steht ein Turm aus alten Fahrplänen, zwei Meter hoch. Der Beleuchter will eine Lampe darauf stellen. „Spart ein Stativ.“',
+    [{ risiko: null }, { info: 'Sieht sehr nach Bahn aus. Perfekt.' }]);
+  var at = DS.evSuche('aktenturm'); if (at) { at.opt[0].risiko.gut.info = 'Hält. Fahrpläne sind stabiler als Züge.'; at.opt[0].risiko.schlecht.info = 'Der Turm fällt. Alle Fahrpläne gemischt. Merkt keiner.'; }
+})();
+
+// ---------- Vierte Serie: Parodie auf die Autobahn-Actionserie ----------
+(function () {
+  function sz(p, a) { return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; }); }
+  DS.KUNDEN.push({ id: 'kobra', stufe: 'serie', firma: 'Serie „Alarm für Kobra 11½“', logo: 'KOBRA', farbe: 'b', titel: '„Alarm für Kobra 11½“', honorar: 38500,
+    chef: 'Star-Kommissar Ben Blech', chefGeht: 'muss zum Stunt-Briefing', marketing: 'Senderchefin Frau Crash',
+    brief: 'Die Autobahnpolizei-Serie. Pro Folge müssen mindestens drei Autos fliegen, heute sind es sieben. Die Autobahn ist eine gesperrte Straße hinterm Studio.',
+    szenen: sz('s', [['Blech springt über die Motorhaube', 'foyer', 70, 'ton', 'chef'], ['Lagebesprechung im Revier', 'buero', 65, 'licht'], ['Unfallopfer in der Maske', 'meeting', 60, 'licht'], ['Zeugen in der Raststätte', 'kantine', 60, 'ton', 'kantine'], ['Auto fliegt über die Leitplanke', 'aussen', 70, 'kamera', 'aussen']]),
+    tage: [sz('b', [['Verhör mit Sonnenbrille', 'foyer', 65, 'ton', 'chef'], ['Partner streiten im Revier', 'buero', 65, 'kamera'], ['Schminken für die Explosion', 'meeting', 60, 'licht'], ['Schlägerei an der Raststätte', 'kantine', 60, 'kamera', 'kantine'], ['Sieben Autos in einer Szene', 'aussen', 75, 'kamera', 'aussen']])] });
+})();
+DS.EVENTS.push({ id: 'se_crash', art: ['serie'], typ: 'skurril', an: 'kamera', titel: 'Der Stuntwagen',
+  text: 'Der Stuntwagen soll spektakulär über die Leitplanke fliegen. Er bleibt stattdessen mit qualmendem Auspuff davor stehen. Und hupt.',
+  opt: [
+    { t: 'Zweiten Wagen aus dem Fundus holen', zeit: 20, geld: -300, info: 'Dieser fliegt. Sehr weit. Zu weit.' },
+    { t: 'Aus fünf Kamerawinkeln schneiden', spar: 10, skill: 'kamera', info: 'Im Schnitt fliegt er fünfmal. Klassisch.' },
+    { t: 'Hupen als Pointe drehen', kunde: -4, stimm: 6, info: 'Bester Outtake der Staffel.' }
+  ], ignor: { zeit: 20, info: 'Der Wagen qualmt den ganzen Vormittag.' } });
+(function () { [['frist', 'Fahrplanwechsel'], ['taschenrechner', 'Schönrechnen'], ['aktenturm', 'Der Fahrplan-Turm']].forEach(function (x) { var e = DS.evSuche(x[0]); if (e) e.titel = x[1]; }); })();
+
 </script>
 <script>/* src/core.js */
 // Drehschluss – Speichern, Hilfsfunktionen, Oberflaechen-Bausteine, Klang
@@ -3232,13 +3429,14 @@ var DS = window.DS || (window.DS = {});
 DS.SLOTS = 3;
 DS.slotKey = function (n) { return 'drehschluss.platz' + n; };
 DS.neueKarriere = function () {
-  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, goldeneKlappe: false, tippGesehen: false, zeit: null, evVerlauf: [] };
+  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, goldeneKlappe: false, tutorial: {}, tippGesehen: false, zeit: null, evVerlauf: [] };
 };
 DS.pruefeStand = function (d) {
   if (!d || d.v !== 1 || typeof d.geld !== 'number' || typeof d.ruf !== 'number') return null;
   var n = DS.neueKarriere();
   for (var k in n) if (d[k] === undefined) d[k] = n[k];
   if (DS.stufeFuerRuf) d.stufe = Math.max(d.stufe || 0, DS.stufeFuerRuf(d.ruf));
+  if (d.auftraege > 0 && !Object.keys(d.tutorial || {}).length) d.tutorial = { plan: 1, crew: 1, dispo: 1, dreh: 1, ergebnis: 1, shop: 1 }; // alte Spielstaende: kein Tutorial mehr
   return d;
 };
 DS.ladePlatz = function (n) {
@@ -3489,6 +3687,32 @@ DS.toast = function (scene, str, color) {
   t._weg = function () { if (t._fort) return; t._fort = true; if (scene._tslots[slot] === t) scene._tslots[slot] = null; scene.tweens.killTweensOf([t, bg]); t.destroy(); bg.destroy(); };
   scene.tweens.add({ targets: [t, bg], alpha: 0, delay: 2600, duration: 500, onComplete: function () { t._weg(); } });
   return t;
+};
+
+// ---------- Tutorial beim ersten Spielen: kurze Karte mit Markierung ----------
+DS.tutorial = function (scene, key, titel, text, opt) {
+  opt = opt || {};
+  var s = DS.save; if (!s || DS.TEST) return false;
+  s.tutorial = s.tutorial || {};
+  if (s.tutorial[key] || s.tutorial.aus || scene._tutOffen) return false;
+  scene._tutOffen = true;
+  var D = 1800, items = [];
+  function L(o) { items.push(o); return o; }
+  L(scene.add.rectangle(0, 0, 480, 270, 0x000000, 0.45).setOrigin(0, 0).setDepth(D).setInteractive());
+  if (opt.ziel) {
+    var z = opt.ziel, g = L(scene.add.graphics().setDepth(D + 1));
+    g.lineStyle(2, DS.COL.gelb, 1); g.strokeRect(z[0] - 2, z[1] - 2, z[2] + 4, z[3] + 4);
+    scene.tweens.add({ targets: g, alpha: 0.25, duration: 450, yoyo: true, repeat: -1 });
+  }
+  var y = opt.y != null ? opt.y : 150, h = opt.h || 88;
+  L(DS.panel(scene, 60, y, 360, h, { depth: D + 2, fill: 0x29366f, rand: DS.COL.gelb }));
+  L(DS.txt(scene, 70, y + 6, '? ' + titel, { color: DS.COL.gelb, depth: D + 3 }));
+  L(DS.txt(scene, 70, y + 20, text, { maxWidth: 340, color: DS.COL.text, depth: D + 3 }));
+  function zu() { scene._tutOffen = false; items.forEach(function (o) { o.destroy(); }); DS.speichern(); if (opt.danach) opt.danach(); }
+  L(DS.button(scene, 326, y + h - 21, 86, 16, 'Verstanden', function () { s.tutorial[key] = true; zu(); }, { color: DS.COL.gruen, depth: D + 3 }));
+  L(DS.button(scene, 70, y + h - 21, 110, 16, 'Tutorial aus', function () { s.tutorial.aus = true; zu(); }, { color: DS.COL.panel2, depth: D + 3 }));
+  if (opt.beiStart) opt.beiStart();
+  return true;
 };
 
 // ---------- Ruf-Fortschritt bis zur naechsten Stufe ----------
@@ -3995,7 +4219,8 @@ DS.PlanScene = new Phaser.Class({
     if (!this.plan.angebot) this.plan.angebot = DS.crewAngebot(DS.KUNDEN[this.plan.kunde], s.letzteCrew);
     DS.einblenden(this, 'planung');
     if (!this.plan.schritt) this.plan.schritt = DS.crewWerte(this.plan).voll ? 3 : (Object.keys(this.plan.crew).length ? 2 : 1);
-    this.kunde = DS.KUNDEN[this.plan.kunde];
+    this.kunde = DS.planKunde(this.plan);
+    this.tage = DS.tageVon(this.kunde); this.tag = this.plan.tag || 1;
     this.rolle = 'regie';
     this.sel = 0;
     this.tab = this.plan.schritt >= 3 ? 'dispo' : (this.plan.schritt === 2 ? 'crew' : 'briefing');
@@ -4010,7 +4235,7 @@ DS.PlanScene = new Phaser.Class({
     var self = this, k = this.kunde;
     DS.panel(this, 0, 0, 480, 30, { fill: 0x1a1c2c });
     DS.txt(this, 6, 4, 'VORABEND · ' + DS.STUFEN[DS.kundeStufe(k)].name + ' ' + k.titel, { color: DS.COL.gelb });
-    DS.txt(this, 6, 16, k.firma, { color: DS.COL.hell });
+    DS.txt(this, 6, 16, k.firma + (this.tage > 1 ? ' · Drehtag ' + this.tag + '/' + this.tage : ''), { color: this.tage > 1 ? DS.COL.hblau : DS.COL.hell });
     this.kontoTxt = DS.txt(this, 474, 4, 'Konto ' + DS.euro(DS.save.geld), { align: 'right', color: DS.COL.hell });
     DS.rufBalken(this, 330, 16, 144);
     this.tabs = {};
@@ -4037,6 +4262,7 @@ DS.PlanScene = new Phaser.Class({
   // Laden: dauerhafte Ausruestung fuer die eigene Produktionsfirma
   zeigeShop: function () {
     var self = this, D = 1500, items = [];
+    this.time.delayedCall(50, function () { DS.tutorial(self, 'shop', 'Ausrüstung', 'Mit dem Gewinn aus deinen Aufträgen kaufst du hier dauerhafte Vorteile für deine Firma. Je teurer, desto stärker.', { y: 100, h: 72 }); });
     function L(o) { items.push(o); return o; }
     function zu() { items.forEach(function (o) { o.destroy(); }); }
     L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.7).setOrigin(0, 0).setDepth(D).setInteractive());
@@ -4077,8 +4303,8 @@ DS.PlanScene = new Phaser.Class({
   },
   aktualisiereFuss: function () {
     var cw = DS.crewWerte(this.plan), k = this.kunde;
-    var rest = DS.honorar(k) - cw.gagen;
-    this.fussText.setText('Honorar ' + DS.euro(DS.honorar(k)) + '  –  Gagen ' + DS.euro(cw.gagen) + '  =  ' + DS.euro(rest));
+    var rest = DS.honorar(k) - cw.gagen * this.tage + (this.plan.kostenBisher || 0);
+    this.fussText.setText('Honorar ' + DS.euro(DS.honorar(k)) + '  –  Gagen ' + DS.euro(cw.gagen) + (this.tage > 1 ? ' ×' + this.tage + ' Tage' : '') + (this.plan.kostenBisher ? '  ' + DS.euro(this.plan.kostenBisher) : '') + '  =  ' + DS.euro(rest));
     var fehlt = DS.ROLLEN.filter(function (r) { return !this.plan.crew[r.id]; }, this).map(function (r) { return r.name; });
     var hinweis, farbe = DS.COL.hell;
     if (this.tab === 'briefing') {
@@ -4107,6 +4333,10 @@ DS.PlanScene = new Phaser.Class({
     if (this.tab === 'briefing') this.zeigeBriefing();
     if (this.tab === 'crew') this.zeigeCrew();
     if (this.tab === 'dispo') this.zeigeDispo();
+    var self = this;
+    if (this.tab === 'briefing') DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 });
+    if (this.tab === 'crew') DS.tutorial(this, 'crew', 'Die Crew buchen', 'Links stehen die 5 Rollen. Wähle für jede eine Person aus (Buchen). Mehr ★ = schneller und schönere Bilder, aber teurer. Unten siehst du, wie viel vom Honorar übrig bleibt.', { ziel: [162, 54, 312, 182], y: 60, h: 88 });
+    if (this.tab === 'dispo') DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Mit ▲▼ änderst du die Reihenfolge der Szenen, mit ◀▶ oben den Drehbeginn. ⚠ zeigt ein Problem: Star nur bis 13 Uhr, Kantine nur mittags voll, Regen, Pause nach 6 Std. Ziel: überall ✓ und vor dem Feierabend fertig.', { ziel: [6, 54, 468, 182], y: 140, h: 96 });
     this.aktualisiereFuss();
     DS.speichern();
   },
@@ -4117,8 +4347,8 @@ DS.PlanScene = new Phaser.Class({
     // Auftrag
     L(DS.panel(this, 6, 54, 300, 182));
     L(DS.txt(this, 14, 60, 'Der Auftrag', { color: DS.COL.gelb }));
-    L(DS.txt(this, 14, 74, k.brief, { maxWidth: 284, color: DS.COL.text }));
-    L(DS.txt(this, 14, 116, 'Drehort: ' + m.ort, { maxWidth: 284, color: DS.COL.hell }));
+    L(DS.txt(this, 14, 74, this.tag > 1 ? DS.rueckblick(this.plan) : k.brief, { maxWidth: 284, color: DS.COL.text }));
+    L(DS.txt(this, 14, 116, 'Drehort: ' + m.ort + (this.tage > 1 ? ' · Drehtag ' + this.tag + ' von ' + this.tage : ''), { maxWidth: 284, color: this.tage > 1 ? DS.COL.hblau : DS.COL.hell }));
     // Regeln des Tages: kurz und knapp
     var g = L(this.add.graphics()); g.fillStyle(0x566c86, 0.5); g.fillRect(14, 132, 284, 1);
     L(DS.txt(this, 14, 140, 'Heute wichtig', { color: DS.COL.gelb }));
@@ -4171,7 +4401,7 @@ DS.PlanScene = new Phaser.Class({
     var liste = (plan.angebot[this.rolle] || []).map(function (id) { return DS.crewById(self.rolle, id); }).filter(Boolean);
     L(DS.panel(this, 162, 54, 312, 182));
     // Was diese Rolle bewirkt
-    L(DS.txt(this, 168, 58, DS.ROLLEN_WIRKUNG[this.rolle], { color: DS.COL.hblau }));
+    L(DS.txt(this, 168, 58, this.tag > 1 ? 'Die Crew ist für alle ' + this.tage + ' Drehtage gebucht.' : DS.ROLLEN_WIRKUNG[this.rolle], { color: this.tag > 1 ? DS.COL.gelb : DS.COL.hblau }));
     // Drehtag-Dauer mit diesem Kandidaten (fehlende Rollen mit mittlerem Kandidaten geschaetzt)
     function dauer(rolle, id) {
       var crew = {};
@@ -4215,7 +4445,7 @@ DS.PlanScene = new Phaser.Class({
         if (frei.length) self.rolle = frei[0].id;
         self.zeigeTab();
       }, { color: DS.COL.gruen, klang: 'geld' }));
-      if (gesperrt || gewaehlt) btn.setEnabled(false);
+      if (gesperrt || gewaehlt || self.tag > 1) btn.setEnabled(false);
       if (gewaehlt) btn.setActive2(true);
     });
   },
@@ -4341,7 +4571,8 @@ DS.ShootScene = new Phaser.Class({
   create: function (data) {
     var self = this;
     this.plan = data.plan;
-    this.kunde = DS.KUNDEN[this.plan.kunde];
+    this.kunde = DS.planKunde(this.plan);
+    this.tage = DS.tageVon(this.kunde); this.tag = this.plan.tag || 1;
     this.cw = DS.crewWerte(this.plan);
     this.OX = 232; this.OY = 58;
     this._toasts = 0;
@@ -4353,6 +4584,7 @@ DS.ShootScene = new Phaser.Class({
 
     // ----- Zustand -----
     var startLaune = DS.clamp(70 + (DS.hat('kaffee') ? 8 : 0) + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
+    if (this.plan.stimmVortag != null) startLaune = Math.round((startLaune + this.plan.stimmVortag) / 2); // Laune vom Vortag wirkt nach
     var w = this.plan.wetter;
     var regnet = Math.random() * 100 < w.chance;
     this.st = {
@@ -4392,6 +4624,7 @@ DS.ShootScene = new Phaser.Class({
     else {
       this.status('Ankunft am Set. Aufbau läuft...');
       this.titelkarte();
+      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer und die Pause. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen über den Leuten – antippen und entscheiden.', { ziel: [352, 21, 126, 66], y: 100, h: 96, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 1); } }); });
       if (!DS.save.auftraege) DS.toast(this, 'Tipp: ♥ und ★ oben antippen = Erklärung', DS.COL.hell);
     }
     this.licht();
@@ -4408,7 +4641,7 @@ DS.ShootScene = new Phaser.Class({
     DS.rrect(g, 110, 66, 260, 60, 0x000000, 0.35);
     var p = DS.panel(this, 110, 62, 260, 60, { fill: 0x29366f, rand: DS.COL.gelb });
     var k = this.add.sprite(140, 92, 'klappe', 0).setScale(2);
-    var t1 = DS.txt(this, 256, 70, 'DREHTAG', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true });
+    var t1 = DS.txt(this, 256, 70, this.tage > 1 ? 'DREHTAG ' + this.tag + '/' + this.tage : 'DREHTAG', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true });
     var t2 = DS.txt(this, 256, 92, this.kunde.firma, { align: 'center', color: DS.COL.text, shadow: true });
     var w = this.plan.wetter || {};
     var t3 = DS.txt(this, 256, 106, (w.regen ? '☂ Regen ab ca. ' + DS.uhr(w.ab) : 'Sonne satt') + ' · Start ' + DS.uhr(this.plan.start), { align: 'center', color: DS.COL.hell });
@@ -4694,7 +4927,7 @@ DS.ShootScene = new Phaser.Class({
     g.fillStyle(0xffffff, 1); g.fillRect(X(st.clock), y - 2, 1, 10);
   },
   aktualisiereHud: function () {
-    var st = this.st, rest = DS.honorar(this.kunde) - this.cw.gagen + st.kosten;
+    var st = this.st, rest = DS.honorar(this.kunde) - this.cw.gagen * this.tage + (this.plan.kostenBisher || 0) + st.kosten;
     this.hUhr.setText('⏰' + DS.uhr(st.clock));
     this.hGeld.setText(DS.euro(rest));
     this.hGeld.setTint(rest < 0 ? DS.COL.rot : DS.COL.hgruen);
@@ -4966,7 +5199,7 @@ DS.ShootScene = new Phaser.Class({
     var probe = DS.txt(this, 0, 0, ev.text, { maxWidth: w - 16 });
     var th = probe.getTextBounds().local.height; probe.destroy();
     var pt = this.planText(this.prognose());
-    var restGeld = DS.honorar(this.kunde) - this.cw.gagen + this.st.kosten;
+    var restGeld = DS.honorar(this.kunde) - this.cw.gagen * this.tage + (this.plan.kostenBisher || 0) + this.st.kosten;
     var lageTxt = 'Lage: ' + (pt.kurz || '') + ' · Budget ' + DS.euro(restGeld).replace(' ', '');
     var probe2 = DS.txt(this, 0, 0, lageTxt, { maxWidth: w - 16 });
     var lh = probe2.getTextBounds().local.height; probe2.destroy();
@@ -5252,12 +5485,28 @@ DS.wertung = function (r) {
   return { gewinn: gewinn, budget: budget, zeit: zeit, stimm: stimm, kunde: kunde, gesamt: gesamt, klappen: klappen, ruf: ruf, ueber: ueber };
 };
 
+// Alle Drehtage einer Produktion zu einer Wertung zusammenfassen
+DS.tageZusammen = function (r, tage) {
+  var alle = (r.plan.tagWerte || []).concat([{ kundeWert: r.kundeWert, stimm: r.stimm, kosten: r.kosten, ueberMin: r.ueberMin, offen: r.offen, qual: r.qual, ende: r.ende }]);
+  var n = alle.length, z = Object.assign({}, r), qual = {};
+  function schnitt(f) { return alle.reduce(function (a, t) { return a + (t[f] || 0); }, 0) / n; }
+  alle.forEach(function (t) { for (var q in t.qual) qual[q] = t.qual[q]; });
+  z.kundeWert = schnitt('kundeWert'); z.stimm = schnitt('stimm'); z.ueberMin = schnitt('ueberMin');
+  z.kosten = alle.reduce(function (a, t) { return a + t.kosten; }, 0);
+  z.offen = alle.reduce(function (a, t) { return a + (t.offen || 0); }, 0);
+  z.gagen = r.gagen * tage; z.qual = qual;
+  return z;
+};
+
 DS.ResultScene = new Phaser.Class({
   Extends: Phaser.Scene,
   initialize: function () { Phaser.Scene.call(this, { key: 'Ergebnis' }); },
 
   create: function (r) {
     var self = this, k = DS.KUNDEN[r.kunde];
+    var tage = DS.tageVon(k), tag = (r.plan && r.plan.tag) || 1;
+    if (tage > 1 && tag < tage) { this.zwischenTag(r, k, tag, tage); return; }
+    if (tage > 1) r = DS.tageZusammen(r, tage);
     var w = DS.wertung(r);
     // Karriere fortschreiben und speichern
     var s = DS.save;
@@ -5297,10 +5546,16 @@ DS.ResultScene = new Phaser.Class({
       self.tweens.add({ targets: o, v: z[1] / 100, duration: 700, delay: 200 + i * 250, onUpdate: function () { b.set(o.v); } });
       b.set(0);
     });
-    // Szenen
+    // Szenen (bei mehreren Drehtagen: pro Tag zusammengefasst)
     var y2 = 160;
     DS.txt(this, 16, y2, 'Szenen:', { color: DS.COL.hell });
-    k.szenen.forEach(function (sz, i) {
+    if (tage > 1) {
+      for (var td = 1; td <= tage; td++) {
+        var szl = DS.tagKunde(k, td).szenen, im = szl.filter(function (sz) { return r.qual[sz.id]; });
+        var schnitt = im.length ? im.reduce(function (a, sz) { return a + r.qual[sz.id]; }, 0) / im.length : 0;
+        DS.txt(self, 60 + (td - 1) * 64, y2, 'T' + td + ' ' + im.length + '/' + szl.length + ' ★' + schnitt.toFixed(1).replace('.', ','), { color: im.length === szl.length ? DS.COL.gelb : DS.COL.orange });
+      }
+    } else k.szenen.forEach(function (sz, i) {
       var q = r.qual[sz.id];
       DS.txt(self, 70 + i * 37, y2, q ? '★★★★★'.slice(0, q) : '✗', { color: q ? DS.COL.gelb : DS.COL.rot });
     });
@@ -5355,7 +5610,44 @@ DS.ResultScene = new Phaser.Class({
     DS.txt(this, 464, 216, 'Nächster Kunde:', { align: 'right', color: DS.COL.hell });
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
     DS.sfx('ende');
+    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Der Kunde zählt am meisten. Dein Gewinn kommt aufs Konto (dafür gibt es Ausrüstung). Der Ruf füllt den gelben Balken unten: Ist er voll, steigst du in die nächste Stufe auf, mit neuen Drehorten und Kunden.', { ziel: [8, 204, 464, 34], y: 70, h: 96 }); });
   },
+  // Zwischenstand nach einem Drehtag einer mehrtaegigen Produktion
+  zwischenTag: function (r, k, tag, tage) {
+    var self = this, s = DS.save, pl = s.plan || r.plan;
+    s.plan = pl;
+    pl.tagWerte = pl.tagWerte || [];
+    pl.tagWerte.push({ kundeWert: r.kundeWert, stimm: r.stimm, kosten: r.kosten, ueberMin: r.ueberMin, offen: r.offen, qual: r.qual, ende: r.ende, ereignisse: r.log.length });
+    pl.kostenBisher = (pl.kostenBisher || 0) + r.kosten;
+    pl.stimmVortag = r.stimm;
+    pl.tag = tag + 1;
+    var morgen = DS.tagKunde(k, pl.tag);
+    pl.reihe = morgen.szenen.map(function (z) { return z.id; }).concat(['pause']);
+    pl.wetter = DS.neuesWetter(); pl.start = 8 * 60; pl.schritt = 3;
+    s.dreh = null; DS.speichern();
+    DS.letzteWertung = { zwischen: true, tag: tag };
+    this.add.image(0, 0, 'planbg').setOrigin(0, 0);
+    DS.einblenden(this, 'planung');
+    DS.panel(this, 0, 0, 480, 22, { fill: 0x1a1c2c });
+    DS.txt(this, 240, 6, 'DREHTAG ' + tag + ' VON ' + tage + ' GESCHAFFT · ' + k.firma, { align: 'center', color: DS.COL.gelb });
+    DS.panel(this, 60, 34, 360, 150);
+    var gedreht = DS.tagKunde(k, tag).szenen.filter(function (sz) { return r.qual[sz.id]; }).length;
+    var zeilen = [['★ Kunde', Math.round(r.kundeWert) + ' %', DS.COL.gelb], ['♥ Crew-Laune', Math.round(r.stimm) + ' % (wirkt morgen nach)', DS.COL.rot],
+      ['€ Kosten heute', DS.euro(r.kosten), r.kosten < 0 ? DS.COL.orange : DS.COL.hgruen], ['⏰ Drehschluss', DS.uhr(r.ende) + (r.ueberMin > 0 ? ' · +' + Math.round(r.ueberMin) + ' Min. Überstd.' : ' · pünktlich ✓'), DS.COL.hblau],
+      ['Szenen', gedreht + ' von 5 im Kasten', gedreht === 5 ? DS.COL.hgruen : DS.COL.orange]];
+    zeilen.forEach(function (z, i) {
+      DS.txt(self, 76, 46 + i * 16, z[0], { color: z[2] });
+      DS.txt(self, 404, 46 + i * 16, z[1], { align: 'right', color: DS.COL.text });
+    });
+    DS.txt(this, 240, 136, 'Geld und Ruf gibt es nach dem letzten Drehtag.', { align: 'center', color: DS.COL.hell });
+    DS.txt(this, 240, 150, 'Morgen: ' + morgen.szenen[0].titel + ' und 4 weitere Szenen', { align: 'center', maxWidth: 340, color: DS.COL.gelb });
+    var k1 = this.add.sprite(240, 210, 'klappe', 1).setScale(2);
+    this.time.delayedCall(300, function () { k1.setFrame(0); DS.sfx('klappe'); });
+    DS.button(this, 8, 246, 150, 20, '◀ Titel', function () { DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
+    DS.button(this, 282, 246, 190, 20, 'Vorabend Tag ' + pl.tag + ' ▶', function () { DS.wechsel(self, 'Plan'); }, { color: DS.COL.gruen });
+    DS.sfx('gut');
+  },
+
   // Ende der Karriere: die Goldene Klappe
   zeigeFinale: function () {
     var self = this, D = 1200, items = [];

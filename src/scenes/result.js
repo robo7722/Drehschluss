@@ -16,12 +16,28 @@ DS.wertung = function (r) {
   return { gewinn: gewinn, budget: budget, zeit: zeit, stimm: stimm, kunde: kunde, gesamt: gesamt, klappen: klappen, ruf: ruf, ueber: ueber };
 };
 
+// Alle Drehtage einer Produktion zu einer Wertung zusammenfassen
+DS.tageZusammen = function (r, tage) {
+  var alle = (r.plan.tagWerte || []).concat([{ kundeWert: r.kundeWert, stimm: r.stimm, kosten: r.kosten, ueberMin: r.ueberMin, offen: r.offen, qual: r.qual, ende: r.ende }]);
+  var n = alle.length, z = Object.assign({}, r), qual = {};
+  function schnitt(f) { return alle.reduce(function (a, t) { return a + (t[f] || 0); }, 0) / n; }
+  alle.forEach(function (t) { for (var q in t.qual) qual[q] = t.qual[q]; });
+  z.kundeWert = schnitt('kundeWert'); z.stimm = schnitt('stimm'); z.ueberMin = schnitt('ueberMin');
+  z.kosten = alle.reduce(function (a, t) { return a + t.kosten; }, 0);
+  z.offen = alle.reduce(function (a, t) { return a + (t.offen || 0); }, 0);
+  z.gagen = r.gagen * tage; z.qual = qual;
+  return z;
+};
+
 DS.ResultScene = new Phaser.Class({
   Extends: Phaser.Scene,
   initialize: function () { Phaser.Scene.call(this, { key: 'Ergebnis' }); },
 
   create: function (r) {
     var self = this, k = DS.KUNDEN[r.kunde];
+    var tage = DS.tageVon(k), tag = (r.plan && r.plan.tag) || 1;
+    if (tage > 1 && tag < tage) { this.zwischenTag(r, k, tag, tage); return; }
+    if (tage > 1) r = DS.tageZusammen(r, tage);
     var w = DS.wertung(r);
     // Karriere fortschreiben und speichern
     var s = DS.save;
@@ -61,10 +77,16 @@ DS.ResultScene = new Phaser.Class({
       self.tweens.add({ targets: o, v: z[1] / 100, duration: 700, delay: 200 + i * 250, onUpdate: function () { b.set(o.v); } });
       b.set(0);
     });
-    // Szenen
+    // Szenen (bei mehreren Drehtagen: pro Tag zusammengefasst)
     var y2 = 160;
     DS.txt(this, 16, y2, 'Szenen:', { color: DS.COL.hell });
-    k.szenen.forEach(function (sz, i) {
+    if (tage > 1) {
+      for (var td = 1; td <= tage; td++) {
+        var szl = DS.tagKunde(k, td).szenen, im = szl.filter(function (sz) { return r.qual[sz.id]; });
+        var schnitt = im.length ? im.reduce(function (a, sz) { return a + r.qual[sz.id]; }, 0) / im.length : 0;
+        DS.txt(self, 60 + (td - 1) * 64, y2, 'T' + td + ' ' + im.length + '/' + szl.length + ' ★' + schnitt.toFixed(1).replace('.', ','), { color: im.length === szl.length ? DS.COL.gelb : DS.COL.orange });
+      }
+    } else k.szenen.forEach(function (sz, i) {
       var q = r.qual[sz.id];
       DS.txt(self, 70 + i * 37, y2, q ? '★★★★★'.slice(0, q) : '✗', { color: q ? DS.COL.gelb : DS.COL.rot });
     });
@@ -119,7 +141,44 @@ DS.ResultScene = new Phaser.Class({
     DS.txt(this, 464, 216, 'Nächster Kunde:', { align: 'right', color: DS.COL.hell });
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
     DS.sfx('ende');
+    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Der Kunde zählt am meisten. Dein Gewinn kommt aufs Konto (dafür gibt es Ausrüstung). Der Ruf füllt den gelben Balken unten: Ist er voll, steigst du in die nächste Stufe auf, mit neuen Drehorten und Kunden.', { ziel: [8, 204, 464, 34], y: 70, h: 96 }); });
   },
+  // Zwischenstand nach einem Drehtag einer mehrtaegigen Produktion
+  zwischenTag: function (r, k, tag, tage) {
+    var self = this, s = DS.save, pl = s.plan || r.plan;
+    s.plan = pl;
+    pl.tagWerte = pl.tagWerte || [];
+    pl.tagWerte.push({ kundeWert: r.kundeWert, stimm: r.stimm, kosten: r.kosten, ueberMin: r.ueberMin, offen: r.offen, qual: r.qual, ende: r.ende, ereignisse: r.log.length });
+    pl.kostenBisher = (pl.kostenBisher || 0) + r.kosten;
+    pl.stimmVortag = r.stimm;
+    pl.tag = tag + 1;
+    var morgen = DS.tagKunde(k, pl.tag);
+    pl.reihe = morgen.szenen.map(function (z) { return z.id; }).concat(['pause']);
+    pl.wetter = DS.neuesWetter(); pl.start = 8 * 60; pl.schritt = 3;
+    s.dreh = null; DS.speichern();
+    DS.letzteWertung = { zwischen: true, tag: tag };
+    this.add.image(0, 0, 'planbg').setOrigin(0, 0);
+    DS.einblenden(this, 'planung');
+    DS.panel(this, 0, 0, 480, 22, { fill: 0x1a1c2c });
+    DS.txt(this, 240, 6, 'DREHTAG ' + tag + ' VON ' + tage + ' GESCHAFFT · ' + k.firma, { align: 'center', color: DS.COL.gelb });
+    DS.panel(this, 60, 34, 360, 150);
+    var gedreht = DS.tagKunde(k, tag).szenen.filter(function (sz) { return r.qual[sz.id]; }).length;
+    var zeilen = [['★ Kunde', Math.round(r.kundeWert) + ' %', DS.COL.gelb], ['♥ Crew-Laune', Math.round(r.stimm) + ' % (wirkt morgen nach)', DS.COL.rot],
+      ['€ Kosten heute', DS.euro(r.kosten), r.kosten < 0 ? DS.COL.orange : DS.COL.hgruen], ['⏰ Drehschluss', DS.uhr(r.ende) + (r.ueberMin > 0 ? ' · +' + Math.round(r.ueberMin) + ' Min. Überstd.' : ' · pünktlich ✓'), DS.COL.hblau],
+      ['Szenen', gedreht + ' von 5 im Kasten', gedreht === 5 ? DS.COL.hgruen : DS.COL.orange]];
+    zeilen.forEach(function (z, i) {
+      DS.txt(self, 76, 46 + i * 16, z[0], { color: z[2] });
+      DS.txt(self, 404, 46 + i * 16, z[1], { align: 'right', color: DS.COL.text });
+    });
+    DS.txt(this, 240, 136, 'Geld und Ruf gibt es nach dem letzten Drehtag.', { align: 'center', color: DS.COL.hell });
+    DS.txt(this, 240, 150, 'Morgen: ' + morgen.szenen[0].titel + ' und 4 weitere Szenen', { align: 'center', maxWidth: 340, color: DS.COL.gelb });
+    var k1 = this.add.sprite(240, 210, 'klappe', 1).setScale(2);
+    this.time.delayedCall(300, function () { k1.setFrame(0); DS.sfx('klappe'); });
+    DS.button(this, 8, 246, 150, 20, '◀ Titel', function () { DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
+    DS.button(this, 282, 246, 190, 20, 'Vorabend Tag ' + pl.tag + ' ▶', function () { DS.wechsel(self, 'Plan'); }, { color: DS.COL.gruen });
+    DS.sfx('gut');
+  },
+
   // Ende der Karriere: die Goldene Klappe
   zeigeFinale: function () {
     var self = this, D = 1200, items = [];

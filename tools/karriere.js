@@ -7,7 +7,7 @@ const path = require('path');
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 480, height: 270 } });
   const errors = []; p.on('pageerror', e => errors.push(e.message));
   await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?test=1&speed=' + (process.env.SPEED || 60)); await p.waitForTimeout(1500);
-  await p.evaluate(() => { DS.save = DS.neueKarriere(); DS.save.ton = false; DS.save.musik = false; });
+  await p.evaluate((r) => { DS.save = DS.neueKarriere(); DS.save.ton = false; DS.save.musik = false; if (r) { DS.save.ruf = r; DS.save.stufe = DS.stufeFuerRuf(r); DS.save.naechster = DS.naechsterKunde(DS.save); } }, +process.env.START_RUF || 0);
   const szene = () => p.evaluate(() => DS.game.scene.getScenes(true).map(s => s.scene.key).join(','));
   const log = [], stufenGesehen = new Set(), aufstiege = [];
   let finale = false;
@@ -28,14 +28,26 @@ const path = require('path');
       return { kunde: k.id, stufe: DS.kundeStufe(k), warnungen: Math.floor(bestW / 100), crew: Object.values(pl.crew).join(',') };
     });
     stufenGesehen.add(plan.stufe);
-    await p.evaluate(() => { const s = DS.game.scene.getScene('Plan'); s._wechselt = false; s.scene.start('Dreh', { plan: DS.save.plan }); });
-    let t0 = Date.now();
-    while (Date.now() - t0 < 90000) { if ((await szene()) === 'Ergebnis') break; await p.waitForTimeout(400); }
-    if ((await szene()) !== 'Ergebnis') { console.log('HÄNGT bei Auftrag', job, plan.kunde); break; }
-    await p.waitForTimeout(3600);
+    let haengt = false, tageGedreht = 0; const tagLog = [];
+    for (;;) { // ein oder mehrere Drehtage
+      await p.evaluate(() => { const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false; s.scene.start('Dreh', { plan: DS.save.plan }); });
+      let t0 = Date.now();
+      while (Date.now() - t0 < 5000 && (await szene()) !== 'Dreh') await p.waitForTimeout(100);
+      const tagJetzt = await p.evaluate(() => DS.save.plan.tag || 1); tagLog.push(tagJetzt);
+      while (Date.now() - t0 < 90000) { if ((await szene()) === 'Ergebnis') break; await p.waitForTimeout(400); }
+      if ((await szene()) !== 'Ergebnis') { haengt = true; break; }
+      await p.waitForTimeout(3600); tageGedreht++;
+      if (!(await p.evaluate(() => DS.letzteWertung && DS.letzteWertung.zwischen))) break;
+      // Vorabend des naechsten Tages: Dispo neu sortieren (Crew bleibt)
+      await p.evaluate(() => { const pl = DS.save.plan, k = DS.planKunde(pl), ids = k.szenen.map(z => z.id); let best = null, bestW = 1e9;
+        function perm(a, n) { if (n <= 1) { for (let pi = 0; pi <= a.length; pi++) { const r = a.slice(); r.splice(pi, 0, 'pause'); pl.reihe = r; const z = DS.planSchaetzung(pl, k); const w = z.rows.reduce((x, row) => x + row.warn.length, 0) * 100 + Math.max(0, z.ende - z.feierabend); if (w < bestW) { bestW = w; best = r; } } return; }
+          for (let i = 0; i < n; i++) { perm(a, n - 1); const j = n % 2 ? 0 : i; const t = a[j]; a[j] = a[n - 1]; a[n - 1] = t; } }
+        perm(ids.slice(), ids.length); pl.reihe = best; });
+    }
+    if (haengt) { console.log('HÄNGT bei Auftrag', job, plan.kunde); break; }
     const r = await p.evaluate(() => ({ w: DS.letzteWertung, ruf: DS.save.ruf, geld: DS.save.geld, stufe: DS.save.stufe, gold: DS.save.goldeneKlappe,
       naechster: DS.KUNDEN[DS.save.naechster].id, overlay: DS.game.scene.getScene('Ergebnis').children.list.some(o => o.type === 'Container' && o.depth >= 1200) }));
-    log.push(job + 1 + '. ' + plan.kunde.padEnd(10) + ' St.' + (plan.stufe + 1) + ' Warn ' + plan.warnungen + ' → ' + r.w.klappen + ' Klappen, Note ' + r.w.gesamt + ', Ruf ' + (r.w.ruf >= 0 ? '+' : '') + r.w.ruf + ' = ' + r.ruf + ', Konto ' + r.geld + (r.overlay ? '  [Einblendung]' : '') + ' → nächster ' + r.naechster);
+    log.push(job + 1 + '. ' + plan.kunde.padEnd(10) + ' St.' + (plan.stufe + 1) + ' Tage ' + tagLog.join('+') + ' → ' + r.w.klappen + ' Klappen, Note ' + r.w.gesamt + ', Ruf ' + (r.w.ruf >= 0 ? '+' : '') + r.w.ruf + ' = ' + r.ruf + ', Konto ' + r.geld + (r.overlay ? '  [Einblendung]' : '') + ' → nächster ' + r.naechster);
     if (r.stufe > plan.stufe) aufstiege.push('Aufstieg nach ' + (job + 1) + ' Aufträgen auf Stufe ' + (r.stufe + 1) + ' (Ruf ' + r.ruf + ')' + (r.overlay ? ' ✓ Einblendung' : ' ✗ KEINE Einblendung'));
     if (r.gold) { finale = true; break; }
   }

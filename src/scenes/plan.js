@@ -23,7 +23,8 @@ DS.PlanScene = new Phaser.Class({
     if (!this.plan.angebot) this.plan.angebot = DS.crewAngebot(DS.KUNDEN[this.plan.kunde], s.letzteCrew);
     DS.einblenden(this, 'planung');
     if (!this.plan.schritt) this.plan.schritt = DS.crewWerte(this.plan).voll ? 3 : (Object.keys(this.plan.crew).length ? 2 : 1);
-    this.kunde = DS.KUNDEN[this.plan.kunde];
+    this.kunde = DS.planKunde(this.plan);
+    this.tage = DS.tageVon(this.kunde); this.tag = this.plan.tag || 1;
     this.rolle = 'regie';
     this.sel = 0;
     this.tab = this.plan.schritt >= 3 ? 'dispo' : (this.plan.schritt === 2 ? 'crew' : 'briefing');
@@ -38,7 +39,7 @@ DS.PlanScene = new Phaser.Class({
     var self = this, k = this.kunde;
     DS.panel(this, 0, 0, 480, 30, { fill: 0x1a1c2c });
     DS.txt(this, 6, 4, 'VORABEND · ' + DS.STUFEN[DS.kundeStufe(k)].name + ' ' + k.titel, { color: DS.COL.gelb });
-    DS.txt(this, 6, 16, k.firma, { color: DS.COL.hell });
+    DS.txt(this, 6, 16, k.firma + (this.tage > 1 ? ' · Drehtag ' + this.tag + '/' + this.tage : ''), { color: this.tage > 1 ? DS.COL.hblau : DS.COL.hell });
     this.kontoTxt = DS.txt(this, 474, 4, 'Konto ' + DS.euro(DS.save.geld), { align: 'right', color: DS.COL.hell });
     DS.rufBalken(this, 330, 16, 144);
     this.tabs = {};
@@ -65,6 +66,7 @@ DS.PlanScene = new Phaser.Class({
   // Laden: dauerhafte Ausruestung fuer die eigene Produktionsfirma
   zeigeShop: function () {
     var self = this, D = 1500, items = [];
+    this.time.delayedCall(50, function () { DS.tutorial(self, 'shop', 'Ausrüstung', 'Mit dem Gewinn aus deinen Aufträgen kaufst du hier dauerhafte Vorteile für deine Firma. Je teurer, desto stärker.', { y: 100, h: 72 }); });
     function L(o) { items.push(o); return o; }
     function zu() { items.forEach(function (o) { o.destroy(); }); }
     L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.7).setOrigin(0, 0).setDepth(D).setInteractive());
@@ -105,8 +107,8 @@ DS.PlanScene = new Phaser.Class({
   },
   aktualisiereFuss: function () {
     var cw = DS.crewWerte(this.plan), k = this.kunde;
-    var rest = DS.honorar(k) - cw.gagen;
-    this.fussText.setText('Honorar ' + DS.euro(DS.honorar(k)) + '  –  Gagen ' + DS.euro(cw.gagen) + '  =  ' + DS.euro(rest));
+    var rest = DS.honorar(k) - cw.gagen * this.tage + (this.plan.kostenBisher || 0);
+    this.fussText.setText('Honorar ' + DS.euro(DS.honorar(k)) + '  –  Gagen ' + DS.euro(cw.gagen) + (this.tage > 1 ? ' ×' + this.tage + ' Tage' : '') + (this.plan.kostenBisher ? '  ' + DS.euro(this.plan.kostenBisher) : '') + '  =  ' + DS.euro(rest));
     var fehlt = DS.ROLLEN.filter(function (r) { return !this.plan.crew[r.id]; }, this).map(function (r) { return r.name; });
     var hinweis, farbe = DS.COL.hell;
     if (this.tab === 'briefing') {
@@ -135,6 +137,10 @@ DS.PlanScene = new Phaser.Class({
     if (this.tab === 'briefing') this.zeigeBriefing();
     if (this.tab === 'crew') this.zeigeCrew();
     if (this.tab === 'dispo') this.zeigeDispo();
+    var self = this;
+    if (this.tab === 'briefing') DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 });
+    if (this.tab === 'crew') DS.tutorial(this, 'crew', 'Die Crew buchen', 'Links stehen die 5 Rollen. Wähle für jede eine Person aus (Buchen). Mehr ★ = schneller und schönere Bilder, aber teurer. Unten siehst du, wie viel vom Honorar übrig bleibt.', { ziel: [162, 54, 312, 182], y: 60, h: 88 });
+    if (this.tab === 'dispo') DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Mit ▲▼ änderst du die Reihenfolge der Szenen, mit ◀▶ oben den Drehbeginn. ⚠ zeigt ein Problem: Star nur bis 13 Uhr, Kantine nur mittags voll, Regen, Pause nach 6 Std. Ziel: überall ✓ und vor dem Feierabend fertig.', { ziel: [6, 54, 468, 182], y: 140, h: 96 });
     this.aktualisiereFuss();
     DS.speichern();
   },
@@ -145,8 +151,8 @@ DS.PlanScene = new Phaser.Class({
     // Auftrag
     L(DS.panel(this, 6, 54, 300, 182));
     L(DS.txt(this, 14, 60, 'Der Auftrag', { color: DS.COL.gelb }));
-    L(DS.txt(this, 14, 74, k.brief, { maxWidth: 284, color: DS.COL.text }));
-    L(DS.txt(this, 14, 116, 'Drehort: ' + m.ort, { maxWidth: 284, color: DS.COL.hell }));
+    L(DS.txt(this, 14, 74, this.tag > 1 ? DS.rueckblick(this.plan) : k.brief, { maxWidth: 284, color: DS.COL.text }));
+    L(DS.txt(this, 14, 116, 'Drehort: ' + m.ort + (this.tage > 1 ? ' · Drehtag ' + this.tag + ' von ' + this.tage : ''), { maxWidth: 284, color: this.tage > 1 ? DS.COL.hblau : DS.COL.hell }));
     // Regeln des Tages: kurz und knapp
     var g = L(this.add.graphics()); g.fillStyle(0x566c86, 0.5); g.fillRect(14, 132, 284, 1);
     L(DS.txt(this, 14, 140, 'Heute wichtig', { color: DS.COL.gelb }));
@@ -199,7 +205,7 @@ DS.PlanScene = new Phaser.Class({
     var liste = (plan.angebot[this.rolle] || []).map(function (id) { return DS.crewById(self.rolle, id); }).filter(Boolean);
     L(DS.panel(this, 162, 54, 312, 182));
     // Was diese Rolle bewirkt
-    L(DS.txt(this, 168, 58, DS.ROLLEN_WIRKUNG[this.rolle], { color: DS.COL.hblau }));
+    L(DS.txt(this, 168, 58, this.tag > 1 ? 'Die Crew ist für alle ' + this.tage + ' Drehtage gebucht.' : DS.ROLLEN_WIRKUNG[this.rolle], { color: this.tag > 1 ? DS.COL.gelb : DS.COL.hblau }));
     // Drehtag-Dauer mit diesem Kandidaten (fehlende Rollen mit mittlerem Kandidaten geschaetzt)
     function dauer(rolle, id) {
       var crew = {};
@@ -243,7 +249,7 @@ DS.PlanScene = new Phaser.Class({
         if (frei.length) self.rolle = frei[0].id;
         self.zeigeTab();
       }, { color: DS.COL.gruen, klang: 'geld' }));
-      if (gesperrt || gewaehlt) btn.setEnabled(false);
+      if (gesperrt || gewaehlt || self.tag > 1) btn.setEnabled(false);
       if (gewaehlt) btn.setActive2(true);
     });
   },

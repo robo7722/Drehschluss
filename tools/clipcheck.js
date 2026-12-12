@@ -65,8 +65,17 @@ const path = require('path');
     if (k % 3 === 0) { await p.evaluate(() => { const s = DS.aktiveSzene; s.oeffneMenue(); }); await pruefe(id + ' Menü'); }
     // Ergebnis
     await p.evaluate(() => { const plan = DS.save.plan; const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false;
-      s.scene.start('Ergebnis', { plan, kunde: plan.kunde, ende: 1260, stimm: 22, kundeWert: 30, kosten: -9000, gagen: 4000, qual: { s1: 1, s2: 5, s3: 3 }, offen: 2, log: [], start: 480, ueberMin: 160, feierabend: 1110 }); });
+      plan.tag = 1; s.scene.start('Ergebnis', { plan, kunde: plan.kunde, ende: 1260, stimm: 22, kundeWert: 30, kosten: -9000, gagen: 4000, qual: { s1: 1, s2: 5, s3: 3 }, offen: 2, log: [], start: 480, ueberMin: 160, feierabend: 1110 }); });
     await p.waitForTimeout(3500); await pruefe(id + ' Ergebnis');
+    const tage = await p.evaluate(() => DS.KUNDEN[DS.save.plan ? DS.save.plan.kunde : 0] && DS.save.plan ? DS.tageVon(DS.KUNDEN[DS.save.plan.kunde]) : 1);
+    if (tage > 1) { // Zwischenergebnis war oben dran; jetzt Vorabend Tag 2 und Gesamtwertung
+      await go('Plan'); await p.waitForTimeout(3200);
+      for (const t of ['briefing', 'crew', 'dispo']) { await p.evaluate((t) => { const s = DS.game.scene.getScene('Plan'); s.tab = t; s.zeigeTab(); }, t); await pruefe(id + ' Tag2 ' + t); }
+      await p.evaluate((tage) => { const plan = DS.save.plan; plan.tag = tage; plan.tagWerte = [{ kundeWert: 70, stimm: 60, kosten: -500, ueberMin: 30, offen: 0, qual: { s1: 4, s2: 3, s3: 5, s4: 4, s5: 2 }, ende: 1100 }];
+        const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false;
+        s.scene.start('Ergebnis', { plan, kunde: plan.kunde, ende: 1260, stimm: 22, kundeWert: 30, kosten: -9000, gagen: 4000, qual: { b1: 3, b2: 5 }, offen: 2, log: [], start: 480, ueberMin: 160, feierabend: 1110 }); }, tage);
+      await p.waitForTimeout(3500); await pruefe(id + ' Ergebnis gesamt');
+    }
   }
   // Aufstieg
   await p.evaluate(() => { DS.save = DS.neueKarriere(); DS.save.ruf = 60; DS.save.stufe = 1; const plan = { kunde: 3, crew: {}, reihe: ['s1'], start: 480 }; const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false;

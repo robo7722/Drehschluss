@@ -26,6 +26,11 @@ Stufe 1 „Imagefilm“ ist komplett durchspielbar:
 
 Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Steuerkanzlei Dr. Pfennig.
 
+## Neu in 0.7
+- **Mehrtägige Drehs:** Dokumentation und Serie 2 Drehtage, Kino 3 Drehtage. Crew bleibt gebucht, jeden Abend neue Dispo und neues Wetter, Laune wirkt am nächsten Tag nach, Zwischenstand nach jedem Tag, Wertung über alle Tage.
+- **Alle Aufträge sind Parodien** auf bekannte Firmen, Musiker, Formate und Filmreihen (z. B. Würst Schraubenwelt, Deutsche Bahnsteig AG, Lidle, Kola-Kola, Dammstein, Helene Fischstäbchen, Bauer sucht Sau, Tatwort, Alarm für Kobra 11½, Krieg der Sternchen, Fast & Furios, Die Matratze, Vorwärts in die Vergangenheit, Jurassic Parkplatz).
+- **Tutorial** beim ersten Spielen (Vorabend, Crew, Dispo, Drehtag, Ergebnis, Ausrüstung), abschaltbar.
+
 ## Neu in 0.5 / 0.6 (fertige Karriere)
 - **6 Stufen**, jede mit eigenem Drehort, 3 Kunden, eigener Crew und eigenen Ereignissen:
   Imagefilm (Firmenzentrale) · Werbespot (Supermarkt) · Musikvideo (Club) · Dokumentation (Bauernhof) · Serie/Tatort (Studio) · Kinofilm (Studiogelände).

@@ -8,7 +8,8 @@ DS.ShootScene = new Phaser.Class({
   create: function (data) {
     var self = this;
     this.plan = data.plan;
-    this.kunde = DS.KUNDEN[this.plan.kunde];
+    this.kunde = DS.planKunde(this.plan);
+    this.tage = DS.tageVon(this.kunde); this.tag = this.plan.tag || 1;
     this.cw = DS.crewWerte(this.plan);
     this.OX = 232; this.OY = 58;
     this._toasts = 0;
@@ -20,6 +21,7 @@ DS.ShootScene = new Phaser.Class({
 
     // ----- Zustand -----
     var startLaune = DS.clamp(70 + (DS.hat('kaffee') ? 8 : 0) + this.cw.laune - (this.plan.start < 8 * 60 ? (8 * 60 - this.plan.start) / 30 * 4 : 0), 10, 100);
+    if (this.plan.stimmVortag != null) startLaune = Math.round((startLaune + this.plan.stimmVortag) / 2); // Laune vom Vortag wirkt nach
     var w = this.plan.wetter;
     var regnet = Math.random() * 100 < w.chance;
     this.st = {
@@ -59,6 +61,7 @@ DS.ShootScene = new Phaser.Class({
     else {
       this.status('Ankunft am Set. Aufbau läuft...');
       this.titelkarte();
+      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer und die Pause. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen über den Leuten – antippen und entscheiden.', { ziel: [352, 21, 126, 66], y: 100, h: 96, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 1); } }); });
       if (!DS.save.auftraege) DS.toast(this, 'Tipp: ♥ und ★ oben antippen = Erklärung', DS.COL.hell);
     }
     this.licht();
@@ -75,7 +78,7 @@ DS.ShootScene = new Phaser.Class({
     DS.rrect(g, 110, 66, 260, 60, 0x000000, 0.35);
     var p = DS.panel(this, 110, 62, 260, 60, { fill: 0x29366f, rand: DS.COL.gelb });
     var k = this.add.sprite(140, 92, 'klappe', 0).setScale(2);
-    var t1 = DS.txt(this, 256, 70, 'DREHTAG', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true });
+    var t1 = DS.txt(this, 256, 70, this.tage > 1 ? 'DREHTAG ' + this.tag + '/' + this.tage : 'DREHTAG', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true });
     var t2 = DS.txt(this, 256, 92, this.kunde.firma, { align: 'center', color: DS.COL.text, shadow: true });
     var w = this.plan.wetter || {};
     var t3 = DS.txt(this, 256, 106, (w.regen ? '☂ Regen ab ca. ' + DS.uhr(w.ab) : 'Sonne satt') + ' · Start ' + DS.uhr(this.plan.start), { align: 'center', color: DS.COL.hell });
@@ -361,7 +364,7 @@ DS.ShootScene = new Phaser.Class({
     g.fillStyle(0xffffff, 1); g.fillRect(X(st.clock), y - 2, 1, 10);
   },
   aktualisiereHud: function () {
-    var st = this.st, rest = DS.honorar(this.kunde) - this.cw.gagen + st.kosten;
+    var st = this.st, rest = DS.honorar(this.kunde) - this.cw.gagen * this.tage + (this.plan.kostenBisher || 0) + st.kosten;
     this.hUhr.setText('⏰' + DS.uhr(st.clock));
     this.hGeld.setText(DS.euro(rest));
     this.hGeld.setTint(rest < 0 ? DS.COL.rot : DS.COL.hgruen);
@@ -633,7 +636,7 @@ DS.ShootScene = new Phaser.Class({
     var probe = DS.txt(this, 0, 0, ev.text, { maxWidth: w - 16 });
     var th = probe.getTextBounds().local.height; probe.destroy();
     var pt = this.planText(this.prognose());
-    var restGeld = DS.honorar(this.kunde) - this.cw.gagen + this.st.kosten;
+    var restGeld = DS.honorar(this.kunde) - this.cw.gagen * this.tage + (this.plan.kostenBisher || 0) + this.st.kosten;
     var lageTxt = 'Lage: ' + (pt.kurz || '') + ' · Budget ' + DS.euro(restGeld).replace(' ', '');
     var probe2 = DS.txt(this, 0, 0, lageTxt, { maxWidth: w - 16 });
     var lh = probe2.getTextBounds().local.height; probe2.destroy();

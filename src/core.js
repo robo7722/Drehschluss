@@ -5,13 +5,14 @@ var DS = window.DS || (window.DS = {});
 DS.SLOTS = 3;
 DS.slotKey = function (n) { return 'drehschluss.platz' + n; };
 DS.neueKarriere = function () {
-  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, goldeneKlappe: false, tippGesehen: false, zeit: null, evVerlauf: [] };
+  return { v: 1, geld: 0, ruf: 0, auftraege: 0, naechster: 0, ton: true, musik: true, verlauf: [], plan: null, dreh: null, stufe: 0, zaehler: {}, letzteCrew: {}, ausruestung: {}, goldeneKlappe: false, tutorial: {}, tippGesehen: false, zeit: null, evVerlauf: [] };
 };
 DS.pruefeStand = function (d) {
   if (!d || d.v !== 1 || typeof d.geld !== 'number' || typeof d.ruf !== 'number') return null;
   var n = DS.neueKarriere();
   for (var k in n) if (d[k] === undefined) d[k] = n[k];
   if (DS.stufeFuerRuf) d.stufe = Math.max(d.stufe || 0, DS.stufeFuerRuf(d.ruf));
+  if (d.auftraege > 0 && !Object.keys(d.tutorial || {}).length) d.tutorial = { plan: 1, crew: 1, dispo: 1, dreh: 1, ergebnis: 1, shop: 1 }; // alte Spielstaende: kein Tutorial mehr
   return d;
 };
 DS.ladePlatz = function (n) {
@@ -262,6 +263,32 @@ DS.toast = function (scene, str, color) {
   t._weg = function () { if (t._fort) return; t._fort = true; if (scene._tslots[slot] === t) scene._tslots[slot] = null; scene.tweens.killTweensOf([t, bg]); t.destroy(); bg.destroy(); };
   scene.tweens.add({ targets: [t, bg], alpha: 0, delay: 2600, duration: 500, onComplete: function () { t._weg(); } });
   return t;
+};
+
+// ---------- Tutorial beim ersten Spielen: kurze Karte mit Markierung ----------
+DS.tutorial = function (scene, key, titel, text, opt) {
+  opt = opt || {};
+  var s = DS.save; if (!s || DS.TEST) return false;
+  s.tutorial = s.tutorial || {};
+  if (s.tutorial[key] || s.tutorial.aus || scene._tutOffen) return false;
+  scene._tutOffen = true;
+  var D = 1800, items = [];
+  function L(o) { items.push(o); return o; }
+  L(scene.add.rectangle(0, 0, 480, 270, 0x000000, 0.45).setOrigin(0, 0).setDepth(D).setInteractive());
+  if (opt.ziel) {
+    var z = opt.ziel, g = L(scene.add.graphics().setDepth(D + 1));
+    g.lineStyle(2, DS.COL.gelb, 1); g.strokeRect(z[0] - 2, z[1] - 2, z[2] + 4, z[3] + 4);
+    scene.tweens.add({ targets: g, alpha: 0.25, duration: 450, yoyo: true, repeat: -1 });
+  }
+  var y = opt.y != null ? opt.y : 150, h = opt.h || 88;
+  L(DS.panel(scene, 60, y, 360, h, { depth: D + 2, fill: 0x29366f, rand: DS.COL.gelb }));
+  L(DS.txt(scene, 70, y + 6, '? ' + titel, { color: DS.COL.gelb, depth: D + 3 }));
+  L(DS.txt(scene, 70, y + 20, text, { maxWidth: 340, color: DS.COL.text, depth: D + 3 }));
+  function zu() { scene._tutOffen = false; items.forEach(function (o) { o.destroy(); }); DS.speichern(); if (opt.danach) opt.danach(); }
+  L(DS.button(scene, 326, y + h - 21, 86, 16, 'Verstanden', function () { s.tutorial[key] = true; zu(); }, { color: DS.COL.gruen, depth: D + 3 }));
+  L(DS.button(scene, 70, y + h - 21, 110, 16, 'Tutorial aus', function () { s.tutorial.aus = true; zu(); }, { color: DS.COL.panel2, depth: D + 3 }));
+  if (opt.beiStart) opt.beiStart();
+  return true;
 };
 
 // ---------- Ruf-Fortschritt bis zur naechsten Stufe ----------
