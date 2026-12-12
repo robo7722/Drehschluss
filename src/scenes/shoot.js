@@ -41,6 +41,9 @@ DS.ShootScene = new Phaser.Class({
 
     this.baueMoebel();
     this.baueLeute();
+    // Star kommt erst spaeter: noch nicht im Set (bei geladenem Spielstand uebernimmt wiederherstellen den Zustand)
+    var sfS = DS.starFenster(this.kunde);
+    if (!data.weiter && sfS && sfS.von && this.plan.start < sfS.von) { this.st.chefDa = false; this.st.chefSpaeter = true; this.leute.chef.weg = true; this.leute.chef.spr.setVisible(false); }
     this.baueProps();
     for (var lk in this.leute) this.leute[lk].spr.setDepth(this.tiefeFuer(this.leute[lk]));
     this.baueHud();
@@ -795,7 +798,7 @@ DS.ShootScene = new Phaser.Class({
         st.kosten -= kosten; DS.toast(self, H.icon + ' ' + (h === 'stunt' ? 'Stunt-Vorbereitung' : 'Gage für Statisten') + ': -' + DS.euro(kosten), DS.COL.gelb);
       }
     });
-    if (sz.chef && !st.chefDa) { DS.toast(this, 'Ohne ' + this.kunde.chef + '. Ersatz springt ein.', DS.COL.orange); }
+    if (sz.chef && !st.chefDa) { st.qualMod -= 1; st.kunde = DS.clamp(st.kunde - 8, 0, 100); DS.toast(this, '★ Ohne ' + this.kunde.chef + ' – Ersatz springt ein. ★-8', DS.COL.orange); }
   },
   szeneFertig: function () {
     var st = this.st, sz = st.item, cw = this.cw;
@@ -853,8 +856,14 @@ DS.ShootScene = new Phaser.Class({
       st.regenEvent = true; this.zeigeBlase(DS.SPECIAL.regen);
     }
     // Chef muss weg
-    var chefSz = this.kunde.szenen.filter(function (z) { return z.chef; })[0];
-    if (st.chefDa && !st.chefBleibt && st.clock >= DS.CHEF_BIS) {
+    var chefSz = this.kunde.szenen.filter(function (z) { return z.chef; })[0], sf = DS.starFenster(this.kunde);
+    // Star kommt spaeter: erst ab sf.von im Set
+    if (st.chefSpaeter && sf && st.clock >= sf.von) {
+      st.chefSpaeter = false; st.chefDa = true; var cc = this.leute.chef; cc.weg = false; cc.spr.setVisible(true);
+      cc.gx = 11.6; cc.gy = 5.5; this.platziere(cc); var hp = DS.plaetze(this.kunde.id).chef; this.geheZu('chef', hp[0], hp[1]);
+      DS.toast(this, '★ ' + this.kunde.chef + ' ist angekommen.', DS.COL.gelb);
+    }
+    if (st.chefDa && !st.chefBleibt && sf && sf.bis && st.clock >= sf.bis) {
       if (!st.fertig[chefSz.id] && !st.chefEvent) { st.chefEvent = true; this.zeigeBlase(DS.SPECIAL.chefweg); }
       else if (st.fertig[chefSz.id] || !this.offeneBlase('chefweg')) {
         st.chefDa = false; var c = this.leute.chef; c.blase && this.entferneBlase(c.blase);

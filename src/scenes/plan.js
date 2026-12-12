@@ -140,8 +140,8 @@ DS.PlanScene = new Phaser.Class({
     if (this.tab === 'dispo') this.zeigeDispo();
     var self = this;
     if (this.tab === 'briefing') DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 });
-    if (this.tab === 'crew') DS.tutorial(this, 'crew', 'Die Crew buchen', 'Links stehen die 5 Rollen. Wähle für jede eine Person aus (Buchen). Mehr ★ = schneller und schönere Bilder, aber teurer. Unten siehst du, wie viel vom Honorar übrig bleibt.', { ziel: [162, 54, 312, 182], y: 60, h: 88 });
-    if (this.tab === 'dispo') DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Mit ▲▼ änderst du die Reihenfolge der Szenen, mit ◀▶ oben den Drehbeginn. ⚠ zeigt ein Problem: Star nur bis 13 Uhr, Zeitfenster (Betrieb, Morgen-, Abendlicht), Regen, Pause nach 6 Std. Symbole vor dem Titel zeigen die Herausforderung. Ziel: überall ✓.', { ziel: [6, 54, 468, 182], y: 140, h: 96 });
+    if (this.tab === 'crew') DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = schneller und schönere Bilder, aber teurer. Schau auf die Szenen: ✸ Stunt braucht eine gute Kamera, ☺ Statisten die Regie, ▣ Greenscreen das Licht, ♪ den Ton, ♞ Tiere den Runner.', { ziel: [162, 54, 312, 182], y: 60, h: 88 });
+    if (this.tab === 'dispo') DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Mit ▲▼ änderst du die Reihenfolge, mit ◀▶ oben den Drehbeginn. ⚠ zeigt ein Problem: ★ Star nur zu bestimmten Zeiten, Zeitfenster ¤ Betrieb, ☀ Morgen-, ☾ Abendlicht, ☂ Regen, Pause nach 6 Std. Tippe eine Szene an: unten steht, was ihr Symbol bedeutet.', { ziel: [6, 54, 468, 182], y: 140, h: 96 });
     this.aktualisiereFuss();
     DS.speichern();
   },
@@ -159,7 +159,7 @@ DS.PlanScene = new Phaser.Class({
     L(DS.txt(this, 14, 140, 'Heute wichtig', { color: DS.COL.gelb }));
     // Regeln aus den heutigen Szenen: Star, Zeitfenster, weitere Herausforderungen
     var heute = {}; (k.szenen || []).forEach(function (sz) { (sz.h || []).forEach(function (h) { heute[h] = true; }); });
-    var regeln = [['★', k.chef + ' nur bis 13:00 da', DS.COL.gelb]];
+    var regeln = [['★', k.chef + ' ' + DS.starText(k), DS.COL.gelb]];
     DS.FENSTER.forEach(function (h) { if (heute[h]) { var H = DS.HERAUS[h]; regeln.push([H.icon, H.name + ' nur ' + DS.uhr(H.von) + '–' + DS.uhr(H.bis), DS.COL.orange]); } });
     var rest = ['tiere', 'stunt', 'statisten', 'green', 'leise'].filter(function (h) { return heute[h]; });
     if (rest.length) regeln.push([rest.map(function (h) { return DS.HERAUS[h].icon; }).join(''), rest.map(function (h) { return { green: 'Green', leise: 'Ton' }[h] || DS.HERAUS[h].name; }).join(', '), DS.COL.hblau]);
@@ -301,7 +301,7 @@ DS.PlanScene = new Phaser.Class({
       if (self.sel === i) { g.lineStyle(1, 0xffffff, 1); g.strokeRect(X(r.von) - 0.5, BY - 0.5, X(r.bis) - X(r.von), BH + 1); }
     });
     // Zeitfenster unter dem Balken
-    g.fillStyle(DS.COL.gelb, 1); g.fillRect(X(plan.start), BY + BH + 1, X(DS.CHEF_BIS) - X(plan.start), 2);
+    var sfz = DS.starFenster(k), sv = Math.max(plan.start, (sfz && sfz.von) || 0), sb = (sfz && sfz.bis) || 21 * 60; g.fillStyle(DS.COL.gelb, 1); g.fillRect(X(sv), BY + BH + 1, Math.max(0, X(Math.min(sb, 21 * 60)) - X(sv)), 2);
     heuteF.forEach(function (h) { var H = DS.HERAUS[h]; g.fillStyle(H.farbe, 1); g.fillRect(X(H.von), BY + BH + 4, X(H.bis) - X(H.von), 2); });
     if (plan.wetter.regen) { g.fillStyle(DS.COL.hblau, 1); g.fillRect(X(plan.wetter.ab), BY + BH + 7, X1 - X(plan.wetter.ab), 2); }
     // Feierabend-Linie
@@ -349,7 +349,7 @@ DS.PlanScene = new Phaser.Class({
       else {
         var wichtig = DS.ROLLEN.filter(function (r) { return r.id === row.sz.skill; })[0].name;
         txt = '✓ Passt. Umbau ' + row.umbau + ' Min., Dreh ca. ' + row.dauer + ' Min. Wichtig für diese Szene: ' + wichtig + '.';
-        if (row.sz.chef) txt += ' Mit ' + DS.motivVon(self.kunde).chefKurz + ' (bis 13 Uhr).';
+        if (row.sz.chef) txt += ' Mit ' + DS.motivVon(self.kunde).chefKurz + ' (' + DS.starText(self.kunde) + ').';
         (row.sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; txt += ' ' + H.icon + ' ' + (H.von ? H.name + ' passt.' : H.info + '.'); });
       }
     }

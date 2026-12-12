@@ -2200,7 +2200,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.11.0';
+DS.VERSION = '0.11.1';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -3763,7 +3763,7 @@ DS.CHEFWEG_FIRMA = DS.SPECIAL.chefweg;
 DS.chefwegFuer = function (k) {
   if (!k.chefGeht) return DS.CHEFWEG_FIRMA;
   return { id: 'chefweg', typ: 'real', an: 'chef', titel: k.chef + ' muss weg',
-    text: 'Es ist 13 Uhr. ' + k.chef + ' ' + k.chefGeht + '. Die wichtigste Szene ist noch nicht im Kasten.',
+    text: 'Es ist ' + DS.uhr(((DS.starFenster && DS.starFenster(k)) || {}).bis || 780) + ' Uhr. ' + k.chef + ' ' + k.chefGeht + '. Die wichtigste Szene ist noch nicht im Kasten.',
     opt: [
       { t: 'Um fünf Minuten betteln', risiko: { p: 0.6, gut: { kunde: -3, info: 'Bleibt. Aber nur, weil es um sie oder ihn geht.' }, schlecht: { kunde: -15, qual: -1, info: 'Weg. Termin ist Termin.' } } },
       { t: 'Später per Videocall nachdrehen', kunde: -10, qual: -1, info: 'Bild ruckelt, Ton hallt. Aber es ist drin.' },
@@ -4023,7 +4023,7 @@ DS.naechsterKunde = function (s) {
 
 // ---------- Szenen passend zu jedem Set, mit Herausforderungen (v0.11) ----------
 // Herausforderungen: Zeitfenster (Betrieb, Morgenlicht, Abendlicht), Tiere, Stunt/Pyro, Statisten, Greenscreen, Ton-kritisch.
-// Dazu wie bisher: chef (Star nur bis 13 Uhr) und aussen (Wetter).
+// Dazu: chef (Star zu bestimmten Zeiten, je Auftrag/Tag verschieden) und aussen (Wetter).
 DS.HERAUS = {
   mittag: { icon: '¤', name: 'Betrieb', von: 12 * 60, bis: 13 * 60 + 30, farbe: 0xef7d57, gut: 'Voller Betrieb – echtes Leben im Bild!', schlecht: 'Kein Betrieb – leeres Bild.', info: 'nur 12:00–13:30 ist Betrieb' },
   morgen: { icon: '☀', name: 'Morgenlicht', von: 7 * 60, bis: 9 * 60 + 30, farbe: 0xffcd75, gut: 'Goldenes Morgenlicht!', schlecht: 'Das Morgenlicht ist weg.', info: 'Morgenlicht nur bis 9:30' },
@@ -4104,6 +4104,24 @@ DS.stuntKosten = function (k) { return Math.round(k.honorar * 0.03 / 10) * 10; }
     k.szenen = tage[0]; k.tage = tage.length > 1 ? tage.slice(1) : null;
   });
 })();
+
+// ---------- Star-Zeiten: je Auftrag und Drehtag verschieden (v0.11.1) ----------
+DS.STAR_ARTEN = {
+  bis13: { bis: 13 * 60 }, bis1130: { bis: 11 * 60 + 30 }, ab11: { von: 11 * 60 }, ab14: { von: 14 * 60 },
+  mitte: { von: 10 * 60, bis: 15 * 60 }, frei: null
+};
+DS.STARZEIT = {
+  kowalski: ['bis13'], kruemel: ['ab11'], pfennig: ['mitte'], frischfix: ['frei'], knusper: ['bis1130'], blubb: ['ab14'],
+  blechwolf: ['ab11'], luna: ['bis13'], kartoffel: ['ab14'], sonnenhof: ['frei', 'bis13'], bienen: ['mitte', 'frei'], kaese: ['bis13', 'ab11'],
+  tatort: ['bis13', 'ab14'], klinik: ['ab11', 'mitte'], wg: ['ab14', 'frei'], kobra: ['mitte', 'bis13'],
+  sternen: ['bis13', 'ab11', 'frei'], western: ['ab14', 'bis1130', 'mitte'], amour: ['mitte', 'bis13', 'ab11'], furios: ['ab11', 'frei', 'bis13'],
+  matratze: ['ab14', 'mitte', 'bis1130'], zeitreise: ['frei', 'ab11', 'bis13'], jurassic: ['bis1130', 'ab14', 'mitte']
+};
+// Fenster des Stars fuer diesen Auftrag/Drehtag: { von?, bis? } oder null (den ganzen Tag da)
+DS.starFenster = function (k) { var l = DS.STARZEIT[k.id] || ['bis13']; return DS.STAR_ARTEN[l[Math.min(l.length, k.starTag || 1) - 1]] || null; };
+DS.starText = function (k) { var f = DS.starFenster(k); if (!f) return 'den ganzen Tag da';
+  if (f.von && f.bis) return 'nur ' + DS.uhr(f.von) + '–' + DS.uhr(f.bis) + ' da'; return f.von ? 'erst ab ' + DS.uhr(f.von) + ' da' : 'nur bis ' + DS.uhr(f.bis) + ' da'; };
+(function () { var alt = DS.tagKunde; DS.tagKunde = function (k, tag) { var t = alt(k, tag); if (t === k) { t = Object.create(k); t.szenen = k.szenen; } t.starTag = tag || 1; return t; }; })();
 
 </script>
 <script>/* src/sets.js */
@@ -4949,7 +4967,9 @@ DS.zeitplan = function (plan, kunde, cw, ab) {
     var von = t + umbau, dauer = Math.round(sz.dauer / DS.szeneTempo(sz, cw, ab.stimm != null ? ab.stimm : 70)), bis = von + dauer;
     if (sz.h && sz.h.indexOf('tiere') >= 0) { dauer += Math.round(10 * (1.4 - 0.2 * ((cw && cw.staerke && cw.staerke.runner) || 1))); bis = von + dauer; } // Tiere: im Schnitt laenger
     var wr = [];
-    if (sz.chef && bis > DS.CHEF_BIS) wr.push({ kurz: 'Star ist weg', lang: kunde.chef + ' geht um 13:00, Szene endet erst ' + DS.uhr(bis) + '.' });
+    var sf = sz.chef && DS.starFenster(kunde);
+    if (sf && sf.bis && bis > sf.bis) wr.push({ kurz: '★ ist weg', lang: kunde.chef + ' geht um ' + DS.uhr(sf.bis) + ', Szene endet erst ' + DS.uhr(bis) + '.' });
+    if (sf && sf.von && von < sf.von) wr.push({ kurz: '★ noch nicht da', lang: kunde.chef + ' kommt erst um ' + DS.uhr(sf.von) + ', Szene beginnt ' + DS.uhr(von) + '.' });
     (sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; if (!H.von || (von >= H.von && von <= H.bis - 20)) return;
       wr.push({ kurz: H.icon + (von < H.von ? ' zu früh' : ' vorbei'), lang: H.icon + ' ' + H.name + ' nur ' + DS.uhr(H.von) + '–' + DS.uhr(H.bis) + ', Szene beginnt ' + DS.uhr(von) + '.' }); });
     if (sz.aussen && w && w.regen && bis > w.ab - 30) wr.push({ kurz: 'Regengefahr', lang: 'Regen ab ca. ' + DS.uhr(w.ab) + ' (' + w.chance + ' %), Außenszene endet ' + DS.uhr(bis) + '.' });
@@ -5528,8 +5548,8 @@ DS.PlanScene = new Phaser.Class({
     if (this.tab === 'dispo') this.zeigeDispo();
     var self = this;
     if (this.tab === 'briefing') DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 });
-    if (this.tab === 'crew') DS.tutorial(this, 'crew', 'Die Crew buchen', 'Links stehen die 5 Rollen. Wähle für jede eine Person aus (Buchen). Mehr ★ = schneller und schönere Bilder, aber teurer. Unten siehst du, wie viel vom Honorar übrig bleibt.', { ziel: [162, 54, 312, 182], y: 60, h: 88 });
-    if (this.tab === 'dispo') DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Mit ▲▼ änderst du die Reihenfolge der Szenen, mit ◀▶ oben den Drehbeginn. ⚠ zeigt ein Problem: Star nur bis 13 Uhr, Zeitfenster (Betrieb, Morgen-, Abendlicht), Regen, Pause nach 6 Std. Symbole vor dem Titel zeigen die Herausforderung. Ziel: überall ✓.', { ziel: [6, 54, 468, 182], y: 140, h: 96 });
+    if (this.tab === 'crew') DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = schneller und schönere Bilder, aber teurer. Schau auf die Szenen: ✸ Stunt braucht eine gute Kamera, ☺ Statisten die Regie, ▣ Greenscreen das Licht, ♪ den Ton, ♞ Tiere den Runner.', { ziel: [162, 54, 312, 182], y: 60, h: 88 });
+    if (this.tab === 'dispo') DS.tutorial(this, 'dispo', 'Die Dispo (dein Drehplan)', 'Mit ▲▼ änderst du die Reihenfolge, mit ◀▶ oben den Drehbeginn. ⚠ zeigt ein Problem: ★ Star nur zu bestimmten Zeiten, Zeitfenster ¤ Betrieb, ☀ Morgen-, ☾ Abendlicht, ☂ Regen, Pause nach 6 Std. Tippe eine Szene an: unten steht, was ihr Symbol bedeutet.', { ziel: [6, 54, 468, 182], y: 140, h: 96 });
     this.aktualisiereFuss();
     DS.speichern();
   },
@@ -5547,7 +5567,7 @@ DS.PlanScene = new Phaser.Class({
     L(DS.txt(this, 14, 140, 'Heute wichtig', { color: DS.COL.gelb }));
     // Regeln aus den heutigen Szenen: Star, Zeitfenster, weitere Herausforderungen
     var heute = {}; (k.szenen || []).forEach(function (sz) { (sz.h || []).forEach(function (h) { heute[h] = true; }); });
-    var regeln = [['★', k.chef + ' nur bis 13:00 da', DS.COL.gelb]];
+    var regeln = [['★', k.chef + ' ' + DS.starText(k), DS.COL.gelb]];
     DS.FENSTER.forEach(function (h) { if (heute[h]) { var H = DS.HERAUS[h]; regeln.push([H.icon, H.name + ' nur ' + DS.uhr(H.von) + '–' + DS.uhr(H.bis), DS.COL.orange]); } });
     var rest = ['tiere', 'stunt', 'statisten', 'green', 'leise'].filter(function (h) { return heute[h]; });
     if (rest.length) regeln.push([rest.map(function (h) { return DS.HERAUS[h].icon; }).join(''), rest.map(function (h) { return { green: 'Green', leise: 'Ton' }[h] || DS.HERAUS[h].name; }).join(', '), DS.COL.hblau]);
@@ -5689,7 +5709,7 @@ DS.PlanScene = new Phaser.Class({
       if (self.sel === i) { g.lineStyle(1, 0xffffff, 1); g.strokeRect(X(r.von) - 0.5, BY - 0.5, X(r.bis) - X(r.von), BH + 1); }
     });
     // Zeitfenster unter dem Balken
-    g.fillStyle(DS.COL.gelb, 1); g.fillRect(X(plan.start), BY + BH + 1, X(DS.CHEF_BIS) - X(plan.start), 2);
+    var sfz = DS.starFenster(k), sv = Math.max(plan.start, (sfz && sfz.von) || 0), sb = (sfz && sfz.bis) || 21 * 60; g.fillStyle(DS.COL.gelb, 1); g.fillRect(X(sv), BY + BH + 1, Math.max(0, X(Math.min(sb, 21 * 60)) - X(sv)), 2);
     heuteF.forEach(function (h) { var H = DS.HERAUS[h]; g.fillStyle(H.farbe, 1); g.fillRect(X(H.von), BY + BH + 4, X(H.bis) - X(H.von), 2); });
     if (plan.wetter.regen) { g.fillStyle(DS.COL.hblau, 1); g.fillRect(X(plan.wetter.ab), BY + BH + 7, X1 - X(plan.wetter.ab), 2); }
     // Feierabend-Linie
@@ -5737,7 +5757,7 @@ DS.PlanScene = new Phaser.Class({
       else {
         var wichtig = DS.ROLLEN.filter(function (r) { return r.id === row.sz.skill; })[0].name;
         txt = '✓ Passt. Umbau ' + row.umbau + ' Min., Dreh ca. ' + row.dauer + ' Min. Wichtig für diese Szene: ' + wichtig + '.';
-        if (row.sz.chef) txt += ' Mit ' + DS.motivVon(self.kunde).chefKurz + ' (bis 13 Uhr).';
+        if (row.sz.chef) txt += ' Mit ' + DS.motivVon(self.kunde).chefKurz + ' (' + DS.starText(self.kunde) + ').';
         (row.sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; txt += ' ' + H.icon + ' ' + (H.von ? H.name + ' passt.' : H.info + '.'); });
       }
     }
@@ -5805,6 +5825,9 @@ DS.ShootScene = new Phaser.Class({
 
     this.baueMoebel();
     this.baueLeute();
+    // Star kommt erst spaeter: noch nicht im Set (bei geladenem Spielstand uebernimmt wiederherstellen den Zustand)
+    var sfS = DS.starFenster(this.kunde);
+    if (!data.weiter && sfS && sfS.von && this.plan.start < sfS.von) { this.st.chefDa = false; this.st.chefSpaeter = true; this.leute.chef.weg = true; this.leute.chef.spr.setVisible(false); }
     this.baueProps();
     for (var lk in this.leute) this.leute[lk].spr.setDepth(this.tiefeFuer(this.leute[lk]));
     this.baueHud();
@@ -6559,7 +6582,7 @@ DS.ShootScene = new Phaser.Class({
         st.kosten -= kosten; DS.toast(self, H.icon + ' ' + (h === 'stunt' ? 'Stunt-Vorbereitung' : 'Gage für Statisten') + ': -' + DS.euro(kosten), DS.COL.gelb);
       }
     });
-    if (sz.chef && !st.chefDa) { DS.toast(this, 'Ohne ' + this.kunde.chef + '. Ersatz springt ein.', DS.COL.orange); }
+    if (sz.chef && !st.chefDa) { st.qualMod -= 1; st.kunde = DS.clamp(st.kunde - 8, 0, 100); DS.toast(this, '★ Ohne ' + this.kunde.chef + ' – Ersatz springt ein. ★-8', DS.COL.orange); }
   },
   szeneFertig: function () {
     var st = this.st, sz = st.item, cw = this.cw;
@@ -6617,8 +6640,14 @@ DS.ShootScene = new Phaser.Class({
       st.regenEvent = true; this.zeigeBlase(DS.SPECIAL.regen);
     }
     // Chef muss weg
-    var chefSz = this.kunde.szenen.filter(function (z) { return z.chef; })[0];
-    if (st.chefDa && !st.chefBleibt && st.clock >= DS.CHEF_BIS) {
+    var chefSz = this.kunde.szenen.filter(function (z) { return z.chef; })[0], sf = DS.starFenster(this.kunde);
+    // Star kommt spaeter: erst ab sf.von im Set
+    if (st.chefSpaeter && sf && st.clock >= sf.von) {
+      st.chefSpaeter = false; st.chefDa = true; var cc = this.leute.chef; cc.weg = false; cc.spr.setVisible(true);
+      cc.gx = 11.6; cc.gy = 5.5; this.platziere(cc); var hp = DS.plaetze(this.kunde.id).chef; this.geheZu('chef', hp[0], hp[1]);
+      DS.toast(this, '★ ' + this.kunde.chef + ' ist angekommen.', DS.COL.gelb);
+    }
+    if (st.chefDa && !st.chefBleibt && sf && sf.bis && st.clock >= sf.bis) {
       if (!st.fertig[chefSz.id] && !st.chefEvent) { st.chefEvent = true; this.zeigeBlase(DS.SPECIAL.chefweg); }
       else if (st.fertig[chefSz.id] || !this.offeneBlase('chefweg')) {
         st.chefDa = false; var c = this.leute.chef; c.blase && this.entferneBlase(c.blase);

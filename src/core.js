@@ -390,7 +390,9 @@ DS.zeitplan = function (plan, kunde, cw, ab) {
     var von = t + umbau, dauer = Math.round(sz.dauer / DS.szeneTempo(sz, cw, ab.stimm != null ? ab.stimm : 70)), bis = von + dauer;
     if (sz.h && sz.h.indexOf('tiere') >= 0) { dauer += Math.round(10 * (1.4 - 0.2 * ((cw && cw.staerke && cw.staerke.runner) || 1))); bis = von + dauer; } // Tiere: im Schnitt laenger
     var wr = [];
-    if (sz.chef && bis > DS.CHEF_BIS) wr.push({ kurz: 'Star ist weg', lang: kunde.chef + ' geht um 13:00, Szene endet erst ' + DS.uhr(bis) + '.' });
+    var sf = sz.chef && DS.starFenster(kunde);
+    if (sf && sf.bis && bis > sf.bis) wr.push({ kurz: '★ ist weg', lang: kunde.chef + ' geht um ' + DS.uhr(sf.bis) + ', Szene endet erst ' + DS.uhr(bis) + '.' });
+    if (sf && sf.von && von < sf.von) wr.push({ kurz: '★ noch nicht da', lang: kunde.chef + ' kommt erst um ' + DS.uhr(sf.von) + ', Szene beginnt ' + DS.uhr(von) + '.' });
     (sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; if (!H.von || (von >= H.von && von <= H.bis - 20)) return;
       wr.push({ kurz: H.icon + (von < H.von ? ' zu früh' : ' vorbei'), lang: H.icon + ' ' + H.name + ' nur ' + DS.uhr(H.von) + '–' + DS.uhr(H.bis) + ', Szene beginnt ' + DS.uhr(von) + '.' }); });
     if (sz.aussen && w && w.regen && bis > w.ab - 30) wr.push({ kurz: 'Regengefahr', lang: 'Regen ab ca. ' + DS.uhr(w.ab) + ' (' + w.chance + ' %), Außenszene endet ' + DS.uhr(bis) + '.' });

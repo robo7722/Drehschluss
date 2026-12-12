@@ -668,7 +668,7 @@ DS.CHEFWEG_FIRMA = DS.SPECIAL.chefweg;
 DS.chefwegFuer = function (k) {
   if (!k.chefGeht) return DS.CHEFWEG_FIRMA;
   return { id: 'chefweg', typ: 'real', an: 'chef', titel: k.chef + ' muss weg',
-    text: 'Es ist 13 Uhr. ' + k.chef + ' ' + k.chefGeht + '. Die wichtigste Szene ist noch nicht im Kasten.',
+    text: 'Es ist ' + DS.uhr(((DS.starFenster && DS.starFenster(k)) || {}).bis || 780) + ' Uhr. ' + k.chef + ' ' + k.chefGeht + '. Die wichtigste Szene ist noch nicht im Kasten.',
     opt: [
       { t: 'Um fünf Minuten betteln', risiko: { p: 0.6, gut: { kunde: -3, info: 'Bleibt. Aber nur, weil es um sie oder ihn geht.' }, schlecht: { kunde: -15, qual: -1, info: 'Weg. Termin ist Termin.' } } },
       { t: 'Später per Videocall nachdrehen', kunde: -10, qual: -1, info: 'Bild ruckelt, Ton hallt. Aber es ist drin.' },
@@ -928,7 +928,7 @@ DS.naechsterKunde = function (s) {
 
 // ---------- Szenen passend zu jedem Set, mit Herausforderungen (v0.11) ----------
 // Herausforderungen: Zeitfenster (Betrieb, Morgenlicht, Abendlicht), Tiere, Stunt/Pyro, Statisten, Greenscreen, Ton-kritisch.
-// Dazu wie bisher: chef (Star nur bis 13 Uhr) und aussen (Wetter).
+// Dazu: chef (Star zu bestimmten Zeiten, je Auftrag/Tag verschieden) und aussen (Wetter).
 DS.HERAUS = {
   mittag: { icon: '¤', name: 'Betrieb', von: 12 * 60, bis: 13 * 60 + 30, farbe: 0xef7d57, gut: 'Voller Betrieb – echtes Leben im Bild!', schlecht: 'Kein Betrieb – leeres Bild.', info: 'nur 12:00–13:30 ist Betrieb' },
   morgen: { icon: '☀', name: 'Morgenlicht', von: 7 * 60, bis: 9 * 60 + 30, farbe: 0xffcd75, gut: 'Goldenes Morgenlicht!', schlecht: 'Das Morgenlicht ist weg.', info: 'Morgenlicht nur bis 9:30' },
@@ -1009,3 +1009,21 @@ DS.stuntKosten = function (k) { return Math.round(k.honorar * 0.03 / 10) * 10; }
     k.szenen = tage[0]; k.tage = tage.length > 1 ? tage.slice(1) : null;
   });
 })();
+
+// ---------- Star-Zeiten: je Auftrag und Drehtag verschieden (v0.11.1) ----------
+DS.STAR_ARTEN = {
+  bis13: { bis: 13 * 60 }, bis1130: { bis: 11 * 60 + 30 }, ab11: { von: 11 * 60 }, ab14: { von: 14 * 60 },
+  mitte: { von: 10 * 60, bis: 15 * 60 }, frei: null
+};
+DS.STARZEIT = {
+  kowalski: ['bis13'], kruemel: ['ab11'], pfennig: ['mitte'], frischfix: ['frei'], knusper: ['bis1130'], blubb: ['ab14'],
+  blechwolf: ['ab11'], luna: ['bis13'], kartoffel: ['ab14'], sonnenhof: ['frei', 'bis13'], bienen: ['mitte', 'frei'], kaese: ['bis13', 'ab11'],
+  tatort: ['bis13', 'ab14'], klinik: ['ab11', 'mitte'], wg: ['ab14', 'frei'], kobra: ['mitte', 'bis13'],
+  sternen: ['bis13', 'ab11', 'frei'], western: ['ab14', 'bis1130', 'mitte'], amour: ['mitte', 'bis13', 'ab11'], furios: ['ab11', 'frei', 'bis13'],
+  matratze: ['ab14', 'mitte', 'bis1130'], zeitreise: ['frei', 'ab11', 'bis13'], jurassic: ['bis1130', 'ab14', 'mitte']
+};
+// Fenster des Stars fuer diesen Auftrag/Drehtag: { von?, bis? } oder null (den ganzen Tag da)
+DS.starFenster = function (k) { var l = DS.STARZEIT[k.id] || ['bis13']; return DS.STAR_ARTEN[l[Math.min(l.length, k.starTag || 1) - 1]] || null; };
+DS.starText = function (k) { var f = DS.starFenster(k); if (!f) return 'den ganzen Tag da';
+  if (f.von && f.bis) return 'nur ' + DS.uhr(f.von) + '–' + DS.uhr(f.bis) + ' da'; return f.von ? 'erst ab ' + DS.uhr(f.von) + ' da' : 'nur bis ' + DS.uhr(f.bis) + ' da'; };
+(function () { var alt = DS.tagKunde; DS.tagKunde = function (k, tag) { var t = alt(k, tag); if (t === k) { t = Object.create(k); t.szenen = k.szenen; } t.starTag = tag || 1; return t; }; })();

@@ -26,6 +26,16 @@ Stufe 1 „Imagefilm“ ist komplett durchspielbar:
 
 Drei wechselnde Kunden: Schrauben Kowalski GmbH, Bäckerei Krümel & Söhne, Steuerkanzlei Dr. Pfennig.
 
+## Android-App (APK)
+- Download: `Drehschluss.apk` auf der Spielseite (https://robo7722.github.io/Drehschluss/Drehschluss.apk).
+- Die App lädt immer die Live-Version: Das Spiel prüft beim Start auf Updates und aktualisiert sich selbst; danach läuft es auch offline. Ohne Netz beim allerersten Start startet die mitgelieferte Version.
+- Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
+- Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
+
+## Neu in 0.11.1
+- Star-Zeiten je Auftrag und Drehtag verschieden: nur bis 11:30 / 13:00, erst ab 11:00 / 14:00, nur 10:00–15:00 oder ganztags. Kommt der Star später, läuft er erst dann ins Set.
+- `node tools/machbarkeit.js` prüft für alle 44 Drehtage, dass es einen Plan gibt, der alle Regeln zugleich erfüllt.
+
 ## Neu in 0.11 (passende Szenen mit Herausforderungen)
 - **Alle 220 Szenen neu**, passend zum Set-Bereich und Thema (keine Kantinen-Szenen mehr in Wüste, Moshpit oder Autobahn). Bei mehreren Drehtagen jeder Tag mit anderen Szenen und anderer Mischung.
 - **Herausforderungen je Szene** (Symbol vor dem Titel in der Dispo, Regeln im Briefing, Zeitfenster unter dem Zeitbalken):
