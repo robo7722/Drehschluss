@@ -35,6 +35,20 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.15.0 – Es wird ernst
+
+Mehr echte Entscheidungen: Geld, Stars und Fehler haben jetzt spürbare Folgen.
+- **Ereigniskosten wachsen mit dem Auftrag:** Geld in Ereignissen wird mit der Auftragsgröße multipliziert (Imagefilm 1×, Musikvideo ca. 2×, Doku 5×, Serie 6–7×, Kino bis 12×). „Einfach bezahlen“ ist kein Selbstläufer mehr.
+- **Stars mit Allüren:** ★5-Leute sind in der Crew-Auswahl mit „Allüren“ markiert. Jede/r drückt die Start-Stimmung (♥ –4) und bringt ein eigenes Diva-Ereignis mit (höchstens zwei pro Dreh): Nachverhandlung, Sonderwunsch, zu kleiner Wohnwagen, ungefragte Kritik, Presse-Interview, verschlafen.
+- **Härtere Folgen:** Ignorierte Ereignisse wirken 1,5× so stark, fehlgeschlagene Risiken 1,4×.
+- **Strengere Wertung:**
+  - Szenen: 20 % Pech beim Take (–1 Klappe), bei mieser Stimmung (unter 40) immer –1.
+  - Der Kunde erwartet pro Stufe mehr: Eine ★4-Szene bringt bei der Doku kaum noch Pluspunkte.
+  - Budget 100 % erst bei 55 % Marge (vorher 45 %).
+  - Klappen-Schwellen +4 Punkte (5 Klappen ab 86 + Stufenzuschlag).
+- Einmaliger Hinweis „Neu: Es wird ernst“ für laufende Spielstände, Tutorial „Stars mit Allüren“ bei der ersten ★5-Person.
+- Bot-Test (beste Crew, zufällige Entscheidungen): vorher fast immer 5 Klappen, jetzt meist 3–4; Aufstiege weiter nach je 3 Aufträgen.
+
 ## Neu in 0.14.8
 
 - Alle 65 Ereignisse mit Uhrzeit-Bezug geprüft. Ereignisse können jetzt Zeitfenster haben (`zeitVon`, `zeitBis`), erst nach einer Mindest-Drehzeit kommen (`seit`) oder nur, solange eine Szene noch offen ist (`offen`).

@@ -2333,7 +2333,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.14.8';
+DS.VERSION = '0.15.0';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -4836,6 +4836,43 @@ DS.EVENTS = DS.EVENTS.concat([{"id":"sh3_berta","art":["doku"],"kunde":["sonnenh
   e('einmal_take', function (x) { if (x.opt[0].risiko) x.opt[0].risiko.gut.info = 'Der Take war perfekt. Alle gönnen sich einen Kaffee.'; });
 })();
 
+// Geld in Ereignissen waechst mit der Auftragsgroesse (Imagefilm 1x, Doku ca. 5x, Kino bis 12x)
+DS.evFaktor = function (k) { return DS.clamp(Math.round(DS.honorar(k) / 5500 * 10) / 10, 1, 12); };
+
+// Diva-Ereignisse: nur wenn eine ★5-Person gebucht ist; {name} wird durch ihren Namen ersetzt
+DS.EVENTS = DS.EVENTS.concat([
+  { id: 'dv_wohnwagen', diva: true, typ: 'skurril', an: 'regie', titel: 'Zu kleiner Wohnwagen', text: '{name} findet den Wohnwagen zu klein. Und zu beige. In einem kleineren Wohnwagen kann {name} „nicht kreativ sein“.',
+    opt: [{ t: 'Größeren Wohnwagen mieten', geld: -400, info: '{name} zieht um. Mit drei Koffern und einer Palme.' },
+      { t: 'Gut zureden', skill: 'regie', risiko: { p: 0.5, gut: { info: '{name} gibt nach. Vorerst.' }, schlecht: { zeit: 25, stimm: -4, info: '{name} schmollt eine halbe Stunde im zu kleinen Wohnwagen.' } } },
+      { t: 'Einfach ohne {name} anfangen', qual: -1, stimm: 3, kunde: -3, info: 'Die Crew legt los. Die Szene wird schwächer, die Laune besser.' }],
+    ignor: { zeit: 30, stimm: -5, info: '{name} kommt erst nach einer halben Stunde raus.' } },
+  { id: 'dv_sonderwunsch', diva: true, typ: 'skurril', an: 'regie', titel: 'Sonderwunsch', text: '{name} will für die nächste Einstellung eine aufwendige Extra-Fahrt. „Sonst ist das nicht meine Kunst.“',
+    opt: [{ t: 'Die Fahrt bauen', zeit: 35, qual: 1, info: 'Die Fahrt ist wunderschön. Und dauert.' },
+      { t: 'Kompromiss: kurze Fahrt', zeit: 15, stimm: -2, info: 'Halbe Fahrt, halbe Kunst. {name} seufzt hörbar.' },
+      { t: 'Nein sagen', stimm: -7, info: '{name} redet den Rest des Tages nur das Nötigste. Die Crew leidet mit.' }],
+    ignor: { zeit: 15, stimm: -6, info: '{name} baut die Fahrt eigenmächtig. Halb.' } },
+  { id: 'dv_nachverhandlung', diva: true, typ: 'real', an: 'regie', titel: 'Nachverhandlung', text: '{name} hat Gagen verglichen und will heute mehr Geld. Sofort. Sonst wird nicht weitergearbeitet.',
+    opt: [{ t: 'Zahlen', geld: -500, stimm: -3, info: '{name} lächelt. Die anderen haben es gesehen.' },
+      { t: 'Hart bleiben', skill: 'regie', risiko: { p: 0.5, gut: { info: '{name} gibt nach. Grummelnd.' }, schlecht: { zeit: 35, stimm: -5, info: '{name} streikt eine halbe Stunde im Auto.' } } },
+      { t: 'Bonus bei 5 Klappen versprechen', kunde: -2, stimm: -1, info: '{name} ist besänftigt. Der Kunde hat zugehört und runzelt die Stirn.' }],
+    ignor: { zeit: 40, stimm: -6, info: '{name} sitzt im Auto und telefoniert mit dem Agenten.' } },
+  { id: 'dv_kritik', diva: true, typ: 'real', an: 'regie', titel: 'Ungefragte Kritik', text: '{name} erklärt der übrigen Crew, wie man richtig arbeitet. Laut. Vor allen. Auch dem Kunden.',
+    opt: [{ t: 'Unter vier Augen bremsen', zeit: 10, info: '{name} ist pikiert, aber leiser.' },
+      { t: '{name} öffentlich loben', stimm: -5, kunde: 2, info: '{name} strahlt. Die Crew nicht.' },
+      { t: 'Laufen lassen', stimm: -9, info: 'Die Crew verdreht die Augen. Gemeinsam.' }],
+    ignor: { stimm: -10, info: 'Die Crew redet beim Catering über nichts anderes.' } },
+  { id: 'dv_presse', diva: true, typ: 'skurril', an: 'regie', titel: 'Interview für {name}', text: 'Ein Magazin will {name} interviewen. Jetzt. Am Set. {name} hat schon zugesagt.',
+    opt: [{ t: 'Interview erlauben, 25 Minuten', zeit: 25, kunde: 4, info: 'Gute Presse für die Produktion. Der Kunde freut sich.' },
+      { t: 'Auf nach Drehschluss verschieben', stimm: -3, info: '{name} ist beleidigt. Die Reporterin wartet am Catering.' },
+      { t: 'Interview mit der ganzen Crew', zeit: 30, stimm: 5, info: 'Die Crew darf auch mal in die Kamera. {name} teilt ungern.' }],
+    ignor: { zeit: 25, info: '{name} gibt das Interview trotzdem. Mitten im Umbau.' } },
+  { id: 'dv_verschlafen', diva: true, typ: 'real', an: 'regie', titel: '{name} ist nicht da', text: '{name} hat „die Zeit vergessen“ und sitzt noch beim Frühstück im Hotel. Ohne {name} geht es nicht weiter.',
+    opt: [{ t: 'Warten', zeit: 35, info: '{name} kommt. Gut gelaunt. Als Einzige.' },
+      { t: 'Taxi schicken', geld: -150, zeit: 15, info: '{name} wird abgeholt. Mit Croissant.' },
+      { t: 'Ohne {name} umstellen', zeit: 10, qual: -1, info: 'Die Szene geht weiter. Ohne den Star-Touch.' }],
+    ignor: { zeit: 45, stimm: -4, info: 'Alle warten. {name} kommt mit Sonnenbrille.' } }
+]);
+
 </script>
 <script>/* src/sets.js */
 // Drehschluss – ein eigenes Set pro Auftrag: Bauart, Boeden, Waende, Umgebung, Requisiten, Raumnamen.
@@ -5560,8 +5597,8 @@ DS.toast = function (scene, str, color) {
 // ---------- Tutorial beim ersten Spielen: kurze Karte mit Markierung ----------
 // Tutorials, die nach dem ersten Release dazukamen, mit ihrem Stand. Wer "Tutorial aus" gedrueckt hat,
 // sieht neue Tutorials trotzdem genau einmal – bis er erneut "Tutorial aus" drueckt.
-DS.TUTORIAL_NEU = { ausruestung: 1, crewbedarf: 1, fenster: 1, dispofarben: 1, kosten: 2, ereignis: 2, warten: 2, kostendreh: 2, dispolive: 2, abrechnung: 2, folgetag: 2 };
-DS.TUTORIAL_STAND = 2;
+DS.TUTORIAL_NEU = { ausruestung: 1, crewbedarf: 1, fenster: 1, dispofarben: 1, kosten: 2, ereignis: 2, warten: 2, kostendreh: 2, dispolive: 2, abrechnung: 2, folgetag: 2, diva: 3, schwerer: 3 };
+DS.TUTORIAL_STAND = 3;
 DS.tutorial = function (scene, key, titel, text, opt) {
   opt = opt || {};
   var s = DS.save; if (!s || DS.TEST) return false;
@@ -5637,12 +5674,16 @@ DS.vignette = function (scene, depth, staerke) {
 
 // ---------- Planung berechnen (Schaetzung) ----------
 // plan = { kunde: index, crew: {rolle: id}, reihe: ['s1','pause','s2',...], start: min }
+// Stars mit Allueren: ★5-Leute druecken die Crew-Stimmung und bringen eigene Diva-Ereignisse mit
+DS.DIVA_LAUNE = -4;
+DS.istDiva = function (c) { return !!c && c.staerke >= 5; };
 DS.crewWerte = function (plan) {
   var w = { laune: 0, gagen: 0, staerke: {}, tempo: 1, qual: 0, eso: false, voll: true };
   for (var i = 0; i < DS.ROLLEN.length; i++) {
     var r = DS.ROLLEN[i].id, c = plan.crew[r] ? DS.crewById(r, plan.crew[r]) : null;
     if (!c) { w.voll = false; w.staerke[r] = 0; continue; }
-    w.gagen += DS.gageVon(c, DS.KUNDEN[plan.kunde]); w.staerke[r] = c.staerke; w.laune += c.laune || 0;
+    w.gagen += DS.gageVon(c, DS.KUNDEN[plan.kunde]); w.staerke[r] = c.staerke; w.laune += (c.laune || 0) + (DS.istDiva(c) ? DS.DIVA_LAUNE : 0);
+    if (DS.istDiva(c)) (w.divas = w.divas || []).push(r);
     if (r === 'regie') { w.tempo = c.tempo || 1; w.qual = c.qual || 0; }
     if (c.eso) w.eso = true;
   }
@@ -6485,12 +6526,15 @@ DS.PlanScene = new Phaser.Class({
     if (this.tab === 'briefing' && !DS.tutorial(this, 'plan', 'Der Vorabend', 'Du bist Aufnahmeleiter und planst heute Abend den Drehtag. Oben siehst du die 3 Schritte: Briefing, Crew, Dispo. Lies den Auftrag und die Regeln unter „Heute wichtig“. Danach unten rechts weiter.', { ziel: [6, 54, 300, 182], y: 140, h: 96 })) {
       // Ausruestung erklaeren, sobald man sich das erste Teil leisten kann
       var geld = DS.save ? DS.save.geld : 0, leistbar = DS.ausAngebote().some(function (a) { return geld >= a.preis; });
+      if (DS.save && DS.save.auftraege > 0 && DS.tutorial(this, 'schwerer', 'Neu: Es wird ernst', 'Ereignisse kosten jetzt so viel, wie der Auftrag groß ist. Ignorieren und Fehlschläge treffen härter, Pech beim Take und miese Stimmung kosten eine Klappe. Der Kunde erwartet auf höheren Stufen mehr, und 5 Klappen gibt es nur noch für richtig gute Drehs.', { y: 140, h: 96 })) return;
       if (this.tag > 1 && DS.tutorial(this, 'folgetag', 'Der nächste Drehtag', 'Neuer Tag, gleiche Crew: Gebucht ist sie für alle Drehtage. Oben steht der Rückblick, die Laune vom Vortag wirkt nach. Szenen und Wetter sind neu – plane die Dispo für heute neu.', { ziel: [6, 54, 300, 182], y: 140, h: 80 })) return;
       if (leistbar) DS.tutorial(this, 'ausruestung', 'Geld investieren', 'Dein Konto reicht für die erste Ausrüstung! Oben über den lila Knopf kaufst du dauerhafte Vorteile: schnellere Umbauten, bessere Laune, mehr Honorar. Was du kaufst, wirkt bei allen weiteren Aufträgen.', { ziel: [244, 34, 88, 16], y: 120, h: 88 });
     }
     if (this.tab === 'crew') {
       var self2 = this, bed = DS.crewBedarf(DS.KUNDEN[this.plan.kunde]), mitBedarf = DS.ROLLEN.some(function (r) { return bed[r.id].anzahl; });
       var bedTut = function () { if (mitBedarf) DS.tutorial(self2, 'crewbedarf', 'Besondere Szenen', 'Dieser Auftrag hat besondere Szenen. Links bei jeder Rolle stehen ihre Symbole (✸ Kamera, ☺ Regie, ▣ Licht, ♪ Ton, ♞ Runner), oben rechts die Empfehlung. Bei mehreren Drehtagen zählen alle Tage.', { ziel: [6, 54, 150, 182], y: 140, h: 88 }); };
+      var listeJetzt = (this.plan.angebot[this.rolle] || []).map(function (id) { return DS.crewById(self2.rolle, id); });
+      if (listeJetzt.some(DS.istDiva) && DS.save.tutorial && DS.save.tutorial.crew && DS.tutorial(this, 'diva', 'Stars mit Allüren', '★5-Leute sind die Besten – und wissen das. „Allüren“ heißt: Sie drücken die Stimmung der Crew (♥ –4) und bringen eigene Ereignisse mit, etwa Nachverhandlungen oder Sonderwünsche. Manchmal ist ★4 die klügere Wahl.', { ziel: [162, 54, 312, 182], y: 140, h: 88 })) return;
       if (!DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = schneller und schönere Bilder, aber teurer. Regie und Kamera zählen bei jeder Szene. Manche bringen Stimmung mit (♥ + oder –).', { ziel: [162, 54, 312, 182], y: 140, h: 80, danach: bedTut })) bedTut();
     }
     if (this.tab === 'dispo') {
@@ -6594,7 +6638,8 @@ DS.PlanScene = new Phaser.Class({
       var gewaehlt = plan.crew[self.rolle] === c.id;
       L(DS.panel(self, 166, y, 304, 52, { fill: gewaehlt ? 0x29366f : 0x1f2338, rand: gewaehlt ? DS.COL.gelb : DS.COL.rand }));
       L(self.add.sprite(176, y + 48, 'p_' + DS.crewKey(self.rolle, c.id), 0).setOrigin(0.5, 1).setAlpha(gesperrt ? 0.45 : 1));
-      L(DS.txt(self, 185, y + 4, c.name, { color: gesperrt ? DS.COL.grau : DS.COL.text }));
+      var nameT = L(DS.txt(self, 185, y + 4, c.name, { color: gesperrt ? DS.COL.grau : DS.COL.text }));
+      if (DS.istDiva(c)) L(DS.txt(self, 185 + nameT.width + 6, y + 4, 'Allüren', { color: DS.COL.orange }));
       L(DS.txt(self, 185, y + 14, c.beruf, { color: DS.COL.hell }));
       L(DS.txt(self, 276, y + 14, '★★★★★', { color: 0x3a3f55 }));
       L(DS.txt(self, 276, y + 14, '★★★★★'.slice(0, c.staerke), { color: DS.COL.gelb }));
@@ -7465,7 +7510,7 @@ DS.ShootScene = new Phaser.Class({
     // nur Ereignisse, die zu diesem Kunden und dieser Art Dreh passen
     var pool = DS.EVENTS.filter(function (e) {
       var weg = (DS.hat('akkus') && (e.id === 'akku' || e.id === 'karte')) || (DS.hat('sprinter') && (e.id === 'abschlepp' || e.id === 'parkplatz'));
-      return !weg && (!e.eso || cw.eso) && (!e.kunde || e.kunde.indexOf(kid) >= 0) && (!e.art || e.art.indexOf(art) >= 0) && !(e.drinnen && DS.DRAUSSEN && DS.DRAUSSEN[kid]);
+      return !weg && !e.diva && (!e.eso || cw.eso) && (!e.kunde || e.kunde.indexOf(kid) >= 0) && (!e.art || e.art.indexOf(art) >= 0) && !(e.drinnen && DS.DRAUSSEN && DS.DRAUSSEN[kid]);
     });
     var real = frischeZuerst(pool.filter(function (e) { return e.typ === 'real'; }));
     var sk = frischeZuerst(pool.filter(function (e) { return e.typ === 'skurril'; }));
@@ -7481,6 +7526,10 @@ DS.ShootScene = new Phaser.Class({
     var von = this.plan.start + 40, bis = Math.max(von + 300, est - 10);
     var schritt = (bis - von) / wahl.length;
     this.queue = wahl.map(function (e, i) { return { ev: e, at: Math.round(von + schritt * i + Math.random() * schritt * 0.8), tries: 0 }; });
+    // Stars mit Allueren: pro ★5-Person ein Diva-Ereignis (hoechstens zwei)
+    var divaEv = frischeZuerst(DS.EVENTS.filter(function (e) { return e.diva; }));
+    for (var dv = 0; dv < Math.min(2, (cw.divas || []).length) && dv < divaEv.length; dv++) this.queue.push({ ev: divaEv[dv], at: Math.round(von + Math.random() * (bis - von)), tries: 0 });
+    this.queue.sort(function (a, b) { return a.at - b.at; });
   },
   merkeEvent: function (id) {
     var v = DS.save.evVerlauf || (DS.save.evVerlauf = []);
@@ -7521,7 +7570,28 @@ DS.ShootScene = new Phaser.Class({
       return;
     }
   },
+  // Ereignis an den Auftrag anpassen: Geld waechst mit der Auftragsgroesse, Ignorieren und Fehlschlaege treffen haerter,
+  // Diva-Ereignisse bekommen den Namen der gebuchten Person
+  skaliere: function (ev) {
+    if (!ev || ev._skaliert) return ev;
+    var f = DS.evFaktor(this.kunde), cw = this.cw, plan = this.plan;
+    var x = JSON.parse(JSON.stringify(ev)); x._skaliert = true;
+    function geld(o) { if (o && o.geld) o.geld = Math.round(o.geld * f / 10) * 10; }
+    function hart(o, m) { if (!o) return; ['stimm', 'kunde', 'zeit'].forEach(function (k) { if (k === 'zeit' ? o[k] > 0 : o[k] < 0) o[k] = Math.round(o[k] * m); }); if (o.geld < 0) o.geld = Math.round(o.geld * m / 10) * 10; }
+    (x.opt || []).forEach(function (o) { geld(o); if (o.risiko) { geld(o.risiko.gut); geld(o.risiko.schlecht); hart(o.risiko.schlecht, 1.4); } });
+    geld(x.ignor); hart(x.ignor, 1.5);
+    if (x.diva) {
+      var rollen = (cw.divas || []), r = rollen.length ? rollen[(x.id.length + (plan.kunde || 0)) % rollen.length] : 'regie';
+      var c = DS.crewById(r, plan.crew[r]), name = c ? c.name : 'Der Star';
+      var ers = function (t) { return t ? t.replace(/\{name\}/g, name) : t; };
+      x.an = r; x.titel = ers(x.titel); x.text = ers(x.text);
+      (x.opt || []).forEach(function (o) { o.t = ers(o.t); o.info = ers(o.info); if (o.risiko) { o.risiko.gut.info = ers(o.risiko.gut.info); o.risiko.schlecht.info = ers(o.risiko.schlecht.info); } });
+      if (x.ignor) x.ignor.info = ers(x.ignor.info);
+    }
+    return x;
+  },
   zeigeBlase: function (ev) {
+    ev = this.skaliere(ev);
     var self = this, an = ev.an;
     // Zusaetzliche Figur auftauchen lassen
     if (ev.spawn) {
@@ -7759,9 +7829,13 @@ DS.ShootScene = new Phaser.Class({
     var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.5) + extraQ, 1, 5);
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
     if (sz.aussen && DS.hat('drohne')) q = Math.min(5, q + 1);
+    // Tagesform: schlechte Stimmung und Pech beim Take kosten eine Klappe
+    if (st.stimm < 40 && q > 1) { q -= 1; DS.toast(this, '♥ Miese Stimmung: Die Szene leidet', DS.COL.orange); }
+    else if (Math.random() < 0.2 && q > 1) { q -= 1; DS.toast(this, 'Pech beim Take: Es fehlt das gewisse Etwas', DS.COL.orange); }
     st.fertig[sz.id] = true; st.qual[sz.id] = q;
     if (st.ist && st.ist[sz.id]) st.ist[sz.id].bis = st.clock;
-    st.kunde = DS.clamp(st.kunde + (q - 3) * 3, 0, 100);
+    // hoehere Stufen erwarten mehr: bei der Doku reichen ★4 kaum noch
+    st.kunde = DS.clamp(st.kunde + Math.round((q - 3 - 0.2 * DS.kundeStufe(this.kunde)) * 3), 0, 100);
     DS.toast(this, 'Im Kasten: ' + sz.titel + '  ' + '★★★★★'.slice(0, q), DS.COL.hgruen);
     DS.sfx('gut');
     st.item = null;
@@ -7935,7 +8009,7 @@ var DS = window.DS || (window.DS = {});
 DS.wertung = function (r) {
   var k = DS.KUNDEN[r.kunde];
   var gewinn = DS.honorar(k) - r.gagen + r.kosten;
-  var budget = DS.clamp(Math.round(gewinn / (DS.honorar(k) * 0.45) * 100), 0, 100);
+  var budget = DS.clamp(Math.round(gewinn / (DS.honorar(k) * 0.55) * 100), 0, 100); // 100 % erst bei 55 % Marge
   var ueber = Math.max(0, r.ueberMin || 0);
   var zeit = DS.clamp(Math.round(100 - ueber * 0.5), 0, 100);
   var stimm = Math.round(r.stimm), kunde = Math.round(r.kundeWert);
@@ -7944,7 +8018,7 @@ DS.wertung = function (r) {
   if (r.offen) gesamt = Math.min(gesamt, 50);
   var hart = DS.kundeStufe(k) * 2; // hoehere Stufen: anspruchsvollere Kunden
   if (hart === 0 && DS.save && DS.save.auftraege > 0) hart = 2; // erste Stufe: nur der allererste Auftrag ist ein Lern-Auftrag
-  var klappen = gesamt >= 82 + hart ? 5 : gesamt >= 68 + hart ? 4 : gesamt >= 54 + hart ? 3 : gesamt >= 40 + hart / 2 ? 2 : 1;
+  var klappen = gesamt >= 86 + hart ? 5 : gesamt >= 72 + hart ? 4 : gesamt >= 56 + hart ? 3 : gesamt >= 42 + hart / 2 ? 2 : 1;
   var ruf = [-3, 1, 5, 9, 14][klappen - 1] + DS.ausWert('buero', [0, 2, 4]);
   // Honorar nach Ergebnis: guter Dreh bringt mehr Geld, schlechter weniger
   var bonus = Math.round(DS.honorar(k) * (DS.ERGEBNIS_BONUS[klappen] || 0) / 10) * 10;

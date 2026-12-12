@@ -1007,7 +1007,7 @@ DS.ShootScene = new Phaser.Class({
     st.fertig[sz.id] = true; st.qual[sz.id] = q;
     if (st.ist && st.ist[sz.id]) st.ist[sz.id].bis = st.clock;
     // hoehere Stufen erwarten mehr: bei der Doku reichen ★4 kaum noch
-    st.kunde = DS.clamp(st.kunde + Math.round((q - 3 - 0.25 * DS.kundeStufe(this.kunde)) * 3), 0, 100);
+    st.kunde = DS.clamp(st.kunde + Math.round((q - 3 - 0.2 * DS.kundeStufe(this.kunde)) * 3), 0, 100);
     DS.toast(this, 'Im Kasten: ' + sz.titel + '  ' + '★★★★★'.slice(0, q), DS.COL.hgruen);
     DS.sfx('gut');
     st.item = null;
