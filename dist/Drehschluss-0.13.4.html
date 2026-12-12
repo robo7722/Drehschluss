@@ -2330,7 +2330,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.13.3';
+DS.VERSION = '0.13.4';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -3411,7 +3411,7 @@ DS.KUNDEN = DS.KUNDEN.concat([
     brief: 'Kritische Doku über Hofkäse. Gottfried ist sehr kritisch. Gegenüber allen. Vor allem der Kamera.',
     szenen: [
       { id: 's1', titel: 'Gottfried redet Klartext', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
-      { id: 's2', titel: 'Melken im Morgenlicht', zone: 'buero', dauer: 70, skill: 'licht' },
+      { id: 's2', titel: 'Gottfried melkt von Hand', zone: 'buero', dauer: 70, skill: 'licht' },
       { id: 's3', titel: 'Käserei in der Werkstatt', zone: 'meeting', dauer: 70, skill: 'kamera' },
       { id: 's4', titel: 'Käseplatte für die Familie', zone: 'kantine', dauer: 55, skill: 'licht', kantine: true },
       { id: 's5', titel: 'Kühe gegen den Horizont', zone: 'aussen', dauer: 55, skill: 'kamera', aussen: true }
@@ -4021,7 +4021,7 @@ DS.ERGEBNIS_BONUS = { 1: -0.3, 2: -0.15, 3: 0, 4: 0.05, 5: 0.15 };
   }
   var tage = {
     sonnenhof: { honorar: 26800, tage: [sz('b', [['Hilde und die Kälbchen', 'foyer', 65, 'ton', 'chef'], ['Stallarbeit im Gegenlicht', 'buero', 70, 'licht'], ['Opa repariert alles', 'meeting', 60, 'kamera'], ['Abendbrot nach der Ernte', 'kantine', 55, 'ton', 'kantine'], ['Sonnenuntergang über der Weide', 'aussen', 55, 'kamera', 'aussen']])] },
-    bienen: { honorar: 27500, tage: [sz('b', [['Rosi erklärt den Schwarm', 'foyer', 65, 'ton', 'chef'], ['Wachs schmelzen', 'buero', 65, 'licht'], ['Die Königin im Makro', 'meeting', 75, 'kamera'], ['Honigverkostung mit Nachbarn', 'kantine', 55, 'ton', 'kantine'], ['Blütenmeer am Feldrand', 'aussen', 60, 'kamera', 'aussen']])] },
+    bienen: { honorar: 27500, tage: [sz('b', [['Rosi erklärt den Schwarm', 'foyer', 65, 'ton', 'chef'], ['Wachs schmelzen', 'buero', 65, 'licht'], ['Kuh Elsa schnuppert am Honig', 'meeting', 75, 'kamera'], ['Honigverkostung mit Nachbarn', 'kantine', 55, 'ton', 'kantine'], ['Blütenmeer am Feldrand', 'aussen', 60, 'kamera', 'aussen']])] },
     kaese: { honorar: 28400, tage: [sz('b', [['Gottfried gegen die Molkerei', 'foyer', 70, 'ton', 'chef'], ['Laibe wenden im Keller', 'buero', 65, 'licht'], ['Die Käseharfe', 'meeting', 65, 'kamera'], ['Familienstreit beim Essen', 'kantine', 60, 'ton', 'kantine'], ['Almabtrieb (geprobt)', 'aussen', 60, 'kamera', 'aussen']])] },
     tatort: { honorar: 34500, tage: [sz('b', [['Das Geständnis', 'foyer', 70, 'ton', 'chef'], ['Spurensicherung im Revier', 'buero', 65, 'licht'], ['Die zweite Leiche', 'meeting', 60, 'licht'], ['Kommissare streiten beim Kaffee', 'kantine', 55, 'ton', 'kantine'], ['Verfolgungsjagd zu Fuß', 'aussen', 65, 'kamera', 'aussen']])] },
     klinik: { honorar: 35500, tage: [sz('b', [['Not-OP mit Liebeserklärung', 'foyer', 70, 'ton', 'chef'], ['Zwillinge im Schwesternzimmer', 'buero', 65, 'kamera'], ['Gedächtnisverlust in der Maske', 'meeting', 60, 'licht'], ['Hochzeit in der Kantine', 'kantine', 60, 'ton', 'kantine'], ['Hubschrauberlandung (Pappe)', 'aussen', 55, 'kamera', 'aussen']])] },
@@ -4165,7 +4165,7 @@ DS.EVENTS.push({ id: 'ki_dino', art: ['kino'], typ: 'skurril', an: 'licht', tite
     bienen: { firma: 'Die Sendung mit der Kuh', logo: 'KUH', titel: '„Die Sendung mit der Kuh“', chef: 'Moderator Kalle Erklär', chefGeht: 'muss zur nächsten Sachgeschichte',
       brief: 'Kinder-Doku: Wie kommt der Honig ins Glas? Alles muss in einfachen Sätzen erklärt werden. Auch für die Erwachsenen.',
       tage: [['Kalle erklärt den Bienenstock', 'Honig schleudern im Stall', 'Bienenkästen reparieren', 'Honigbrot für alle Kinder', 'Bienenflug in Zeitlupe'],
-        ['„Klingt komisch, ist aber so“', 'Wachs schmelzen', 'Die Königin im Makro', 'Honigverkostung mit Nachbarn', 'Blütenmeer am Feldrand']] },
+        ['„Klingt komisch, ist aber so“', 'Wachs schmelzen', 'Kuh Elsa schnuppert am Honig', 'Honigverkostung mit Nachbarn', 'Blütenmeer am Feldrand']] },
     kaese: { firma: 'Gallileo', logo: 'GALLILEO', titel: '„Gallileo: Wie wird Käse gemacht?“', marketing: 'Reporter Herr Fakt',
       brief: 'Wissensmagazin. Jede Szene braucht eine Zahl, eine Grafik und das Wort „unglaublich“. Gottfried findet nichts davon unglaublich.' },
     tatort: { firma: 'Krimi „Tatwort“', logo: 'TATWORT', titel: '„Tatwort: Tod im Mehrzweckraum“' },
@@ -4280,48 +4280,48 @@ DS.stuntKosten = function (k) { return Math.round(k.honorar * 0.03 / 10) * 10; }
   var S = {
     kowalski: [[['Dr. Kolben enthüllt das Modell', 'foyer', 70, 'ton', 'chef'], ['Ingenieure am Reißbrett', 'buero', 80, 'licht'], ['Mechaniker schraubt im Takt', 'meeting', 60, 'kamera'], ['Currywurst-Mittag im Werk', 'kantine', 55, 'licht', 'mittag'], ['Neuwagen rollt vom Hof', 'aussen', 45, 'kamera', 'aussen']]],
     kruemel: [[['Haribär begrüßt die Welt', 'foyer', 65, 'ton', 'chef'], ['Bärchen-Bestellung am Telefon', 'buero', 75, 'ton', 'leise'], ['Neue Sorte im Kessel', 'meeting', 60, 'licht'], ['Naschpause der Belegschaft', 'kantine', 60, 'licht', 'mittag'], ['Bär-Laster fährt los', 'aussen', 50, 'kamera', 'aussen']]],
-    pfennig: [[['Dr. Weiche erklärt die Verspätung', 'foyer', 75, 'ton', 'chef'], ['Weichenchaos auf dem Monitor', 'buero', 80, 'licht'], ['Schulung der Zugbegleiter', 'meeting', 65, 'ton', 'leise'], ['Pendler im Mittagsansturm', 'kantine', 55, 'licht', 'mittag'], ['Einfahrt im Morgenlicht', 'aussen', 45, 'kamera', 'aussen', 'morgen']]],
-    frischfix: [[['Frau Kirr präsentiert Bananen', 'foyer', 65, 'ton', 'chef'], ['Der perfekte Griff ins Regal', 'buero', 75, 'kamera'], ['Lagerteam tanzt zum Jingle', 'meeting', 65, 'regie', 'statisten'], ['Glückliche Kassenschlange', 'kantine', 55, 'licht', 'mittag'], ['Einkaufswagen im Abendrot', 'aussen', 45, 'kamera', 'aussen', 'abend']]],
-    knusper: [[['Kalle Knellogg beißt ins Flake', 'foyer', 60, 'ton', 'chef'], ['Familie am Frühstückstisch', 'buero', 75, 'regie', 'statisten'], ['Flakes fallen in Zeitlupe', 'meeting', 75, 'kamera'], ['Kinder stürmen das Buffet', 'kantine', 55, 'regie', 'mittag'], ['Crunch-Laster im Morgenlicht', 'aussen', 45, 'kamera', 'aussen', 'morgen']]],
-    blubb: [[['Herr Sprudel öffnet die Flasche', 'foyer', 60, 'ton', 'chef'], ['Schneekanone über den Tannen', 'buero', 70, 'kamera', 'stunt'], ['Perlende Flasche im Makro', 'meeting', 75, 'licht'], ['Anstoßen am Glühweinstand', 'kantine', 55, 'regie', 'statisten'], ['Weihnachtstruck im Abendlicht', 'aussen', 50, 'kamera', 'aussen', 'abend']]],
+    pfennig: [[['Dr. Weiche erklärt die Verspätung', 'foyer', 75, 'ton', 'chef'], ['Weichenchaos auf dem Monitor', 'buero', 80, 'licht'], ['Schulung der Zugbegleiter', 'meeting', 65, 'ton', 'leise'], ['Pendler im Mittagsansturm', 'kantine', 55, 'licht', 'mittag'], ['Der Zug fährt ein (pünktlich!)', 'aussen', 45, 'kamera', 'aussen', 'morgen']]],
+    frischfix: [[['Frau Kirr präsentiert Bananen', 'foyer', 65, 'ton', 'chef'], ['Der perfekte Griff ins Regal', 'buero', 75, 'kamera'], ['Lagerteam tanzt zum Jingle', 'meeting', 65, 'regie', 'statisten'], ['Glückliche Kassenschlange', 'kantine', 55, 'licht', 'mittag'], ['Einkaufswagen-Ballett', 'aussen', 45, 'kamera', 'aussen', 'abend']]],
+    knusper: [[['Kalle Knellogg beißt ins Flake', 'foyer', 60, 'ton', 'chef'], ['Familie am Frühstückstisch', 'buero', 75, 'regie', 'statisten'], ['Flakes fallen in Zeitlupe', 'meeting', 75, 'kamera'], ['Kinder stürmen das Buffet', 'kantine', 55, 'regie', 'mittag'], ['Der Crunch-Laster rollt an', 'aussen', 45, 'kamera', 'aussen', 'morgen']]],
+    blubb: [[['Herr Sprudel öffnet die Flasche', 'foyer', 60, 'ton', 'chef'], ['Schneekanone über den Tannen', 'buero', 70, 'kamera', 'stunt'], ['Perlende Flasche im Makro', 'meeting', 75, 'licht'], ['Anstoßen am Glühweinstand', 'kantine', 55, 'regie', 'statisten'], ['Der Weihnachtstruck leuchtet', 'aussen', 50, 'kamera', 'aussen', 'abend']]],
     blechwolf: [[['Zill singt mit Flammenwerfer', 'buero', 70, 'kamera', 'chef', 'stunt'], ['Gitarrenriff vor der Mauer', 'foyer', 60, 'licht'], ['Band ölt die Muskeln', 'meeting', 60, 'kamera'], ['Fans springen im Moshpit', 'kantine', 65, 'regie', 'statisten'], ['Feuerwerk über dem Hof', 'aussen', 50, 'licht', 'aussen', 'abend']]],
-    luna: [[['Helene schwebt die Treppe hinab', 'buero', 70, 'licht', 'chef'], ['Schunkeln im Glitzerregen', 'foyer', 60, 'kamera'], ['Umziehen in 30 Sekunden', 'meeting', 60, 'regie'], ['Fan-Choreo zum Refrain', 'kantine', 70, 'regie', 'statisten'], ['Autogramme im Abendlicht', 'aussen', 45, 'ton', 'aussen', 'abend']]],
+    luna: [[['Helene schwebt die Treppe hinab', 'buero', 70, 'licht', 'chef'], ['Schunkeln im Glitzerregen', 'foyer', 60, 'kamera'], ['Umziehen in 30 Sekunden', 'meeting', 60, 'regie'], ['Fan-Choreo zum Refrain', 'kantine', 70, 'regie', 'statisten'], ['Autogramme für die Fans', 'aussen', 45, 'ton', 'aussen', 'abend']]],
     kartoffel: [[['Brot rappt vor der Mauer', 'buero', 65, 'ton', 'chef'], ['Apfelschorle statt Champagner', 'foyer', 60, 'licht'], ['Autotune-Session im Bus', 'meeting', 65, 'ton', 'leise'], ['Die Crew tanzt an der Ecke', 'kantine', 60, 'regie', 'statisten'], ['Tuning-Auto springt die Kreuzung', 'aussen', 55, 'kamera', 'aussen', 'stunt']]],
-    sonnenhof: [[['Hilde stellt sich vor', 'foyer', 70, 'ton', 'chef'], ['Ferkel im Morgenlicht', 'buero', 75, 'runner', 'tiere', 'morgen'], ['Der Traktor will nicht', 'meeting', 65, 'kamera'], ['Mittagessen mit Kandidaten', 'kantine', 60, 'ton', 'mittag'], ['Suche nach Sau Berta', 'aussen', 60, 'runner', 'aussen', 'tiere']],
+    sonnenhof: [[['Hilde stellt sich vor', 'foyer', 70, 'ton', 'chef'], ['Die Ferkel wachen auf', 'buero', 75, 'runner', 'tiere', 'morgen'], ['Der Traktor will nicht', 'meeting', 65, 'kamera'], ['Mittagessen mit Kandidaten', 'kantine', 60, 'ton', 'mittag'], ['Suche nach Sau Berta', 'aussen', 60, 'runner', 'aussen', 'tiere']],
       [['Das erste Date (mit Sau)', 'foyer', 65, 'ton', 'chef'], ['Stall ausmisten im Duett', 'buero', 70, 'licht'], ['Das ganze Dorf hilft beim Heu', 'meeting', 60, 'regie', 'statisten'], ['Liebesbrief beim Abendbrot', 'kantine', 55, 'ton', 'abend'], ['Kühe kommen zum Melken', 'aussen', 55, 'runner', 'aussen', 'tiere']]],
-    bienen: [[['Kalle erklärt den Bienenstock', 'foyer', 65, 'ton', 'chef'], ['Bienen schwärmen aus', 'buero', 70, 'runner', 'tiere'], ['Kuh Elsa gibt ein Interview', 'meeting', 65, 'ton', 'tiere'], ['Honigbrot-Picknick am Mittag', 'kantine', 55, 'regie', 'mittag'], ['Honigwagen im Abendlicht', 'aussen', 60, 'kamera', 'aussen', 'abend']],
-      [['„Klingt komisch, ist aber so“', 'foyer', 65, 'ton', 'chef'], ['Wachs schmelzen am Kasten', 'buero', 65, 'licht'], ['Die Königin im Makro', 'meeting', 75, 'kamera', 'tiere'], ['Honigverkostung mit Nachbarn', 'kantine', 55, 'regie', 'statisten'], ['Blütenmeer im Morgentau', 'aussen', 60, 'kamera', 'aussen', 'morgen']]],
-    kaese: [[['Gottfried redet Klartext', 'foyer', 70, 'ton', 'chef'], ['Interview im Gewölbe-Echo', 'buero', 70, 'ton', 'leise'], ['Die Käseharfe im Kessel', 'meeting', 70, 'kamera'], ['Mittagsprobe mit Stammkunden', 'kantine', 55, 'regie', 'mittag'], ['Melken im Morgenlicht', 'aussen', 55, 'runner', 'aussen', 'morgen', 'tiere']],
+    bienen: [[['Kalle erklärt den Bienenstock', 'foyer', 65, 'ton', 'chef'], ['Bienen schwärmen aus', 'buero', 70, 'runner', 'tiere'], ['Kuh Elsa gibt ein Interview', 'meeting', 65, 'ton', 'tiere'], ['Honigbrot-Picknick', 'kantine', 55, 'regie', 'mittag'], ['Der Honigwagen fährt heim', 'aussen', 60, 'kamera', 'aussen', 'abend']],
+      [['„Klingt komisch, ist aber so“', 'foyer', 65, 'ton', 'chef'], ['Wachs schmelzen am Kasten', 'buero', 65, 'licht'], ['Kuh Elsa schnuppert am Honig', 'meeting', 75, 'kamera', 'tiere'], ['Honigverkostung mit Nachbarn', 'kantine', 55, 'regie', 'statisten'], ['Blüten, so weit das Auge reicht', 'aussen', 60, 'kamera', 'aussen', 'morgen']]],
+    kaese: [[['Gottfried redet Klartext', 'foyer', 70, 'ton', 'chef'], ['Interview im Gewölbe-Echo', 'buero', 70, 'ton', 'leise'], ['Die Käseharfe im Kessel', 'meeting', 70, 'kamera'], ['Verkostung mit Stammkunden', 'kantine', 55, 'regie', 'mittag'], ['Gottfried melkt von Hand', 'aussen', 55, 'runner', 'aussen', 'morgen', 'tiere']],
       [['Gottfried gegen die Molkerei', 'foyer', 70, 'ton', 'chef'], ['Laibe wenden im Gewölbe', 'buero', 65, 'licht'], ['Lab, Bruch und Zeitlupe', 'meeting', 65, 'kamera'], ['Familienstreit am Käsebrett', 'kantine', 60, 'ton', 'leise'], ['Almabtrieb (geprobt)', 'aussen', 60, 'runner', 'aussen', 'tiere']]],
-    tatort: [[['„Wo waren Sie um 20 Uhr?“', 'foyer', 70, 'ton', 'chef'], ['Fallbesprechung an der Pinnwand', 'buero', 70, 'licht'], ['Die Leiche darf nicht atmen', 'meeting', 60, 'ton', 'leise'], ['Zeugen beim Mittagessen', 'kantine', 60, 'regie', 'mittag'], ['Blaulicht in der Dämmerung', 'aussen', 55, 'kamera', 'aussen', 'abend']],
+    tatort: [[['„Wo waren Sie um 20 Uhr?“', 'foyer', 70, 'ton', 'chef'], ['Fallbesprechung an der Pinnwand', 'buero', 70, 'licht'], ['Die Leiche darf nicht atmen', 'meeting', 60, 'ton', 'leise'], ['Zeugen in der Kantine', 'kantine', 60, 'regie', 'mittag'], ['Absperrband und Blaulicht', 'aussen', 55, 'kamera', 'aussen', 'abend']],
       [['Das Geständnis', 'foyer', 70, 'ton', 'chef'], ['Spurensicherung mit Lupe', 'buero', 65, 'licht'], ['Die zweite Leiche', 'meeting', 60, 'licht'], ['Kommissare streiten beim Kaffee', 'kantine', 55, 'ton', 'leise'], ['Verfolgung über den Bauzaun', 'aussen', 65, 'kamera', 'aussen', 'stunt']]],
     klinik: [[['Dr. Schmalz gesteht seine Liebe', 'foyer', 70, 'ton', 'chef'], ['Visite am Krankenbett', 'buero', 70, 'licht'], ['Not-OP mit Herzmonitor', 'meeting', 60, 'ton', 'leise'], ['Klatsch beim Mittagstablett', 'kantine', 60, 'regie', 'mittag'], ['Rettungswagen mit Blaulicht', 'aussen', 55, 'kamera', 'aussen', 'stunt']],
       [['Zwillinge am Empfang', 'foyer', 70, 'ton', 'chef'], ['Gedächtnisverlust nach Visite', 'buero', 65, 'licht'], ['Liebe unter der OP-Lampe', 'meeting', 60, 'ton', 'leise'], ['Hochzeit in der Cafeteria', 'kantine', 60, 'regie', 'statisten'], ['Flucht im Morgenmantel', 'aussen', 55, 'kamera', 'aussen', 'morgen']]],
     wg: [[['Tobis Drama am Küchentisch', 'foyer', 65, 'ton', 'chef'], ['Streit um die Fernbedienung', 'buero', 70, 'kamera'], ['Spiegelmonolog beim Zähneputzen', 'meeting', 60, 'licht'], ['Die WG-Party eskaliert', 'kantine', 65, 'regie', 'statisten'], ['Auszug mit Tränen', 'aussen', 50, 'kamera', 'aussen', 'abend']],
       [['Tobi und der Vermieter', 'foyer', 65, 'ton', 'chef'], ['Putzplan-Krise', 'buero', 65, 'kamera'], ['Date hinter dem Duschvorhang', 'meeting', 60, 'ton', 'leise'], ['Kater-Frühstück nach der Party', 'kantine', 65, 'licht', 'morgen'], ['Nachbarn tragen Umzugskartons', 'aussen', 50, 'regie', 'aussen', 'statisten']]],
-    kobra: [[['Blech springt über die Haube', 'foyer', 70, 'kamera', 'chef', 'stunt'], ['Lagebesprechung im Verkehrslärm', 'buero', 65, 'ton', 'leise'], ['Stunt-Auto wird präpariert', 'meeting', 60, 'licht'], ['Zeugen in der Mittagsraststätte', 'kantine', 60, 'regie', 'mittag'], ['Auto fliegt über die Leitplanke', 'aussen', 70, 'kamera', 'aussen', 'stunt']],
-      [['Verhör mit Sonnenbrille', 'foyer', 65, 'ton', 'chef'], ['Stau-Panorama mit Statisten', 'buero', 65, 'regie', 'statisten'], ['Schminken für die Explosion', 'meeting', 60, 'licht'], ['Schlägerei am Automaten', 'kantine', 60, 'kamera', 'stunt'], ['Sieben Autos im Sonnenuntergang', 'aussen', 75, 'kamera', 'aussen', 'abend']]],
+    kobra: [[['Blech springt über die Haube', 'foyer', 70, 'kamera', 'chef', 'stunt'], ['Lagebesprechung im Verkehrslärm', 'buero', 65, 'ton', 'leise'], ['Stunt-Auto wird präpariert', 'meeting', 60, 'licht'], ['Trucker-Plausch am Rasthof', 'kantine', 60, 'regie', 'mittag'], ['Auto fliegt über die Leitplanke', 'aussen', 70, 'kamera', 'aussen', 'stunt']],
+      [['Verhör mit Sonnenbrille', 'foyer', 65, 'ton', 'chef'], ['Stau-Panorama mit Statisten', 'buero', 65, 'regie', 'statisten'], ['Schminken für die Explosion', 'meeting', 60, 'licht'], ['Schlägerei am Automaten', 'kantine', 60, 'kamera', 'stunt'], ['Sieben Autos, ein Stau', 'aussen', 75, 'kamera', 'aussen', 'abend']]],
     sternen: [[['Ankunft am Raumschiff', 'buero', 75, 'licht', 'chef'], ['Die Kneipe voller Aliens', 'foyer', 70, 'regie', 'statisten'], ['Raumschlacht vor Green Screen', 'meeting', 80, 'licht', 'green'], ['Lagerfeuer der Rebellen', 'kantine', 65, 'ton', 'abend'], ['Zwei Sonnen über den Dünen', 'aussen', 60, 'kamera', 'aussen', 'morgen']],
       [['„Ich bin dein Hausmeister!“', 'buero', 75, 'ton', 'chef'], ['Kopfgeldjäger am Tresen', 'foyer', 70, 'kamera'], ['Todessternchen-Angriff', 'meeting', 80, 'licht', 'green'], ['Droiden-Reparatur im Lager', 'kantine', 65, 'licht'], ['Blechhaufen läuft durch Sand', 'aussen', 60, 'kamera', 'aussen', 'stunt']],
-      [['Der letzte Leuchtschwert-Kampf', 'foyer', 70, 'kamera', 'chef'], ['Start bei Sonnenaufgang', 'buero', 70, 'licht', 'morgen'], ['Graben-Flug vor Green Screen', 'meeting', 75, 'licht', 'green'], ['Ordensverleihung im Lager', 'kantine', 60, 'regie', 'statisten'], ['Das Sternchen explodiert', 'aussen', 65, 'kamera', 'aussen', 'stunt']]],
-    western: [[['Gandulf versperrt den Weg', 'foyer', 70, 'ton', 'chef'], ['Hobbits am runden Türchen', 'buero', 65, 'licht'], ['Markttag im Auenland', 'meeting', 75, 'regie', 'statisten'], ['Festessen auf der Wiese', 'kantine', 65, 'ton', 'mittag'], ['Aufbruch im Morgennebel', 'aussen', 60, 'kamera', 'aussen', 'morgen']],
+      [['Der letzte Leuchtschwert-Kampf', 'foyer', 70, 'kamera', 'chef'], ['Startklar für den letzten Flug', 'buero', 70, 'licht', 'morgen'], ['Graben-Flug vor Green Screen', 'meeting', 75, 'licht', 'green'], ['Ordensverleihung im Lager', 'kantine', 60, 'regie', 'statisten'], ['Das Sternchen explodiert', 'aussen', 65, 'kamera', 'aussen', 'stunt']]],
+    western: [[['Gandulf versperrt den Weg', 'foyer', 70, 'ton', 'chef'], ['Hobbits am runden Türchen', 'buero', 65, 'licht'], ['Markttag im Auenland', 'meeting', 75, 'regie', 'statisten'], ['Festessen auf der Wiese', 'kantine', 65, 'ton', 'mittag'], ['Die Gefährten brechen auf', 'aussen', 60, 'kamera', 'aussen', 'morgen']],
       [['Gandulf verliert seinen Hut', 'foyer', 70, 'ton', 'chef'], ['Die Socken-Karte', 'buero', 65, 'licht'], ['Ponys scheuen am Markt', 'meeting', 75, 'runner', 'tiere'], ['Feuerwerk über der Festwiese', 'kantine', 60, 'kamera', 'stunt', 'abend'], ['Pony-Ritt über den Hügel', 'aussen', 60, 'runner', 'aussen', 'tiere']],
-      [['„Mein Schaaatz!“ (die Socke)', 'foyer', 65, 'ton', 'chef', 'leise'], ['Der Rat der Völker', 'buero', 65, 'regie', 'statisten'], ['Puppen-Drache über dem Markt', 'meeting', 70, 'kamera', 'stunt'], ['Krönung bei Sonnenuntergang', 'kantine', 60, 'licht', 'abend'], ['Der lange Abschied', 'aussen', 70, 'kamera', 'aussen']]],
+      [['„Mein Schaaatz!“ (die Socke)', 'foyer', 65, 'ton', 'chef', 'leise'], ['Der Rat der Völker', 'buero', 65, 'regie', 'statisten'], ['Puppen-Drache über dem Markt', 'meeting', 70, 'kamera', 'stunt'], ['Die Krönung auf der Festwiese', 'kantine', 60, 'licht', 'abend'], ['Der lange Abschied', 'aussen', 70, 'kamera', 'aussen']]],
     amour: [[['„Blond. James Blond.“', 'foyer', 70, 'ton', 'chef'], ['Q zeigt neue Gadgets', 'buero', 65, 'licht'], ['Ski-Jagd vor Green Screen', 'meeting', 75, 'licht', 'green'], ['Martini, geschüttelt', 'kantine', 60, 'ton', 'leise'], ['Hubschrauber hebt ab', 'aussen', 60, 'kamera', 'aussen', 'stunt']],
       [['Bösewicht mit Katze', 'foyer', 75, 'runner', 'chef', 'tiere'], ['Laser-Uhr schneidet den Tisch', 'buero', 65, 'licht'], ['Unterwasser-Kampf (grün)', 'meeting', 70, 'licht', 'green'], ['Casino-Gala im Smoking', 'kantine', 60, 'regie', 'statisten'], ['Sportwagen-Jagd am Heliport', 'aussen', 60, 'kamera', 'aussen', 'stunt']],
-      [['„Wir haben Sie erwartet“', 'foyer', 75, 'ton', 'chef'], ['Countdown der Grill-Bombe', 'buero', 65, 'kamera'], ['Fallschirmsprung (grün)', 'meeting', 70, 'licht', 'green'], ['Die Gala-Explosion', 'kantine', 60, 'kamera', 'stunt'], ['Kuss im Sonnenuntergang', 'aussen', 60, 'kamera', 'aussen', 'abend']]],
-    furios: [[['Dom redet über Familie', 'foyer', 70, 'ton', 'chef', 'leise'], ['Start mit Nitro-Knopf', 'buero', 65, 'kamera', 'stunt'], ['Reifenwechsel in 3 Sekunden', 'meeting', 70, 'kamera'], ['Familien-Grillen am Mittag', 'kantine', 65, 'regie', 'mittag'], ['Burnout bei Sonnenuntergang', 'aussen', 60, 'kamera', 'aussen', 'abend']],
-      [['Dom hebt ein Auto (aus Pappe)', 'foyer', 70, 'ton', 'chef'], ['Straßenrennen mit Zuschauern', 'buero', 65, 'regie', 'statisten'], ['Crash in den Reifenstapel', 'meeting', 70, 'kamera', 'stunt'], ['Barbecue in der Abendsonne', 'kantine', 60, 'ton', 'abend'], ['Viertelmeile im Morgengrauen', 'aussen', 65, 'kamera', 'aussen', 'morgen']],
+      [['„Wir haben Sie erwartet“', 'foyer', 75, 'ton', 'chef'], ['Countdown der Grill-Bombe', 'buero', 65, 'kamera'], ['Fallschirmsprung (grün)', 'meeting', 70, 'licht', 'green'], ['Die Gala-Explosion', 'kantine', 60, 'kamera', 'stunt'], ['Der Abschiedskuss am Heli', 'aussen', 60, 'kamera', 'aussen', 'abend']]],
+    furios: [[['Dom redet über Familie', 'foyer', 70, 'ton', 'chef', 'leise'], ['Start mit Nitro-Knopf', 'buero', 65, 'kamera', 'stunt'], ['Reifenwechsel in 3 Sekunden', 'meeting', 70, 'kamera'], ['Dom wendet die Würstchen', 'kantine', 65, 'regie', 'mittag'], ['Burnout, bis die Reifen qualmen', 'aussen', 60, 'kamera', 'aussen', 'abend']],
+      [['Dom hebt ein Auto (aus Pappe)', 'foyer', 70, 'ton', 'chef'], ['Straßenrennen mit Zuschauern', 'buero', 65, 'regie', 'statisten'], ['Crash in den Reifenstapel', 'meeting', 70, 'kamera', 'stunt'], ['Neon-Barbecue am Grillplatz', 'kantine', 60, 'ton', 'abend'], ['Die Viertelmeile', 'aussen', 65, 'kamera', 'aussen', 'morgen']],
       [['„Ich hab Familie.“ (Showdown)', 'foyer', 70, 'ton', 'chef'], ['Tresor am Abschleppseil', 'buero', 70, 'kamera', 'stunt'], ['Motor-Tuning im Neonlicht', 'meeting', 65, 'licht'], ['Siegerfeier mit der Familie', 'kantine', 60, 'regie', 'statisten'], ['Der große Sprung', 'aussen', 70, 'kamera', 'aussen', 'stunt']]],
     matratze: [[['Rote oder blaue Pille?', 'foyer', 70, 'ton', 'chef', 'leise'], ['Zahlenregen auf dem Dach', 'buero', 65, 'licht'], ['Kugeln ausweichen (grün)', 'meeting', 80, 'licht', 'green'], ['Rave in der Unterwelt', 'kantine', 65, 'regie', 'statisten'], ['Das klingelnde Telefon', 'aussen', 55, 'kamera', 'aussen', 'abend']],
-      [['„Es gibt keinen Löffel“', 'foyer', 70, 'ton', 'chef'], ['Sprung von Dach zu Dach', 'buero', 70, 'kamera', 'stunt'], ['Wandlauf vor Green Screen', 'meeting', 75, 'licht', 'green'], ['Das Orakel backt Kekse', 'kantine', 60, 'ton', 'leise'], ['Agent Schmidt im Morgengrauen', 'aussen', 65, 'kamera', 'aussen', 'morgen']],
-      [['Nemo fliegt (an Seilen)', 'foyer', 70, 'kamera', 'chef', 'stunt'], ['Der Architekt redet lange', 'buero', 70, 'ton', 'leise'], ['Endkampf im Regen (grün)', 'meeting', 80, 'licht', 'green'], ['Hundert Agenten Schmidt', 'kantine', 60, 'regie', 'statisten'], ['Sonnenaufgang über der Stadt', 'aussen', 60, 'kamera', 'aussen', 'morgen']]],
-    zeitreise: [[['Doc Blitz erklärt die Zeitreise', 'foyer', 70, 'ton', 'chef'], ['Uhrturm im Morgenlicht', 'buero', 65, 'kamera', 'morgen'], ['Der Trabi verschwindet', 'meeting', 80, 'kamera', 'stunt'], ['Tanzabend 1955', 'kantine', 65, 'regie', 'statisten'], ['Blitz über der Hauptstraße', 'aussen', 60, 'licht', 'aussen', 'abend']],
+      [['„Es gibt keinen Löffel“', 'foyer', 70, 'ton', 'chef'], ['Sprung von Dach zu Dach', 'buero', 70, 'kamera', 'stunt'], ['Wandlauf vor Green Screen', 'meeting', 75, 'licht', 'green'], ['Das Orakel backt Kekse', 'kantine', 60, 'ton', 'leise'], ['Agent Schmidt rückt an', 'aussen', 65, 'kamera', 'aussen', 'morgen']],
+      [['Nemo fliegt (an Seilen)', 'foyer', 70, 'kamera', 'chef', 'stunt'], ['Der Architekt redet lange', 'buero', 70, 'ton', 'leise'], ['Endkampf im Regen (grün)', 'meeting', 80, 'licht', 'green'], ['Hundert Agenten Schmidt', 'kantine', 60, 'regie', 'statisten'], ['Nemo blickt über die Stadt', 'aussen', 60, 'kamera', 'aussen', 'morgen']]],
+    zeitreise: [[['Doc Blitz erklärt die Zeitreise', 'foyer', 70, 'ton', 'chef'], ['Der Blitz-Flyer am Uhrturm', 'buero', 65, 'kamera', 'morgen'], ['Der Trabi verschwindet', 'meeting', 80, 'kamera', 'stunt'], ['Tanzabend 1955', 'kantine', 65, 'regie', 'statisten'], ['Blitz über der Hauptstraße', 'aussen', 60, 'licht', 'aussen', 'abend']],
       [['„1,21 Kilowatt!“', 'foyer', 70, 'ton', 'chef'], ['Brief aus dem Jahr 1885', 'buero', 65, 'licht'], ['Fluxkompensator glüht', 'meeting', 75, 'licht'], ['Marvin spielt zu laut Gitarre', 'kantine', 60, 'ton', 'leise'], ['Schwebebrett-Verfolgung', 'aussen', 65, 'kamera', 'aussen', 'stunt']],
-      [['Doc kommt aus der Zukunft', 'foyer', 70, 'ton', 'chef'], ['Familienfoto am Rathaus', 'buero', 65, 'regie', 'statisten'], ['Der fliegende Trabi', 'meeting', 80, 'kamera', 'stunt'], ['Der erste Kuss beim Ball', 'kantine', 60, 'licht', 'abend'], ['88 km/h im Morgengrauen', 'aussen', 65, 'kamera', 'aussen', 'morgen']]],
-    jurassic: [[['Willkommen am Parktor!', 'foyer', 70, 'ton', 'chef'], ['Der T-Rex blinzelt', 'buero', 65, 'licht'], ['Ein Dino-Ei knackt leise', 'meeting', 80, 'ton', 'leise'], ['Mittagsbuffet im Besucherzelt', 'kantine', 65, 'regie', 'mittag'], ['Das zitternde Wasserglas', 'aussen', 60, 'kamera', 'aussen']],
-      [['„Das Leben findet einen Weg“', 'foyer', 70, 'ton', 'chef'], ['Strom aus in der Dämmerung', 'buero', 65, 'licht', 'abend'], ['Kontrollpult neu starten', 'meeting', 80, 'licht'], ['Touristen fliehen aus dem Zelt', 'kantine', 60, 'regie', 'statisten'], ['T-Rex jagt den Jeep', 'aussen', 65, 'kamera', 'aussen', 'stunt']],
-      [['Grabbel klettert aufs Tor', 'foyer', 70, 'kamera', 'chef', 'stunt'], ['Hühner spielen Raptoren', 'buero', 65, 'runner', 'tiere'], ['Neustart im Brutlabor', 'meeting', 75, 'licht'], ['Abschiedsfeier im Zelt', 'kantine', 60, 'regie', 'statisten'], ['Hubschrauber im Abendrot', 'aussen', 60, 'kamera', 'aussen', 'abend']]]
+      [['Doc kommt aus der Zukunft', 'foyer', 70, 'ton', 'chef'], ['Familienfoto am Rathaus', 'buero', 65, 'regie', 'statisten'], ['Der fliegende Trabi', 'meeting', 80, 'kamera', 'stunt'], ['Der erste Kuss beim Ball', 'kantine', 60, 'licht', 'abend'], ['88 km/h!', 'aussen', 65, 'kamera', 'aussen', 'morgen']]],
+    jurassic: [[['Willkommen am Parktor!', 'foyer', 70, 'ton', 'chef'], ['Der T-Rex blinzelt', 'buero', 65, 'licht'], ['Ein Dino-Ei knackt leise', 'meeting', 80, 'ton', 'leise'], ['Buffet im Besucherzelt', 'kantine', 65, 'regie', 'mittag'], ['Das zitternde Wasserglas', 'aussen', 60, 'kamera', 'aussen']],
+      [['„Das Leben findet einen Weg“', 'foyer', 70, 'ton', 'chef'], ['Plötzlich ist der Strom weg', 'buero', 65, 'licht', 'abend'], ['Kontrollpult neu starten', 'meeting', 80, 'licht'], ['Touristen fliehen aus dem Zelt', 'kantine', 60, 'regie', 'statisten'], ['T-Rex jagt den Jeep', 'aussen', 65, 'kamera', 'aussen', 'stunt']],
+      [['Grabbel klettert aufs Tor', 'foyer', 70, 'kamera', 'chef', 'stunt'], ['Hühner spielen Raptoren', 'buero', 65, 'runner', 'tiere'], ['Neustart im Brutlabor', 'meeting', 75, 'licht'], ['Abschiedsfeier im Zelt', 'kantine', 60, 'regie', 'statisten'], ['Flucht mit dem Jeep', 'aussen', 60, 'kamera', 'aussen', 'abend']]]
   };
   var PFX = ['s', 'b', 'c'];
   DS.KUNDEN.forEach(function (k) {
@@ -4579,6 +4579,56 @@ DS.DRAUSSEN = { blubb: 1, blechwolf: 1, kartoffel: 1, bienen: 1, kobra: 1, stern
      { t: 'Weiterdrehen, ist doch echt', skill: 'kamera', kunde: 8, info: 'Panik in den Augen der Statisten. Unbezahlbar.' },
      { t: 'Hühner in die Pause schicken', zeit: 10, stimm: -3, info: 'Die Statisten trauen sich nicht mehr in die Nähe.' }], { zeit: 25, stimm: -6, info: 'Chaos. Gackerndes Chaos.' });
 })();
+
+// ---------- Kosten: Aufstellung mit Erklaerung (Planung, Drehtag, Abrechnung) ----------
+DS.POSTEN = {
+  statisten: ['☺ Statisten', '2 % vom Honorar je Statisten-Szene'],
+  stunt: ['✸ Stunts', '3 % vom Honorar je Stunt-Szene'],
+  ueberstd: ['⏰ Überstunden', '150 € je halbe Stunde nach Feierabend'],
+  ereignisse: ['! Ereignisse', 'Deine Entscheidungen bei Problemen']
+};
+DS.leerePosten = function () { return { statisten: 0, stunt: 0, ueberstd: 0, ereignisse: 0 }; };
+DS.summePosten = function (a, b) { var r = DS.leerePosten(); [a, b].forEach(function (p) { if (p) for (var k in r) r[k] += p[k] || 0; }); return r; };
+// o: { k (Auftrag), plan, cw, tage, posten (bisher), offen (Szenen, die noch nicht begonnen haben), ueberMin (Prognose), bonus, fertig }
+DS.kostenZeilen = function (o) {
+  var k = o.k, rows = [], hon = DS.honorar(k), summe = 0;
+  function z(label, betrag, info, farbe) { rows.push({ l: label, b: Math.round(betrag), i: info, c: farbe }); summe += Math.round(betrag); }
+  z('Honorar', hon, 'Fest vereinbart' + (DS.hat('website') ? ', inkl. Werbebonus' : ''), DS.COL.hgruen);
+  if (o.bonus) z('Ergebnis-Bonus', o.bonus, o.bonus > 0 ? 'Für gute Klappen' : 'Abzug für wenige Klappen', o.bonus > 0 ? DS.COL.hgruen : DS.COL.orange);
+  z('Gagen', -o.cw.gagen * o.tage, DS.euro(o.cw.gagen) + ' pro Drehtag' + (o.tage > 1 ? ' × ' + o.tage + ' Tage' : ''), DS.COL.text);
+  var p = DS.summePosten(o.plan.postenBisher, o.posten), offen = o.offen || [];
+  var nStat = offen.filter(function (sz) { return (sz.h || []).indexOf('statisten') >= 0; }).length, nStunt = offen.filter(function (sz) { return (sz.h || []).indexOf('stunt') >= 0; }).length;
+  var stat = p.statisten - nStat * DS.statistenKosten(k), stunt = p.stunt - nStunt * DS.stuntKosten(k);
+  var ueberTotal = Math.ceil(Math.max(0, o.ueberMin || 0) / 30) * 150, ueber = Math.min(p.ueberstd, -ueberTotal);
+  var voraus = !o.fertig && (nStat || nStunt || ueberTotal > -p.ueberstd) ? ' (inkl. Prognose)' : '';
+  if (stat) z(DS.POSTEN.statisten[0], stat, DS.POSTEN.statisten[1], DS.COL.gelb);
+  if (stunt) z(DS.POSTEN.stunt[0], stunt, DS.POSTEN.stunt[1], DS.COL.gelb);
+  if (ueber) z(DS.POSTEN.ueberstd[0], ueber, DS.POSTEN.ueberstd[1], DS.COL.orange);
+  if (p.ereignisse) z(DS.POSTEN.ereignisse[0], p.ereignisse, DS.POSTEN.ereignisse[1], p.ereignisse > 0 ? DS.COL.hgruen : DS.COL.text);
+  var pb = DS.summePosten(o.plan.postenBisher), rest = (o.plan.kostenBisher || 0) - (pb.statisten + pb.stunt + pb.ueberstd + pb.ereignisse);
+  if (Math.abs(rest) >= 1) z('Vortage', rest, 'Weitere Kosten der bisherigen Drehtage', DS.COL.text);
+  return { rows: rows, summe: summe, voraus: voraus };
+};
+DS.zeigeKostenFenster = function (scene, titel, k, fuss) {
+  var D = 1700, items = [], alt = scene.speed;
+  function L(o) { items.push(o); return o; }
+  function zu() { items.forEach(function (o) { o.destroy(); }); if (scene.setSpeed && alt != null) scene.setSpeed(alt); }
+  if (scene.setSpeed && alt != null) scene.setSpeed(0);
+  var h = 36 + k.rows.length * 20, y = Math.round(135 - h / 2);
+  L(scene.add.rectangle(0, 0, 480, 270, 0x000000, 0.6).setOrigin(0, 0).setDepth(D).setInteractive()).on('pointerup', zu);
+  L(DS.panel(scene, 90, y, 300, h, { depth: D, fill: 0x29366f, rand: DS.COL.gelb }));
+  L(DS.txt(scene, 98, y + 6, titel + k.voraus, { color: DS.COL.gelb, depth: D + 1 }));
+  k.rows.forEach(function (r, i) {
+    var yy = y + 20 + i * 20;
+    L(DS.txt(scene, 98, yy, r.l, { color: r.c, depth: D + 1 }));
+    L(DS.txt(scene, 382, yy, (r.b > 0 ? '+' : '') + DS.euro(r.b), { align: 'right', color: r.b < 0 ? DS.COL.text : DS.COL.hgruen, depth: D + 1 }));
+    L(DS.txt(scene, 106, yy + 9, r.i, { color: DS.COL.hell, depth: D + 1 }));
+  });
+  var ys = y + 22 + k.rows.length * 20;
+  var g = L(scene.add.graphics().setDepth(D + 1)); g.fillStyle(DS.COL.gelb, 0.6); g.fillRect(98, ys - 2, 284, 1);
+  L(DS.txt(scene, 98, ys + 1, fuss, { color: DS.COL.gelb, depth: D + 1 }));
+  L(DS.txt(scene, 382, ys + 1, DS.euro(k.summe), { align: 'right', color: k.summe < 0 ? DS.COL.rot : DS.COL.hgruen, depth: D + 1 }));
+};
 
 </script>
 <script>/* src/sets.js */
@@ -5945,6 +5995,8 @@ DS.PlanScene = new Phaser.Class({
     DS.panel(this, 0, 240, 480, 30, { fill: 0x1a1c2c });
     this.fussText = DS.txt(this, 6, 244, '', { color: DS.COL.hell });
     this.fussText2 = DS.txt(this, 6, 256, '', { color: DS.COL.hell });
+    var fz = this.add.zone(0, 240, 336, 14).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    fz.on('pointerup', function () { DS.zeigeKostenFenster(self, 'Voraussichtliche Kosten', self.kostenPrognose(), 'Voraussichtlicher Gewinn'); });
     this.startBtn = DS.button(this, 340, 245, 134, 20, '', function () { self.weiter(); }, { color: DS.COL.gruen });
     this.aktualisiereFuss();
   },
@@ -5994,10 +6046,15 @@ DS.PlanScene = new Phaser.Class({
     else if (this.tab === 'dispo') { this.starten(); return; }
     this.zeigeTab();
   },
+  // Voraussichtliche Kosten: Gagen, Statisten/Stunts der Szenen von heute, Ueberstunden laut Dispo
+  kostenPrognose: function () {
+    var cw = DS.crewWerte(this.plan), sch = cw.voll ? DS.planSchaetzung(this.plan, this.kunde) : null;
+    return DS.kostenZeilen({ k: DS.KUNDEN[this.plan.kunde], plan: this.plan, cw: cw, tage: this.tage, posten: null, offen: this.kunde.szenen, ueberMin: sch ? Math.max(0, sch.ende - sch.feierabend) : 0 });
+  },
   aktualisiereFuss: function () {
     var cw = DS.crewWerte(this.plan), k = this.kunde;
-    var rest = DS.honorar(k) - cw.gagen * this.tage + (this.plan.kostenBisher || 0);
-    this.fussText.setText('Honorar ' + DS.euro(DS.honorar(k)) + '  –  Gagen ' + DS.euro(cw.gagen) + (this.tage > 1 ? ' ×' + this.tage + ' Tage' : '') + (this.plan.kostenBisher ? '  ' + DS.euro(this.plan.kostenBisher) : '') + '  =  ' + DS.euro(rest));
+    var kz = this.kostenPrognose(), rest = kz.summe, kosten = DS.honorar(k) - rest;
+    this.fussText.setText('Honorar ' + DS.euro(DS.honorar(k)) + '  –  Kosten ' + DS.euro(kosten) + '  =  ' + DS.euro(rest) + '  Details ▶');
     var fehlt = DS.ROLLEN.filter(function (r) { return !this.plan.crew[r.id]; }, this).map(function (r) { return r.name; });
     var hinweis, farbe = DS.COL.hell;
     if (this.tab === 'briefing') {
@@ -6348,7 +6405,7 @@ DS.ShootScene = new Phaser.Class({
       kosten: 0, stimm: startLaune, kunde: (DS.kundeStufe(this.kunde) === 0 && DS.save && DS.save.auftraege > 0 ? 54 : 60 - 3 * DS.kundeStufe(this.kunde)), arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
       regenAb: regnet ? w.ab + Math.round((Math.random() - 0.5) * 60) : 99999, regnet: false, regenEvent: false,
       chefDa: true, chefBleibt: false, chefEvent: false,
-      fertig: {}, qual: {}, ist: {}, log: [], ende: null, kantineBonus: null
+      fertig: {}, qual: {}, ist: {}, posten: DS.leerePosten(), log: [], ende: null, kantineBonus: null
     };
     this.soll = DS.planSchaetzung(this.plan, this.kunde);
     this.speed = 1;
@@ -6623,6 +6680,9 @@ DS.ShootScene = new Phaser.Class({
       var zone = self.add.zone(z[1], 0, z[2], 18).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(D + 2);
       zone.on('pointerup', function () { DS.toast(self, erkl[z[0]], z[0] === 'stimm' ? DS.COL.rot : DS.COL.gelb); });
     });
+    // Kontostand antippen: Kosten mit Erklaerung (bisher + voraussichtlich)
+    var gz = this.add.zone(44, 0, 56, 18).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(D + 2);
+    gz.on('pointerup', function () { if (!self.dialog) self.zeigeKosten(); });
     DS.button(this, 300, 1, 48, 15, '☰ Menü', function () { self.oeffneMenue(); }, { color: DS.COL.panel2, depth: D + 2 });
     this.speedBtns = [];
     var defs = [[0, 'II'], [2, '▶'], [4, '▶▶']];
@@ -6764,6 +6824,13 @@ DS.ShootScene = new Phaser.Class({
       z[1].setText(t2); z[1].setTint(id === 'pause' ? DS.COL.hgruen : DS.COL.text);
       if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else if (r && r.warte >= 5) { z[2].setText('wartet ' + r.warte + ' Min.'); z[2].setTint(DS.COL.hblau); } else { z[2].setText(dtxt + '✓'); z[2].setTint(diff >= 5 ? DS.COL.gelb : DS.COL.hgruen); }
     });
+  },
+  zeigeKosten: function () {
+    var st = this.st, k = DS.KUNDEN[this.plan.kunde], p = this.prog || this.prognose();
+    var offen = this.kunde.szenen.filter(function (sz) { return !st.fertig[sz.id] && !(st.item && st.item.id === sz.id && st.phase === 'szene'); });
+    var ueber = p ? Math.max(0, p.ende - p.feierabend) : 0;
+    var kz = DS.kostenZeilen({ k: k, plan: this.plan, cw: this.cw, tage: this.tage, posten: st.posten, offen: offen, ueberMin: ueber });
+    DS.zeigeKostenFenster(this, 'Kosten des Auftrags', kz, 'Voraussichtlicher Gewinn');
   },
   setSpeed: function (v) {
     this.speed = v;
@@ -7096,7 +7163,7 @@ DS.ShootScene = new Phaser.Class({
   wende: function (e, opt) {
     var st = this.st, teile = [];
     var zeit = opt ? this.effZeit(Object.assign({}, e, { skill: opt.skill })) : (e.zeit || 0);
-    if (e.geld) { st.kosten += e.geld; teile.push((e.geld > 0 ? '+' : '') + DS.euro(e.geld)); }
+    if (e.geld) { st.kosten += e.geld; st.posten = st.posten || DS.leerePosten(); st.posten.ereignisse += e.geld; teile.push((e.geld > 0 ? '+' : '') + DS.euro(e.geld)); }
     if (zeit) { st.blocked += zeit; teile.push('+' + zeit + ' Min.'); }
     if (e.spar) { this.spareZeit(e.spar); teile.push('–' + e.spar + ' Min.'); }
     if (e.stimm) { st.stimm = DS.clamp(st.stimm + e.stimm, 0, 100); teile.push('♥' + (e.stimm > 0 ? '+' : '') + e.stimm); }
@@ -7238,7 +7305,7 @@ DS.ShootScene = new Phaser.Class({
         st.need += extra; DS.toast(self, extra > 4 ? H.icon + ' Die Tiere trödeln: +' + extra + ' Min.' : H.icon + ' Die Tiere spielen mit!', extra > 4 ? DS.COL.orange : DS.COL.hgruen);
       } else if (h === 'stunt' || h === 'statisten') {
         var kosten = h === 'stunt' ? DS.stuntKosten(k) : DS.statistenKosten(k);
-        st.kosten -= kosten; DS.toast(self, H.icon + ' ' + (h === 'stunt' ? 'Stunt-Vorbereitung' : 'Gage für Statisten') + ': -' + DS.euro(kosten), DS.COL.gelb);
+        st.kosten -= kosten; st.posten = st.posten || DS.leerePosten(); st.posten[h] -= kosten; DS.toast(self, H.icon + ' ' + (h === 'stunt' ? 'Stunt-Vorbereitung' : 'Gage für Statisten') + ': -' + DS.euro(kosten), DS.COL.gelb);
       }
     });
     if (sz.chef && !st.chefDa) { st.qualMod -= 1; st.kunde = DS.clamp(st.kunde - 8, 0, 100); DS.toast(this, '★ Ohne ' + this.kunde.chef + ' – Ersatz springt ein. ★-8', DS.COL.orange); }
@@ -7285,7 +7352,7 @@ DS.ShootScene = new Phaser.Class({
       st.ueberGemeldet = true; DS.sfx('warnung'); DS.toast(this, '10 Std. Arbeit erreicht – ab jetzt Überstunden!', DS.COL.orange);
     }
     if (this.arbeitMin() >= st.ueberNext) {
-      st.ueberNext += 30; st.kosten -= 150; st.stimm = DS.clamp(st.stimm - 4, 0, 100);
+      st.ueberNext += 30; st.kosten -= 150; st.posten = st.posten || DS.leerePosten(); st.posten.ueberstd -= 150; st.stimm = DS.clamp(st.stimm - 4, 0, 100);
       DS.toast(this, 'Überstunden: -150 € · ♥-4', DS.COL.orange);
     }
     // Automatisch speichern
@@ -7369,7 +7436,7 @@ DS.ShootScene = new Phaser.Class({
       (function () {
         DS.wechsel(self, 'Ergebnis', {
           plan: self.plan, kunde: self.plan.kunde, ende: st.ende, stimm: st.stimm, kundeWert: st.kunde,
-          kosten: st.kosten, gagen: self.cw.gagen, qual: st.qual, offen: offen.length, log: st.log, start: self.plan.start,
+          kosten: st.kosten, posten: st.posten, gagen: self.cw.gagen, qual: st.qual, offen: offen.length, log: st.log, start: self.plan.start,
           ueberMin: Math.max(0, self.arbeitMin() - DS.ARBEITSZEIT), feierabend: self.plan.start + DS.ARBEITSZEIT + st.pausenMin
         });
       })();
@@ -7456,6 +7523,7 @@ DS.tageZusammen = function (r, tage) {
   z.kosten = alle.reduce(function (a, t) { return a + t.kosten; }, 0);
   z.offen = alle.reduce(function (a, t) { return a + (t.offen || 0); }, 0);
   z.gagen = r.gagen * tage; z.qual = qual;
+  z.posten = DS.summePosten(r.plan.postenBisher, r.posten);
   return z;
 };
 
@@ -7575,6 +7643,12 @@ DS.ResultScene = new Phaser.Class({
 
     var naechster = DS.KUNDEN[s.naechster];
     DS.button(this, 8, 246, 150, 20, '◀ Titel', function () { DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
+    DS.button(this, 164, 246, 112, 20, '€ Abrechnung', function () {
+      var pl = Object.assign({}, r.plan || {}, { kostenBisher: 0, postenBisher: null });
+      var kz = DS.kostenZeilen({ k: k, plan: pl, cw: { gagen: (r.gagen || 0) / tage }, tage: tage, posten: r.posten || DS.leerePosten(), bonus: w.bonus, fertig: true });
+      var diff = w.gewinn - kz.summe; if (Math.abs(diff) >= 1) { kz.rows.push({ l: 'Sonstiges', b: diff, i: 'Weitere Kosten des Drehs', c: DS.COL.text }); kz.summe += diff; }
+      DS.zeigeKostenFenster(self, 'Abrechnung', kz, 'Gewinn');
+    }, { color: DS.COL.blau });
     DS.button(this, 282, 246, 190, 20, geschafft ? 'Nächster Auftrag ▶' : 'Nochmal drehen ▶', function () { DS.wechsel(self, 'Plan'); }, { color: geschafft ? DS.COL.gruen : DS.COL.orange });
     DS.txt(this, 464, 216, geschafft ? 'Nächster Kunde:' : 'Unter ' + DS.MIN_KLAPPEN + ' Klappen – nochmal:', { align: 'right', color: geschafft ? DS.COL.hell : DS.COL.orange });
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
@@ -7589,6 +7663,7 @@ DS.ResultScene = new Phaser.Class({
     pl.tagWerte = pl.tagWerte || [];
     pl.tagWerte.push({ kundeWert: r.kundeWert, stimm: r.stimm, kosten: r.kosten, ueberMin: r.ueberMin, offen: r.offen, qual: r.qual, ende: r.ende, ereignisse: r.log.length });
     pl.kostenBisher = (pl.kostenBisher || 0) + r.kosten;
+    pl.postenBisher = DS.summePosten(pl.postenBisher, r.posten);
     pl.stimmVortag = r.stimm;
     pl.tag = tag + 1;
     var morgen = DS.tagKunde(k, pl.tag);
@@ -7614,6 +7689,12 @@ DS.ResultScene = new Phaser.Class({
     var k1 = this.add.sprite(240, 210, 'klappe', 1).setScale(2);
     this.time.delayedCall(300, function () { k1.setFrame(0); DS.sfx('klappe'); });
     DS.button(this, 8, 246, 150, 20, '◀ Titel', function () { DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
+    DS.button(this, 164, 246, 112, 20, '€ Abrechnung', function () {
+      var pl = Object.assign({}, r.plan || {}, { kostenBisher: 0, postenBisher: null });
+      var kz = DS.kostenZeilen({ k: k, plan: pl, cw: { gagen: (r.gagen || 0) / tage }, tage: tage, posten: r.posten || DS.leerePosten(), bonus: w.bonus, fertig: true });
+      var diff = w.gewinn - kz.summe; if (Math.abs(diff) >= 1) { kz.rows.push({ l: 'Sonstiges', b: diff, i: 'Weitere Kosten des Drehs', c: DS.COL.text }); kz.summe += diff; }
+      DS.zeigeKostenFenster(self, 'Abrechnung', kz, 'Gewinn');
+    }, { color: DS.COL.blau });
     DS.button(this, 282, 246, 190, 20, 'Vorabend Tag ' + pl.tag + ' ▶', function () { DS.wechsel(self, 'Plan'); }, { color: DS.COL.gruen });
     DS.sfx('gut');
   },

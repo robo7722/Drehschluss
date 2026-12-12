@@ -30,7 +30,7 @@ DS.ShootScene = new Phaser.Class({
       kosten: 0, stimm: startLaune, kunde: (DS.kundeStufe(this.kunde) === 0 && DS.save && DS.save.auftraege > 0 ? 54 : 60 - 3 * DS.kundeStufe(this.kunde)), arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
       regenAb: regnet ? w.ab + Math.round((Math.random() - 0.5) * 60) : 99999, regnet: false, regenEvent: false,
       chefDa: true, chefBleibt: false, chefEvent: false,
-      fertig: {}, qual: {}, ist: {}, log: [], ende: null, kantineBonus: null
+      fertig: {}, qual: {}, ist: {}, posten: DS.leerePosten(), log: [], ende: null, kantineBonus: null
     };
     this.soll = DS.planSchaetzung(this.plan, this.kunde);
     this.speed = 1;
@@ -305,6 +305,9 @@ DS.ShootScene = new Phaser.Class({
       var zone = self.add.zone(z[1], 0, z[2], 18).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(D + 2);
       zone.on('pointerup', function () { DS.toast(self, erkl[z[0]], z[0] === 'stimm' ? DS.COL.rot : DS.COL.gelb); });
     });
+    // Kontostand antippen: Kosten mit Erklaerung (bisher + voraussichtlich)
+    var gz = this.add.zone(44, 0, 56, 18).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(D + 2);
+    gz.on('pointerup', function () { if (!self.dialog) self.zeigeKosten(); });
     DS.button(this, 300, 1, 48, 15, '☰ Menü', function () { self.oeffneMenue(); }, { color: DS.COL.panel2, depth: D + 2 });
     this.speedBtns = [];
     var defs = [[0, 'II'], [2, '▶'], [4, '▶▶']];
@@ -446,6 +449,13 @@ DS.ShootScene = new Phaser.Class({
       z[1].setText(t2); z[1].setTint(id === 'pause' ? DS.COL.hgruen : DS.COL.text);
       if (r && r.warn.length) { z[2].setText(dtxt + '⚠ ' + r.warn[0].kurz); z[2].setTint(DS.COL.orange); } else if (r && r.warte >= 5) { z[2].setText('wartet ' + r.warte + ' Min.'); z[2].setTint(DS.COL.hblau); } else { z[2].setText(dtxt + '✓'); z[2].setTint(diff >= 5 ? DS.COL.gelb : DS.COL.hgruen); }
     });
+  },
+  zeigeKosten: function () {
+    var st = this.st, k = DS.KUNDEN[this.plan.kunde], p = this.prog || this.prognose();
+    var offen = this.kunde.szenen.filter(function (sz) { return !st.fertig[sz.id] && !(st.item && st.item.id === sz.id && st.phase === 'szene'); });
+    var ueber = p ? Math.max(0, p.ende - p.feierabend) : 0;
+    var kz = DS.kostenZeilen({ k: k, plan: this.plan, cw: this.cw, tage: this.tage, posten: st.posten, offen: offen, ueberMin: ueber });
+    DS.zeigeKostenFenster(this, 'Kosten des Auftrags', kz, 'Voraussichtlicher Gewinn');
   },
   setSpeed: function (v) {
     this.speed = v;
@@ -778,7 +788,7 @@ DS.ShootScene = new Phaser.Class({
   wende: function (e, opt) {
     var st = this.st, teile = [];
     var zeit = opt ? this.effZeit(Object.assign({}, e, { skill: opt.skill })) : (e.zeit || 0);
-    if (e.geld) { st.kosten += e.geld; teile.push((e.geld > 0 ? '+' : '') + DS.euro(e.geld)); }
+    if (e.geld) { st.kosten += e.geld; st.posten = st.posten || DS.leerePosten(); st.posten.ereignisse += e.geld; teile.push((e.geld > 0 ? '+' : '') + DS.euro(e.geld)); }
     if (zeit) { st.blocked += zeit; teile.push('+' + zeit + ' Min.'); }
     if (e.spar) { this.spareZeit(e.spar); teile.push('–' + e.spar + ' Min.'); }
     if (e.stimm) { st.stimm = DS.clamp(st.stimm + e.stimm, 0, 100); teile.push('♥' + (e.stimm > 0 ? '+' : '') + e.stimm); }
@@ -920,7 +930,7 @@ DS.ShootScene = new Phaser.Class({
         st.need += extra; DS.toast(self, extra > 4 ? H.icon + ' Die Tiere trödeln: +' + extra + ' Min.' : H.icon + ' Die Tiere spielen mit!', extra > 4 ? DS.COL.orange : DS.COL.hgruen);
       } else if (h === 'stunt' || h === 'statisten') {
         var kosten = h === 'stunt' ? DS.stuntKosten(k) : DS.statistenKosten(k);
-        st.kosten -= kosten; DS.toast(self, H.icon + ' ' + (h === 'stunt' ? 'Stunt-Vorbereitung' : 'Gage für Statisten') + ': -' + DS.euro(kosten), DS.COL.gelb);
+        st.kosten -= kosten; st.posten = st.posten || DS.leerePosten(); st.posten[h] -= kosten; DS.toast(self, H.icon + ' ' + (h === 'stunt' ? 'Stunt-Vorbereitung' : 'Gage für Statisten') + ': -' + DS.euro(kosten), DS.COL.gelb);
       }
     });
     if (sz.chef && !st.chefDa) { st.qualMod -= 1; st.kunde = DS.clamp(st.kunde - 8, 0, 100); DS.toast(this, '★ Ohne ' + this.kunde.chef + ' – Ersatz springt ein. ★-8', DS.COL.orange); }
@@ -967,7 +977,7 @@ DS.ShootScene = new Phaser.Class({
       st.ueberGemeldet = true; DS.sfx('warnung'); DS.toast(this, '10 Std. Arbeit erreicht – ab jetzt Überstunden!', DS.COL.orange);
     }
     if (this.arbeitMin() >= st.ueberNext) {
-      st.ueberNext += 30; st.kosten -= 150; st.stimm = DS.clamp(st.stimm - 4, 0, 100);
+      st.ueberNext += 30; st.kosten -= 150; st.posten = st.posten || DS.leerePosten(); st.posten.ueberstd -= 150; st.stimm = DS.clamp(st.stimm - 4, 0, 100);
       DS.toast(this, 'Überstunden: -150 € · ♥-4', DS.COL.orange);
     }
     // Automatisch speichern
@@ -1051,7 +1061,7 @@ DS.ShootScene = new Phaser.Class({
       (function () {
         DS.wechsel(self, 'Ergebnis', {
           plan: self.plan, kunde: self.plan.kunde, ende: st.ende, stimm: st.stimm, kundeWert: st.kunde,
-          kosten: st.kosten, gagen: self.cw.gagen, qual: st.qual, offen: offen.length, log: st.log, start: self.plan.start,
+          kosten: st.kosten, posten: st.posten, gagen: self.cw.gagen, qual: st.qual, offen: offen.length, log: st.log, start: self.plan.start,
           ueberMin: Math.max(0, self.arbeitMin() - DS.ARBEITSZEIT), feierabend: self.plan.start + DS.ARBEITSZEIT + st.pausenMin
         });
       })();

@@ -60,6 +60,8 @@ DS.PlanScene = new Phaser.Class({
     DS.panel(this, 0, 240, 480, 30, { fill: 0x1a1c2c });
     this.fussText = DS.txt(this, 6, 244, '', { color: DS.COL.hell });
     this.fussText2 = DS.txt(this, 6, 256, '', { color: DS.COL.hell });
+    var fz = this.add.zone(0, 240, 336, 14).setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    fz.on('pointerup', function () { DS.zeigeKostenFenster(self, 'Voraussichtliche Kosten', self.kostenPrognose(), 'Voraussichtlicher Gewinn'); });
     this.startBtn = DS.button(this, 340, 245, 134, 20, '', function () { self.weiter(); }, { color: DS.COL.gruen });
     this.aktualisiereFuss();
   },
@@ -109,10 +111,15 @@ DS.PlanScene = new Phaser.Class({
     else if (this.tab === 'dispo') { this.starten(); return; }
     this.zeigeTab();
   },
+  // Voraussichtliche Kosten: Gagen, Statisten/Stunts der Szenen von heute, Ueberstunden laut Dispo
+  kostenPrognose: function () {
+    var cw = DS.crewWerte(this.plan), sch = cw.voll ? DS.planSchaetzung(this.plan, this.kunde) : null;
+    return DS.kostenZeilen({ k: DS.KUNDEN[this.plan.kunde], plan: this.plan, cw: cw, tage: this.tage, posten: null, offen: this.kunde.szenen, ueberMin: sch ? Math.max(0, sch.ende - sch.feierabend) : 0 });
+  },
   aktualisiereFuss: function () {
     var cw = DS.crewWerte(this.plan), k = this.kunde;
-    var rest = DS.honorar(k) - cw.gagen * this.tage + (this.plan.kostenBisher || 0);
-    this.fussText.setText('Honorar ' + DS.euro(DS.honorar(k)) + '  –  Gagen ' + DS.euro(cw.gagen) + (this.tage > 1 ? ' ×' + this.tage + ' Tage' : '') + (this.plan.kostenBisher ? '  ' + DS.euro(this.plan.kostenBisher) : '') + '  =  ' + DS.euro(rest));
+    var kz = this.kostenPrognose(), rest = kz.summe, kosten = DS.honorar(k) - rest;
+    this.fussText.setText('Honorar ' + DS.euro(DS.honorar(k)) + '  –  Kosten ' + DS.euro(kosten) + '  =  ' + DS.euro(rest) + '  Details ▶');
     var fehlt = DS.ROLLEN.filter(function (r) { return !this.plan.crew[r.id]; }, this).map(function (r) { return r.name; });
     var hinweis, farbe = DS.COL.hell;
     if (this.tab === 'briefing') {

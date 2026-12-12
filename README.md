@@ -35,6 +35,14 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.13.4
+
+- **Kosten mit Erklärung:** Aufgeschlüsselt nach Gagen, ☺ Statisten (2 % vom Honorar je Szene), ✸ Stunts (3 %), ⏰ Überstunden (150 € je halbe Std.) und Ereignissen.
+  - Planung: Die Fußzeile zeigt „Honorar – Kosten = Gewinn  Details ▶“, Antippen öffnet die voraussichtliche Aufstellung.
+  - Drehtag: Kontostand oben antippen öffnet bisherige Kosten plus Prognose (das Spiel pausiert dabei).
+  - Ergebnis: Knopf „€ Abrechnung“ mit allen Posten inklusive Ergebnis-Bonus. Bei mehreren Drehtagen sind die Tage zusammengerechnet.
+- **Szenentitel:** 31 Titel umgeschrieben, keine „… im Morgenlicht/Abendlicht/Sonnenuntergang“-Formeln mehr. Die Kuh-Elsa-Szene auf der Kuhweide ersetzt die Bienenkönigin dort. Keine doppelten Szenen.
+
 ## Neu in 0.13.3
 
 - **Zu früh ist kein Fehler mehr:** Ist eine Szene zu früh dran (Betrieb ab 12:00, Abendlicht ab 16:30, Star kommt später), wartet die Crew nach dem Umbau, bis es passt. Das kostet nur Zeit, also Achtung bei Überstunden und Pause.

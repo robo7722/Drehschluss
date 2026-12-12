@@ -31,6 +31,7 @@ DS.tageZusammen = function (r, tage) {
   z.kosten = alle.reduce(function (a, t) { return a + t.kosten; }, 0);
   z.offen = alle.reduce(function (a, t) { return a + (t.offen || 0); }, 0);
   z.gagen = r.gagen * tage; z.qual = qual;
+  z.posten = DS.summePosten(r.plan.postenBisher, r.posten);
   return z;
 };
 
@@ -150,6 +151,12 @@ DS.ResultScene = new Phaser.Class({
 
     var naechster = DS.KUNDEN[s.naechster];
     DS.button(this, 8, 246, 150, 20, '◀ Titel', function () { DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
+    DS.button(this, 164, 246, 112, 20, '€ Abrechnung', function () {
+      var pl = Object.assign({}, r.plan || {}, { kostenBisher: 0, postenBisher: null });
+      var kz = DS.kostenZeilen({ k: k, plan: pl, cw: { gagen: (r.gagen || 0) / tage }, tage: tage, posten: r.posten || DS.leerePosten(), bonus: w.bonus, fertig: true });
+      var diff = w.gewinn - kz.summe; if (Math.abs(diff) >= 1) { kz.rows.push({ l: 'Sonstiges', b: diff, i: 'Weitere Kosten des Drehs', c: DS.COL.text }); kz.summe += diff; }
+      DS.zeigeKostenFenster(self, 'Abrechnung', kz, 'Gewinn');
+    }, { color: DS.COL.blau });
     DS.button(this, 282, 246, 190, 20, geschafft ? 'Nächster Auftrag ▶' : 'Nochmal drehen ▶', function () { DS.wechsel(self, 'Plan'); }, { color: geschafft ? DS.COL.gruen : DS.COL.orange });
     DS.txt(this, 464, 216, geschafft ? 'Nächster Kunde:' : 'Unter ' + DS.MIN_KLAPPEN + ' Klappen – nochmal:', { align: 'right', color: geschafft ? DS.COL.hell : DS.COL.orange });
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
@@ -164,6 +171,7 @@ DS.ResultScene = new Phaser.Class({
     pl.tagWerte = pl.tagWerte || [];
     pl.tagWerte.push({ kundeWert: r.kundeWert, stimm: r.stimm, kosten: r.kosten, ueberMin: r.ueberMin, offen: r.offen, qual: r.qual, ende: r.ende, ereignisse: r.log.length });
     pl.kostenBisher = (pl.kostenBisher || 0) + r.kosten;
+    pl.postenBisher = DS.summePosten(pl.postenBisher, r.posten);
     pl.stimmVortag = r.stimm;
     pl.tag = tag + 1;
     var morgen = DS.tagKunde(k, pl.tag);
@@ -189,6 +197,12 @@ DS.ResultScene = new Phaser.Class({
     var k1 = this.add.sprite(240, 210, 'klappe', 1).setScale(2);
     this.time.delayedCall(300, function () { k1.setFrame(0); DS.sfx('klappe'); });
     DS.button(this, 8, 246, 150, 20, '◀ Titel', function () { DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
+    DS.button(this, 164, 246, 112, 20, '€ Abrechnung', function () {
+      var pl = Object.assign({}, r.plan || {}, { kostenBisher: 0, postenBisher: null });
+      var kz = DS.kostenZeilen({ k: k, plan: pl, cw: { gagen: (r.gagen || 0) / tage }, tage: tage, posten: r.posten || DS.leerePosten(), bonus: w.bonus, fertig: true });
+      var diff = w.gewinn - kz.summe; if (Math.abs(diff) >= 1) { kz.rows.push({ l: 'Sonstiges', b: diff, i: 'Weitere Kosten des Drehs', c: DS.COL.text }); kz.summe += diff; }
+      DS.zeigeKostenFenster(self, 'Abrechnung', kz, 'Gewinn');
+    }, { color: DS.COL.blau });
     DS.button(this, 282, 246, 190, 20, 'Vorabend Tag ' + pl.tag + ' ▶', function () { DS.wechsel(self, 'Plan'); }, { color: DS.COL.gruen });
     DS.sfx('gut');
   },
