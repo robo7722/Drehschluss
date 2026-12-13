@@ -2392,7 +2392,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.17.0';
+DS.VERSION = '0.17.1';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -8637,7 +8637,7 @@ DS.ResultScene = new Phaser.Class({
     DS.panel(this, 60, 34, 360, 150);
     var gedreht = DS.tagKunde(k, tag).szenen.filter(function (sz) { return r.qual[sz.id]; }).length;
     var zeilen = [['★ Kunde', Math.round(r.kundeWert) + ' %', DS.COL.gelb], ['♥ Crew-Laune', Math.round(r.stimm) + ' % (wirkt morgen nach)', DS.COL.rot],
-      ['€ Kosten heute', DS.euro(r.kosten), r.kosten < 0 ? DS.COL.orange : DS.COL.hgruen], ['⏰ Drehschluss', DS.uhr(r.ende) + (r.ueberMin > 0 ? ' · +' + Math.round(r.ueberMin) + ' Min. Überstd.' : ' · pünktlich ✓'), DS.COL.hblau],
+      ['€ Kosten heute', DS.euro(r.kosten - (r.gagen || 0)), DS.COL.orange], ['⏰ Drehschluss', DS.uhr(r.ende) + (r.ueberMin > 0 ? ' · +' + Math.round(r.ueberMin) + ' Min. Überstd.' : ' · pünktlich ✓'), DS.COL.hblau],
       ['Szenen', gedreht + ' von 5 im Kasten', gedreht === 5 ? DS.COL.hgruen : DS.COL.orange]];
     zeilen.forEach(function (z, i) {
       DS.txt(self, 76, 46 + i * 16, z[0], { color: z[2] });
@@ -8649,10 +8649,14 @@ DS.ResultScene = new Phaser.Class({
     this.time.delayedCall(300, function () { k1.setFrame(0); DS.sfx('klappe'); });
     DS.button(this, 8, 246, 150, 20, '◀ Titel', function () { DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2 });
     DS.button(this, 164, 246, 112, 20, '€ Abrechnung', function () {
-      var pl = Object.assign({}, r.plan || {}, { kostenBisher: 0, postenBisher: null });
-      var kz = DS.kostenZeilen({ k: k, plan: pl, cw: { gagen: (r.gagen || 0) / tage }, tage: tage, posten: r.posten || DS.leerePosten(), bonus: w.bonus, fertig: true });
-      var diff = w.gewinn - kz.summe; if (Math.abs(diff) >= 1) { kz.rows.push({ l: 'Sonstiges', b: diff, i: 'Weitere Kosten des Drehs', c: DS.COL.text }); kz.summe += diff; }
-      DS.zeigeKostenFenster(self, 'Abrechnung', kz, 'Gewinn');
+      // Zwischentag: nur die Kosten dieses Tages (Honorar, Bonus und Firmenkosten gibt es erst nach dem letzten Tag)
+      var plT = Object.assign({}, r.plan || {}, { kostenBisher: 0, postenBisher: null });
+      var kz = DS.kostenZeilen({ k: k, plan: plT, cw: { gagen: r.gagen || 0 }, tage: 1, posten: r.posten || DS.leerePosten(), fertig: true });
+      kz.rows = kz.rows.filter(function (z) { return ['Honorar', 'Ergebnis-Bonus', 'Firmenkosten'].indexOf(z.l) < 0; });
+      kz.summe = kz.rows.reduce(function (a, z) { return a + z.b; }, 0);
+      var soll = -(r.gagen || 0) + (r.kosten || 0), diff = Math.round(soll - kz.summe);
+      if (Math.abs(diff) >= 1) { kz.rows.push({ l: 'Sonstiges', b: diff, i: 'Weitere Kosten des Drehtags', c: DS.COL.text }); kz.summe += diff; }
+      DS.zeigeKostenFenster(self, 'Kosten Drehtag ' + tag, kz, 'Kosten heute');
     }, { color: DS.COL.blau });
     DS.button(this, 282, 246, 190, 20, 'Vorabend Tag ' + pl.tag + ' ▶', function () { DS.wechsel(self, 'Plan'); }, { color: DS.COL.gruen });
     DS.sfx('gut');
