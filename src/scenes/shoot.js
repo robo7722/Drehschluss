@@ -900,8 +900,11 @@ DS.ShootScene = new Phaser.Class({
     if (zeit) { st.blocked += zeit; teile.push('+' + zeit + ' Min.'); }
     if (e.spar) { this.spareZeit(e.spar); teile.push('–' + e.spar + ' Min.'); }
     if (e.stimm) { st.stimm = DS.clamp(st.stimm + e.stimm, 0, 100); teile.push('♥' + (e.stimm > 0 ? '+' : '') + e.stimm); }
-    if (e.kunde) { st.kunde = DS.clamp(st.kunde + e.kunde, 0, 100); teile.push('♛' + (e.kunde > 0 ? '+' : '') + e.kunde); }
-    if (e.qual) { if (st.item) st.qualMod += e.qual; else st.qualOffen = (st.qualOffen || 0) + e.qual; /* in Pause/Wartezeit: zaehlt fuer die naechste Szene */ teile.push('Szene ★' + (e.qual > 0 ? '+' : '') + e.qual + ' (→ ♛' + (e.qual > 0 ? '+' : '') + (e.qual * 3) + (st.item ? '' : ', nächste Szene') + ')'); this.zeigeQual(); }
+    function vz(n) { return n > 0 ? '+' + n : (n < 0 ? String(n) : '±0'); }
+    if (e.kunde) { st.kunde = DS.clamp(st.kunde + e.kunde, 0, 100); teile.push('♛' + vz(e.kunde)); }
+    if (e.qual) { if (st.item) st.qualMod += e.qual; else st.qualOffen = (st.qualOffen || 0) + e.qual; /* in Pause/Wartezeit: zaehlt fuer die naechste Szene */
+      teile.push((st.item ? 'Szene ★' : 'nächste Szene ★') + vz(e.qual));
+      this.zeigeQual(); }
     if (e.pause) { st.pauseDone = true; st.arbeitSeit = st.clock + zeit; st.pausenMin += zeit; this.geheZuPause(); }
     return teile.length ? teile.join('  ') : 'keine Folgen';
   },
