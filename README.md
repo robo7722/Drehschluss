@@ -35,6 +35,11 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.17.3
+- Bauer sucht Sau näher am Original: Moderatorin Inka Pause besucht Landwirt Heinz, der beim Scheunenfest zwei Kandidatinnen für die Hofwoche wählt. Sau Berta ist eifersüchtig. Neue Szenen und 18 neue Ereignisse.
+- Viel mehr Ereignisse: rund 290 neue, jeder Auftrag hat jetzt mindestens 14 eigene (TV-Sendungen und Serien 22+, Kinofilme 26+). Wiederholungen werden seltener.
+- Gallileo: Die Tische an der Pommesbude stehen in einer Reihe.
+
 ## Neu in 0.17.2
 - Gallileo: Moderatorin Funda ist den ganzen Tag dabei. Experte Dr. Gleitmann kommt an Tag 1 erst um 11 Uhr und muss an Tag 2 um 13 Uhr zurück an die Uni. Seine Szenen musst du in der Dispo einplanen.
 - Gallileo: 12 neue Ereignisse (Zeitlupe, Fake-Check, Zahl der Woche, Badeschluss …), damit sich weniger wiederholt.

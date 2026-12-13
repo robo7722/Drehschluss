@@ -12,6 +12,8 @@ const path = require('path');
   const log = [], stufenGesehen = new Set(), aufstiege = [];
   let finale = false;
   for (let job = 0; job < (+process.env.MAX || 90); job++) {
+    // NUR=kaese,bienen: nur diese Auftraege der Reihe nach spielen (gezielter Test einzelner Sendungen)
+    if (process.env.NUR) await p.evaluate((id) => { const i = DS.KUNDEN.findIndex(k => k.id === id); DS.save.naechster = i; DS.save.plan = null; DS.save.dreh = null; DS.save.wendung = null; }, process.env.NUR.split(',')[job % process.env.NUR.split(',').length]);
     await p.evaluate(() => { const s = DS.game.scene.getScenes(true)[0]; s._wechselt = false; s.scene.start('Plan'); });
     await p.waitForTimeout(500);
     // Ausruestung kaufen, die bezahlbar ist (Reserve 1.000 €)

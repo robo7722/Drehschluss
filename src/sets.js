@@ -456,7 +456,7 @@ var DS = window.DS || (window.DS = {});
       bauten: [{ x0: -6, y0: 2, x1: -2, y1: 6, h: 16, art: 'huegel' }, { x0: 0, y0: -8, x1: 5, y1: -3, h: 24, art: 'haus', farbe: '#f4f4f4', dach: '#3b5dc9', quer: true }, { x0: 10, y0: -5, x1: 11, y1: -4, h: 0, art: 'baum' }, { x0: 15, y0: 4, x1: 16, y1: 5, h: 0, art: 'baum' }] },
     moebel: [['rutsche', 0, 0], ['becken', 2, 0], ['liege', 0, 4], ['liege', 2, 4],
       ['kasse', 4, 0], ['aufsteller', 6, 0], ['schild', 7, 1], ['blumenkuebel', 4, 4],
-      ['pommesbude', 0, 6], ['sonnenschirm', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 9], ['sonnenschirm', 0, 10],
+      ['pommesbude', 0, 6], ['sonnenschirm', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 8], ['sonnenschirm', 0, 10],
       ['konsole', 4, 6], ['monitor', 6, 6], ['tafel', 7, 7], ['lichtturm', 4, 10],
       ['hochsitz', 9, 1], ['liege', 8, 3], ['liege', 9, 3], ['sonnenschirm', 10, 3], ['van', 10, 6], ['liege', 8, 9], ['liege', 9, 9], ['busch', 11, 10], ['baum', 11, 0]],
     umfeld: [['hecke', 1, -2], ['hecke', 2, -2], ['palme', 4, -2], ['hecke', -2, 1], ['blumen', -2, 2]],

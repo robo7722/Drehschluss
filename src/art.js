@@ -2154,6 +2154,8 @@ DS.LOOKS = {
   baeuerin: { hair: 'hg', skin: 'sk1', shirt: 'gl', pants: 'db', shoes: 'gd', acc: 'hut' },
   bademeister: { hair: 'hb', skin: 'sk2', shirt: 'r', pants: 'r', acc: 'cap' },
   physiker: { hair: 'w', skin: 'sk1', shirt: 'w', pants: 'db', bart: true },
+  inka: { hair: 'y', skin: 'sk1', shirt: 'r', pants: 'k', longhair: true },
+  landwirt: { hair: 'hb', skin: 'sk1', shirt: 'r', pants: 'db', shoes: 'gd', acc: 'cap' },
   moderatorin: { hair: 'k', skin: 'sk2', shirt: 'y', pants: 'k', longhair: true },
   erzaehler: { hair: 'hg', skin: 'sk1', shirt: 'b', pants: 'dk', bart: true },
   kuhkostuem: { hair: 'w', skin: 'sk1', shirt: 'w', pants: 'k' },
