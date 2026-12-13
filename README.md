@@ -35,6 +35,10 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.15
+
+- Gallileo-Titel kurz „Wasserrutschen-Test“ – die Kopfzeile zeigt ihn jetzt ganz (vorher mit „…“ abgeschnitten).
+
 ## Neu in 0.16.14
 
 - Alle Texte auf „TV-Sendung“ geprüft: Im laufenden Spiel (alle Daten, Ereignisse, Tutorials, Wendungen, Szenarien, Sets, Crew) kommt „Doku“/„Dokumentation“ nicht mehr vor. Auch die überschriebenen Grunddaten, Code-Kommentare und die Stufenübersicht im README sind umgestellt. Intern bleibt die Kennung `doku`.
