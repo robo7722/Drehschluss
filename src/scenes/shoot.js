@@ -65,7 +65,7 @@ DS.ShootScene = new Phaser.Class({
     else {
       this.status('Ankunft am Set. Aufbau läuft...');
       this.titelkarte();
-      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben links: ♥ Crew-Laune und ♛ Kunde (antippen = Erklärung). Oben rechts: Feierabend, Puffer, Pause und die erwartete ★ Qualität der Szene. In der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen – antippen und entscheiden. „Dispo ▲“ unten links zeigt, ob Verzug etwas kostet. Über ☰ Menü geht es jederzeit zurück zur Dispo.', { ziel: [352, 21, 126, 86], y: 112, h: 119, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 2); } }); });
+      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben links: ♥ Crew-Laune und ♛ Kunde (antippen = Erklärung). Oben rechts: Feierabend, Puffer, Pause und die erwartete ★ Qualität der Szene. In der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen – antippen und entscheiden. „Dispo ▲“ unten links zeigt, ob Verzug etwas kostet. Über ☰ Menü geht es jederzeit zurück zur Dispo.', { ziel: [352, 21, 126, 76], y: 104, h: 119, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 2); } }); });
       if (!DS.save.auftraege) DS.toast(this, 'Tipp: ♥, ♛ und ★ antippen = Erklärung', DS.COL.hell);
     }
     this.licht();
@@ -335,7 +335,7 @@ DS.ShootScene = new Phaser.Class({
     // Zeiten-Uebersicht oben rechts (antippen = ein-/ausklappen)
     var ZD = 880, zx = 352, zy = 21;
     this.zeitPanel = this.add.container(0, 0).setDepth(ZD);
-    this.zeitPanel.add(DS.panel(this, zx, zy, 126, 86, { fill: 0x1a1c2c, alpha: 0.92 }));
+    this.zeitPanel.add(DS.panel(this, zx, zy, 126, 76, { fill: 0x1a1c2c, alpha: 0.92 }));
     var zt = this.zeitTexte = {};
     [['fa', 'Feierabend'], ['fe', 'fertig ca.'], ['pu', 'Puffer'], ['pa', 'Pause'], ['ps', 'spätestens']].forEach(function (z, i) {
       var l = DS.txt(self, zx + 5, zy + 4 + i * 10, z[1], { color: DS.COL.hell });
@@ -345,19 +345,17 @@ DS.ShootScene = new Phaser.Class({
     // Qualitaet: Prognose der laufenden Szene (ohne Zufall) und Schnitt der heute gedrehten Szenen
     this.qualTexte = {
       l: DS.txt(self, zx + 5, zy + 54, 'Szene', { color: DS.COL.hell }),
-      voll: DS.txt(self, zx + 72, zy + 54, '', { color: DS.COL.gelb }),
-      leer: DS.txt(self, zx + 72, zy + 54, '', { color: DS.COL.grau }),
-      ohne: DS.txt(self, zx + 121, zy + 54, '–', { align: 'right', color: DS.COL.grau }),
-      sl: DS.txt(self, zx + 5, zy + 64, 'Schnitt heute', { color: DS.COL.hell }),
-      sv: DS.txt(self, zx + 121, zy + 64, '–', { align: 'right', color: DS.COL.grau })
+      voll: DS.txt(self, zx + 40, zy + 54, '', { color: DS.COL.gelb }),
+      leer: DS.txt(self, zx + 40, zy + 54, '', { color: DS.COL.grau }),
+      ohne: DS.txt(self, zx + 121, zy + 54, '–', { align: 'right', color: DS.COL.grau })
     };
-    ['l', 'voll', 'leer', 'ohne', 'sl', 'sv'].forEach(function (k) { self.zeitPanel.add(self.qualTexte[k]); });
+    ['l', 'voll', 'leer', 'ohne'].forEach(function (k) { self.zeitPanel.add(self.qualTexte[k]); });
     this.zeitLeiste = this.add.graphics(); this.zeitPanel.add(this.zeitLeiste);
     this.zeitKlein = DS.txt(this, zx + 121, zy + 3, '', { align: 'right', color: DS.COL.hell }); this.zeitKlein.setDepth(ZD).setVisible(false);
-    var zz = this.add.zone(zx, zy, 126, 86).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(ZD + 1);
+    var zz = this.add.zone(zx, zy, 126, 76).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(ZD + 1);
     zz.on('pointerup', function () {
       self.zeitZu = !self.zeitZu; self.zeitPanel.setVisible(!self.zeitZu); self.zeitKlein.setVisible(self.zeitZu);
-      zz.setSize(126, self.zeitZu ? 12 : 86);
+      zz.setSize(126, self.zeitZu ? 12 : 76);
     });
     // Dispo live: unten links ausklappbar (Zeitleiste mit Verfuegbarkeiten + Liste), damit man sieht, ob Verzug etwas kostet
     var DD = 890;
@@ -536,13 +534,19 @@ DS.ShootScene = new Phaser.Class({
     if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
     return q;
   },
+  // Wirkung einer fertigen Szene auf den Kunden: ★3 neutral (hoehere Stufen erwarten mehr), ★5 mit ★5 in der Schluesselrolle = Meisterleistung
+  kundeAusQual: function (q, sz) {
+    return Math.round((q - 3 - (DS.KUNDEN_ERWARTUNG[DS.kundeStufe(this.kunde)] || 0)) * 3) + (q === 5 ? ((this.cw.staerke[sz.skill] || 0) >= 5 ? 4 : 2) : 0);
+  },
   qualPrognose: function (sz) { var q = this.qualVorher(sz, false); if (this.st.stimm < 40 && q > 1) q -= 1; return q; },
   zeigeQual: function () {
     var qt = this.qualTexte; if (!qt) return;
     var st = this.st, sz = st.item, self = this;
     if (sz && !st.fertig[sz.id]) {
       var q = this.qualPrognose(sz), alt = this._qualAlt;
-      qt.voll.setText('★★★★★'.slice(0, q)); qt.leer.setText('★★★★★'.slice(q)); qt.leer.x = qt.voll.x + (q ? qt.voll.width + 1 : 0); qt.ohne.setText('');
+      qt.voll.setText('★★★★★'.slice(0, q)); qt.leer.setText('★★★★★'.slice(q)); qt.leer.x = qt.voll.x + (q ? qt.voll.width + 1 : 0);
+      var dk = this.kundeAusQual(q, sz); // so viel bringt die Szene dem Kunden
+      qt.ohne.setText('→ ♛' + (dk > 0 ? '+' : '') + dk); qt.ohne.setTint(dk > 0 ? DS.COL.hgruen : (dk < 0 ? DS.COL.orange : DS.COL.hell));
       if (alt && alt.id === sz.id && alt.q !== q) { // Aenderung durch Ereignis, Regen, Stimmung: kurz rot/gruen
         qt.voll.setTint(q < alt.q ? DS.COL.rot : DS.COL.hgruen);
         if (this._qualBlink) this._qualBlink.remove();
@@ -550,11 +554,7 @@ DS.ShootScene = new Phaser.Class({
       } else if (!this._qualBlink) qt.voll.setTint(DS.COL.gelb);
       this._qualAlt = { id: sz.id, q: q };
     } else { qt.voll.setText(''); qt.leer.setText(''); var off = st.qualOffen || 0;
-      qt.ohne.setText(off ? 'nächste ' + (off > 0 ? '+' : '') + off + '★' : '–'); qt.ohne.setTint(off ? (off < 0 ? DS.COL.orange : DS.COL.hgruen) : DS.COL.grau); }
-    var qs = Object.keys(st.qual || {}).map(function (k) { return st.qual[k]; });
-    if (qs.length) { var m = qs.reduce(function (a, b) { return a + b; }, 0) / qs.length;
-      qt.sv.setText('★' + m.toFixed(1).replace('.', ',')); qt.sv.setTint(m >= 4.5 ? DS.COL.hgruen : (m >= 3.5 ? DS.COL.gelb : DS.COL.orange)); }
-    else { qt.sv.setText('–'); qt.sv.setTint(DS.COL.grau); }
+      qt.ohne.setText(off ? 'nächste ★' + (off > 0 ? '+' : '') + off : '–'); qt.ohne.setTint(off ? (off < 0 ? DS.COL.orange : DS.COL.hgruen) : DS.COL.grau); }
   },
   zeigeZeiten: function (p) {
     if (!p || !this.zeitTexte) return;
@@ -576,7 +576,7 @@ DS.ShootScene = new Phaser.Class({
     this.zeitKlein.setText((puffer >= 0 ? 'Puffer ' + hm(puffer) : 'Überstd. ' + hm(-puffer)) + ' ▼');
     this.zeitKlein.setTint(puffer >= 0 ? DS.COL.hgruen : DS.COL.orange);
     // Mini-Zeitleiste: Beginn bis 21 Uhr
-    var g = this.zeitLeiste, x0 = 357, w = 116, y = 96, a = this.plan.start, b = DS.ABBRUCH || 21 * 60;
+    var g = this.zeitLeiste, x0 = 357, w = 116, y = 86, a = this.plan.start, b = DS.ABBRUCH || 21 * 60;
     function X(t) { return x0 + Math.round(DS.clamp((t - a) / (b - a), 0, 1) * w); }
     g.clear();
     DS.rrect(g, x0 - 1, y - 1, w + 2, 8, 0x0d0e18, 1, 1);
@@ -901,7 +901,7 @@ DS.ShootScene = new Phaser.Class({
     if (e.spar) { this.spareZeit(e.spar); teile.push('–' + e.spar + ' Min.'); }
     if (e.stimm) { st.stimm = DS.clamp(st.stimm + e.stimm, 0, 100); teile.push('♥' + (e.stimm > 0 ? '+' : '') + e.stimm); }
     if (e.kunde) { st.kunde = DS.clamp(st.kunde + e.kunde, 0, 100); teile.push('♛' + (e.kunde > 0 ? '+' : '') + e.kunde); }
-    if (e.qual) { if (st.item) st.qualMod += e.qual; else st.qualOffen = (st.qualOffen || 0) + e.qual; /* in Pause/Wartezeit: zaehlt fuer die naechste Szene */ teile.push('Qualität ' + (e.qual > 0 ? '+' : '') + e.qual + (st.item ? '' : ' (nächste Szene)')); this.zeigeQual(); }
+    if (e.qual) { if (st.item) st.qualMod += e.qual; else st.qualOffen = (st.qualOffen || 0) + e.qual; /* in Pause/Wartezeit: zaehlt fuer die naechste Szene */ teile.push('Szene ★' + (e.qual > 0 ? '+' : '') + e.qual + ' (→ ♛' + (e.qual > 0 ? '+' : '') + (e.qual * 3) + (st.item ? '' : ', nächste Szene') + ')'); this.zeigeQual(); }
     if (e.pause) { st.pauseDone = true; st.arbeitSeit = st.clock + zeit; st.pausenMin += zeit; this.geheZuPause(); }
     return teile.length ? teile.join('  ') : 'keine Folgen';
   },
@@ -1068,9 +1068,9 @@ DS.ShootScene = new Phaser.Class({
     st.fertig[sz.id] = true; st.qual[sz.id] = q;
     if (st.ist && st.ist[sz.id]) st.ist[sz.id].bis = st.clock;
     // hoehere Stufen erwarten mehr: bei der TV-Sendung reichen ★4 kaum noch
-    st.kunde = DS.clamp(st.kunde + Math.round((q - 3 - (DS.KUNDEN_ERWARTUNG[DS.kundeStufe(this.kunde)] || 0)) * 3) + (q === 5 ? ((cw.staerke[sz.skill] || 0) >= 5 ? 4 : 2) : 0), 0, 100); // 5★-Szene; mit ★5 in der Schluesselrolle: Meisterleistung
-    DS.toast(this, 'Im Kasten: ' + sz.titel + '  ' + '★★★★★'.slice(0, q), DS.COL.hgruen);
-    this.tut('qualitaet', 'Szene im Kasten', 'Jede Szene bekommt 1–5 ★ Qualität. Es zählen Crew, Ereignisse, Hürden, Regen und Stimmung. ★4–5 machen den ♛ Kunden zufriedener, ★1–2 verärgern ihn. Größere Aufträge erwarten mehr. Oben rechts siehst du die Prognose der laufenden Szene und den Schnitt des Tages.', { ziel: [352, 21, 126, 86], y: 114, h: 108 });
+    st.kunde = DS.clamp(st.kunde + this.kundeAusQual(q, sz), 0, 100); // 5★-Szene; mit ★5 in der Schluesselrolle: Meisterleistung
+    var dkE = this.kundeAusQual(q, sz); DS.toast(this, 'Im Kasten: ' + sz.titel + '  ' + '★★★★★'.slice(0, q) + ' ♛' + (dkE > 0 ? '+' : '') + dkE, DS.COL.hgruen);
+    this.tut('qualitaet', 'Szene im Kasten', 'Jede Szene bekommt 1–5 ★ Qualität. Es zählen Crew, Ereignisse, Hürden, Regen und Stimmung. ★4–5 machen den ♛ Kunden zufriedener, ★1–2 verärgern ihn. Größere Aufträge erwarten mehr. Oben rechts siehst du die Prognose der laufenden Szene und was sie dem ♛ Kunden bringt.', { ziel: [352, 21, 126, 76], y: 112, h: 108 });
     DS.sfx('gut');
     st.item = null;
     this.naechstes();

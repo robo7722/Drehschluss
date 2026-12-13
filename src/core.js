@@ -273,7 +273,7 @@ DS.toast = function (scene, str, color) {
 DS.TUTORIAL_NEU = { ausruestung: 1, crewbedarf: 1, fenster: 1, dispofarben: 1, kosten: 2, ereignis: 2, warten: 2, kostendreh: 2, dispolive: 2, abrechnung: 2, folgetag: 2, diva: 3, qualitaet: 4 };
 DS.TUTORIAL_STAND = 4;
 // Geaenderte Tutorials: wer die alte Fassung gesehen hat, bekommt die neue noch einmal (bei eingeschaltetem Tutorial)
-DS.TUTORIAL_VERSION = { dreh: 2, ereignis: 2, crew: 2, ergebnis: 2 };
+DS.TUTORIAL_VERSION = { dreh: 2, ereignis: 2, crew: 2, ergebnis: 2, qualitaet: 2 };
 DS.tutGesehen = function (t, key) { var v = t[key]; if (!v) return false; return (v === true ? 1 : v) >= (DS.TUTORIAL_VERSION[key] || 1); };
 DS.tutorial = function (scene, key, titel, text, opt) {
   opt = opt || {};
