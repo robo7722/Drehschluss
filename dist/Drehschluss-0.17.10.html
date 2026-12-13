@@ -2396,7 +2396,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.17.9';
+DS.VERSION = '0.17.10';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -5168,7 +5168,7 @@ DS.chefKurz = function (k) { return DS.CHEF_KURZ[k.id] || DS.motivVon(k).chefKur
         { t: 'Werksleiter überzeugen', skill: 'regie', risiko: { p: 0.5, gut: { kunde: 6, info: 'Er erlaubt es. „Aber nur für die Kinder.“ Bestes Bild der Folge.' }, schlecht: { zeit: 25, kunde: -3, info: 'Er holt die Rechtsabteilung. Am Telefon. Lange.' } } },
         { t: 'Nur die Maschine von außen', qual: -1, info: 'Man sieht eine Maschine. Was drin passiert, bleibt ein Rätsel.' }],
       ignor: { zeit: 20, kunde: -5, info: 'Die Kamera steht still, bis jemand eine Lösung hat.' } }),
-    G({ id: 'kh_kostuem', typ: 'real', an: 'darst', titel: 'Heiß im Kuh-Kostüm', text: 'In der Fabrikhalle ist es warm. Im Kuh-Kostüm ist es sehr warm. Die Kuh winkt schon nicht mehr. Sie wedelt nur noch matt.',
+    G({ id: 'kh_kostuem', typ: 'real', an: 'darst', titel: 'Heiß im Kuh-Kostüm', text: 'In der Fabrikhalle ist es warm. Im Kuh-Kostüm ist es sehr warm. Die Kuh winkt schon nicht mehr. Sie lehnt nur noch schwitzend am Kessel.',
       opt: [{ t: 'Pause mit Ventilator', zeit: 15, stimm: 3, info: 'Die Kuh sitzt vor dem Ventilator. Die Ohren flattern.' },
         { t: 'Zweite Person ins Kostüm', geld: -150, info: 'Ein Praktikant übernimmt. Die Kuh ist jetzt etwas kleiner.' },
         { t: 'Weiterwinken, nur kurz', risiko: { p: 0.4, gut: { info: 'Die Kuh hält durch. Ein Held mit Hörnern.' }, schlecht: { zeit: 25, stimm: -5, info: 'Die Kuh muss sich hinlegen. Mitten im Bild.' } } }],

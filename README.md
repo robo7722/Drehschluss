@@ -35,6 +35,9 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.17.10
+- Sendung mit der Kuh: „Heiß im Kuh-Kostüm“ klarer formuliert („Sie lehnt nur noch schwitzend am Kessel“).
+
 ## Neu in 0.17.9
 - Qualität und Kunde in einer Anzeige: Oben rechts steht „Szene ★★★★ → ♛+2“, also die erwartete Qualität und was die Szene dem Kunden bringt. Die Zeile „Schnitt heute“ entfällt, der ♛-Balken oben zeigt das Gesamtbild.
 - Ereignis-Folgen zeigen die Wirkung mit: „Szene ★-1 (→ ♛-3)“. „Im Kasten“ zeigt die Sterne und ♛ der fertigen Szene.
