@@ -7,7 +7,7 @@ DS.STUFEN = [
   { id: 'werbespot', name: 'Werbespot', ruf: 30, motiv: 'markt' },
   { id: 'musikvideo', name: 'Musikvideo', ruf: 65, motiv: 'halle' },
   { id: 'doku', name: 'TV-Sendung', ruf: 105, motiv: 'hof' },
-  { id: 'serie', name: 'Serie/Tatort', ruf: 150, motiv: 'studio' },
+  { id: 'serie', name: 'Serie', ruf: 150, motiv: 'studio' },
   { id: 'kino', name: 'Kinofilm', ruf: 200, motiv: 'backlot' }
 ];
 DS.evSuche = function (id) { for (var i = 0; i < DS.EVENTS.length; i++) if (DS.EVENTS[i].id === id) return DS.EVENTS[i]; return null; };
@@ -3580,4 +3580,10 @@ DS.chefKurz = function (k) { return DS.CHEF_KURZ[k.id] || DS.motivVon(k).chefKur
 (function () {
   function fasse(o) { if (!o || !o.kunde || !o.qual) return; var n = o.kunde + o.qual * 3; o.kunde = n || Math.sign(o.kunde); delete o.qual; }
   DS.EVENTS.forEach(function (e) { (e.opt || []).forEach(function (o) { fasse(o); if (o.risiko) { fasse(o.risiko.gut); fasse(o.risiko.schlecht); } }); fasse(e.ignor); });
+})();
+
+// ---------- Risiko-Antworten (0.17.14): der schlechte Ausgang muss auch schlecht sein ----------
+(function () {
+  var e = DS.evSuche('gl3_profi');
+  if (e && e.opt[2] && e.opt[2].risiko) e.opt[2].risiko.schlecht = { zeit: 15, info: 'Funda verliert haushoch. Sie will sofort eine Revanche. Noch eine Fahrt.' };
 })();

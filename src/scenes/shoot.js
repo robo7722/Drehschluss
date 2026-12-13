@@ -989,13 +989,16 @@ DS.ShootScene = new Phaser.Class({
     if (o.risiko) {
       var gut = Math.random() < o.risiko.p;
       // Grundkosten der Option plus Ergebnis
-      this.wende({ geld: o.geld, zeit: o.zeit, stimm: o.stimm, kunde: o.kunde, qual: o.qual }, o);
-      e = gut ? o.risiko.gut : o.risiko.schlecht;
+      var aus = gut ? o.risiko.gut : o.risiko.schlecht;
+      // Grundkosten der Antwort und Ausgang zu einer Wirkung zusammenfassen (z. B. ♛-3 und ♛+10 = ♛+7)
+      e = { info: aus.info };
+      ['geld', 'zeit', 'spar', 'stimm', 'kunde', 'qual'].forEach(function (k) { var v = (o[k] || 0) + (aus[k] || 0); if (v) e[k] = v; });
+      ['pause', 'spawn'].forEach(function (k) { if (aus[k]) e[k] = aus[k]; });
       extra = gut ? '✓ Hat geklappt! ' : '✗ Ging schief. ';
       DS.sfx(gut ? 'gut' : 'schlecht');
     } else DS.sfx('gut');
-    var folgen = this.wende(e, o.risiko ? null : o);
-    if (b.ev.id === 'chefweg' && o.risiko && e === o.risiko.gut) st.chefBleibt = true;
+    var folgen = this.wende(e, o);
+    if (b.ev.id === 'chefweg' && o.risiko && gut) st.chefBleibt = true;
     st.log.push({ t: st.clock, titel: b.ev.titel, wahl: o.t, info: e.info });
     this.entferneBlase(b);
     this.schliesseDialog();

@@ -2397,7 +2397,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.17.13';
+DS.VERSION = '0.17.14';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -2745,7 +2745,7 @@ DS.STUFEN = [
   { name: 'Werbespot', ruf: 40, offen: false },
   { name: 'Musikvideo', ruf: 90, offen: false },
   { name: 'TV-Sendung', ruf: 150, offen: false },
-  { name: 'Serie/Tatort', ruf: 230, offen: false },
+  { name: 'Serie', ruf: 230, offen: false },
   { name: 'Kinofilm', ruf: 330, offen: false }
 ];
 
@@ -3299,7 +3299,7 @@ DS.STUFEN = [
   { id: 'werbespot', name: 'Werbespot', ruf: 30, motiv: 'markt' },
   { id: 'musikvideo', name: 'Musikvideo', ruf: 65, motiv: 'halle' },
   { id: 'doku', name: 'TV-Sendung', ruf: 105, motiv: 'hof' },
-  { id: 'serie', name: 'Serie/Tatort', ruf: 150, motiv: 'studio' },
+  { id: 'serie', name: 'Serie', ruf: 150, motiv: 'studio' },
   { id: 'kino', name: 'Kinofilm', ruf: 200, motiv: 'backlot' }
 ];
 DS.evSuche = function (id) { for (var i = 0; i < DS.EVENTS.length; i++) if (DS.EVENTS[i].id === id) return DS.EVENTS[i]; return null; };
@@ -6874,6 +6874,12 @@ DS.chefKurz = function (k) { return DS.CHEF_KURZ[k.id] || DS.motivVon(k).chefKur
   DS.EVENTS.forEach(function (e) { (e.opt || []).forEach(function (o) { fasse(o); if (o.risiko) { fasse(o.risiko.gut); fasse(o.risiko.schlecht); } }); fasse(e.ignor); });
 })();
 
+// ---------- Risiko-Antworten (0.17.14): der schlechte Ausgang muss auch schlecht sein ----------
+(function () {
+  var e = DS.evSuche('gl3_profi');
+  if (e && e.opt[2] && e.opt[2].risiko) e.opt[2].risiko.schlecht = { zeit: 15, info: 'Funda verliert haushoch. Sie will sofort eine Revanche. Noch eine Fahrt.' };
+})();
+
 </script>
 <script>/* src/sets.js */
 // Drehschluss – ein eigenes Set pro Auftrag: Bauart, Boeden, Waende, Umgebung, Requisiten, Raumnamen.
@@ -9882,13 +9888,16 @@ DS.ShootScene = new Phaser.Class({
     if (o.risiko) {
       var gut = Math.random() < o.risiko.p;
       // Grundkosten der Option plus Ergebnis
-      this.wende({ geld: o.geld, zeit: o.zeit, stimm: o.stimm, kunde: o.kunde, qual: o.qual }, o);
-      e = gut ? o.risiko.gut : o.risiko.schlecht;
+      var aus = gut ? o.risiko.gut : o.risiko.schlecht;
+      // Grundkosten der Antwort und Ausgang zu einer Wirkung zusammenfassen (z. B. ♛-3 und ♛+10 = ♛+7)
+      e = { info: aus.info };
+      ['geld', 'zeit', 'spar', 'stimm', 'kunde', 'qual'].forEach(function (k) { var v = (o[k] || 0) + (aus[k] || 0); if (v) e[k] = v; });
+      ['pause', 'spawn'].forEach(function (k) { if (aus[k]) e[k] = aus[k]; });
       extra = gut ? '✓ Hat geklappt! ' : '✗ Ging schief. ';
       DS.sfx(gut ? 'gut' : 'schlecht');
     } else DS.sfx('gut');
-    var folgen = this.wende(e, o.risiko ? null : o);
-    if (b.ev.id === 'chefweg' && o.risiko && e === o.risiko.gut) st.chefBleibt = true;
+    var folgen = this.wende(e, o);
+    if (b.ev.id === 'chefweg' && o.risiko && gut) st.chefBleibt = true;
     st.log.push({ t: st.clock, titel: b.ev.titel, wahl: o.t, info: e.info });
     this.entferneBlase(b);
     this.schliesseDialog();
@@ -10397,7 +10406,8 @@ DS.ResultScene = new Phaser.Class({
     var k = this.add.sprite(118, 88, 'klappe', 0).setScale(2); c.add(k);
     var t1 = DS.txt(this, 268, 62, 'AUFSTIEG!', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true }); c.add([t1.schatten, t1]);
     c.add(DS.txt(this, 268, 86, 'Neue Stufe: ' + st.name, { align: 'center', color: DS.COL.text }));
-    c.add(DS.txt(this, 268, 98, 'Drehort: ' + mo.ort, { align: 'center', color: DS.COL.hell }));
+    var nk = DS.KUNDEN[(DS.save.naechster || 0) % DS.KUNDEN.length], nOrt = nk && DS.kundeStufe(nk) === stufe ? (DS.ORTE[nk.id] || DS.motivVon(nk).ort) : mo.ort; // Drehort des ersten Auftrags der neuen Stufe
+    c.add(DS.txt(this, 268, 98, 'Drehort: ' + nOrt, { maxWidth: 196, align: 'center', color: DS.COL.hell }));
     c.add(DS.txt(this, 240, 132, 'Neue Kunden, neue Crew, höhere Gagen.', { align: 'center', color: DS.COL.hgruen }));
     var G = DS.GEWICHTE[st.id]; if (G) c.add(DS.txt(this, 240, 145, 'Wertung: ' + G.grund, { align: 'center', color: DS.COL.hblau }));
     var nx = DS.STUFEN[stufe + 1], anz = DS.stufenKunden(stufe).length;
