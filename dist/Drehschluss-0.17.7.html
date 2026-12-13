@@ -2395,7 +2395,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.17.6';
+DS.VERSION = '0.17.7';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -8902,7 +8902,7 @@ DS.ShootScene = new Phaser.Class({
     var regnet = Math.random() * 100 < w.chance;
     this.st = {
       clock: this.plan.start, phase: 'aufbau', timer: DS.aufbauZeit(this.cw), version: DS.VERSION, pausenMin: 0, ueberNext: DS.ARBEITSZEIT + 30,
-      idx: -1, item: null, zone: 'aussen', progress: 0, need: 0, blocked: 0, qualMod: 0,
+      idx: -1, item: null, zone: 'aussen', progress: 0, need: 0, blocked: 0, qualMod: 0, qualOffen: 0,
       kosten: 0, stimm: startLaune, kunde: (smod.kunde || (DS.kundeStufe(this.kunde) === 0 && DS.save && DS.save.auftraege > 0 ? 54 : 60 - 3 * DS.kundeStufe(this.kunde))), arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
       regenAb: regnet ? w.ab + Math.round((Math.random() - 0.5) * 60) : 99999, regnet: false, regenEvent: false,
       chefDa: true, chefBleibt: false, chefEvent: false,
@@ -9424,7 +9424,8 @@ DS.ShootScene = new Phaser.Class({
         this._qualBlink = this.time.delayedCall(1500, function () { self._qualBlink = null; if (self.qualTexte) self.qualTexte.voll.setTint(DS.COL.gelb); });
       } else if (!this._qualBlink) qt.voll.setTint(DS.COL.gelb);
       this._qualAlt = { id: sz.id, q: q };
-    } else { qt.voll.setText(''); qt.leer.setText(''); qt.ohne.setText('–'); }
+    } else { qt.voll.setText(''); qt.leer.setText(''); var off = st.qualOffen || 0;
+      qt.ohne.setText(off ? 'nächste ' + (off > 0 ? '+' : '') + off + '★' : '–'); qt.ohne.setTint(off ? (off < 0 ? DS.COL.orange : DS.COL.hgruen) : DS.COL.grau); }
     var qs = Object.keys(st.qual || {}).map(function (k) { return st.qual[k]; });
     if (qs.length) { var m = qs.reduce(function (a, b) { return a + b; }, 0) / qs.length;
       qt.sv.setText('★' + m.toFixed(1).replace('.', ',')); qt.sv.setTint(m >= 4.5 ? DS.COL.hgruen : (m >= 3.5 ? DS.COL.gelb : DS.COL.orange)); }
@@ -9775,7 +9776,7 @@ DS.ShootScene = new Phaser.Class({
     if (e.spar) { this.spareZeit(e.spar); teile.push('–' + e.spar + ' Min.'); }
     if (e.stimm) { st.stimm = DS.clamp(st.stimm + e.stimm, 0, 100); teile.push('♥' + (e.stimm > 0 ? '+' : '') + e.stimm); }
     if (e.kunde) { st.kunde = DS.clamp(st.kunde + e.kunde, 0, 100); teile.push('★' + (e.kunde > 0 ? '+' : '') + e.kunde); }
-    if (e.qual) { st.qualMod += e.qual; teile.push('Qualität ' + (e.qual > 0 ? '+' : '') + e.qual); this.zeigeQual(); }
+    if (e.qual) { if (st.item) st.qualMod += e.qual; else st.qualOffen = (st.qualOffen || 0) + e.qual; /* in Pause/Wartezeit: zaehlt fuer die naechste Szene */ teile.push('Qualität ' + (e.qual > 0 ? '+' : '') + e.qual + (st.item ? '' : ' (nächste Szene)')); this.zeigeQual(); }
     if (e.pause) { st.pauseDone = true; st.arbeitSeit = st.clock + zeit; st.pausenMin += zeit; this.geheZuPause(); }
     return teile.length ? teile.join('  ') : 'keine Folgen';
   },
@@ -9899,7 +9900,7 @@ DS.ShootScene = new Phaser.Class({
       return;
     }
     var sz = this.kunde.szenen.filter(function (z) { return z.id === id; })[0];
-    st.item = sz; st.qualMod = 0;
+    st.item = sz; st.qualMod = st.qualOffen || 0; st.qualOffen = 0; // Folgen aus Pause/Wartezeit gehen in diese Szene
     st.phase = 'umbau';
     st.timer = st.timerMax = DS.umbauZeit(st.zone, sz.zone, this.cw);
     st.zone = sz.zone;

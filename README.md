@@ -35,6 +35,9 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.17.7
+- Qualitäts-Folgen von Ereignissen in der Pause oder beim Warten gehen nicht mehr verloren: Sie zählen für die nächste Szene. Die Anzeige zeigt dann „nächste −1★“, das Ergebnis „Qualität −1 (nächste Szene)“.
+
 ## Neu in 0.17.6
 - Qualitäts-Anzeige im Drehtag (oben rechts): „Szene ★★★★☆“ zeigt live die erwartete Qualität der laufenden Szene (Crew, Ereignis-Folgen, Hürden, Regen, Stimmung; ohne Zufall). Fällt ein Stern weg, blinkt die Anzeige rot, bei Gewinn grün.
 - „Schnitt heute“ zeigt den Sterne-Schnitt aller heute gedrehten Szenen.
