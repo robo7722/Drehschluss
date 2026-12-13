@@ -261,9 +261,7 @@ DS.ResultScene = new Phaser.Class({
     c.add(DS.panel(this, 70, 50, 340, 166, { fill: 0x29366f, rand: DS.COL.gelb }));
     var k = this.add.sprite(118, 88, 'klappe', 0).setScale(2); c.add(k);
     var t1 = DS.txt(this, 268, 62, 'AUFSTIEG!', { scale: 2, align: 'center', color: DS.COL.gelb, shadow: true }); c.add([t1.schatten, t1]);
-    c.add(DS.txt(this, 268, 86, 'Neue Stufe: ' + st.name, { align: 'center', color: DS.COL.text }));
-    var nk = DS.KUNDEN[(DS.save.naechster || 0) % DS.KUNDEN.length], nOrt = nk && DS.kundeStufe(nk) === stufe ? (DS.ORTE[nk.id] || DS.motivVon(nk).ort) : mo.ort; // Drehort des ersten Auftrags der neuen Stufe
-    c.add(DS.txt(this, 268, 98, 'Drehort: ' + nOrt, { maxWidth: 196, align: 'center', color: DS.COL.hell }));
+    c.add(DS.txt(this, 268, 92, 'Neue Stufe: ' + st.name, { align: 'center', color: DS.COL.text }));
     c.add(DS.txt(this, 240, 132, 'Neue Kunden, neue Crew, höhere Gagen.', { align: 'center', color: DS.COL.hgruen }));
     var G = DS.GEWICHTE[st.id]; if (G) c.add(DS.txt(this, 240, 145, 'Wertung: ' + G.grund, { align: 'center', color: DS.COL.hblau }));
     var nx = DS.STUFEN[stufe + 1], anz = DS.stufenKunden(stufe).length;
