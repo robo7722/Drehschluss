@@ -205,7 +205,7 @@ DS.TitleScene = new Phaser.Class({
       if (!frei.length) L(DS.txt(this, 240, 120, 'Noch nichts freigeschaltet: Schaffe zuerst Aufträge in der Karriere.', { align: 'center', color: DS.COL.orange, depth: D + 1 }));
       DS.KUNDEN.forEach(function (k, i) {
         var spalte = i < 12 ? 0 : 1, z = i < 12 ? i : i - 12;
-        var name = k.firma.replace(/^(Kino|Serie|Doku|Krimi|Sitcom) /, ''); if (name.length > 24) name = name.slice(0, 23) + '…';
+        var name = k.firma.replace(/^(Kino|Serie|Doku|Show|Krimi|Sitcom) /, ''); if (name.length > 24) name = name.slice(0, 23) + '…';
         zeile(20 + spalte * 222, 38 + z * 16, 216, (DS.tageVon(k) > 1 ? DS.tageVon(k) + 'T ' : '') + name, frei.indexOf(i) >= 0, rek[k.id], function () { DS.starteSchnell(self, i); });
       });
     } else {

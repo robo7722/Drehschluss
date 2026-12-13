@@ -2377,7 +2377,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.16.11';
+DS.VERSION = '0.16.12';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -2724,7 +2724,7 @@ DS.STUFEN = [
   { name: 'Imagefilm', ruf: 0, offen: true },
   { name: 'Werbespot', ruf: 40, offen: false },
   { name: 'Musikvideo', ruf: 90, offen: false },
-  { name: 'Dokumentation', ruf: 150, offen: false },
+  { name: 'TV-Show', ruf: 150, offen: false },
   { name: 'Serie/Tatort', ruf: 230, offen: false },
   { name: 'Kinofilm', ruf: 330, offen: false }
 ];
@@ -3278,7 +3278,7 @@ DS.STUFEN = [
   { id: 'imagefilm', name: 'Imagefilm', ruf: 0, motiv: 'firma' },
   { id: 'werbespot', name: 'Werbespot', ruf: 30, motiv: 'markt' },
   { id: 'musikvideo', name: 'Musikvideo', ruf: 65, motiv: 'halle' },
-  { id: 'doku', name: 'Dokumentation', ruf: 105, motiv: 'hof' },
+  { id: 'doku', name: 'TV-Show', ruf: 105, motiv: 'hof' },
   { id: 'serie', name: 'Serie/Tatort', ruf: 150, motiv: 'studio' },
   { id: 'kino', name: 'Kinofilm', ruf: 200, motiv: 'backlot' }
 ];
@@ -3536,7 +3536,7 @@ DS.KUNDEN = DS.KUNDEN.concat([
       { id: 'carla', stufe: 1, name: 'Carla Pixel', beruf: 'Regisseurin', staerke: 5, gage: 1700, tempo: 1.15, ruf: 45, eigen: 'Gewann einen Preis für einen Spot über Zahnseide. Erwähnt es oft.' },
       { id: 'dj', stufe: 2, name: 'DJ Schnitt', beruf: 'Video-Regisseur', staerke: 3, gage: 1200, tempo: 1.1, laune: 4, eigen: 'Schneidet schon beim Drehen im Kopf. Im Takt. Stimmung +4.' },
       { id: 'vera', stufe: 2, name: 'Vera Neon', beruf: 'Regisseurin', staerke: 5, gage: 2100, tempo: 1.15, ruf: 85, eigen: 'Will alles in Pink. Auch den Ton.' },
-      { id: 'hans', stufe: 3, name: 'Hans Wahrheit', beruf: 'Doku-Filmer', staerke: 4, gage: 1500, tempo: 0.95, qual: 1, eigen: 'Wartet stundenlang auf den echten Moment. Er kommt immer. Irgendwann.' },
+      { id: 'hans', stufe: 3, name: 'Hans Wahrheit', beruf: 'TV-Reporter', staerke: 4, gage: 1500, tempo: 0.95, qual: 1, eigen: 'Wartet stundenlang auf den echten Moment. Er kommt immer. Irgendwann.' },
       { id: 'ines', stufe: 3, name: 'Ines Leise', beruf: 'Regisseurin', staerke: 3, gage: 1100, tempo: 1.05, eigen: 'Flüstert alle Anweisungen. Die Kühe hören besser zu als die Crew.' },
       { id: 'rolf', stufe: 4, name: 'Rolf Routine', beruf: 'Serien-Regie', staerke: 4, gage: 2000, tempo: 1.2, eigen: 'Hat 900 Folgen gedreht. Kennt jeden Fehler. Auch deine.' },
       { id: 'nina', stufe: 4, name: 'Nina Spannung', beruf: 'Krimi-Regie', staerke: 5, gage: 2800, tempo: 1.15, ruf: 165, eigen: 'Lässt jede Szene im Dunkeln enden. Auch die Mittagspause.' },
@@ -3549,7 +3549,7 @@ DS.KUNDEN = DS.KUNDEN.concat([
       { id: 'ferdi', stufe: 1, name: 'Ferdi Fokus', beruf: 'Kameramann', staerke: 2, gage: 600, eigen: 'Der Fokus sitzt. Meistens woanders.' },
       { id: 'zoe', stufe: 2, name: 'Zoe Zoom', beruf: 'Steadicam-Frau', staerke: 5, gage: 1700, ruf: 80, eigen: 'Läuft rückwärts Treppen hoch. Mit Kamera. Ohne hinzusehen.' },
       { id: 'kalle', stufe: 2, name: 'Kalle Wackel', beruf: 'Kameramann', staerke: 3, gage: 900, eigen: 'Nennt sein Gewackel „Handschrift“.' },
-      { id: 'anke', stufe: 3, name: 'Anke Ausdauer', beruf: 'Doku-Kamerafrau', staerke: 4, gage: 1300, eigen: 'Kann zwölf Stunden reglos im Gebüsch liegen. Hat sie schon.' },
+      { id: 'anke', stufe: 3, name: 'Anke Ausdauer', beruf: 'TV-Kamerafrau', staerke: 4, gage: 1300, eigen: 'Kann zwölf Stunden reglos im Gebüsch liegen. Hat sie schon.' },
       { id: 'pit', stufe: 3, name: 'Pit Natur', beruf: 'Tierfilmer', staerke: 3, gage: 1000, eigen: 'Spricht mit Kühen. Die Kühe schauen dann in die Kamera.' },
       { id: 'erik', stufe: 4, name: 'Erik Schatten', beruf: 'Kameramann', staerke: 4, gage: 1800, eigen: 'Leuchtet alles wie einen Krimi. Auch Kochszenen.' },
       { id: 'mira', stufe: 4, name: 'Mira Blitz', beruf: 'Kamerafrau', staerke: 3, gage: 1300, eigen: 'Ist schnell. Sehr schnell. Manchmal vor der Klappe fertig.' },
@@ -3603,7 +3603,7 @@ DS.KUNDEN = DS.KUNDEN.concat([
       { id: 'paula', stufe: 0, name: 'Paula Probe', beruf: 'Regisseurin', staerke: 2, gage: 400, tempo: 1.0, eigen: 'Probt jede Szene zwölfmal. Dreht sie dann einmal.' },
       { id: 'tarik', stufe: 1, name: 'Tarik Take', beruf: 'Regisseur', staerke: 3, gage: 1000, tempo: 1.1, eigen: 'Ruft „Action!“ so laut, dass die Nachbarn mitspielen.' },
       { id: 'lola', stufe: 2, name: 'Lola Loop', beruf: 'Video-Regie', staerke: 4, gage: 1400, tempo: 1.1, eigen: 'Dreht alles rückwärts. Sieht vorwärts trotzdem gut aus.' },
-      { id: 'erwin', stufe: 3, name: 'Erwin Ernst', beruf: 'Doku-Regisseur', staerke: 3, gage: 1200, tempo: 0.95, qual: 1, eigen: 'Lacht nie. Hat einmal gelächelt. Das war 1998.' },
+      { id: 'erwin', stufe: 3, name: 'Erwin Ernst', beruf: 'TV-Regisseur', staerke: 3, gage: 1200, tempo: 0.95, qual: 1, eigen: 'Lacht nie. Hat einmal gelächelt. Das war 1998.' },
       { id: 'bea', stufe: 4, name: 'Bea Blockbuster', beruf: 'Regisseurin', staerke: 4, gage: 2200, tempo: 1.2, laune: 3, eigen: 'Will überall eine Explosion. Kompromiss: Konfetti. Stimmung +3.' },
       { id: 'franz', stufe: 5, name: 'Franz Fellner', beruf: 'Kino-Regisseur', staerke: 4, gage: 3000, tempo: 1.1, qual: 1, eigen: 'Nennt jeden Kaffee „eine Hommage“.' }
     ],
@@ -3835,7 +3835,7 @@ DS.EVENTS = DS.EVENTS.concat([
     opt: [
       { t: 'Bauer zieht mit dem anderen Traktor', zeit: 15, info: 'Drei Traktoren später: frei.' },
       { t: 'Alles zu Fuß tragen', zeit: 10, stimm: -5, info: 'Die Crew ist jetzt sehr erdverbunden.' },
-      { t: 'Einsinken filmen: „Landleben!“', spar: 5, kunde: 6, info: 'Beste Szene der Doku. Wirklich.' }
+      { t: 'Einsinken filmen: „Landleben!“', spar: 5, kunde: 6, info: 'Beste Szene der Sendung. Wirklich.' }
     ], ignor: { zeit: 20, info: 'Der Van steckt bis 17 Uhr.' } },
   { id: 'dk_hahn', art: ['doku'], typ: 'skurril', an: 'ton', titel: 'Der Hahn',
     text: 'Der Hahn kräht. Nicht morgens. Immer. Genau dann, wenn jemand spricht.',
@@ -4059,7 +4059,7 @@ DS.GEWICHTE = {
   imagefilm: { kunde: 40, stimm: 15, budget: 25, zeit: 20, grund: 'Firmen achten aufs Budget.' },
   werbespot: { kunde: 45, stimm: 15, budget: 20, zeit: 20, grund: 'Bei Werbung zählt, was der Kunde sagt.' },
   musikvideo: { kunde: 40, stimm: 25, budget: 15, zeit: 20, grund: 'Im Musikvideo muss die Stimmung stimmen.' },
-  doku: { kunde: 35, stimm: 20, budget: 30, zeit: 15, grund: 'Dokus haben kleine Budgets, aber Zeit.' },
+  doku: { kunde: 35, stimm: 20, budget: 30, zeit: 15, grund: 'TV-Shows haben kleine Budgets, aber Zeit.' },
   serie: { kunde: 35, stimm: 20, budget: 15, zeit: 30, grund: 'Serien leben vom engen Zeitplan.' },
   kino: { kunde: 45, stimm: 20, budget: 15, zeit: 20, grund: 'Im Kino zählt das Ergebnis auf der Leinwand.' }
 };
@@ -4211,12 +4211,12 @@ DS.EVENTS.push({ id: 'ki_dino', art: ['kino'], typ: 'skurril', an: 'licht', tite
     kartoffel: { firma: 'Capital Brot', logo: 'BROT', titel: '„Brot, Brot, Brot“', chef: 'Rapper Capital Brot', chefGeht: 'muss zur Shisha-Bar-Eröffnung',
       brief: 'Deutschrap-Video. Goldketten, ein tiefergelegter Lieferwagen und sehr viel Autotune. Bitte nichts davon essen.',
       tage: [['Brot rappt auf der Bühne', 'Apfelschorle statt Champagner', 'Autotune-Session im Backstage', 'Crowd geht ab', 'Tiefergelegter Lieferwagen im Hof']] },
-    sonnenhof: { firma: 'Doku „Bauer sucht Sau“', logo: 'BAUER', titel: '„Bauer sucht Sau“', marketing: 'Moderatorin Frau Kuppel',
-      brief: 'Kuppel-Doku. Bäuerin Hilde sucht keinen Mann, sondern ihre entlaufene Sau Berta. Die Redaktion will trotzdem Romantik.',
+    sonnenhof: { firma: 'Show „Bauer sucht Sau“', logo: 'BAUER', titel: '„Bauer sucht Sau“', marketing: 'Moderatorin Frau Kuppel',
+      brief: 'Kuppelshow. Bäuerin Hilde sucht keinen Mann, sondern ihre entlaufene Sau Berta. Die Redaktion will trotzdem Romantik.',
       tage: [['Hilde stellt sich vor', 'Morgens im Stall', 'Der Traktor will nicht', 'Mittagessen mit den Kandidaten', 'Suche nach Berta auf der Weide'],
         ['Das erste Date (mit Sau)', 'Stallarbeit im Gegenlicht', 'Opa repariert alles', 'Abendbrot mit Liebesbrief', 'Sonnenuntergang über der Weide']] },
     bienen: { firma: 'Die Sendung mit der Kuh', logo: 'KUH', titel: '„Die Sendung mit der Kuh“', chef: 'Moderator Kalle Erklär', chefGeht: 'muss zur nächsten Sachgeschichte',
-      brief: 'Kinder-Doku: Wie kommt der Honig ins Glas? Alles muss in einfachen Sätzen erklärt werden. Auch für die Erwachsenen.',
+      brief: 'Kindersendung: Wie kommt der Honig ins Glas? Alles muss in einfachen Sätzen erklärt werden. Auch für die Erwachsenen.',
       tage: [['Kalle erklärt den Bienenstock', 'Honig schleudern im Stall', 'Bienenkästen reparieren', 'Honigbrot für alle Kinder', 'Bienenflug in Zeitlupe'],
         ['„Klingt komisch, ist aber so“', 'Wachs schmelzen', 'Kuh Elsa schnuppert am Honig', 'Honigverkostung mit Nachbarn', 'Blütenmeer am Feldrand']] },
     kaese: { firma: 'Gallileo', logo: 'GALLILEO', titel: '„Gallileo: Der große Wasserrutschen-Test“', marketing: 'Reporter Herr Fakt',
@@ -4528,7 +4528,7 @@ DS.DRAUSSEN = { blubb: 1, blechwolf: 1, kartoffel: 1, bienen: 1, kaese: 1, kobra
      { t: 'Nachbar fragen, ob er mitspielt', risiko: { p: 0.5, gut: { kunde: 6, info: 'Er erzählt vom Landleben. Großartig.' }, schlecht: { zeit: 15, info: 'Er erzählt vom Landleben. Sehr lange.' } } }], { stimm: -8, info: 'Alle drehen mit Wäscheklammer auf der Nase.' });
   E('bienen', 'bn_schwarm', 'real', 'runner', 'Schwarm am Mikro', 'Ein Bienenschwarm hat sich am Tonangel-Mikro niedergelassen. Tausend Bienen. Die Tonfrau hält sehr, sehr still.',
     [{ t: 'Imkerin holen', zeit: 15, info: 'Sie streicht den Schwarm in eine Kiste. Wie Butter.' },
-     { t: 'Großaufnahme vom Schwarm', skill: 'kamera', kunde: 8, info: 'Die beste Einstellung der ganzen Doku.' },
+     { t: 'Großaufnahme vom Schwarm', skill: 'kamera', kunde: 8, info: 'Die beste Einstellung der ganzen Sendung.' },
      { t: 'Mikro langsam ablegen und gehen', zeit: 10, stimm: -4, info: 'Das Mikro gehört jetzt den Bienen.' }], { zeit: 25, stimm: -6, info: 'Keiner traut sich ans Mikro.' });
   E('bienen', 'bn_kuh', 'skurril', 'regie', 'Kuh im Bild', 'Kuh Elsa hat entdeckt, dass die Kamera brummt. Sie leckt am Objektiv. Gründlich.',
     [{ t: 'Objektiv putzen, weiterdrehen', zeit: 10, info: 'Sauber. Bis zum nächsten Lecken.' },
@@ -4729,8 +4729,8 @@ DS.extraKosten = function (h, k, takes) { var basis = h === 'stunt' ? DS.stuntKo
   E(MV, 'mv2_tanzboden', 'real', 'kamera', 'Rutschiger Boden', 'Nach der Nebelmaschine ist der Boden feucht. Die Tänzer rutschen in der Drehung aus.',
     [{ t: 'Boden trocknen', zeit: 15, info: 'Wischen, föhnen, weiter.' }, { t: 'Choreo ohne Drehungen', skill: 'regie', zeit: 5, info: 'Weniger spektakulär, keiner fällt.' }, { t: 'In Zeitlupe filmen', skill: 'kamera', kunde: 4, info: 'Selbst das Rutschen sieht elegant aus.' }], { stimm: -6, zeit: 15, info: 'Ein Tänzer landet im Catering.' });
   // Doku
-  E(DK, 'dk2_protagonist', 'real', 'regie', 'Kamerascheu', 'Die Hauptperson der Doku redet vor der Kamera plötzlich nur noch in ganzen Sätzen. Wie ein Nachrichtensprecher.',
-    [{ t: 'Kamera weg, einfach plaudern', skill: 'regie', zeit: 10, info: 'Nach fünf Minuten ist alles wieder echt.' }, { t: 'Mit versteckter Kamera', skill: 'kamera', kunde: 5, info: 'Ehrliche Momente. Mit Einverständnis.' }, { t: 'So lassen', kunde: -6, info: 'Wirkt steif. Die Redaktion seufzt.' }], { qual: -1, info: 'Die Doku klingt wie eine Behördenansage.' });
+  E(DK, 'dk2_protagonist', 'real', 'regie', 'Kamerascheu', 'Die Hauptperson der Sendung redet vor der Kamera plötzlich nur noch in ganzen Sätzen. Wie ein Nachrichtensprecher.',
+    [{ t: 'Kamera weg, einfach plaudern', skill: 'regie', zeit: 10, info: 'Nach fünf Minuten ist alles wieder echt.' }, { t: 'Mit versteckter Kamera', skill: 'kamera', kunde: 5, info: 'Ehrliche Momente. Mit Einverständnis.' }, { t: 'So lassen', kunde: -6, info: 'Wirkt steif. Die Redaktion seufzt.' }], { qual: -1, info: 'Die Sendung klingt wie eine Behördenansage.' });
   E(DK, 'dk2_redaktion', 'skurril', 'kunde', 'Redakteurin ruft an', 'Die Redakteurin hätte gern „mehr Emotion“. Und eine Träne. Am liebsten eine echte. Von irgendwem.',
     [{ t: 'Einfühlsames Interview', skill: 'regie', zeit: 15, kunde: 6, info: 'Eine echte Träne. Ganz ohne Druck.' }, { t: 'Zwiebeln schneiden lassen', risiko: { p: 0.5, gut: { kunde: 4, info: 'Tränen! Echte Zwiebeltränen.' }, schlecht: { kunde: -6, info: 'Man sieht die Zwiebel im Bild.' } } }, { t: 'Ehrlich bleiben', kunde: -3, stimm: 3, info: 'Die Crew findet es richtig.' }], { kunde: -8, info: 'Die Redaktion ist enttäuscht.' });
   E(DK, 'dk2_wespe', 'real', 'runner', 'Wespennest', 'Unter dem Tisch für das Interview hängt ein Wespennest. Die Wespen finden das Mikrofon interessant.',
@@ -6584,7 +6584,7 @@ DS.TitleScene = new Phaser.Class({
       if (!frei.length) L(DS.txt(this, 240, 120, 'Noch nichts freigeschaltet: Schaffe zuerst Aufträge in der Karriere.', { align: 'center', color: DS.COL.orange, depth: D + 1 }));
       DS.KUNDEN.forEach(function (k, i) {
         var spalte = i < 12 ? 0 : 1, z = i < 12 ? i : i - 12;
-        var name = k.firma.replace(/^(Kino|Serie|Doku|Krimi|Sitcom) /, ''); if (name.length > 24) name = name.slice(0, 23) + '…';
+        var name = k.firma.replace(/^(Kino|Serie|Doku|Show|Krimi|Sitcom) /, ''); if (name.length > 24) name = name.slice(0, 23) + '…';
         zeile(20 + spalte * 222, 38 + z * 16, 216, (DS.tageVon(k) > 1 ? DS.tageVon(k) + 'T ' : '') + name, frei.indexOf(i) >= 0, rek[k.id], function () { DS.starteSchnell(self, i); });
       });
     } else {
