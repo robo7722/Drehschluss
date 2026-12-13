@@ -35,6 +35,15 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.17.0 – Die Sendung mit der Kuh als echte Parodie
+
+- **Neuer Drehort:** Statt Bienenwiese eine **Sachgeschichte in der Zahnpastafabrik Strahleweiß** – „Wie kommen die Streifen in die Zahnpasta?“, angelehnt an die Maus-Sachgeschichten. Set mit Mischraum (Kessel), Erzähl-Ecke (orangefarben, Riesen-Zahnpastatube), Werkskantine, Abfüllung (Fließbänder) und Laderampe. Neue Requisiten: Fließband, Riesen-Zahnpastatube.
+- **Figuren wie im Original:** Erzähler Armin Melkwald (Star), die Redakteurin vom Kinderkanal (Kundin), die Kuh im Kostüm als Maskottchen. Titel „Streifen in der Zahnpasta“.
+- **Szenen:** „Das war Englisch!“, Rein in den Mischkessel, Die Streifen-Maschine, Mittag in der Werkskantine, Der Laster an der Rampe · „Klingt komisch, ist aber so“, Die Kuh im Haarnetz, Tube für Tube am Band, Zahnputz-Test mit Kindern, Die Zahnpasta geht auf Reisen.
+- **12 neue Ereignisse** (Das war Englisch, Klingt komisch, Betriebsgeheimnis, Heiß im Kuh-Kostüm, Haarnetz-Pflicht, Die Tube platzt, Laute Abfüllung, Warum?, Minze in der Luft, Der kleine blaue Esel, Falsche Streifen, Der Ohrwurm). Alle Bienen-Ereignisse entfernt, ländliche Ereignisse nur noch bei „Bauer sucht Sau“. Sonder-Szenario „Hitzefrei“ spielt jetzt in der Fabrikhalle.
+- Kein Draußen-Set mehr; Drehort, Star-Kurzname („★ Armin da“) und alle Datenschichten angepasst.
+- Geprüft: keine Bienen-Reste in den Spieldaten, Textcheck, Szenencheck (23/0), Machbarkeit 44/44, 12 Ereignisse × 3 Antworten, alle Briefings und 44 Dispos ohne Überlappung.
+
 ## Neu in 0.16.18
 
 - **Zurück zur Dispo jederzeit:** Im Drehtag-Menü geht „◀ Zurück zur Dispo“ jetzt den ganzen Tag (vorher nur bis zur ersten Szene). Ist schon gedreht worden, beginnt der Drehtag danach von vorn – das Menü sagt es an. Damit lassen sich auch Drehtage neu planen, die vor einem Update begonnen wurden.

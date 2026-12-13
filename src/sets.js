@@ -464,4 +464,21 @@ var DS = window.DS || (window.DS = {});
     plaetze: { ma1: [0.6, 2.5], ma2: [1.5, 2.55], ma3: [2.5, 2.6], darst: [3.5, 2.95] },
     logo: { stil: 'holz' }
   };
+
+  // Die Sendung mit der Kuh (0.17.0): Sachgeschichte in der Zahnpastafabrik statt Bienenwiese
+  DS.SETS.bienen = {
+    typ: 'innen', zonen: { buero: 'Mischraum', foyer: 'Erzähl-Ecke', kantine: 'Kantine', meeting: 'Abfüllung', aussen: 'Laderampe' },
+    beschreibung: 'Zahnpastafabrik mit weißen Kacheln: Mischraum mit drei Kesseln, Erzähl-Ecke mit Riesen-Zahnpastatube und Tafel, Werkskantine, Abfüllung mit Fließbändern, draußen die Laderampe mit Paletten und Laster.',
+    boden: { buero: B('#f4f4f4', '#e6e9ec', 'fliesen', null, { fugen: '#cfd6dd' }), foyer: B('#ef7d57', '#e07048', 'teppich', '#f29a78'), kantine: B('#e6dcc8', '#ddd2bc', 'fliesen', null, { fugen: '#c9bca2' }),
+      meeting: B('#d6dee6', '#cfd6dd', 'fliesen', null, { fugen: '#b4c0cc' }), flur: B('#d6dee6', '#cfd6dd', 'fliesen', null, { fugen: '#b4c0cc' }), aussen: B('#7d838d', '#757b85', 'beton', '#94b0c2') },
+    waende: { hinten: ['#e6e9ec', '#f4f4f4'], links: ['#d6dee6', '#f4f4f4'], stil: 'kacheln' },
+    moebel: [['kessel', 0, 0], ['kessel', 1, 0], ['kessel', 2, 0], ['karton', 3, 0], ['palette', 0, 4],
+      ['zahnpasta', 4, 0], ['tafel', 6, 0], ['softbox', 7, 1], ['blumenkuebel', 4, 4],
+      ['theke', 0, 6], ['automat', 3, 6], ['ktisch', 0, 8], ['ktisch', 2, 8],
+      ['fliessband', 4, 6], ['fliessband', 6, 6], ['konsole', 4, 9], ['karton', 7, 10],
+      ['palette', 8, 0], ['karton', 9, 0], ['truck', 10, 1], ['van', 10, 6], ['palette', 8, 9], ['karton', 9, 10]],
+    wand: [['h', 5.05, 'schild', '#ef7d57', 'KUH'], ['l', 1.95, 'schild', '#41a6f6', 'MISCHEN'], ['l', 6.3, 'schild', '#b13e53', 'ABFÜLLUNG']],
+    umfeld: [['laterne', 4, -2], ['hydrant', -2, 1], ['tonne_blau', -2, 2]],
+    logo: { stil: 'neon' }
+  };
 })();
