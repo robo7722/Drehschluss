@@ -176,7 +176,7 @@ DS.clean = function (s) {
     .replace(/[‚‘’´`]/g, "'")
     .replace(/[”]/g, '“')
     .replace(/—/g, '–')
-    .replace(/[éè]/g, 'e').replace(/ı/g, 'i').replace(/ć/g, 'c');
+    .replace(/[éèê]/g, 'e').replace(/[àáâ]/g, 'a').replace(/ı/g, 'i').replace(/ć/g, 'c');
   var out = '';
   for (var i = 0; i < s.length; i++) {
     var c = s[i];

@@ -1745,7 +1745,7 @@ DS.chefKurz = function (k) { return DS.CHEF_KURZ[k.id] || DS.motivVon(k).chefKur
         { t: 'Den Pfiff in den Beitrag nehmen', stimm: 3, kunde: 2, zeit: 5, info: 'Funda: „Sicherheit geht vor – auch bei Gallileo!“ Die Redakteurin mag es.' },
         { t: 'Mit dem Bademeister verhandeln', skill: 'regie', risiko: { p: 0.4, gut: { info: 'Er drückt ein Auge zu. Genau eins.' }, schlecht: { zeit: 20, stimm: -4, info: 'Er liest die Badeordnung vor. Komplett. Mit Anhang.' } } }],
       ignor: { zeit: 20, stimm: -3, info: 'Es pfeift bei jedem Take. Der Ton weint.' } }),
-    G({ id: 'gl_badekappe', typ: 'skurril', an: 'kamera', titel: 'Die Badekappe', text: 'Die Testrutscherin trägt die Badekappe mit Sendungslogo verkehrt herum. Im Bild steht jetzt „OƎLLILLAG“.',
+    G({ id: 'gl_badekappe', typ: 'skurril', an: 'kamera', titel: 'Die Badekappe', text: 'Die Testrutscherin trägt die Badekappe mit Sendungslogo verkehrt herum. Im Bild steht jetzt „OELLILLAG“.',
       opt: [{ t: 'Kappe neu aufsetzen, nochmal', zeit: 12, info: 'Logo richtig rum. Die Frisur nicht mehr.' },
         { t: 'Bild in der Post spiegeln', geld: -120, info: 'Gespiegelt passt das Logo. Die Rutsche dreht jetzt links.' },
         { t: 'Dr. Gleitmann erklärt es als Test', kunde: -3, info: '„Spiegelschrift senkt den Wasserwiderstand.“ Unglaublich. Und falsch.' }],

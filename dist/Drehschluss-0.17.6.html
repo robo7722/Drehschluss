@@ -214,7 +214,7 @@ DS.clean = function (s) {
     .replace(/[‚‘’´`]/g, "'")
     .replace(/[”]/g, '“')
     .replace(/—/g, '–')
-    .replace(/[éè]/g, 'e').replace(/ı/g, 'i').replace(/ć/g, 'c');
+    .replace(/[éèê]/g, 'e').replace(/[àáâ]/g, 'a').replace(/ı/g, 'i').replace(/ć/g, 'c');
   var out = '';
   for (var i = 0; i < s.length; i++) {
     var c = s[i];
@@ -2395,7 +2395,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.17.5';
+DS.VERSION = '0.17.6';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -5035,7 +5035,7 @@ DS.chefKurz = function (k) { return DS.CHEF_KURZ[k.id] || DS.motivVon(k).chefKur
         { t: 'Den Pfiff in den Beitrag nehmen', stimm: 3, kunde: 2, zeit: 5, info: 'Funda: „Sicherheit geht vor – auch bei Gallileo!“ Die Redakteurin mag es.' },
         { t: 'Mit dem Bademeister verhandeln', skill: 'regie', risiko: { p: 0.4, gut: { info: 'Er drückt ein Auge zu. Genau eins.' }, schlecht: { zeit: 20, stimm: -4, info: 'Er liest die Badeordnung vor. Komplett. Mit Anhang.' } } }],
       ignor: { zeit: 20, stimm: -3, info: 'Es pfeift bei jedem Take. Der Ton weint.' } }),
-    G({ id: 'gl_badekappe', typ: 'skurril', an: 'kamera', titel: 'Die Badekappe', text: 'Die Testrutscherin trägt die Badekappe mit Sendungslogo verkehrt herum. Im Bild steht jetzt „OƎLLILLAG“.',
+    G({ id: 'gl_badekappe', typ: 'skurril', an: 'kamera', titel: 'Die Badekappe', text: 'Die Testrutscherin trägt die Badekappe mit Sendungslogo verkehrt herum. Im Bild steht jetzt „OELLILLAG“.',
       opt: [{ t: 'Kappe neu aufsetzen, nochmal', zeit: 12, info: 'Logo richtig rum. Die Frisur nicht mehr.' },
         { t: 'Bild in der Post spiegeln', geld: -120, info: 'Gespiegelt passt das Logo. Die Rutsche dreht jetzt links.' },
         { t: 'Dr. Gleitmann erklärt es als Test', kunde: -3, info: '„Spiegelschrift senkt den Wasserwiderstand.“ Unglaublich. Und falsch.' }],
@@ -8940,7 +8940,7 @@ DS.ShootScene = new Phaser.Class({
     else {
       this.status('Ankunft am Set. Aufbau läuft...');
       this.titelkarte();
-      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer und die Pause. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen – antippen und entscheiden. „Dispo ▲“ unten links zeigt, ob Verzug etwas kostet. Bis zur ersten Szene geht es über ☰ Menü zurück zur Dispo.', { ziel: [352, 21, 126, 66], y: 96, h: 108, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 2); } }); });
+      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer, Pause und die erwartete ★ Qualität der Szene. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen – antippen und entscheiden. „Dispo ▲“ unten links zeigt, ob Verzug etwas kostet. Über ☰ Menü geht es jederzeit zurück zur Dispo.', { ziel: [352, 21, 126, 86], y: 114, h: 108, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 2); } }); });
       if (!DS.save.auftraege) DS.toast(this, 'Tipp: ♥ und ★ oben antippen = Erklärung', DS.COL.hell);
     }
     this.licht();
@@ -9210,19 +9210,29 @@ DS.ShootScene = new Phaser.Class({
     // Zeiten-Uebersicht oben rechts (antippen = ein-/ausklappen)
     var ZD = 880, zx = 352, zy = 21;
     this.zeitPanel = this.add.container(0, 0).setDepth(ZD);
-    this.zeitPanel.add(DS.panel(this, zx, zy, 126, 66, { fill: 0x1a1c2c, alpha: 0.92 }));
+    this.zeitPanel.add(DS.panel(this, zx, zy, 126, 86, { fill: 0x1a1c2c, alpha: 0.92 }));
     var zt = this.zeitTexte = {};
     [['fa', 'Feierabend'], ['fe', 'fertig ca.'], ['pu', 'Puffer'], ['pa', 'Pause'], ['ps', 'spätestens']].forEach(function (z, i) {
       var l = DS.txt(self, zx + 5, zy + 4 + i * 10, z[1], { color: DS.COL.hell });
       var v = DS.txt(self, zx + 121, zy + 4 + i * 10, '', { align: 'right', color: DS.COL.text });
       self.zeitPanel.add([l, v]); zt[z[0]] = { l: l, v: v };
     });
+    // Qualitaet: Prognose der laufenden Szene (ohne Zufall) und Schnitt der heute gedrehten Szenen
+    this.qualTexte = {
+      l: DS.txt(self, zx + 5, zy + 54, 'Szene', { color: DS.COL.hell }),
+      voll: DS.txt(self, zx + 72, zy + 54, '', { color: DS.COL.gelb }),
+      leer: DS.txt(self, zx + 72, zy + 54, '', { color: DS.COL.grau }),
+      ohne: DS.txt(self, zx + 121, zy + 54, '–', { align: 'right', color: DS.COL.grau }),
+      sl: DS.txt(self, zx + 5, zy + 64, 'Schnitt heute', { color: DS.COL.hell }),
+      sv: DS.txt(self, zx + 121, zy + 64, '–', { align: 'right', color: DS.COL.grau })
+    };
+    ['l', 'voll', 'leer', 'ohne', 'sl', 'sv'].forEach(function (k) { self.zeitPanel.add(self.qualTexte[k]); });
     this.zeitLeiste = this.add.graphics(); this.zeitPanel.add(this.zeitLeiste);
     this.zeitKlein = DS.txt(this, zx + 121, zy + 3, '', { align: 'right', color: DS.COL.hell }); this.zeitKlein.setDepth(ZD).setVisible(false);
-    var zz = this.add.zone(zx, zy, 126, 66).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(ZD + 1);
+    var zz = this.add.zone(zx, zy, 126, 86).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(ZD + 1);
     zz.on('pointerup', function () {
       self.zeitZu = !self.zeitZu; self.zeitPanel.setVisible(!self.zeitZu); self.zeitKlein.setVisible(self.zeitZu);
-      zz.setSize(126, self.zeitZu ? 12 : 66);
+      zz.setSize(126, self.zeitZu ? 12 : 86);
     });
     // Dispo live: unten links ausklappbar (Zeitleiste mit Verfuegbarkeiten + Liste), damit man sieht, ob Verzug etwas kostet
     var DD = 890;
@@ -9390,6 +9400,36 @@ DS.ShootScene = new Phaser.Class({
     if (puffer < 0 && c === DS.COL.hgruen) c = DS.COL.orange;
     return { t: t + rest, c: c, kurz: t };
   },
+  // Qualitaet ohne Zufall (Pech beim Take, Drohnenflug): Crew, Ereignis-Folgen, Huerden, Regen, Stimmung
+  qualVorher: function (sz, mitToast) {
+    var st = this.st, cw = this.cw, self = this;
+    var basis = (cw.staerke.regie + cw.staerke.kamera + (cw.staerke[sz.skill] || 1)) / 3;
+    var ROLLE = DS.HERAUS_ROLLE, extraQ = 0; // inkl. Tiere -> Runner
+    (sz.h || []).forEach(function (h) { var r = ROLLE[h]; if (!r) return; var w = cw.staerke[r] || 1;
+      if (w >= 5) extraQ += 1; /* nur ein ★5-Profi holt aus der Huerde die Extra-Klappe; ★3-4 meistern sie ohne Bonus */ else if (w <= 2) { extraQ -= 1; if (mitToast) DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht', tiere: 'Die Tiere machen, was sie wollen' }[h], DS.COL.orange); } });
+    var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.4) + extraQ, 1, 5); // +Qualitaet hebt ★4 nicht mehr allein auf 5★
+    if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
+    return q;
+  },
+  qualPrognose: function (sz) { var q = this.qualVorher(sz, false); if (this.st.stimm < 40 && q > 1) q -= 1; return q; },
+  zeigeQual: function () {
+    var qt = this.qualTexte; if (!qt) return;
+    var st = this.st, sz = st.item, self = this;
+    if (sz && !st.fertig[sz.id]) {
+      var q = this.qualPrognose(sz), alt = this._qualAlt;
+      qt.voll.setText('★★★★★'.slice(0, q)); qt.leer.setText('★★★★★'.slice(q)); qt.leer.x = qt.voll.x + (q ? qt.voll.width + 1 : 0); qt.ohne.setText('');
+      if (alt && alt.id === sz.id && alt.q !== q) { // Aenderung durch Ereignis, Regen, Stimmung: kurz rot/gruen
+        qt.voll.setTint(q < alt.q ? DS.COL.rot : DS.COL.hgruen);
+        if (this._qualBlink) this._qualBlink.remove();
+        this._qualBlink = this.time.delayedCall(1500, function () { self._qualBlink = null; if (self.qualTexte) self.qualTexte.voll.setTint(DS.COL.gelb); });
+      } else if (!this._qualBlink) qt.voll.setTint(DS.COL.gelb);
+      this._qualAlt = { id: sz.id, q: q };
+    } else { qt.voll.setText(''); qt.leer.setText(''); qt.ohne.setText('–'); }
+    var qs = Object.keys(st.qual || {}).map(function (k) { return st.qual[k]; });
+    if (qs.length) { var m = qs.reduce(function (a, b) { return a + b; }, 0) / qs.length;
+      qt.sv.setText('★' + m.toFixed(1).replace('.', ',')); qt.sv.setTint(m >= 4.5 ? DS.COL.hgruen : (m >= 3.5 ? DS.COL.gelb : DS.COL.orange)); }
+    else { qt.sv.setText('–'); qt.sv.setTint(DS.COL.grau); }
+  },
   zeigeZeiten: function (p) {
     if (!p || !this.zeitTexte) return;
     var zt = this.zeitTexte, st = this.st, puffer = Math.round(p.feierabend - p.ende);
@@ -9406,10 +9446,11 @@ DS.ShootScene = new Phaser.Class({
     else { pt = DS.uhr(pa.von) + (pa.von - st.clock < 60 ? ' (' + Math.max(0, Math.round(pa.von - st.clock)) + "')" : ''); pc = DS.COL.text; }
     zt.ps.v.setText(pa.fertig || pa.jetzt ? '–' : DS.uhr(pa.spaet)); zt.ps.v.setTint(DS.COL.hell);
     zt.pa.v.setText(pt); zt.pa.v.setTint(pc);
+    this.zeigeQual();
     this.zeitKlein.setText((puffer >= 0 ? 'Puffer ' + hm(puffer) : 'Überstd. ' + hm(-puffer)) + ' ▼');
     this.zeitKlein.setTint(puffer >= 0 ? DS.COL.hgruen : DS.COL.orange);
     // Mini-Zeitleiste: Beginn bis 21 Uhr
-    var g = this.zeitLeiste, x0 = 357, w = 116, y = 76, a = this.plan.start, b = DS.ABBRUCH || 21 * 60;
+    var g = this.zeitLeiste, x0 = 357, w = 116, y = 96, a = this.plan.start, b = DS.ABBRUCH || 21 * 60;
     function X(t) { return x0 + Math.round(DS.clamp((t - a) / (b - a), 0, 1) * w); }
     g.clear();
     DS.rrect(g, x0 - 1, y - 1, w + 2, 8, 0x0d0e18, 1, 1);
@@ -9734,7 +9775,7 @@ DS.ShootScene = new Phaser.Class({
     if (e.spar) { this.spareZeit(e.spar); teile.push('–' + e.spar + ' Min.'); }
     if (e.stimm) { st.stimm = DS.clamp(st.stimm + e.stimm, 0, 100); teile.push('♥' + (e.stimm > 0 ? '+' : '') + e.stimm); }
     if (e.kunde) { st.kunde = DS.clamp(st.kunde + e.kunde, 0, 100); teile.push('★' + (e.kunde > 0 ? '+' : '') + e.kunde); }
-    if (e.qual) { st.qualMod += e.qual; teile.push('Qualität ' + (e.qual > 0 ? '+' : '') + e.qual); }
+    if (e.qual) { st.qualMod += e.qual; teile.push('Qualität ' + (e.qual > 0 ? '+' : '') + e.qual); this.zeigeQual(); }
     if (e.pause) { st.pauseDone = true; st.arbeitSeit = st.clock + zeit; st.pausenMin += zeit; this.geheZuPause(); }
     return teile.length ? teile.join('  ') : 'keine Folgen';
   },
@@ -9893,13 +9934,7 @@ DS.ShootScene = new Phaser.Class({
   },
   szeneFertig: function () {
     var st = this.st, sz = st.item, cw = this.cw;
-    var basis = (cw.staerke.regie + cw.staerke.kamera + (cw.staerke[sz.skill] || 1)) / 3;
-    // Herausforderungen: die entscheidende Rolle hebt oder senkt die Klappe
-    var ROLLE = DS.HERAUS_ROLLE, extraQ = 0, self = this; // inkl. Tiere -> Runner
-    (sz.h || []).forEach(function (h) { var r = ROLLE[h]; if (!r) return; var w = cw.staerke[r] || 1;
-      if (w >= 5) extraQ += 1; /* nur ein ★5-Profi holt aus der Huerde die Extra-Klappe; ★3-4 meistern sie ohne Bonus */ else if (w <= 2) { extraQ -= 1; DS.toast(self, DS.HERAUS[h].icon + ' ' + { stunt: 'Stunt verwackelt', statisten: 'Statisten stehen planlos rum', green: 'Greenscreen fleckig ausgeleuchtet', leise: 'Ton rauscht', tiere: 'Die Tiere machen, was sie wollen' }[h], DS.COL.orange); } });
-    var q = DS.clamp(Math.round(basis + st.qualMod + cw.qual * 0.4) + extraQ, 1, 5); // +Qualitaet hebt ★4 nicht mehr allein auf 5★
-    if (sz.aussen && st.regnet && !st.regenEvent) q = Math.max(1, q - 1);
+    var q = this.qualVorher(sz, true);
     if (sz.aussen && DS.hat('drohne') && Math.random() < 0.5) { q = Math.min(5, q + 1); DS.toast(this, 'Drohnenflug: Die Außenszene wird besser', DS.COL.hgruen); }
     // Tagesform: schlechte Stimmung und Pech beim Take kosten eine Klappe
     if (st.stimm < 40 && q > 1) { q -= 1; DS.toast(this, '♥ Miese Stimmung: Die Szene leidet', DS.COL.orange); }
