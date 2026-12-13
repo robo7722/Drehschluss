@@ -1393,6 +1393,19 @@ function makeSetMoebel(scene) {
     pc.poly([P(0.05, 1.95, 26), P(1.95, 1.95, 26), P(1, 1, 38)], '#cfd6dd'); pc.poly([P(1.95, 0.05, 26), P(1.95, 1.95, 26), P(1, 1, 38)], '#f4f4f4');
     for (var u = 0.05; u < 1.95; u += 0.3) { h.L(u, Math.min(u + 0.15, 1.95), 1.95, 22, 26, '#b13e53'); h.R(1.95, u, Math.min(u + 0.15, 1.95), 22, 26, '#b13e53'); }
     h.L(0.05, 1.95, 1.95, 21, 22, '#8a2e40'); }, { ins: 0.05 });
+  // --- Zahnpastafabrik (Die Sendung mit der Kuh: Sachgeschichte) ---
+  // Fliessband (2x1): Gestell, dunkles Band, gestreifte Tuben in Reihe
+  makeObj(scene, 'fliessband', 2, 1, 24, function (pc, ax, ay, P) { var h = HH(pc, P);
+    [[0.15, 0.3], [1.85, 0.3], [0.15, 0.7], [1.85, 0.7]].forEach(function (q) { h.ln(q[0], q[1], 0, q[0], q[1], 10, '#566c86'); });
+    box(pc, ax, ay, 0.05, 0.25, 1.95, 0.75, 10, 3, '#333c57', '#1a1c2c', '#262b44');
+    for (var x = 0.2; x < 1.85; x += 0.3) { box(pc, ax, ay, x, 0.4, x + 0.18, 0.6, 13, 3, '#f4f4f4', '#cfd6dd', '#e6e9ec'); h.T(x + 0.04, 0.4, x + 0.08, 0.6, 16.1, '#b13e53'); h.T(x + 0.1, 0.4, x + 0.14, 0.6, 16.1, '#41a6f6'); }
+    box(pc, ax, ay, 0.8, 0.2, 1.2, 0.8, 13, 9, '#94b0c2', '#566c86', '#7d93a8'); h.L(0.85, 1.15, 0.8, 16, 19, '#ef7d57'); }, { ins: 0.05 });
+  // Riesen-Zahnpastatube (1x1): weiss mit roten und blauen Streifen, Kappe oben
+  makeObj(scene, 'zahnpasta', 1, 1, 40, function (pc, ax, ay, P) { var h = HH(pc, P);
+    box(pc, ax, ay, 0.3, 0.3, 0.7, 0.7, 0, 4, '#e6e9ec', '#b4c0cc', '#cfd6dd');
+    box(pc, ax, ay, 0.32, 0.32, 0.68, 0.68, 4, 26, '#f4f4f4', '#cfd6dd', '#e6e9ec');
+    [8, 16, 24].forEach(function (z, i) { h.L(0.32, 0.68, 0.68, z, z + 3, i % 2 ? '#41a6f6' : '#b13e53'); h.R(0.68, 0.32, 0.68, z, z + 3, i % 2 ? '#3b5dc9' : '#8a2e40'); });
+    box(pc, ax, ay, 0.4, 0.4, 0.6, 0.6, 30, 6, '#38b764', '#257179', '#2d8a4a'); }, { ins: 0.28 });
   // --- Spassbad (Gallileo testet Wasserrutschen) ---
   // Wasserrutsche (2x2): Turm mit Leiter und Plattform, gelb-orange Rutschbahn windet sich nach vorne ins Landebecken
   makeObj(scene, 'rutsche', 2, 2, 64, function (pc, ax, ay, P) { var h = HH(pc, P);
@@ -2141,6 +2154,8 @@ DS.LOOKS = {
   baeuerin: { hair: 'hg', skin: 'sk1', shirt: 'gl', pants: 'db', shoes: 'gd', acc: 'hut' },
   bademeister: { hair: 'hb', skin: 'sk2', shirt: 'r', pants: 'r', acc: 'cap' },
   moderatorin: { hair: 'k', skin: 'sk2', shirt: 'y', pants: 'k', longhair: true },
+  erzaehler: { hair: 'hg', skin: 'sk1', shirt: 'b', pants: 'dk', bart: true },
+  kuhkostuem: { hair: 'w', skin: 'sk1', shirt: 'w', pants: 'k' },
   kommissar: { hair: 'hg', skin: 'sk1', shirt: 'lbr', pants: 'dk', acc: 'hut' },
   star: { hair: 'hbl', skin: 'sk1', shirt: 'w', pants: 'w' }
 };

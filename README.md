@@ -35,6 +35,10 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.18
+
+- **Zurück zur Dispo jederzeit:** Im Drehtag-Menü geht „◀ Zurück zur Dispo“ jetzt den ganzen Tag (vorher nur bis zur ersten Szene). Ist schon gedreht worden, beginnt der Drehtag danach von vorn – das Menü sagt es an. Damit lassen sich auch Drehtage neu planen, die vor einem Update begonnen wurden.
+
 ## Neu in 0.16.17 – Gallileo wie ein echter Beitrag
 
 - Keine erfundenen Sendungsfiguren mehr: statt „Reporter Herr Fakt“ und „Bademeister Bodo“ gibt es die **Gallileo-Redakteurin** (Kundin), **Moderatorin Funda Vanrutsch** (Star, an beiden Drehtagen den ganzen Tag da) und **Physiker Dr. Gleitmann** als Experten. Der Bademeister ist nur noch Personal des Bades, ohne Namen.

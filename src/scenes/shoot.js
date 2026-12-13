@@ -26,7 +26,7 @@ DS.ShootScene = new Phaser.Class({
     var w = this.plan.wetter;
     var regnet = Math.random() * 100 < w.chance;
     this.st = {
-      clock: this.plan.start, phase: 'aufbau', timer: DS.aufbauZeit(this.cw), pausenMin: 0, ueberNext: DS.ARBEITSZEIT + 30,
+      clock: this.plan.start, phase: 'aufbau', timer: DS.aufbauZeit(this.cw), version: DS.VERSION, pausenMin: 0, ueberNext: DS.ARBEITSZEIT + 30,
       idx: -1, item: null, zone: 'aussen', progress: 0, need: 0, blocked: 0, qualMod: 0,
       kosten: 0, stimm: startLaune, kunde: (smod.kunde || (DS.kundeStufe(this.kunde) === 0 && DS.save && DS.save.auftraege > 0 ? 54 : 60 - 3 * DS.kundeStufe(this.kunde))), arbeitSeit: this.plan.start, pauseDone: false, pauseWarned: false,
       regenAb: regnet ? w.ab + Math.round((Math.random() - 0.5) * 60) : 99999, regnet: false, regenEvent: false,
@@ -607,8 +607,8 @@ DS.ShootScene = new Phaser.Class({
     this.dialog = objs;
     function L(o) { objs.push(o); return o; }
     L(this.add.rectangle(0, 0, 480, 270, 0x000000, 0.6).setOrigin(0, 0).setDepth(D).setInteractive());
-    // Zurueck zur Dispo geht nur, solange noch keine Szene gedreht wird
-    var zurueck = this.st.phase !== 'szene' && !Object.keys(this.st.qual || {}).length;
+    // Zurueck zur Dispo geht den ganzen Tag; ist schon gedreht worden, beginnt der Tag von vorn
+    var begonnen = Object.keys(this.st.qual || {}).length > 0 || this.st.phase === 'szene', zurueck = true;
     L(DS.panel(this, 150, 46, 180, 172, { depth: D }));
     L(DS.txt(this, 240, 54, 'Pause – Menü', { align: 'center', color: DS.COL.gelb, depth: D + 1 }));
     L(DS.txt(this, 240, 66, 'Spielstand ' + DS.platz, { align: 'center', color: DS.COL.hell, depth: D + 1 }));
@@ -623,8 +623,8 @@ DS.ShootScene = new Phaser.Class({
       var ok = self.sichern(); self.schliesseDialog(); DS.toast(self, ok ? 'Gespeichert ✓ (Spielstand ' + DS.platz + ')' : 'Speichern nicht möglich!', DS.COL.hgruen);
     }, { color: DS.COL.blau, depth: D + 1 }));
     L(DS.button(this, 165, 158, 150, 20, 'Speichern & zum Titel', function () { self.sichern(); DS.wechsel(self, 'Titel'); }, { color: DS.COL.panel2, depth: D + 1 }));
-    L(DS.txt(this, 240, 186, zurueck ? 'Zurück geht bis zur 1. Szene.' : 'Automatisch gespeichert wird', { align: 'center', color: DS.COL.grau, depth: D + 1 }));
-    L(DS.txt(this, 240, 196, zurueck ? 'Autospeichern alle 30 Min.' : 'alle 30 Spielminuten.', { align: 'center', color: DS.COL.grau, depth: D + 1 }));
+    L(DS.txt(this, 240, 186, begonnen ? 'Zurück: Der Drehtag beginnt' : 'Autospeichern alle', { align: 'center', color: DS.COL.grau, depth: D + 1 }));
+    L(DS.txt(this, 240, 196, begonnen ? 'dann von vorn.' : '30 Spielminuten.', { align: 'center', color: DS.COL.grau, depth: D + 1 }));
   },
   schnappschuss: function () {
     var st = this.st, o = {};
