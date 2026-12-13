@@ -460,6 +460,8 @@ var DS = window.DS || (window.DS = {});
       ['konsole', 4, 6], ['monitor', 6, 6], ['tafel', 7, 7], ['lichtturm', 4, 10],
       ['hochsitz', 9, 1], ['liege', 8, 3], ['liege', 9, 3], ['sonnenschirm', 10, 3], ['van', 10, 6], ['liege', 8, 9], ['liege', 9, 9], ['busch', 11, 10], ['baum', 11, 0]],
     umfeld: [['hecke', 1, -2], ['hecke', 2, -2], ['palme', 4, -2], ['hecke', -2, 1], ['blumen', -2, 2]],
+    // Rutsche und Becken belegen die hintere Reihe: Wartepositionen davor auf die Fliesen
+    plaetze: { ma1: [0.6, 2.5], ma2: [1.5, 2.55], ma3: [2.5, 2.6], darst: [3.5, 2.95] },
     logo: { stil: 'holz' }
   };
 })();
