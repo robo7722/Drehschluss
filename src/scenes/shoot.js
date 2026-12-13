@@ -972,7 +972,7 @@ DS.ShootScene = new Phaser.Class({
       if (w === 'geld') o = ev.opt.slice().sort(function (a, c) { return z(a) - z(c) || (a.geld || 0) - (c.geld || 0); })[0];
       if (w === 'zeit') o = ev.opt.slice().sort(function (a, c) { return (c.geld || 0) - (a.geld || 0) || z(a) - z(c); })[0];
       if (w === 'klug') { // wie ein guter Spieler: Kunde, Stimmung und Qualitaet zaehlen, Zeit und Geld kosten
-        var f = DS.evFaktor(self.kunde), wert = function (x) { return x ? (x.kunde || 0) * 1.5 + (x.stimm || 0) + (x.qual || 0) * 10 - (x.zeit || 0) * 0.4 + (x.spar || 0) * 0.4 + (x.geld || 0) / (120 * f) : 0; };
+        var Gw = DS.gewichte(self.kunde), euroJePunkt = DS.honorar(self.kunde) * 0.005 * Gw.kunde / Math.max(1, Gw.budget), wert = function (x) { return x ? (x.kunde || 0) * 1.5 + (x.stimm || 0) + (x.qual || 0) * 10 - (x.zeit || 0) * 0.4 + (x.spar || 0) * 0.4 + 1.5 * (x.geld || 0) / euroJePunkt : 0; }; // Geld wie die Wertung: 1 Budget-Punkt = 0,5 % Honorar
         var ges = function (x) { return wert(x) + (x.risiko ? x.risiko.p * wert(x.risiko.gut) + (1 - x.risiko.p) * wert(x.risiko.schlecht) : 0); };
         o = ev.opt.slice().sort(function (a, c) { return ges(c) - ges(a); })[0];
       }

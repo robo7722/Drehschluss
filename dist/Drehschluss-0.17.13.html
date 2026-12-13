@@ -2397,7 +2397,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.17.12';
+DS.VERSION = '0.17.13';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -4093,8 +4093,8 @@ DS.ERGEBNIS_BONUS = { 1: -0.3, 2: -0.15, 3: 0, 4: 0.05, 5: 0.15 };
     return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; });
   }
   var tage = {
-    sonnenhof: { honorar: 26800, tage: [sz('b', [['Hilde und die Kälbchen', 'foyer', 65, 'ton', 'chef'], ['Stallarbeit im Gegenlicht', 'buero', 70, 'licht'], ['Opa repariert alles', 'meeting', 60, 'kamera'], ['Abendbrot nach der Ernte', 'kantine', 55, 'ton', 'kantine'], ['Sonnenuntergang über der Weide', 'aussen', 55, 'kamera', 'aussen']])] },
-    bienen: { honorar: 27500, tage: [sz('b', [['„Klingt komisch, ist aber so“', 'foyer', 65, 'ton', 'chef'], ['Die Kuh im Haarnetz', 'buero', 65, 'licht'], ['Tube für Tube am Band', 'meeting', 75, 'kamera'], ['Zahnputz-Test mit Kindern', 'kantine', 55, 'regie', 'kantine'], ['Die Zahnpasta geht auf Reisen', 'aussen', 60, 'kamera', 'aussen']])] },
+    sonnenhof: { honorar: 30000, tage: [sz('b', [['Hilde und die Kälbchen', 'foyer', 65, 'ton', 'chef'], ['Stallarbeit im Gegenlicht', 'buero', 70, 'licht'], ['Opa repariert alles', 'meeting', 60, 'kamera'], ['Abendbrot nach der Ernte', 'kantine', 55, 'ton', 'kantine'], ['Sonnenuntergang über der Weide', 'aussen', 55, 'kamera', 'aussen']])] },
+    bienen: { honorar: 30500, tage: [sz('b', [['„Klingt komisch, ist aber so“', 'foyer', 65, 'ton', 'chef'], ['Die Kuh im Haarnetz', 'buero', 65, 'licht'], ['Tube für Tube am Band', 'meeting', 75, 'kamera'], ['Zahnputz-Test mit Kindern', 'kantine', 55, 'regie', 'kantine'], ['Die Zahnpasta geht auf Reisen', 'aussen', 60, 'kamera', 'aussen']])] },
     kaese: { honorar: 31500, tage: [sz('b', [['Gottfried gegen die Molkerei', 'foyer', 70, 'ton', 'chef'], ['Laibe wenden im Keller', 'buero', 65, 'licht'], ['Die Käseharfe', 'meeting', 65, 'kamera'], ['Familienstreit beim Essen', 'kantine', 60, 'ton', 'kantine'], ['Almabtrieb (geprobt)', 'aussen', 60, 'kamera', 'aussen']])] },
     tatort: { honorar: 34500, tage: [sz('b', [['Das Geständnis', 'foyer', 70, 'ton', 'chef'], ['Spurensicherung im Revier', 'buero', 65, 'licht'], ['Die zweite Leiche', 'meeting', 60, 'licht'], ['Kommissare streiten beim Kaffee', 'kantine', 55, 'ton', 'kantine'], ['Verfolgungsjagd zu Fuß', 'aussen', 65, 'kamera', 'aussen']])] },
     klinik: { honorar: 35500, tage: [sz('b', [['Not-OP mit Liebeserklärung', 'foyer', 70, 'ton', 'chef'], ['Zwillinge im Schwesternzimmer', 'buero', 65, 'kamera'], ['Gedächtnisverlust in der Maske', 'meeting', 60, 'licht'], ['Hochzeit in der Kantine', 'kantine', 60, 'ton', 'kantine'], ['Hubschrauberlandung (Pappe)', 'aussen', 55, 'kamera', 'aussen']])] },
@@ -9865,7 +9865,7 @@ DS.ShootScene = new Phaser.Class({
       if (w === 'geld') o = ev.opt.slice().sort(function (a, c) { return z(a) - z(c) || (a.geld || 0) - (c.geld || 0); })[0];
       if (w === 'zeit') o = ev.opt.slice().sort(function (a, c) { return (c.geld || 0) - (a.geld || 0) || z(a) - z(c); })[0];
       if (w === 'klug') { // wie ein guter Spieler: Kunde, Stimmung und Qualitaet zaehlen, Zeit und Geld kosten
-        var f = DS.evFaktor(self.kunde), wert = function (x) { return x ? (x.kunde || 0) * 1.5 + (x.stimm || 0) + (x.qual || 0) * 10 - (x.zeit || 0) * 0.4 + (x.spar || 0) * 0.4 + (x.geld || 0) / (120 * f) : 0; };
+        var Gw = DS.gewichte(self.kunde), euroJePunkt = DS.honorar(self.kunde) * 0.005 * Gw.kunde / Math.max(1, Gw.budget), wert = function (x) { return x ? (x.kunde || 0) * 1.5 + (x.stimm || 0) + (x.qual || 0) * 10 - (x.zeit || 0) * 0.4 + (x.spar || 0) * 0.4 + 1.5 * (x.geld || 0) / euroJePunkt : 0; }; // Geld wie die Wertung: 1 Budget-Punkt = 0,5 % Honorar
         var ges = function (x) { return wert(x) + (x.risiko ? x.risiko.p * wert(x.risiko.gut) + (1 - x.risiko.p) * wert(x.risiko.schlecht) : 0); };
         o = ev.opt.slice().sort(function (a, c) { return ges(c) - ges(a); })[0];
       }
@@ -10139,7 +10139,7 @@ var DS = window.DS || (window.DS = {});
 DS.wertung = function (r) {
   var k = DS.KUNDEN[r.kunde];
   var gewinn = DS.honorar(k) - r.gagen + r.kosten;
-  var budget = DS.clamp(Math.round(gewinn / (DS.honorar(k) * 0.55) * 100), 0, 100); // 100 % erst bei 55 % Marge
+  var budget = DS.clamp(Math.round(gewinn / (DS.honorar(k) * 0.5) * 100), 0, 100); // 100 % bei 50 % Marge (0.17.13, vorher 55 %)
   var ueber = Math.max(0, r.ueberMin || 0);
   var zeit = DS.clamp(Math.round(100 - ueber * 0.5), 0, 100);
   var stimm = Math.round(r.stimm), kunde = Math.round(r.kundeWert);
@@ -10205,7 +10205,7 @@ DS.ResultScene = new Phaser.Class({
     if (s.verlauf.length > 30) s.verlauf.shift();
     s.plan = null; s.dreh = null;
     DS.speichern();
-    DS.letzteWertung = w;
+    DS.letzteWertung = w; w.daten = { honorar: DS.honorar(k), gagen: r.gagen, kosten: r.kosten, posten: r.posten }; // fuer Test-Auswertungen
 
     this.add.image(0, 0, 'planbg').setOrigin(0, 0);
     DS.einblenden(this, 'titel');

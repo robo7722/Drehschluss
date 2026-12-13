@@ -35,6 +35,11 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.17.13
+- Budget-Wertung milder: volle Punkte schon bei 50 % Gewinnspanne (vorher 55 %).
+- Sendung mit der Kuh (30.500 €) und Bauer sucht Sau (30.000 €) zahlen mehr. Vorher fraßen die Gagen fast das ganze Honorar, die Budget-Wertung fiel oft auf 0.
+- Test-Bot: kluge Strategie gewichtet Geld wie die Wertung; Kostenposten für Test-Auswertungen (DETAIL=1).
+
 ## Neu in 0.17.12
 - Economy: Zweite Ausbaustufen etwa 35 % günstiger (Catering 8.000, Headsets 12.000, LED-Wand 16.000, Werbekampagne 20.000, Technik-LKW 23.000, Agentur-Vertrag 29.000, Studiohalle 70.000 €).
 - Firmenkosten gesenkt: Versicherung und Wartung je 2 % statt 3 %.

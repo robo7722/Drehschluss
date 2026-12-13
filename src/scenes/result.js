@@ -4,7 +4,7 @@ var DS = window.DS || (window.DS = {});
 DS.wertung = function (r) {
   var k = DS.KUNDEN[r.kunde];
   var gewinn = DS.honorar(k) - r.gagen + r.kosten;
-  var budget = DS.clamp(Math.round(gewinn / (DS.honorar(k) * 0.55) * 100), 0, 100); // 100 % erst bei 55 % Marge
+  var budget = DS.clamp(Math.round(gewinn / (DS.honorar(k) * 0.5) * 100), 0, 100); // 100 % bei 50 % Marge (0.17.13, vorher 55 %)
   var ueber = Math.max(0, r.ueberMin || 0);
   var zeit = DS.clamp(Math.round(100 - ueber * 0.5), 0, 100);
   var stimm = Math.round(r.stimm), kunde = Math.round(r.kundeWert);
@@ -70,7 +70,7 @@ DS.ResultScene = new Phaser.Class({
     if (s.verlauf.length > 30) s.verlauf.shift();
     s.plan = null; s.dreh = null;
     DS.speichern();
-    DS.letzteWertung = w;
+    DS.letzteWertung = w; w.daten = { honorar: DS.honorar(k), gagen: r.gagen, kosten: r.kosten, posten: r.posten }; // fuer Test-Auswertungen
 
     this.add.image(0, 0, 'planbg').setOrigin(0, 0);
     DS.einblenden(this, 'titel');
