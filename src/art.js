@@ -2059,7 +2059,7 @@ DS.CREW_LOOK = {
     konstantin: ['m', 'hb', 'sk1', 'w', 'k', 'beret schnurr schal'], greta: ['w', 'hr', 'sk1', 'y', 'db', 'locken stift'],
     jonas: ['m', 'hbl', 'sk1', 'lb', 'dk', 'joghurt'], carla: ['w', 'k', 'sk2', 'r', 'k', 'bob pokal'],
     dj: ['m', 'k', 'sk3', 'pu', 'k', 'phones'], vera: ['w', '#e57cc0', 'sk1', '#e57cc0', '#b13e80', 'bob'],
-    hans: ['m', 'hg', 'sk1', 'lbr', 'dk', 'bart kaffee'], ines: ['w', 'lbr', 'sk1', 'gl', 'db', 'dutt'],
+    hans: ['m', 'hg', 'sk1', 'lbr', 'dk', 'bart kaffee'], ines: ['w', 'lbr', 'sk1', 'pu', 'db', 'dutt'],
     rolf: ['m', 'hg', 'sk1', 'db', 'dk', 'bald'], nina: ['w', 'k', 'sk1', 'r', 'k', 'longhair'],
     otto: ['m', 'w', 'sk1', 'k', 'k', 'bart beret megafon'], sun: ['w', 'k', 'sk1', 'tl', 'k', 'bob clip'],
     paula: ['w', 'hr', 'sk1', 'g', 'dk', 'zopf clip'], tarik: ['m', 'k', 'sk2', 'o', 'dk', 'bart megafon'],
@@ -2071,11 +2071,11 @@ DS.CREW_LOOK = {
     mehmet: ['m', 'k', 'sk2', 'dk', 'k', 'bart gimbal'], ben: ['m', 'lbr', 'sk1', 'o', 'db', 'muetze:tl'],
     leni: ['w', 'hb', 'sk1', 'w', 'dk', 'dutt lupe'], ferdi: ['m', 'hr', 'sk1', 'y', 'b', 'locken'],
     zoe: ['w', 'k', 'sk3', 'lb', 'k', 'zopf stirnband:w'], kalle: ['m', 'hbl', 'sk1', 'r', 'db', 'muetze:dk'],
-    anke: ['w', 'lbr', 'sk1', 'gl', 'gd', 'zopf hut zweig'], pit: ['m', 'hb', 'sk1', 'gd', 'lbr', 'bart muetze:gl'],
+    anke: ['w', 'lbr', 'sk1', 'k', 'dk', 'zopf cap:k'], pit: ['m', 'hb', 'sk1', 'b', 'dk', 'bart gimbal'],
     erik: ['m', 'k', 'sk1', 'dg', 'k', 'bart'], mira: ['w', 'hr', 'sk1', 'y', 'k', 'zopf'],
     lars: ['m', 'hg', 'sk1', 'k', 'dk', 'schnurr beret filmrolle'], yara: ['w', 'k', 'sk3', 'o', 'dk', 'locken longhair'],
     gabi: ['w', 'hbl', 'sk1', 'o', 'b', 'zopf cap:y'], jan: ['m', 'lbr', 'sk1', 'tl', 'dk', 'muetze:r'],
-    nele: ['w', 'k', 'sk3', 'pu', 'k', 'locken longhair', 'c'], hubert: ['m', 'hb', 'sk1', 'gd', 'lbr', 'bart hut zweig'],
+    nele: ['w', 'k', 'sk3', 'pu', 'k', 'locken longhair', 'c'], hubert: ['m', 'hb', 'sk1', 'k', 'dk', 'bart stativ'],
     svea: ['w', 'hr', 'sk1', 'db', 'k', 'dutt'], kofi: ['m', 'k', 'sk3', 'w', 'k', 'bart beret']
   },
   ton: {
@@ -2083,11 +2083,11 @@ DS.CREW_LOOK = {
     bernd: ['m', 'hg', 'sk1', 'db', 'k', 'bald schnurr'], olli: ['m', 'hr', 'sk1', 'tl', 'dk', 'locken phones'],
     susi: ['w', 'hb', 'sk1', 'dk', 'k', 'bob'], det: ['m', 'hb', 'sk1', 'r', 'k', 'bald phones'],
     basti: ['m', 'k', 'sk2', 'r', 'db', 'longhair bart'], rike: ['w', 'k', 'sk1', 'pu', 'k', 'bob'],
-    gustav: ['m', 'hg', 'sk1', 'gl', 'lbr', 'bald bart phones'], tanja: ['w', 'hbl', 'sk1', 'g', 'k', 'dutt'],
+    gustav: ['m', 'hg', 'sk1', 'dk', 'k', 'bald bart phones'], tanja: ['w', 'hbl', 'sk1', 'g', 'k', 'dutt'],
     mo: ['m', 'k', 'sk3', 'y', 'k', 'phones'], ella: ['w', 'lbr', 'sk2', 'lb', 'k', 'longhair'],
     sir: ['m', 'w', 'sk1', 'k', 'k', 'bald bart monokel'], kim: ['w', 'k', 'sk1', 'r', 'dk', 'zopf'],
     hanne: ['w', 'hg', 'sk1', 'r', 'dk', 'dutt'], ali: ['m', 'k', 'sk2', 'g', 'k', 'phones'],
-    jojo: ['w', 'hbl', 'sk1', 'y', 'db', 'locken longhair'], wolf: ['m', 'hb', 'sk1', 'gl', 'lbr', 'bart muetze:br fell'],
+    jojo: ['w', 'hbl', 'sk1', 'y', 'db', 'locken longhair'], wolf: ['m', 'hb', 'sk1', 'dk', 'k', 'bart muetze:br fell'],
     ruth: ['w', 'k', 'sk2', 'pu', 'k', 'bob'], leon: ['m', 'hbl', 'sk1', 'dk', 'k', '']
   },
   licht: {
@@ -2095,7 +2095,7 @@ DS.CREW_LOOK = {
     uwe: ['m', 'hg', 'sk1', 'dk', 'k', 'schnurr'], lux: ['m', 'lbr', 'sk1', 'y', 'dk', 'locken'],
     helle: ['w', 'hbl', 'sk1', 'w', 'lb', 'longhair'], jens: ['m', 'hb', 'sk1', 'r', 'k', 'muetze:k kabel'],
     laser: ['m', 'hb', 'sk1', 'pu', 'k', 'longhair bart'], rosa: ['w', 'hr', 'sk1', '#e57cc0', 'k', 'longhair taschenlampe'],
-    sonja: ['w', 'hbl', 'sk2', 'o', 'dk', 'zopf hut'], kurt: ['m', 'hb', 'sk1', 'dk', 'k', 'bald bart'],
+    sonja: ['w', 'hbl', 'sk2', 'o', 'dk', 'zopf sonnenbrille'], kurt: ['m', 'hb', 'sk1', 'dk', 'k', 'bald bart'],
     noir: ['m', 'k', 'sk1', 'lbr', 'dk', 'hut schnurr'], pia: ['w', 'k', 'sk2', 'o', 'dk', 'bob folie'],
     gaffer: ['m', 'hb', 'sk3', 'dg', 'k', 'bart cap:y'], ronja: ['w', 'hbl', 'sk1', 'w', 'db', 'locken longhair reflektor'],
     mona: ['w', 'hb', 'sk2', 'db', 'k', 'longhair mond'], ole: ['m', 'hr', 'sk1', 'y', 'dk', 'locken'],
@@ -2107,11 +2107,11 @@ DS.CREW_LOOK = {
     mia: ['w', 'hb', 'sk1', 'y', 'b', 'zopf handy'], flitz: ['m', 'hbl', 'sk1', 'o', 'b', 'cap:o', 'r'],
     ayse: ['w', 'k', 'sk2', 'tl', 'k', 'longhair'], karl: ['m', 'hb', 'sk1', 'db', 'k', 'cap:dk bart hund'],
     roadie: ['m', 'hb', 'sk1', 'k', 'k', 'longhair bart amp'], lea: ['w', 'hr', 'sk1', 'lg', 'k', 'zopf stirnband:lb'],
-    bauer: ['m', 'hg', 'sk1', 'gl', 'db', 'hut halm'], tim: ['m', 'hbl', 'sk1', 'g', 'db', 'cap:g'],
+    bauer: ['m', 'hg', 'sk1', 'db', 'k', 'mappe'], tim: ['m', 'hbl', 'sk1', 'g', 'db', 'cap:g'],
     agnes: ['w', 'hb', 'sk1', 'db', 'k', 'dutt phones'], marco: ['m', 'k', 'sk2', 'w', 'dk', 'mappe'],
     pb: ['w', 'hbl', 'sk1', 'k', 'k', 'bob kaffee'], dennis: ['m', 'k', 'sk3', 'o', 'k', 'kegel'],
     nils: ['m', 'hbl', 'sk1', 'lg', 'b', 'cap:r'], frieda: ['w', 'hr', 'sk1', 'b', 'k', 'zopf gaffa'],
-    bruno: ['m', 'hb', 'sk1', 'o', 'db', 'locken bart blumen'], hilde: ['w', 'hg', 'sk1', 'gl', 'db', 'dutt korb'],
+    bruno: ['m', 'hb', 'sk1', 'o', 'db', 'locken bart blumen'], hilde: ['w', 'hg', 'sk1', 'r', 'db', 'dutt korb'],
     raffi: ['m', 'k', 'sk2', 'r', 'k', 'stirnband:w'], cleo: ['w', 'k', 'sk3', 'w', 'k', 'bob handy']
   }
 };

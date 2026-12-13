@@ -35,6 +35,9 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.17.5
+- TV-Sendungs-Crew passt jetzt zum Fernsehen statt zum Naturfilm (Karriere und Schnellspiel): Pit Schwenk (TV-Kameramann), Hubert Kran (Kran-Kamera), Gustav Pegel (TV-Tonmeister), Jupp Ordner (Location-Scout), Tim Kärtchen, Hilde Häppchen. Neue Beschreibungen und Outfits ohne Safari-Hut.
+
 ## Neu in 0.17.4
 - Neues Prüfwerkzeug tools/ereignisdialoge.js: öffnet jeden Ereignis-Dialog und jedes Ergebnis im Spiel und prüft, dass kein Text aus dem Kasten ragt.
 - Geprüft: Gallileo, Sendung mit der Kuh und Bauer sucht Sau komplett (Texte, Dialoge, Ereignisse, Gameplay).

@@ -57,7 +57,7 @@ for (const r in DS.CREW) DS.CREW[r].forEach(c => {
   chk('Crew-Name links ' + c.id, c.name, 112);
   chk('Crew-Name Karte ' + c.id, c.name, 200);
   chk('Beruf ' + c.id, c.beruf, 86);
-  chkL('Eigenheit ' + c.id, c.eigen, 210, 2);
+  chkL('Eigenheit ' + c.id, c.eigen, 207, 2); // wie maxWidth in plan.js
 });
 // Kunden
 DS.KUNDEN.forEach(k => {
