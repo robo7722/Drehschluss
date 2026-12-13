@@ -2153,6 +2153,7 @@ DS.LOOKS = {
   popstar: { hair: 'y', skin: 'sk2', shirt: 'pu', pants: 'w', longhair: true },
   baeuerin: { hair: 'hg', skin: 'sk1', shirt: 'gl', pants: 'db', shoes: 'gd', acc: 'hut' },
   bademeister: { hair: 'hb', skin: 'sk2', shirt: 'r', pants: 'r', acc: 'cap' },
+  physiker: { hair: 'w', skin: 'sk1', shirt: 'w', pants: 'db', bart: true },
   moderatorin: { hair: 'k', skin: 'sk2', shirt: 'y', pants: 'k', longhair: true },
   erzaehler: { hair: 'hg', skin: 'sk1', shirt: 'b', pants: 'dk', bart: true },
   kuhkostuem: { hair: 'w', skin: 'sk1', shirt: 'w', pants: 'k' },

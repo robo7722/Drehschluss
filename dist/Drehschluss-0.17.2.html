@@ -2380,6 +2380,7 @@ DS.LOOKS = {
   popstar: { hair: 'y', skin: 'sk2', shirt: 'pu', pants: 'w', longhair: true },
   baeuerin: { hair: 'hg', skin: 'sk1', shirt: 'gl', pants: 'db', shoes: 'gd', acc: 'hut' },
   bademeister: { hair: 'hb', skin: 'sk2', shirt: 'r', pants: 'r', acc: 'cap' },
+  physiker: { hair: 'w', skin: 'sk1', shirt: 'w', pants: 'db', bart: true },
   moderatorin: { hair: 'k', skin: 'sk2', shirt: 'y', pants: 'k', longhair: true },
   erzaehler: { hair: 'hg', skin: 'sk1', shirt: 'b', pants: 'dk', bart: true },
   kuhkostuem: { hair: 'w', skin: 'sk1', shirt: 'w', pants: 'k' },
@@ -2392,7 +2393,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.17.1';
+DS.VERSION = '0.17.2';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -4359,8 +4360,8 @@ DS.stuntKosten = function (k) { return Math.round(k.honorar * 0.03 / 10) * 10; }
       [['Das erste Date (mit Sau)', 'foyer', 65, 'ton', 'chef'], ['Stall ausmisten im Duett', 'buero', 70, 'licht'], ['Das ganze Dorf hilft beim Heu', 'meeting', 60, 'regie', 'statisten'], ['Liebesbrief beim Abendbrot', 'kantine', 55, 'ton', 'abend'], ['Kühe kommen zum Melken', 'aussen', 55, 'runner', 'aussen', 'tiere']]],
     bienen: [[['„Das war Englisch!“', 'foyer', 65, 'ton', 'chef'], ['Rein in den Mischkessel', 'buero', 70, 'kamera'], ['Die Streifen-Maschine', 'meeting', 70, 'ton', 'leise'], ['Mittag in der Werkskantine', 'kantine', 55, 'regie', 'mittag', 'statisten'], ['Der Laster an der Rampe', 'aussen', 60, 'kamera', 'aussen']],
       [['„Klingt komisch, ist aber so“', 'foyer', 65, 'ton', 'chef'], ['Die Kuh im Haarnetz', 'buero', 65, 'licht'], ['Tube für Tube am Band', 'meeting', 75, 'kamera', 'statisten'], ['Zahnputz-Test mit Kindern', 'kantine', 55, 'regie', 'leise'], ['Die Zahnpasta geht auf Reisen', 'aussen', 60, 'kamera', 'aussen', 'abend']]],
-    kaese: [[['„Wir machen den Test!“', 'foyer', 70, 'ton', 'chef'], ['Erstes Team im Rutschentest', 'buero', 70, 'kamera', 'stunt'], ['So lang wie 0,8 Fußballfelder', 'meeting', 65, 'licht'], ['XXL-Pommes im Fett-Check', 'kantine', 55, 'ton', 'mittag'], ['Krass! 100 Badegäste im Test', 'aussen', 60, 'regie', 'aussen', 'statisten']],
-      [['Selbstversuch: Funda rutscht', 'buero', 70, 'kamera', 'chef', 'stunt'], ['Besucher in Fußballfeldern', 'foyer', 60, 'regie'], ['Die große Grafik: 42 km/h!', 'meeting', 65, 'licht', 'green'], ['Fake-Check: Macht Pommes schnell?', 'kantine', 55, 'ton', 'leise'], ['Fazit im Abendrot: Unglaublich!', 'aussen', 55, 'kamera', 'aussen', 'abend']]],
+    kaese: [[['„Wir machen den Test!“', 'foyer', 70, 'ton'], ['Erstes Team im Rutschentest', 'buero', 70, 'kamera', 'stunt'], ['Experte misst die Rutsche', 'meeting', 65, 'licht', 'chef'], ['XXL-Pommes im Fett-Check', 'kantine', 55, 'ton', 'mittag'], ['Krass! 100 Badegäste im Test', 'aussen', 60, 'regie', 'aussen', 'statisten']],
+      [['Selbstversuch: Funda rutscht', 'buero', 70, 'kamera', 'stunt'], ['Besucher in Fußballfeldern', 'foyer', 60, 'regie'], ['Die große Grafik: 42 km/h!', 'meeting', 65, 'licht', 'green'], ['Experte im Fake-Check', 'kantine', 55, 'ton', 'leise', 'chef'], ['Fazit im Abendrot: Unglaublich!', 'aussen', 55, 'kamera', 'aussen', 'abend']]],
     tatort: [[['„Wo waren Sie um 20 Uhr?“', 'foyer', 70, 'ton', 'chef'], ['Fallbesprechung an der Pinnwand', 'buero', 70, 'licht'], ['Die Leiche darf nicht atmen', 'meeting', 60, 'ton', 'leise'], ['Zeugen in der Kantine', 'kantine', 60, 'regie', 'mittag'], ['Absperrband und Blaulicht', 'aussen', 55, 'kamera', 'aussen', 'abend']],
       [['Das Geständnis', 'foyer', 70, 'ton', 'chef'], ['Spurensicherung mit Lupe', 'buero', 65, 'licht'], ['Die zweite Leiche', 'meeting', 60, 'licht'], ['Kommissare streiten beim Kaffee', 'kantine', 55, 'ton', 'leise'], ['Verfolgung über den Bauzaun', 'aussen', 65, 'kamera', 'aussen', 'stunt']]],
     klinik: [[['Dr. Schmalz gesteht seine Liebe', 'foyer', 70, 'ton', 'chef'], ['Visite am Krankenbett', 'buero', 70, 'licht'], ['Not-OP mit Herzmonitor', 'meeting', 60, 'ton', 'leise'], ['Klatsch beim Mittagstablett', 'kantine', 60, 'regie', 'mittag'], ['Rettungswagen mit Blaulicht', 'aussen', 55, 'kamera', 'aussen', 'stunt']],
@@ -5092,7 +5093,7 @@ DS.chefKurz = function (k) { return DS.CHEF_KURZ[k.id] || DS.motivVon(k).chefKur
         { t: 'Ihn mitkommentieren lassen', zeit: 10, stimm: 5, info: '„Und jetzt ... dreht sie ... die Kamera.“ Die Crew lacht Tränen.' },
         { t: 'Seine Sätze gleich mitschneiden', skill: 'ton', risiko: { p: 0.5, gut: { kunde: 5, info: 'Der Text ist fertig, bevor gedreht ist. Die Redakteurin ist begeistert.' }, schlecht: { zeit: 15, info: 'Im Mitschnitt hört man vor allem das Brötchen.' } } }],
       ignor: { zeit: 10, stimm: -3, info: '„Hier ... ignoriert man ... den Sprecher.“' } }),
-    G({ id: 'gl2_selbstversuch', typ: 'skurril', an: 'chef', titel: 'Der Selbstversuch', text: 'Funda will für den Beitrag 100 Mal hintereinander rutschen. „Wir machen den Test!“ Nach dem 12. Mal ist sie grün im Gesicht.',
+    G({ id: 'gl2_selbstversuch', typ: 'skurril', an: 'darst', titel: 'Der Selbstversuch', text: 'Funda will für den Beitrag 100 Mal hintereinander rutschen. „Wir machen den Test!“ Nach dem 12. Mal ist sie grün im Gesicht.',
       opt: [{ t: 'Bei 12 abbrechen und hochrechnen', kunde: 2, info: '„Hochgerechnet: unglaublich!“ Funda legt sich kurz in den Schatten.' },
         { t: 'Testrutscher übernehmen', zeit: 25, stimm: -3, info: 'Drei Testrutscher schaffen zusammen 100. Sie reden danach nur noch in Kurven.' },
         { t: 'Zeitraffer aus 12 Fahrten', geld: -150, qual: 1, info: 'Im Schnitt sind es 100 Fahrten. Niemand merkt die Wiederholung.' }],
@@ -5132,7 +5133,7 @@ DS.chefKurz = function (k) { return DS.CHEF_KURZ[k.id] || DS.motivVon(k).chefKur
         { t: 'Mini-Kamera allein rutschen lassen', geld: -150, kunde: 4, info: 'Die Mini-Kamera rutscht. Das Bild dreht sich. Die Redakteurin nennt es „unglaublich authentisch“.' },
         { t: '„Das erste Team, das zuschaut“', kunde: -3, info: 'Funda sagt den Satz trotzdem. Er klingt nicht mehr so stolz.' }],
       ignor: { kunde: -5, info: 'Ein anderes Team war schneller. Die Redaktion erfährt es aus dem Internet.' } }),
-    G({ id: 'gl2_funda', typ: 'skurril', an: 'chef', titel: 'Funda rutscht', text: 'Funda steht oben auf dem Turm. Für den Selbstversuch will sie mit dem Mikro in der Hand rutschen. Und dabei moderieren.',
+    G({ id: 'gl2_funda', typ: 'skurril', an: 'darst', titel: 'Funda rutscht', text: 'Funda steht oben auf dem Turm. Für den Selbstversuch will sie mit dem Mikro in der Hand rutschen. Und dabei moderieren.',
       opt: [{ t: 'Wasserdichtes Mikro besorgen', geld: -180, zeit: 10, kunde: 4, info: 'Funda rutscht und moderiert. „Unglaublich ... schnell ... aaah!“ Perfekt.' },
         { t: 'Einfach los, Ton später', skill: 'ton', risiko: { p: 0.5, gut: { kunde: 7, info: 'Ihr Jubeln klingt sogar unter Wasser gut. Die Szene des Jahres.' }, schlecht: { zeit: 20, qual: -1, info: 'Das Mikro ist im Becken. Funda auch. Nochmal von oben.' } } },
         { t: 'Moderation erst unten im Becken', zeit: 5, kunde: -2, info: 'Sie rutscht stumm und sagt unten: „Das war ... unglaublich.“ Etwas zahm.' }],
@@ -5210,6 +5211,83 @@ DS.chefKurz = function (k) { return DS.CHEF_KURZ[k.id] || DS.motivVon(k).chefKur
         { t: 'Ohrstöpsel für alle', geld: -60, info: 'Endlich Ruhe. Bis zur Pause.' }],
       ignor: { zeit: 10, info: 'In jedem Take summt jemand. Meistens der Ton.' } })
   ]);
+})();
+
+// ---------- Gallileo: 12 weitere Ereignisse gegen Wiederholungen (0.17.2) ----------
+(function () {
+  var G = function (o) { o.art = ['doku']; o.kunde = ['kaese']; return o; };
+  DS.EVENTS = DS.EVENTS.concat([
+    G({ id: 'gl3_zeitlupe', typ: 'real', an: 'kamera', titel: '1000 Bilder pro Sekunde', text: 'Die Zeitlupenkamera filmt mit 1000 Bildern pro Sekunde. Dafür braucht sie dreimal so viel Licht. Die Sonne ist gerade hinter einer Wolke.',
+      opt: [{ t: 'Auf die Sonne warten', zeit: 20, info: 'Die Wolke zieht weiter. Jeder Tropfen glitzert einzeln.' },
+        { t: 'Zwei Lampen dazustellen', skill: 'licht', zeit: 10, info: 'Hell genug. Funda blinzelt in der Zeitlupe sehr langsam.' },
+        { t: 'Mit normaler Kamera drehen', qual: -1, kunde: -2, info: 'Keine Superzeitlupe. Die Redakteurin vermisst die Tropfen.' }],
+      ignor: { qual: -1, info: 'Die Zeitlupe ist so dunkel, dass man nur Umrisse sieht.' } }),
+    G({ id: 'gl3_superlativ', typ: 'skurril', an: 'kunde', titel: 'Die längste? Die schnellste!', text: 'Die Rutsche ist nicht die längste der Stadt. Die im Nachbarort ist länger. Die Redakteurin will trotzdem einen Superlativ.',
+      opt: [{ t: '„Die schnellste im Umkreis“', kunde: 5, info: 'Stimmt sogar – im Umkreis von 800 Metern.' },
+        { t: '„Die bunteste der Stadt“', kunde: 2, stimm: 2, info: 'Unbestreitbar. Niemand hat die anderen gezählt.' },
+        { t: 'Ehrlich bleiben', kunde: -4, info: 'Funda sagt „eine ziemlich lange Rutsche“. Die Redakteurin seufzt.' }],
+      ignor: { kunde: -5, info: 'Im Beitrag ist sie jetzt die längste Rutsche Europas. Der Nachbarort schreibt.' } }),
+    G({ id: 'gl3_fakecheck', typ: 'real', an: 'regie', titel: 'Der Fake-Check', text: 'Für den Fake-Check soll Funda testen, ob man mit Sonnencreme schneller rutscht. Das Bad hat Sonnencreme auf der Rutsche streng verboten.',
+      opt: [{ t: 'Mit Erlaubnis auf der Testbahn', zeit: 20, kunde: 5, info: 'Der Bademeister sperrt eine Bahn. Ergebnis: 3 km/h schneller. Unglaublich.' },
+        { t: 'Dr. Gleitmann rechnet es nur aus', kunde: 2, info: 'Eine Formel auf der Tafel. Kein Test, aber eine Zahl.' },
+        { t: 'Heimlich testen', risiko: { p: 0.3, gut: { kunde: 7, info: 'Niemand merkt es. Spektakuläre Fahrt.' }, schlecht: { kunde: -8, zeit: 20, info: 'Der Bademeister merkt es sofort. Die Rutsche muss geputzt werden.' } } }],
+      ignor: { kunde: -4, info: 'Der Fake-Check bleibt ungeprüft. Die Redaktion ist enttäuscht.' } }),
+    G({ id: 'gl3_zuschauerfrage', typ: 'skurril', an: 'darst', titel: 'Die Zuschauerfrage', text: 'Ein Zuschauer hat gefragt: „Rutscht man mit Badehose oder ohne schneller?“ Die Redakteurin will die Frage unbedingt beantworten.',
+      opt: [{ t: 'Badehose gegen Neoprenanzug', zeit: 20, kunde: 6, info: 'Der Neoprenanzug gewinnt. Die Frage ist beantwortet, jugendfrei.' },
+        { t: 'Dr. Gleitmann erklärt Reibung', kunde: 3, info: '„Glatter Stoff ist schneller.“ Kurz, klar, ohne Experiment.' },
+        { t: 'Frage elegant überspringen', kunde: -3, info: 'Funda lächelt die Frage weg. Die Redakteurin nicht.' }],
+      ignor: { kunde: -4, info: 'Die Frage bleibt offen. Der Zuschauer fragt nächste Woche wieder.' } }),
+    G({ id: 'gl3_profi', typ: 'skurril', an: 'regie', titel: 'Profi gegen Laie', text: 'Für den Vergleich rutscht ein Profi-Rutscher gegen Funda. Der Profi hat einen Spezialanzug und Helm. Funda hat einen Badeanzug und Mut.',
+      opt: [{ t: 'Fairer Vergleich, gleiches Material', zeit: 15, info: 'Beide im Badeanzug. Der Profi gewinnt trotzdem. Knapp.' },
+        { t: 'Funda gewinnt im Schnitt', kunde: 4, qual: -1, info: 'Ein geschickter Schnitt. Funda ist vorne. Fast glaubwürdig.' },
+        { t: 'Einfach rutschen lassen', risiko: { p: 0.5, gut: { kunde: 7, info: 'Funda gewinnt wirklich. Der Profi ist sprachlos.' }, schlecht: { kunde: 3, info: 'Funda verliert haushoch. Ehrlich und sehr lustig.' } } }],
+      ignor: { zeit: 15, info: 'Der Profi rutscht allein. Mehrmals. Niemand misst.' } }),
+    G({ id: 'gl3_countdown', typ: 'skurril', an: 'ton', titel: 'Drei, zwei, eins …', text: 'Jede Testfahrt beginnt mit Fundas Countdown. Der Funk hat eine Sekunde Verzögerung. Die Testrutscher starten bei „zwei“.',
+      opt: [{ t: 'Startsignal mit Flagge', zeit: 10, info: 'Flagge runter, Rutscher los. Ganz ohne Funk.' },
+        { t: 'Countdown nachträglich anpassen', geld: -120, info: 'Im Schnitt passt es. Funda sagt „eins“ genau beim Start.' },
+        { t: 'Testrutscher sollen warten', skill: 'ton', risiko: { p: 0.5, gut: { info: 'Sie warten. Bis „los“. Perfekt.' }, schlecht: { zeit: 15, info: 'Sie starten jetzt bei „drei“. Noch zu früh.' } } }],
+      ignor: { qual: -1, info: 'In jedem Take startet jemand zu früh.' } }),
+    G({ id: 'gl3_drohne', typ: 'real', an: 'kamera', titel: 'Drohne über dem Becken', text: 'Für die Totale soll eine Drohne über das Becken fliegen. Der Bademeister sagt: nicht über Badegästen. Das Bad ist voll.',
+      opt: [{ t: 'Drehen vor Badeöffnung', zeit: 25, info: 'Morgens um sieben, leeres Becken, perfekte Totale.' },
+        { t: 'Vom Rutschenturm filmen', skill: 'kamera', zeit: 10, info: 'Fast so hoch wie die Drohne. Und erlaubt.' },
+        { t: 'Grafik statt Luftbild', geld: -200, info: 'Eine 3D-Totale vom Grafikteam. Sieht aus wie ein Videospiel.' }],
+      ignor: { qual: -1, info: 'Keine Totale. Der Beitrag beginnt mitten im Becken.' } }),
+    G({ id: 'gl3_zahlderwoche', typ: 'skurril', an: 'kunde', titel: 'Die Zahl der Woche', text: 'Am Ende jedes Beitrags steht die „Zahl der Woche“. Die Redakteurin schwankt zwischen 42 km/h, 4.382 Pommes und 0,8 Fußballfeldern.',
+      opt: [{ t: 'Crew stimmt ab', zeit: 10, stimm: 4, info: '4.382 Pommes gewinnen. Die Kantine ist stolz.' },
+        { t: '42 km/h – die Rutsche ist das Thema', kunde: 4, info: 'Klar und passend. Die Redakteurin nickt.' },
+        { t: 'Alle drei nehmen', kunde: -2, info: 'Drei Zahlen der Woche. Die Grafik wird sehr voll.' }],
+      ignor: { kunde: -3, info: 'Die Redakteurin entscheidet sich bis Drehschluss nicht.' } }),
+    G({ id: 'gl3_badeschluss', typ: 'real', an: 'runner', titel: 'Badeschluss-Durchsage', zeitVon: 1020, text: 'Die Durchsage kündigt den Badeschluss an. Alle Gäste sollen das Becken verlassen. Auch die Testrutscher. Mitten im letzten Test.',
+      opt: [{ t: 'Verlängerung beim Bad buchen', geld: -250, info: 'Eine Stunde mehr, nur für die Crew. Ein leeres Bad ist schön.' },
+        { t: 'Schnell den letzten Take', zeit: 5, qual: -1, info: 'Geschafft. Im Hintergrund packen alle ihre Taschen.' },
+        { t: 'Mit dem Bademeister reden', skill: 'regie', risiko: { p: 0.5, gut: { info: 'Zehn Minuten Kulanz. Gerade genug.' }, schlecht: { zeit: 15, kunde: -2, info: 'Keine Kulanz. Der Test muss morgen wiederholt werden.' } } }],
+      ignor: { qual: -1, kunde: -3, info: 'Der Test endet mit dem Licht aus.' } }),
+    G({ id: 'gl3_gaensehaut', typ: 'skurril', an: 'darst', titel: 'Gänsehaut', text: 'Funda war jetzt zehnmal im Becken. Sie hat Gänsehaut und blaue Lippen. Die Moderation klingt etwas zitterig.',
+      opt: [{ t: 'Bademantel und Tee', zeit: 15, stimm: 3, info: 'Funda wärmt sich auf. Die Lippen werden wieder rosa.' },
+        { t: 'Das Zittern erklären lassen', kunde: 4, info: 'Dr. Gleitmann erklärt Gänsehaut. Funda zittert dazu passend.' },
+        { t: 'Weiter, sie ist Profi', risiko: { p: 0.5, gut: { info: 'Funda moderiert tapfer. Man merkt nichts.' }, schlecht: { zeit: 20, info: 'Die Moderation klingt wie ein Motor im Winter. Nochmal.' } } }],
+      ignor: { zeit: 15, stimm: -3, info: 'Funda muss sich aufwärmen. Die Crew wartet.' } }),
+    G({ id: 'gl3_schwimmfluegel', typ: 'skurril', an: 'licht', titel: 'Schwimmflügel-Experiment', text: 'Dr. Gleitmann will zeigen, wie viele Schwimmflügel man braucht, um eine Kamera schwimmen zu lassen. Die Kamera gehört dem Verleih.',
+      opt: [{ t: 'Mit Attrappe testen', zeit: 15, kunde: 4, info: 'Eine Kamera aus Pappe, 6 Schwimmflügel. Unglaublich schwimmfähig.' },
+        { t: 'Mit echter Kamera, vorsichtig', risiko: { p: 0.6, gut: { kunde: 7, info: 'Sie schwimmt! Der Verleih erfährt es nie.' }, schlecht: { geld: -500, info: 'Sie schwimmt nicht. Der Verleih erfährt es sofort.' } } },
+        { t: 'Experiment streichen', kunde: -3, info: 'Dr. Gleitmann packt die Schwimmflügel traurig ein.' }],
+      ignor: { kunde: -3, info: 'Dr. Gleitmann bläst den ganzen Tag Schwimmflügel auf. Ohne Experiment.' } }),
+    G({ id: 'gl3_kinderzone', typ: 'real', an: 'ton', titel: 'Das Kinderbecken', text: 'Neben der Messstation liegt das Kinderbecken. Es ist sehr laut. Sehr fröhlich. Und es hört nie auf.',
+      opt: [{ t: 'Interview hinter die Pommesbude', skill: 'ton', zeit: 10, info: 'Ruhiger. Nur der Fettgeruch stört ein bisschen.' },
+        { t: 'Kinder ins Bild holen', kunde: 3, stimm: 3, info: 'Zwölf Kinder winken. Der Beitrag wirkt plötzlich sehr lebendig.' },
+        { t: 'Ton später nachbearbeiten', geld: -150, info: 'Das Tonstudio filtert das Kreischen. Fast ganz.' }],
+      ignor: { qual: -1, info: 'Im Interview kreischt es im Hintergrund durchgehend.' } })
+  ]);
+})();
+
+// ---------- Gallileo (0.17.2): Funda moderiert den ganzen Tag, der Experte hat nur ein Zeitfenster ----------
+(function () {
+  var k = DS.KUNDEN.filter(function (x) { return x.id === 'kaese'; })[0];
+  if (k) { k.chef = 'Experte Dr. Gleitmann'; k.darst = 'Moderatorin Funda Vanrutsch'; k.chefGeht = 'muss zurück an die Uni';
+    k.looks = { chef: 'physiker', darst: 'moderatorin' };
+    k.brief = 'Wie schnell ist die längste Rutsche der Stadt? Funda Vanrutsch macht den Test – selbst! Physiker Dr. Gleitmann misst nach, hat aber wenig Zeit. Dazu: Zahlen, Fußballfelder, „unglaublich“.'; }
+  DS.STARZEIT.kaese = ['ab11', 'bis13']; // Tag 1: Experte kommt erst um 11, Tag 2: muss um 13 Uhr zurück an die Uni
+  DS.CHEF_KURZ.kaese = 'Experte';
 })();
 
 </script>

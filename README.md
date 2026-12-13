@@ -35,6 +35,10 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.17.2
+- Gallileo: Moderatorin Funda ist den ganzen Tag dabei. Experte Dr. Gleitmann kommt an Tag 1 erst um 11 Uhr und muss an Tag 2 um 13 Uhr zurück an die Uni. Seine Szenen musst du in der Dispo einplanen.
+- Gallileo: 12 neue Ereignisse (Zeitlupe, Fake-Check, Zahl der Woche, Badeschluss …), damit sich weniger wiederholt.
+
 ## Neu in 0.17.1
 
 - Fehler behoben: „€ Abrechnung“ nach einem Zwischen-Drehtag (z. B. Tag 1 von 2) öffnete sich nicht – sie nutzte die Endwertung, die es erst nach dem letzten Tag gibt. Jetzt zeigt sie die Kosten dieses Drehtags (Gagen, Statisten, Stunts, Überstunden, Ereignisse). „Kosten heute“ in der Übersicht enthält jetzt auch die Gagen und stimmt mit der Abrechnung überein.
