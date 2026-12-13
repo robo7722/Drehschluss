@@ -1,7 +1,7 @@
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.16.10';
+DS.VERSION = '0.16.11';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },

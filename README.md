@@ -35,6 +35,11 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.11
+
+- Dispo-Legende und Hinweise nennen den Star jetzt bei allen Aufträgen beim Namen („★ Dr. Kolben da“, „★ Helene da“, „★ Gandulf da“ …) statt „Chef“, „Boss“ oder „Star“.
+- Alle 44 Dispos (23 Aufträge, jeder Drehtag) automatisch vermessen: keine Überlappung, nichts ragt über den Rand. Bereichsnamen passen zu Sets und Szenen.
+
 ## Neu in 0.16.10
 
 - Dispo: Bereichsname „Rutschenturm“ ragte ins Szenen-Symbol → „Rutsche“. Alle Bereichsnamen aller Sets vermessen (max. 64 px), alle passen.

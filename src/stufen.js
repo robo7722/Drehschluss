@@ -1868,5 +1868,7 @@ DS.ORTE = {
 })();
 
 // Kurzname des Stars fuer Legende und Hinweise je Auftrag (statt je Auftragsart, z. B. nicht „Bauer“ bei Gallileo)
-DS.CHEF_KURZ = { sonnenhof: 'Hilde', bienen: 'Kalle', kaese: 'Funda' };
+DS.CHEF_KURZ = { kowalski: 'Dr. Kolben', kruemel: 'Haribär', pfennig: 'Dr. Weiche', frischfix: 'Frau Kirr', knusper: 'Kalle', blubb: 'Herr Sprudel',
+  blechwolf: 'Zill', luna: 'Helene', kartoffel: 'Brot', sonnenhof: 'Hilde', bienen: 'Kalle', kaese: 'Funda', tatort: 'Kalk', klinik: 'Dr. Schmalz', wg: 'Tobi',
+  kobra: 'Ben Blech', sternen: 'Chad', western: 'Gandulf', amour: 'Roger', furios: 'Dom', matratze: 'Nemo', zeitreise: 'Marvin', jurassic: 'Dr. Grabbel' };
 DS.chefKurz = function (k) { return DS.CHEF_KURZ[k.id] || DS.motivVon(k).chefKurz || 'Star'; };
