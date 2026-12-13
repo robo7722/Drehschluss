@@ -2377,7 +2377,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.16.8';
+DS.VERSION = '0.16.9';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -6647,6 +6647,14 @@ DS.PlanScene = new Phaser.Class({
 
   create: function () {
     var s = DS.save;
+    // Alte Spielstaende: eine gespeicherte Wendung, die nicht zur Auftragsart passt (z. B. Firmenjubilaeum bei einer Doku), durch eine passende ersetzen
+    if (s.plan && s.plan.wendung && !(s.plan.tag > 1)) {
+      var kw = DS.KUNDEN[s.plan.kunde], artW = (kw && kw.stufe) || 'imagefilm', alt = DS.wendungVon(s.plan);
+      if (alt && alt.art && alt.art.indexOf(artW) < 0) {
+        var passt = DS.WENDUNGEN.filter(function (x) { return x.id !== alt.id && !x.mod.wetter && (!x.art || x.art.indexOf(artW) >= 0); });
+        var neu = passt[Math.floor(Math.random() * passt.length)]; s.plan.wendung = neu.id; s.letzteWendung = neu.id;
+      }
+    }
     // Plan anlegen oder fortsetzen
     if (!s.plan || s.plan.kunde !== s.naechster % DS.KUNDEN.length) {
       var k = DS.KUNDEN[s.naechster % DS.KUNDEN.length];
