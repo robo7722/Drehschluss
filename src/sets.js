@@ -132,7 +132,7 @@ var DS = window.DS || (window.DS = {});
         ['wohnwagen', 5, 6], ['box', 4, 8], ['mikro', 7, 9],
         ['van', 10, 6], ['ampel', 9, 1], ['auto_rot', 10, 2], ['tonne', 11, 4], ['ampel', 11, 10]]
     },
-    // ================= Dokumentation =================
+    // ================= TV-Sendung =================
     sonnenhof: { // Bauer sucht Sau: Bauernhof
       typ: 'innen', zonen: { buero: 'Saustall', foyer: 'Hofladen', kantine: 'Küche', meeting: 'Scheune', aussen: 'Weide' },
       beschreibung: 'Bauernhof mit Holzwänden: Saustall mit Schweinen auf Stroh, Hofladen mit Gemüse und Milchkannen, Bauernküche mit Herd, Scheune mit Traktor und Heu, Weide mit Zaun. Rundherum Felder, rote Scheune, Silo.',

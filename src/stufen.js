@@ -160,10 +160,10 @@ DS.KUNDEN = DS.KUNDEN.concat([
       { id: 's4', titel: 'Crowd geht ab', zone: 'kantine', dauer: 60, skill: 'kamera', kantine: true },
       { id: 's5', titel: 'Tiefergelegter Traktor im Hof', zone: 'aussen', dauer: 55, skill: 'kamera', aussen: true }
     ] },
-  // --- Stufe 4: Dokumentation auf dem Bauernhof ---
-  { id: 'sonnenhof', stufe: 'doku', firma: 'Doku „Ein Jahr unter Kühen“', logo: 'SONNENHOF', farbe: 'g', titel: '„Ein Jahr unter Kühen“', honorar: 13800,
+  // --- Stufe 4: TV-Sendung (intern 'doku') ---
+  { id: 'sonnenhof', stufe: 'doku', firma: 'TV-Sendung „Ein Jahr unter Kühen“', logo: 'SONNENHOF', farbe: 'g', titel: '„Ein Jahr unter Kühen“', honorar: 13800,
     chef: 'Bäuerin Hilde', chefGeht: 'muss melken', marketing: 'Redakteurin Frau Dr. Fernseh',
-    brief: 'Doku fürs Abendprogramm. Alles muss echt sein. Die Redaktion will trotzdem, dass die Kuh „mehr Emotion“ zeigt.',
+    brief: 'TV-Sendung fürs Abendprogramm. Alles muss echt sein. Die Redaktion will trotzdem, dass die Kuh „mehr Emotion“ zeigt.',
     szenen: [
       { id: 's1', titel: 'Hilde erklärt ihr Leben', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
       { id: 's2', titel: 'Morgens im Stall', zone: 'buero', dauer: 75, skill: 'licht' },
@@ -171,7 +171,7 @@ DS.KUNDEN = DS.KUNDEN.concat([
       { id: 's4', titel: 'Mittagessen mit der Familie', zone: 'kantine', dauer: 60, skill: 'kamera', kantine: true },
       { id: 's5', titel: 'Kühe auf der Weide', zone: 'aussen', dauer: 60, skill: 'kamera', aussen: true }
     ] },
-  { id: 'bienen', stufe: 'doku', firma: 'Doku „Die Bienenflüsterin“', logo: 'BIENEN', farbe: 'y', titel: '„Die Bienenflüsterin“', honorar: 14200,
+  { id: 'bienen', stufe: 'doku', firma: 'TV-Sendung „Die Bienenflüsterin“', logo: 'BIENEN', farbe: 'y', titel: '„Die Bienenflüsterin“', honorar: 14200,
     chef: 'Imkerin Rosi', chefGeht: 'muss zum Schwarm', marketing: 'Redakteur Herr Quote',
     brief: 'Naturdoku. Rosi redet mit Bienen. Die Bienen antworten nicht. Die Redaktion will trotzdem „einen Dialog“.',
     szenen: [
@@ -181,9 +181,9 @@ DS.KUNDEN = DS.KUNDEN.concat([
       { id: 's4', titel: 'Honigbrot für alle', zone: 'kantine', dauer: 55, skill: 'ton', kantine: true },
       { id: 's5', titel: 'Bienenflug in Zeitlupe', zone: 'aussen', dauer: 65, skill: 'kamera', aussen: true }
     ] },
-  { id: 'kaese', stufe: 'doku', firma: 'Doku „Käse, Kühe, Kapitalismus“', logo: 'KÄSEREI', farbe: 'o', titel: '„Käse, Kühe, Kapitalismus“', honorar: 14600,
+  { id: 'kaese', stufe: 'doku', firma: 'TV-Sendung „Käse, Kühe, Kapitalismus“', logo: 'KÄSEREI', farbe: 'o', titel: '„Käse, Kühe, Kapitalismus“', honorar: 14600,
     chef: 'Käsermeister Gottfried', chefGeht: 'muss den Käse wenden', marketing: 'Regisseurin der Redaktion',
-    brief: 'Kritische Doku über Hofkäse. Gottfried ist sehr kritisch. Gegenüber allen. Vor allem der Kamera.',
+    brief: 'Kritische TV-Sendung über Hofkäse. Gottfried ist sehr kritisch. Gegenüber allen. Vor allem der Kamera.',
     szenen: [
       { id: 's1', titel: 'Gottfried redet Klartext', zone: 'foyer', dauer: 70, skill: 'ton', chef: true },
       { id: 's2', titel: 'Gottfried melkt von Hand', zone: 'buero', dauer: 70, skill: 'licht' },
@@ -543,7 +543,7 @@ DS.EVENTS = DS.EVENTS.concat([
       { t: 'Leiser drehen, Ton später', spar: 5, qual: -1, info: 'Alle tanzen zu Kopfhörermusik. Wirkt komisch.' },
       { t: 'Konzertkarten schenken', geld: -60, info: 'Er geht. Er kommt zum Konzert. Mit Bademantel.' }
     ], ignor: { zeit: 15, info: 'Er ruft die Polizei. Die Polizei findet das Video gut.' } },
-  // --- Dokumentation ---
+  // --- TV-Sendung ---
   { id: 'dk_kuh', art: ['doku'], typ: 'skurril', an: 'kamera', titel: 'Die Kuh will nicht',
     text: 'Die Hauptkuh Berta dreht der Kamera konsequent den Hintern zu. Seit einer Stunde.',
     opt: [
@@ -795,7 +795,7 @@ DS.gewichte = function (k) { return DS.GEWICHTE[(k && k.stufe) || 'imagefilm'] |
 // Honorar nach Ergebnis
 DS.ERGEBNIS_BONUS = { 1: -0.3, 2: -0.15, 3: 0, 4: 0.05, 5: 0.15 };
 
-// ---------- Mehrtaegige Produktionen: Doku und Serie 2 Tage, Kino 3 Tage ----------
+// ---------- Mehrtaegige Produktionen: TV-Sendung und Serie 2 Tage, Kino 3 Tage ----------
 (function () {
   function sz(p, a) { // a = [titel, zone, dauer, skill, flag]
     return a.map(function (z, i) { var o = { id: p + (i + 1), titel: z[0], zone: z[1], dauer: z[2], skill: z[3] }; if (z[4]) o[z[4]] = true; return o; });
@@ -1245,7 +1245,7 @@ DS.DRAUSSEN = { blubb: 1, blechwolf: 1, kartoffel: 1, bienen: 1, kaese: 1, kobra
     [{ t: 'Starthilfe vom Tuning-Auto', zeit: 15, info: 'Der Bass bebt wieder. Das Tuning-Auto auch.' },
      { t: 'Aggregat mieten', geld: -150, zeit: 5, info: 'Strom aus der Kiste. Brummt leise.' },
      { t: 'A cappella als Stil verkaufen', risiko: { p: 0.4, gut: { kunde: 8, info: '„Unplugged!“ Die Fans lieben es.' }, schlecht: { kunde: -10, info: 'Die Plattenfirma will den Beat zurück.' } } }], { qual: -1, info: 'Die Szene hat keinen Beat. Und kein Gefühl.' });
-  // Dokus
+  // TV-Sendungen
   E('sonnenhof', 'sh_kandidat', 'skurril', 'regie', 'Der Kandidat', 'Der Kandidat für Hilde ist da. Er hat Blumen dabei. Für die Sau. Hilde ist irritiert. Die Sau nicht.',
     [{ t: 'Einfach laufen lassen', kunde: 8, zeit: 10, info: 'Echtes Fernsehen. Die Redaktion jubelt.' },
      { t: 'Die Szene neu stellen', skill: 'regie', zeit: 5, info: 'Jetzt bekommt Hilde die Blumen. Sie lacht.' },
@@ -1456,7 +1456,7 @@ DS.extraKosten = function (h, k, takes) { var basis = h === 'stunt' ? DS.stuntKo
     [{ t: 'Polka-Band in den Clip', risiko: { p: 0.4, gut: { kunde: 10, info: 'Polka trifft Beat. Viral!' }, schlecht: { kunde: -8, info: 'Die Plattenfirma versteht es nicht.' } } }, { t: 'Freundlich umparken lassen', zeit: 15, info: 'Sie parken. Und spielen trotzdem.' }, { t: 'Mittagessen spendieren, dafür Ruhe', geld: -80, stimm: 3, info: 'Polka-Band satt und still.' }], { zeit: 20, info: 'Polka im Hintergrund. Den ganzen Tag.' });
   E(MV, 'mv2_tanzboden', 'real', 'kamera', 'Rutschiger Boden', 'Nach der Nebelmaschine ist der Boden feucht. Die Tänzer rutschen in der Drehung aus.',
     [{ t: 'Boden trocknen', zeit: 15, info: 'Wischen, föhnen, weiter.' }, { t: 'Choreo ohne Drehungen', skill: 'regie', zeit: 5, info: 'Weniger spektakulär, keiner fällt.' }, { t: 'In Zeitlupe filmen', skill: 'kamera', kunde: 4, info: 'Selbst das Rutschen sieht elegant aus.' }], { stimm: -6, zeit: 15, info: 'Ein Tänzer landet im Catering.' });
-  // Doku
+  // TV-Sendung
   E(DK, 'dk2_protagonist', 'real', 'regie', 'Kamerascheu', 'Die Hauptperson der Sendung redet vor der Kamera plötzlich nur noch in ganzen Sätzen. Wie ein Nachrichtensprecher.',
     [{ t: 'Kamera weg, einfach plaudern', skill: 'regie', zeit: 10, info: 'Nach fünf Minuten ist alles wieder echt.' }, { t: 'Mit versteckter Kamera', skill: 'kamera', kunde: 5, info: 'Ehrliche Momente. Mit Einverständnis.' }, { t: 'So lassen', kunde: -6, info: 'Wirkt steif. Die Redaktion seufzt.' }], { qual: -1, info: 'Die Sendung klingt wie eine Behördenansage.' });
   E(DK, 'dk2_redaktion', 'skurril', 'kunde', 'Redakteurin ruft an', 'Die Redakteurin hätte gern „mehr Emotion“. Und eine Träne. Am liebsten eine echte. Von irgendwem.',
@@ -1611,11 +1611,11 @@ DS.EVENTS = DS.EVENTS.concat([{"id":"sh3_berta","art":["doku"],"kunde":["sonnenh
   e('einmal_take', function (x) { if (x.opt[0].risiko) x.opt[0].risiko.gut.info = 'Der Take war perfekt. Alle gönnen sich einen Kaffee.'; });
 })();
 
-// Geld in Ereignissen waechst mit der Auftragsgroesse (Imagefilm 1x, Doku ca. 5x, Kino bis 12x)
+// Geld in Ereignissen waechst mit der Auftragsgroesse (Imagefilm 1x, TV-Sendung ca. 3,5x, Kino bis 8x)
 DS.EV_ZEIT = 1.35; // Zeitkosten in Ereignissen
 // Kundenerwartung je Stufe: so viel Klappen ueber ★3 braucht eine Szene, bevor der Kunde zufriedener wird (mehrtaegige Drehs etwas milder)
 DS.KUNDEN_ERWARTUNG = [0, 0.2, 0.4, 0.3, 0.5, 0.5];
-DS.evFaktor = function (k) { return DS.clamp(Math.round(DS.honorar(k) / 8000 * 10) / 10, 1, 8); }; // Doku ca. 3,5x, Serie ca. 4,5x, Kino bis 8x
+DS.evFaktor = function (k) { return DS.clamp(Math.round(DS.honorar(k) / 8000 * 10) / 10, 1, 8); }; // TV-Sendung ca. 3,5x, Serie ca. 4,5x, Kino bis 8x
 
 // Diva-Ereignisse: nur wenn eine ★5-Person gebucht ist; {name} wird durch ihren Namen ersetzt
 DS.EVENTS = DS.EVENTS.concat([
@@ -1715,7 +1715,7 @@ DS.chefwegFuer = (function (alt) {
 (function () {
   var weg = ['ks_keller', 'ks_harfe', 'ks3_unglaublich', 'ks3_loecher', 'ks3_echo', 'ks3_bruch', 'ks3_bruder', 'ks3_theke'];
   DS.EVENTS = DS.EVENTS.filter(function (e) { return weg.indexOf(e.id) < 0; });
-  // laendliche Doku-Ereignisse nur noch bei den Bauernhof-Dokus
+  // laendliche Ereignisse der TV-Sendungen nur noch bei den Bauernhof-Sendungen
   ['dk_kuh', 'dk_echt', 'dk_matsch', 'dk_hahn', 'dk_gummi', 'dk_wetter', 'dk_trecker', 'dk2_gewitter', 'dk2_mueller', 'dk2_drohne', 'dk3_glocken', 'dk3_zecke',
     'dk3_schafe', 'dk3_vogel', 'dk3_dialekt', 'dk3_nebel', 'dk3_katze', 'dk3_landfrauen', 'dk3_funkloch'].forEach(function (id) { var e = DS.evSuche(id); if (e) e.kunde = ['sonnenhof', 'bienen']; });
   var G = function (o) { o.art = ['doku']; o.kunde = ['kaese']; return o; };

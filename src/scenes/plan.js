@@ -7,7 +7,7 @@ DS.PlanScene = new Phaser.Class({
 
   create: function () {
     var s = DS.save;
-    // Alte Spielstaende: eine gespeicherte Wendung, die nicht zur Auftragsart passt (z. B. Firmenjubilaeum bei einer Doku), durch eine passende ersetzen
+    // Alte Spielstaende: eine gespeicherte Wendung, die nicht zur Auftragsart passt (z. B. Firmenjubilaeum bei einer TV-Sendung), durch eine passende ersetzen
     if (s.plan && s.plan.wendung && !(s.plan.tag > 1)) {
       var kw = DS.KUNDEN[s.plan.kunde], artW = (kw && kw.stufe) || 'imagefilm', alt = DS.wendungVon(s.plan);
       if (alt && alt.art && alt.art.indexOf(artW) < 0) {

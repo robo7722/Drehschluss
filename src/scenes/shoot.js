@@ -1031,7 +1031,7 @@ DS.ShootScene = new Phaser.Class({
     else if (Math.random() < 0.4 - 0.08 * (cw.staerke[sz.skill] || 3) && q > 1) { q -= 1; DS.toast(this, 'Pech beim Take: Es fehlt das gewisse Etwas', DS.COL.orange); } // ★5 in der Schluesselrolle: kaum Pech
     st.fertig[sz.id] = true; st.qual[sz.id] = q;
     if (st.ist && st.ist[sz.id]) st.ist[sz.id].bis = st.clock;
-    // hoehere Stufen erwarten mehr: bei der Doku reichen ★4 kaum noch
+    // hoehere Stufen erwarten mehr: bei der TV-Sendung reichen ★4 kaum noch
     st.kunde = DS.clamp(st.kunde + Math.round((q - 3 - (DS.KUNDEN_ERWARTUNG[DS.kundeStufe(this.kunde)] || 0)) * 3) + (q === 5 ? ((cw.staerke[sz.skill] || 0) >= 5 ? 4 : 2) : 0), 0, 100); // 5★-Szene; mit ★5 in der Schluesselrolle: Meisterleistung
     DS.toast(this, 'Im Kasten: ' + sz.titel + '  ' + '★★★★★'.slice(0, q), DS.COL.hgruen);
     DS.sfx('gut');

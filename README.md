@@ -35,6 +35,10 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.14
+
+- Alle Texte auf „TV-Sendung“ geprüft: Im laufenden Spiel (alle Daten, Ereignisse, Tutorials, Wendungen, Szenarien, Sets, Crew) kommt „Doku“/„Dokumentation“ nicht mehr vor. Auch die überschriebenen Grunddaten, Code-Kommentare und die Stufenübersicht im README sind umgestellt. Intern bleibt die Kennung `doku`.
+
 ## Neu in 0.16.13
 
 - Stufe 4 heißt „TV-Sendung“ (statt „TV-Show“): passt zu Kuppelshow, Kindersendung und Wissensmagazin. Auftrag „Kuppelshow „Bauer sucht Sau““.
@@ -324,7 +328,7 @@ Mehr echte Entscheidungen: Geld, Stars und Fehler haben jetzt spürbare Folgen.
   | Imagefilm | 40 % | 15 % | 25 % | 20 % |
   | Werbespot | 45 % | 15 % | 20 % | 20 % |
   | Musikvideo | 40 % | 25 % | 15 % | 20 % |
-  | Doku | 35 % | 20 % | 30 % | 15 % |
+  | TV-Sendung | 35 % | 20 % | 30 % | 15 % |
   | Serie | 35 % | 20 % | 15 % | 30 % |
   | Kino | 45 % | 20 % | 15 % | 20 % |
 
@@ -399,13 +403,13 @@ Mehr echte Entscheidungen: Geld, Stars und Fehler haben jetzt spürbare Folgen.
 - Musik als nahtlose Loops über WebAudio, Klappe laut und mit kurzem Musik-Ducking, zwei Spieltempos, Szenen-Anzeige in Dispo-Reihenfolge.
 
 ## Neu in 0.7
-- **Mehrtägige Drehs:** Dokumentation und Serie 2 Drehtage, Kino 3 Drehtage. Crew bleibt gebucht, jeden Abend neue Dispo und neues Wetter, Laune wirkt am nächsten Tag nach, Zwischenstand nach jedem Tag, Wertung über alle Tage.
+- **Mehrtägige Drehs:** TV-Sendung und Serie 2 Drehtage, Kino 3 Drehtage. Crew bleibt gebucht, jeden Abend neue Dispo und neues Wetter, Laune wirkt am nächsten Tag nach, Zwischenstand nach jedem Tag, Wertung über alle Tage.
 - **Alle Aufträge sind Parodien** auf bekannte Firmen, Musiker, Formate und Filmreihen (z. B. Würst Schraubenwelt, Deutsche Bahnsteig AG, Lidle, Kola-Kola, Dammstein, Helene Fischstäbchen, Bauer sucht Sau, Tatwort, Alarm für Kobra 11½, Krieg der Sternchen, Fast & Furios, Die Matratze, Vorwärts in die Vergangenheit, Jurassic Parkplatz).
 - **Tutorial** beim ersten Spielen (Vorabend, Crew, Dispo, Drehtag, Ergebnis, Ausrüstung), abschaltbar.
 
 ## Neu in 0.5 / 0.6 (fertige Karriere)
 - **6 Stufen**, jede mit eigenem Drehort, 3 Kunden, eigener Crew und eigenen Ereignissen:
-  Imagefilm (Firmenzentrale) · Werbespot (Supermarkt) · Musikvideo (Club) · Dokumentation (Bauernhof) · Serie/Tatort (Studio) · Kinofilm (Studiogelände).
+  Imagefilm (Firmenzentrale) · Werbespot (Supermarkt) · Musikvideo (Club) · TV-Sendung (Bauernhof, Bienenwiese, Spaßbad) · Serie/Tatort (Studio) · Kinofilm (Studiogelände).
 - **Ruf-Balken** und Aufstieg: Stufe 2 ab Ruf 30, dann 65, 105, 150, 200. Höhere Stufen: kritischere Kunden, mehr Ereignisse, höhere Gagen und Honorare.
 - **Ziel:** Ruf 260 in der Kino-Stufe = Goldene Klappe mit Abspann, danach freies Spiel.
 - **Crew rotiert:** pro Auftrag 3 Leute je Rolle aus der eigenen Stufe plus ein Veteran; wer zuletzt dabei war, ist oft schon gebucht.
