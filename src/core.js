@@ -270,14 +270,17 @@ DS.toast = function (scene, str, color) {
 // ---------- Tutorial beim ersten Spielen: kurze Karte mit Markierung ----------
 // Tutorials, die nach dem ersten Release dazukamen, mit ihrem Stand. Wer "Tutorial aus" gedrueckt hat,
 // sieht neue Tutorials trotzdem genau einmal – bis er erneut "Tutorial aus" drueckt.
-DS.TUTORIAL_NEU = { ausruestung: 1, crewbedarf: 1, fenster: 1, dispofarben: 1, kosten: 2, ereignis: 2, warten: 2, kostendreh: 2, dispolive: 2, abrechnung: 2, folgetag: 2, diva: 3 };
-DS.TUTORIAL_STAND = 3;
+DS.TUTORIAL_NEU = { ausruestung: 1, crewbedarf: 1, fenster: 1, dispofarben: 1, kosten: 2, ereignis: 2, warten: 2, kostendreh: 2, dispolive: 2, abrechnung: 2, folgetag: 2, diva: 3, qualitaet: 4 };
+DS.TUTORIAL_STAND = 4;
+// Geaenderte Tutorials: wer die alte Fassung gesehen hat, bekommt die neue noch einmal (bei eingeschaltetem Tutorial)
+DS.TUTORIAL_VERSION = { dreh: 2, ereignis: 2, crew: 2, ergebnis: 2 };
+DS.tutGesehen = function (t, key) { var v = t[key]; if (!v) return false; return (v === true ? 1 : v) >= (DS.TUTORIAL_VERSION[key] || 1); };
 DS.tutorial = function (scene, key, titel, text, opt) {
   opt = opt || {};
   var s = DS.save; if (!s || DS.TEST) return false;
   s.tutorial = s.tutorial || {};
   var neu = DS.TUTORIAL_NEU[key] && DS.TUTORIAL_NEU[key] > (s.tutorial.neuAus || 0);
-  if (s.tutorial[key] || (s.tutorial.aus && !neu) || scene._tutOffen) return false;
+  if (DS.tutGesehen(s.tutorial, key) || (s.tutorial.aus && !neu) || scene._tutOffen) return false;
   scene._tutOffen = true;
   var D = 1800, items = [];
   function L(o) { items.push(o); return o; }
@@ -292,8 +295,8 @@ DS.tutorial = function (scene, key, titel, text, opt) {
   L(DS.txt(scene, 70, y + 6, '? ' + titel, { color: DS.COL.gelb, depth: D + 3 }));
   L(DS.txt(scene, 70, y + 20, text, { maxWidth: 340, color: DS.COL.text, depth: D + 3 }));
   function zu() { scene._tutOffen = false; items.forEach(function (o) { o.destroy(); }); DS.speichern(); if (opt.danach) opt.danach(); }
-  L(DS.button(scene, 326, y + h - 21, 86, 16, 'Verstanden', function () { s.tutorial[key] = true; zu(); }, { color: DS.COL.gruen, depth: D + 3 }));
-  L(DS.button(scene, 70, y + h - 21, 110, 16, 'Tutorial aus', function () { s.tutorial.aus = true; s.tutorial.neuAus = DS.TUTORIAL_STAND; s.tutorial[key] = true; zu(); }, { color: DS.COL.panel2, depth: D + 3 }));
+  L(DS.button(scene, 326, y + h - 21, 86, 16, 'Verstanden', function () { s.tutorial[key] = DS.TUTORIAL_VERSION[key] || true; zu(); }, { color: DS.COL.gruen, depth: D + 3 }));
+  L(DS.button(scene, 70, y + h - 21, 110, 16, 'Tutorial aus', function () { s.tutorial.aus = true; s.tutorial.neuAus = DS.TUTORIAL_STAND; s.tutorial[key] = DS.TUTORIAL_VERSION[key] || true; zu(); }, { color: DS.COL.panel2, depth: D + 3 }));
   if (opt.beiStart) opt.beiStart();
   return true;
 };

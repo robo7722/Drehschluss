@@ -35,6 +35,11 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.17.8
+- Zeit sparen: 124 Ereignisse haben jetzt eine Abkürzung („Nur ein Take“, „Einfach weiterdrehen“ …), die 10–25 Min. spart, aber Qualität, Kunde, Laune oder Geld kostet. Jeder Auftrag hat mindestens ein Drittel solcher Ereignisse unter seinen eigenen.
+- Eigenes Symbol für den Kunden: ♛ (der Kunde ist König). ★ steht jetzt nur noch für Qualität, Crew-Sterne und den Star.
+- Tutorials an die neuen Anzeigen angepasst (Drehtag, Ereignisse, Crew, Wertung) und neues Tutorial „Szene im Kasten“, das die ★ Qualität erklärt. Geänderte Tutorials erscheinen noch einmal.
+
 ## Neu in 0.17.7
 - Qualitäts-Folgen von Ereignissen in der Pause oder beim Warten gehen nicht mehr verloren: Sie zählen für die nächste Szene. Die Anzeige zeigt dann „nächste −1★“, das Ergebnis „Qualität −1 (nächste Szene)“.
 

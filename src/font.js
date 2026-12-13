@@ -1,7 +1,7 @@
 // Drehschluss – eigene 5x7-Pixelschrift (von Claude gezeichnet), als RetroFont fuer Phaser
 var DS = window.DS || (window.DS = {});
 
-DS.FONT_CHARS = ' !"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzÄÖÜäöüß€„“…–·×★♥☂⏰♪▲▼▶◀✓✗⚠¤☰|→½☀☾♞✸☺▣';
+DS.FONT_CHARS = ' !"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyzÄÖÜäöüß€„“…–·×★♥♛☂⏰♪▲▼▶◀✓✗⚠¤☰|→½☀☾♞✸☺▣';
 
 (function () {
   var G = {};
@@ -109,6 +109,7 @@ DS.FONT_CHARS = ' !"#%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcd
   g('×', '..... X...X .X.X. ..X.. .X.X. X...X .....');
   g('★', '..X.. ..X.. XXXXX .XXX. .X.X. X...X .....');
   g('♥', '..... .X.X. XXXXX XXXXX .XXX. ..X.. .....');
+  g('♛', '..... X.X.X XXXXX XXXXX XXXXX ..... .....'); // Krone: der Kunde ist König
   g('☂', '.XXX. XXXXX X.X.X ..X.. ..X.. X.X.. .X...');
   g('⏰', '..... .XXX. X.X.X X.XXX X...X .XXX. .....');
   g('♪', '..XX. ..X.X ..X.. ..X.. XXX.. XXX.. .....');

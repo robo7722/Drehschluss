@@ -65,8 +65,8 @@ DS.ShootScene = new Phaser.Class({
     else {
       this.status('Ankunft am Set. Aufbau läuft...');
       this.titelkarte();
-      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben rechts siehst du Feierabend, Puffer, Pause und die erwartete ★ Qualität der Szene. Oben in der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen – antippen und entscheiden. „Dispo ▲“ unten links zeigt, ob Verzug etwas kostet. Über ☰ Menü geht es jederzeit zurück zur Dispo.', { ziel: [352, 21, 126, 86], y: 114, h: 108, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 2); } }); });
-      if (!DS.save.auftraege) DS.toast(this, 'Tipp: ♥ und ★ oben antippen = Erklärung', DS.COL.hell);
+      this.time.delayedCall(3300, function () { var alt = self.speed; DS.tutorial(self, 'dreh', 'Der Drehtag läuft', 'Die Uhr tickt! Oben links: ♥ Crew-Laune und ♛ Kunde (antippen = Erklärung). Oben rechts: Feierabend, Puffer, Pause und die erwartete ★ Qualität der Szene. In der Leiste stellst du das Tempo ein (II = anhalten). Probleme erscheinen als Sprechblasen – antippen und entscheiden. „Dispo ▲“ unten links zeigt, ob Verzug etwas kostet. Über ☰ Menü geht es jederzeit zurück zur Dispo.', { ziel: [352, 21, 126, 86], y: 112, h: 119, beiStart: function () { self.setSpeed(0); }, danach: function () { self.setSpeed(alt || 2); } }); });
+      if (!DS.save.auftraege) DS.toast(this, 'Tipp: ♥, ♛ und ★ antippen = Erklärung', DS.COL.hell);
     }
     this.licht();
     this.naechstesAutoSave = Math.floor(this.st.clock / 30) * 30 + 30;
@@ -294,13 +294,13 @@ DS.ShootScene = new Phaser.Class({
     this.hGeld = DS.txt(this, 48, 5, '', { color: DS.COL.hgruen, depth: D + 1 });
     DS.txt(this, 104, 5, '♥', { color: DS.COL.rot, depth: D + 1 });
     this.hStimm = DS.bar(this, 112, 6, 44, 7, DS.COL.rot); this.hStimm.g.setDepth(D + 1);
-    DS.txt(this, 162, 5, '★', { color: DS.COL.gelb, depth: D + 1 });
+    DS.txt(this, 162, 5, '♛', { color: DS.COL.gelb, depth: D + 1 });
     this.hKunde = DS.bar(this, 170, 6, 44, 7, DS.COL.gelb); this.hKunde.g.setDepth(D + 1);
     this.hWetter = DS.txt(this, 220, 5, '', { color: DS.COL.hblau, depth: D + 1 });
     // ♥ und ★ antippen = Erklaerung
     var erkl = {
       stimm: '♥ Stimmung: unter 40 dreht die Crew langsamer, über 80 schneller. ' + DS.gewichte(this.kunde).stimm + ' % der Wertung.',
-      kunde: '★ Kunde zufrieden: ' + DS.gewichte(this.kunde).kunde + ' % der Wertung, bringt Ruf für größere Aufträge.'
+      kunde: '♛ Kunde zufrieden: ' + DS.gewichte(this.kunde).kunde + ' % der Wertung, bringt Ruf. Steigt mit guter ★ Qualität der Szenen.'
     };
     [['stimm', 100, 60], ['kunde', 158, 60]].forEach(function (z) {
       var zone = self.add.zone(z[1], 0, z[2], 18).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setDepth(D + 2);
@@ -900,7 +900,7 @@ DS.ShootScene = new Phaser.Class({
     if (zeit) { st.blocked += zeit; teile.push('+' + zeit + ' Min.'); }
     if (e.spar) { this.spareZeit(e.spar); teile.push('–' + e.spar + ' Min.'); }
     if (e.stimm) { st.stimm = DS.clamp(st.stimm + e.stimm, 0, 100); teile.push('♥' + (e.stimm > 0 ? '+' : '') + e.stimm); }
-    if (e.kunde) { st.kunde = DS.clamp(st.kunde + e.kunde, 0, 100); teile.push('★' + (e.kunde > 0 ? '+' : '') + e.kunde); }
+    if (e.kunde) { st.kunde = DS.clamp(st.kunde + e.kunde, 0, 100); teile.push('♛' + (e.kunde > 0 ? '+' : '') + e.kunde); }
     if (e.qual) { if (st.item) st.qualMod += e.qual; else st.qualOffen = (st.qualOffen || 0) + e.qual; /* in Pause/Wartezeit: zaehlt fuer die naechste Szene */ teile.push('Qualität ' + (e.qual > 0 ? '+' : '') + e.qual + (st.item ? '' : ' (nächste Szene)')); this.zeigeQual(); }
     if (e.pause) { st.pauseDone = true; st.arbeitSeit = st.clock + zeit; st.pausenMin += zeit; this.geheZuPause(); }
     return teile.length ? teile.join('  ') : 'keine Folgen';
@@ -961,7 +961,7 @@ DS.ShootScene = new Phaser.Class({
       L(DS.txt(self, x + 20, by + 13, hint || 'kostet nichts. Vermutlich.', { color: DS.COL.hell, depth: D + 2 }));
     });
     L(DS.txt(this, x + 8, y + h - 13, 'Ohne Entscheidung regelt sich das von selbst. Meistens schlecht.', { color: DS.COL.grau, depth: D + 1 }));
-    this.tut('ereignis', 'Probleme lösen', 'Jede Antwort hat Folgen: ⏰ Zeit, € Geld, ♥ Stimmung, ★ Kunde oder Qualität. „Risiko!“ kann gut oder schlecht ausgehen. Stehen Sterne einer Rolle dabei, hilft eine starke Person in dieser Rolle. Wer zu lange wartet, dem nimmt der Zufall die Entscheidung ab.', { y: 4, h: 96 });
+    this.tut('ereignis', 'Probleme lösen', 'Jede Antwort hat Folgen: ⏰ Zeit (manche sparen Zeit), € Geld, ♥ Stimmung, ♛ Kunde oder ★ Qualität der Szene. „Risiko!“ kann gut oder schlecht ausgehen. Stehen Sterne einer Rolle dabei, hilft eine starke Person in dieser Rolle. Wer zu lange wartet, dem nimmt der Zufall die Entscheidung ab.', { y: 4, h: 96 });
     if (DS.TEST) this.time.delayedCall(30, function () {
       if (self.dialog !== objs) return;
       // Test-Strategien fuer das Balancing: 'geld' loest mit Geld (wenig Zeit), 'zeit' spart Geld (nimmt Zeit in Kauf)
@@ -1044,8 +1044,8 @@ DS.ShootScene = new Phaser.Class({
     (sz.h || []).forEach(function (h) {
       var H = DS.HERAUS[h];
       if (H.von) {
-        if (st.clock >= H.von && st.clock <= H.bis - 20) { st.kunde = DS.clamp(st.kunde + 6, 0, 100); DS.toast(self, H.icon + ' ' + H.gut + ' ★+6', DS.COL.hgruen); }
-        else { st.kunde = DS.clamp(st.kunde - 6, 0, 100); st.qualMod -= 1; DS.toast(self, H.icon + ' ' + H.schlecht + ' ★-6', DS.COL.orange); }
+        if (st.clock >= H.von && st.clock <= H.bis - 20) { st.kunde = DS.clamp(st.kunde + 6, 0, 100); DS.toast(self, H.icon + ' ' + H.gut + ' ♛+6', DS.COL.hgruen); }
+        else { st.kunde = DS.clamp(st.kunde - 6, 0, 100); st.qualMod -= 1; DS.toast(self, H.icon + ' ' + H.schlecht + ' ♛-6', DS.COL.orange); }
       } else if (h === 'tiere') {
         var extra = Math.round(Math.random() * 20 * (1.4 - 0.2 * (cw.staerke.runner || 1)));
         st.need += extra; DS.toast(self, extra > 4 ? H.icon + ' Die Tiere trödeln: +' + extra + ' Min.' : H.icon + ' Die Tiere spielen mit!', extra > 4 ? DS.COL.orange : DS.COL.hgruen);
@@ -1056,7 +1056,7 @@ DS.ShootScene = new Phaser.Class({
         DS.toast(self, H.icon + ' ' + (h === 'stunt' ? 'Stunt' : 'Statisten') + ': ' + takes + (takes === 1 ? ' Take' : ' Takes') + ' · -' + DS.euro(kosten), takes <= 2 ? DS.COL.hgruen : (takes >= 4 ? DS.COL.orange : DS.COL.gelb));
       }
     });
-    if (sz.chef && !st.chefDa) { st.qualMod -= 1; st.kunde = DS.clamp(st.kunde - 8, 0, 100); DS.toast(this, '★ Ohne ' + this.kunde.chef + ' – Ersatz springt ein. ★-8', DS.COL.orange); }
+    if (sz.chef && !st.chefDa) { st.qualMod -= 1; st.kunde = DS.clamp(st.kunde - 8, 0, 100); DS.toast(this, '★ Ohne ' + this.kunde.chef + ' – Ersatz springt ein. ♛-8', DS.COL.orange); }
   },
   szeneFertig: function () {
     var st = this.st, sz = st.item, cw = this.cw;
@@ -1070,6 +1070,7 @@ DS.ShootScene = new Phaser.Class({
     // hoehere Stufen erwarten mehr: bei der TV-Sendung reichen ★4 kaum noch
     st.kunde = DS.clamp(st.kunde + Math.round((q - 3 - (DS.KUNDEN_ERWARTUNG[DS.kundeStufe(this.kunde)] || 0)) * 3) + (q === 5 ? ((cw.staerke[sz.skill] || 0) >= 5 ? 4 : 2) : 0), 0, 100); // 5★-Szene; mit ★5 in der Schluesselrolle: Meisterleistung
     DS.toast(this, 'Im Kasten: ' + sz.titel + '  ' + '★★★★★'.slice(0, q), DS.COL.hgruen);
+    this.tut('qualitaet', 'Szene im Kasten', 'Jede Szene bekommt 1–5 ★ Qualität. Es zählen Crew, Ereignisse, Hürden, Regen und Stimmung. ★4–5 machen den ♛ Kunden zufriedener, ★1–2 verärgern ihn. Größere Aufträge erwarten mehr. Oben rechts siehst du die Prognose der laufenden Szene und den Schnitt des Tages.', { ziel: [352, 21, 126, 86], y: 114, h: 108 });
     DS.sfx('gut');
     st.item = null;
     this.naechstes();

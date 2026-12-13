@@ -80,7 +80,7 @@ DS.ResultScene = new Phaser.Class({
     DS.panel(this, 8, 28, 250, 172);
     var G = DS.gewichte(k);
     var zeilen = [
-      ['★ Kunde · zählt ' + G.kunde + ' %', w.kunde, DS.COL.gelb, w.kunde + ' %'],
+      ['♛ Kunde · zählt ' + G.kunde + ' %', w.kunde, DS.COL.gelb, w.kunde + ' %'],
       ['♥ Stimmung · ' + G.stimm + ' %', w.stimm, DS.COL.rot, w.stimm + ' %'],
       ['€ Budget · ' + G.budget + ' %', w.budget, DS.COL.hgruen, 'Gewinn ' + DS.euro(w.gewinn) + (w.bonus ? ' · Bonus ' + (w.bonus > 0 ? '+' : '–') + Math.round(Math.abs(DS.ERGEBNIS_BONUS[w.klappen]) * 100) + ' %' : '')],
       ['⏰ Zeit · ' + G.zeit + ' %', w.zeit, DS.COL.hblau, DS.uhr(r.ende) + (w.ueber ? ' · +' + Math.round(w.ueber) + ' Min. Überstd.' : ' · pünktlich ✓')]
@@ -166,7 +166,7 @@ DS.ResultScene = new Phaser.Class({
     DS.txt(this, 464, 226, naechster.firma, { align: 'right', color: DS.COL.gelb });
     if (!geschafft) this.time.delayedCall(2400, function () { DS.sfx('schlecht'); DS.toast(self, 'Unter ' + DS.MIN_KLAPPEN + ' Klappen: Der Dreh wird wiederholt!', DS.COL.orange); });
     DS.sfx('ende');
-    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', 'Mehr Klappen = mehr Honorar: 5 Klappen bringen +15 %, unter 3 gibt es Abzug. Jede Auftragsart wertet etwas anders (siehe Briefing). Guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf.', { ziel: [8, 204, 464, 34], y: 70, h: 104, danach: function () { DS.tutorial(self, 'abrechnung', 'Die Abrechnung', '„€ Abrechnung“ unten zeigt, woraus dein Gewinn besteht: Honorar, Bonus für die Klappen, Gagen und alle Extras. So siehst du, wo du beim nächsten Mal sparen kannst.', { ziel: [164, 246, 112, 20], y: 90, h: 80 }); } }); });
+    if (!aufstieg && !finale) this.time.delayedCall(3200, function () { DS.tutorial(self, 'ergebnis', 'Die Wertung', '♛ Kunde, ♥ Laune, € Budget und ⏰ Pünktlichkeit ergeben die Klappen; den Kunden machen gute ★ Szenen zufrieden. Mehr Klappen = mehr Honorar: 5 bringen +15 %, unter 3 gibt es Abzug. Jede Auftragsart wertet anders (siehe Briefing). Guter Ruf schaltet Top-Crew frei. Der gelbe Balken zeigt die Aufträge dieser Stufe: Sind alle gedreht, steigst du auf.', { ziel: [8, 204, 464, 34], y: 66, h: 115, danach: function () { DS.tutorial(self, 'abrechnung', 'Die Abrechnung', '„€ Abrechnung“ unten zeigt, woraus dein Gewinn besteht: Honorar, Bonus für die Klappen, Gagen und alle Extras. So siehst du, wo du beim nächsten Mal sparen kannst.', { ziel: [164, 246, 112, 20], y: 90, h: 80 }); } }); });
   },
   // Schnellspiel: Rekord statt Karriere
   schnellEnde: function (r, k, w, tage) {
@@ -206,7 +206,7 @@ DS.ResultScene = new Phaser.Class({
     DS.txt(this, 240, 6, 'DREHTAG ' + tag + ' VON ' + tage + ' GESCHAFFT · ' + k.firma, { align: 'center', color: DS.COL.gelb });
     DS.panel(this, 60, 34, 360, 150);
     var gedreht = DS.tagKunde(k, tag).szenen.filter(function (sz) { return r.qual[sz.id]; }).length;
-    var zeilen = [['★ Kunde', Math.round(r.kundeWert) + ' %', DS.COL.gelb], ['♥ Crew-Laune', Math.round(r.stimm) + ' % (wirkt morgen nach)', DS.COL.rot],
+    var zeilen = [['♛ Kunde', Math.round(r.kundeWert) + ' %', DS.COL.gelb], ['♥ Crew-Laune', Math.round(r.stimm) + ' % (wirkt morgen nach)', DS.COL.rot],
       ['€ Kosten heute', DS.euro(r.kosten - (r.gagen || 0)), DS.COL.orange], ['⏰ Drehschluss', DS.uhr(r.ende) + (r.ueberMin > 0 ? ' · +' + Math.round(r.ueberMin) + ' Min. Überstd.' : ' · pünktlich ✓'), DS.COL.hblau],
       ['Szenen', gedreht + ' von 5 im Kasten', gedreht === 5 ? DS.COL.hgruen : DS.COL.orange]];
     zeilen.forEach(function (z, i) {

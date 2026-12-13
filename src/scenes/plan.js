@@ -194,7 +194,7 @@ DS.PlanScene = new Phaser.Class({
       var bedTut = function () { if (mitBedarf) DS.tutorial(self2, 'crewbedarf', 'Besondere Szenen', 'Dieser Auftrag hat besondere Szenen. Links bei jeder Rolle stehen ihre Symbole (✸ Kamera, ☺ Regie, ▣ Licht, ♪ Ton, ♞ Runner), oben rechts die Empfehlung. Bei mehreren Drehtagen zählen alle Tage.', { ziel: [6, 54, 150, 182], y: 140, h: 88 }); };
       var listeJetzt = (this.plan.angebot[this.rolle] || []).map(function (id) { return DS.crewById(self2.rolle, id); });
       if (listeJetzt.some(DS.istDiva) && DS.save.tutorial && DS.save.tutorial.crew && DS.tutorial(this, 'diva', 'Stars mit Allüren', '★5-Leute sind die Besten – und wissen das. „Allüren“ heißt: Sie drücken die Stimmung der Crew (♥ –2) und bringen eigene Ereignisse mit, etwa Nachverhandlungen oder Sonderwünsche. Manchmal ist ★4 die klügere Wahl.', { ziel: [162, 54, 312, 182], y: 140, h: 88 })) return;
-      if (!DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = schneller und schönere Bilder, aber teurer. Regie und Kamera zählen bei jeder Szene. Manche bringen Stimmung mit (♥ + oder –).', { ziel: [162, 54, 312, 182], y: 140, h: 80, danach: bedTut })) bedTut();
+      if (!DS.tutorial(this, 'crew', 'Die Crew buchen', 'Buche für jede der 5 Rollen eine Person. Mehr ★ = schneller und bessere ★ Qualität der Szenen, aber teurer. Regie und Kamera zählen bei jeder Szene. Manche bringen Stimmung mit (♥ + oder –).', { ziel: [162, 54, 312, 182], y: 140, h: 91, danach: bedTut })) bedTut();
     }
     if (this.tab === 'dispo') {
       var self3 = this, fenster = (this.kunde.szenen || []).some(function (sz) { return (sz.h || []).some(function (h) { return DS.FENSTER.indexOf(h) >= 0; }); });
@@ -249,7 +249,7 @@ DS.PlanScene = new Phaser.Class({
     // Wertung am Ende
     L(DS.panel(this, 312, 122, 162, 114));
     L(DS.txt(this, 320, 128, 'Wertung am Ende', { color: DS.COL.gelb }));
-    var G = DS.gewichte(k), wz = [['★ Kunde', G.kunde + ' %', DS.COL.gelb], ['♥ Crew-Laune', G.stimm + ' %', DS.COL.rot], ['€ Budget', G.budget + ' %', DS.COL.hgruen], ['⏰ Pünktlich', G.zeit + ' %', DS.COL.hblau]];
+    var G = DS.gewichte(k), wz = [['♛ Kunde', G.kunde + ' %', DS.COL.gelb], ['♥ Crew-Laune', G.stimm + ' %', DS.COL.rot], ['€ Budget', G.budget + ' %', DS.COL.hgruen], ['⏰ Pünktlich', G.zeit + ' %', DS.COL.hblau]];
     wz.forEach(function (z, i) {
       L(DS.txt(self, 320, 144 + i * 14, z[0], { color: z[2] }));
       L(DS.txt(self, 466, 144 + i * 14, z[1], { align: 'right', color: DS.COL.hell }));
