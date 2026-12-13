@@ -425,7 +425,7 @@ DS.zeitplan = function (plan, kunde, cw, ab) {
 DS.fruehesterStart = function (sz, kunde) {
   var t = 0, grund = '';
   var sf = sz.chef && DS.starFenster && DS.starFenster(kunde);
-  if (sf && sf.von && sf.von > t) { t = sf.von; grund = '★ ' + (DS.motivVon(kunde).chefKurz || 'Star'); }
+  if (sf && sf.von && sf.von > t) { t = sf.von; grund = '★ ' + DS.chefKurz(kunde); }
   (sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; if (H && H.von && H.von > 7 * 60 && H.von > t) { t = H.von; grund = H.icon + ' ' + H.name; } });
   return t ? { t: t, grund: grund } : null;
 };

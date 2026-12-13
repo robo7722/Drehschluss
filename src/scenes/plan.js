@@ -364,7 +364,7 @@ DS.PlanScene = new Phaser.Class({
     var BY = 80, BH = 9;
     // Legende (nacheinander gesetzt, ueberlappt nichts)
     var heuteF = DS.FENSTER.filter(function (h) { return (self.kunde.szenen || []).some(function (sz) { return (sz.h || []).indexOf(h) >= 0; }); });
-    var lx = X0, leg = [['★ ' + DS.motivVon(this.kunde).chefKurz + ' da', DS.COL.gelb]].concat(heuteF.map(function (h) { return [DS.HERAUS[h].icon + ' ' + ({ morgen: 'Morgen', abend: 'Abend' }[h] || DS.HERAUS[h].name), DS.HERAUS[h].farbe]; }));
+    var lx = X0, leg = [['★ ' + DS.chefKurz(this.kunde) + ' da', DS.COL.gelb]].concat(heuteF.map(function (h) { return [DS.HERAUS[h].icon + ' ' + ({ morgen: 'Morgen', abend: 'Abend' }[h] || DS.HERAUS[h].name), DS.HERAUS[h].farbe]; }));
     leg.push(['☂ Regen ' + plan.wetter.chance + ' %', DS.COL.hblau]);
     leg.push(['| Feierabend', DS.COL.rot], ['– Problem', DS.COL.rot]);
     leg.forEach(function (e) { var t = L(DS.txt(self, lx, 69, e[0], { color: e[1] })); lx += t.width + 10; });
@@ -453,7 +453,7 @@ DS.PlanScene = new Phaser.Class({
         // Teile nach Wichtigkeit; es kommt nur dazu, was in zwei Zeilen passt
         var teile = [row.warte >= 5 ? '⏰ Zu früh: Die Crew wartet ' + row.warte + ' Min. auf ' + row.warteGrund + '.' : '✓ Passt.'];
         (row.sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; if (!(H.von && row.warte >= 5)) teile.push(H.icon + ' ' + (H.von ? H.name + ' passt.' : H.info + '.')); });
-        if (row.sz.chef && !(row.warte >= 5)) teile.push('Mit ' + DS.motivVon(self.kunde).chefKurz + ' (' + DS.starText(self.kunde) + ').');
+        if (row.sz.chef && !(row.warte >= 5)) teile.push('Mit ' + DS.chefKurz(self.kunde) + ' (' + DS.starText(self.kunde) + ').');
         teile.push('Wichtig: ' + wichtig + '.', 'Dreh ca. ' + row.dauer + ' Min.', 'Umbau ' + row.umbau + ' Min.');
         txt = '';
         teile.forEach(function (t) { var c = txt ? txt + ' ' + t : t; if (DS.textBreite(c) <= 860) txt = c; });

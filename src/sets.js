@@ -448,7 +448,7 @@ var DS = window.DS || (window.DS = {});
   // Gallileo testet Wasserrutschen (0.16.1): Spassbad unter freiem Himmel statt Kaeserei
   var FL = function (a, b, f) { return B(a, b, 'fliesen', null, { fugen: f }); };
   DS.SETS.kaese = {
-    typ: 'aussen', zonen: { buero: 'Rutschenturm', foyer: 'Kasse', kantine: 'Pommesbude', meeting: 'Messstation', aussen: 'Liegewiese' },
+    typ: 'aussen', zonen: { buero: 'Rutsche', foyer: 'Kasse', kantine: 'Pommesbude', meeting: 'Messstation', aussen: 'Liegewiese' },
     beschreibung: 'Spaßbad unter freiem Himmel: Rutschenturm mit Landebecken und Schwimmbecken, Kasse mit Aufsteller, Pommesbude mit Sonnenschirm und Tischen, Messstation mit Konsole, Monitor und Grafik-Tafel; Liegewiese mit Liegen und Bademeister-Hochsitz.',
     boden: { buero: FL('#cfe9f2', '#c3e2ee', '#a8d4e4'), foyer: FL('#e6e9ec', '#dde1e5', '#c4ccd4'), kantine: FL('#e6dcc8', '#ddd2bc', '#c9bca2'), meeting: FL('#e6e9ec', '#dde1e5', '#c4ccd4'),
       flur: FL('#e6e9ec', '#dde1e5', '#c4ccd4'), aussen: B('#4aa860', '#3f9a5a', 'gras'), streifen: B('#4aa860', '#3f9a5a', 'gras') },

@@ -2377,7 +2377,7 @@ DS.LOOKS = {
 // Drehschluss – Spieldaten fuer Stufe 1 „Imagefilm“
 var DS = window.DS || (window.DS = {});
 
-DS.VERSION = '0.16.9';
+DS.VERSION = '0.16.10';
 
 DS.ROLLEN = [
   { id: 'regie', name: 'Regie' },
@@ -5139,6 +5139,10 @@ DS.ORTE = {
   });
 })();
 
+// Kurzname des Stars fuer Legende und Hinweise je Auftrag (statt je Auftragsart, z. B. nicht „Bauer“ bei Gallileo)
+DS.CHEF_KURZ = { sonnenhof: 'Hilde', bienen: 'Kalle', kaese: 'Funda' };
+DS.chefKurz = function (k) { return DS.CHEF_KURZ[k.id] || DS.motivVon(k).chefKurz || 'Star'; };
+
 </script>
 <script>/* src/sets.js */
 // Drehschluss – ein eigenes Set pro Auftrag: Bauart, Boeden, Waende, Umgebung, Requisiten, Raumnamen.
@@ -5591,7 +5595,7 @@ var DS = window.DS || (window.DS = {});
   // Gallileo testet Wasserrutschen (0.16.1): Spassbad unter freiem Himmel statt Kaeserei
   var FL = function (a, b, f) { return B(a, b, 'fliesen', null, { fugen: f }); };
   DS.SETS.kaese = {
-    typ: 'aussen', zonen: { buero: 'Rutschenturm', foyer: 'Kasse', kantine: 'Pommesbude', meeting: 'Messstation', aussen: 'Liegewiese' },
+    typ: 'aussen', zonen: { buero: 'Rutsche', foyer: 'Kasse', kantine: 'Pommesbude', meeting: 'Messstation', aussen: 'Liegewiese' },
     beschreibung: 'Spaßbad unter freiem Himmel: Rutschenturm mit Landebecken und Schwimmbecken, Kasse mit Aufsteller, Pommesbude mit Sonnenschirm und Tischen, Messstation mit Konsole, Monitor und Grafik-Tafel; Liegewiese mit Liegen und Bademeister-Hochsitz.',
     boden: { buero: FL('#cfe9f2', '#c3e2ee', '#a8d4e4'), foyer: FL('#e6e9ec', '#dde1e5', '#c4ccd4'), kantine: FL('#e6dcc8', '#ddd2bc', '#c9bca2'), meeting: FL('#e6e9ec', '#dde1e5', '#c4ccd4'),
       flur: FL('#e6e9ec', '#dde1e5', '#c4ccd4'), aussen: B('#4aa860', '#3f9a5a', 'gras'), streifen: B('#4aa860', '#3f9a5a', 'gras') },
@@ -6036,7 +6040,7 @@ DS.zeitplan = function (plan, kunde, cw, ab) {
 DS.fruehesterStart = function (sz, kunde) {
   var t = 0, grund = '';
   var sf = sz.chef && DS.starFenster && DS.starFenster(kunde);
-  if (sf && sf.von && sf.von > t) { t = sf.von; grund = '★ ' + (DS.motivVon(kunde).chefKurz || 'Star'); }
+  if (sf && sf.von && sf.von > t) { t = sf.von; grund = '★ ' + DS.chefKurz(kunde); }
   (sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; if (H && H.von && H.von > 7 * 60 && H.von > t) { t = H.von; grund = H.icon + ' ' + H.name; } });
   return t ? { t: t, grund: grund } : null;
 };
@@ -7004,7 +7008,7 @@ DS.PlanScene = new Phaser.Class({
     var BY = 80, BH = 9;
     // Legende (nacheinander gesetzt, ueberlappt nichts)
     var heuteF = DS.FENSTER.filter(function (h) { return (self.kunde.szenen || []).some(function (sz) { return (sz.h || []).indexOf(h) >= 0; }); });
-    var lx = X0, leg = [['★ ' + DS.motivVon(this.kunde).chefKurz + ' da', DS.COL.gelb]].concat(heuteF.map(function (h) { return [DS.HERAUS[h].icon + ' ' + ({ morgen: 'Morgen', abend: 'Abend' }[h] || DS.HERAUS[h].name), DS.HERAUS[h].farbe]; }));
+    var lx = X0, leg = [['★ ' + DS.chefKurz(this.kunde) + ' da', DS.COL.gelb]].concat(heuteF.map(function (h) { return [DS.HERAUS[h].icon + ' ' + ({ morgen: 'Morgen', abend: 'Abend' }[h] || DS.HERAUS[h].name), DS.HERAUS[h].farbe]; }));
     leg.push(['☂ Regen ' + plan.wetter.chance + ' %', DS.COL.hblau]);
     leg.push(['| Feierabend', DS.COL.rot], ['– Problem', DS.COL.rot]);
     leg.forEach(function (e) { var t = L(DS.txt(self, lx, 69, e[0], { color: e[1] })); lx += t.width + 10; });
@@ -7093,7 +7097,7 @@ DS.PlanScene = new Phaser.Class({
         // Teile nach Wichtigkeit; es kommt nur dazu, was in zwei Zeilen passt
         var teile = [row.warte >= 5 ? '⏰ Zu früh: Die Crew wartet ' + row.warte + ' Min. auf ' + row.warteGrund + '.' : '✓ Passt.'];
         (row.sz.h || []).forEach(function (h) { var H = DS.HERAUS[h]; if (!(H.von && row.warte >= 5)) teile.push(H.icon + ' ' + (H.von ? H.name + ' passt.' : H.info + '.')); });
-        if (row.sz.chef && !(row.warte >= 5)) teile.push('Mit ' + DS.motivVon(self.kunde).chefKurz + ' (' + DS.starText(self.kunde) + ').');
+        if (row.sz.chef && !(row.warte >= 5)) teile.push('Mit ' + DS.chefKurz(self.kunde) + ' (' + DS.starText(self.kunde) + ').');
         teile.push('Wichtig: ' + wichtig + '.', 'Dreh ca. ' + row.dauer + ' Min.', 'Umbau ' + row.umbau + ' Min.');
         txt = '';
         teile.forEach(function (t) { var c = txt ? txt + ' ' + t : t; if (DS.textBreite(c) <= 860) txt = c; });

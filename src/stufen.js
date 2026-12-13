@@ -1866,3 +1866,7 @@ DS.ORTE = {
     if (w.id === 'praktikum') { w.titel = 'Schulklasse zu Besuch'; w.text = '30 Schulkinder schauen beim Dreh zu. Sie stellen Fragen. Viele Fragen. Der Kunde zahlt 10 % für die gute PR.'; }
   });
 })();
+
+// Kurzname des Stars fuer Legende und Hinweise je Auftrag (statt je Auftragsart, z. B. nicht „Bauer“ bei Gallileo)
+DS.CHEF_KURZ = { sonnenhof: 'Hilde', bienen: 'Kalle', kaese: 'Funda' };
+DS.chefKurz = function (k) { return DS.CHEF_KURZ[k.id] || DS.motivVon(k).chefKurz || 'Star'; };
