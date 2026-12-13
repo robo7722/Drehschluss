@@ -35,6 +35,10 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.16.13
+
+- Stufe 4 heißt „TV-Sendung“ (statt „TV-Show“): passt zu Kuppelshow, Kindersendung und Wissensmagazin. Auftrag „Kuppelshow „Bauer sucht Sau““.
+
 ## Neu in 0.16.12
 
 - Stufe 4 heißt jetzt **„TV-Show“** statt „Dokumentation“: „Bauer sucht Sau“ ist eine Kuppelshow, „Die Sendung mit der Kuh“ eine Kindersendung, „Gallileo“ ein Wissensmagazin. Texte angepasst („Kuppelshow“, „Kindersendung“, „der Sendung“), Berufe „Reportage-Filmer“, „TV-Kamerafrau“, „TV-Regisseur“. Intern bleibt die Kennung `doku`, Spielstände laufen weiter.

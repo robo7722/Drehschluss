@@ -6,7 +6,7 @@ DS.STUFEN = [
   { id: 'imagefilm', name: 'Imagefilm', ruf: 0, motiv: 'firma' },
   { id: 'werbespot', name: 'Werbespot', ruf: 30, motiv: 'markt' },
   { id: 'musikvideo', name: 'Musikvideo', ruf: 65, motiv: 'halle' },
-  { id: 'doku', name: 'TV-Show', ruf: 105, motiv: 'hof' },
+  { id: 'doku', name: 'TV-Sendung', ruf: 105, motiv: 'hof' },
   { id: 'serie', name: 'Serie/Tatort', ruf: 150, motiv: 'studio' },
   { id: 'kino', name: 'Kinofilm', ruf: 200, motiv: 'backlot' }
 ];
@@ -787,7 +787,7 @@ DS.GEWICHTE = {
   imagefilm: { kunde: 40, stimm: 15, budget: 25, zeit: 20, grund: 'Firmen achten aufs Budget.' },
   werbespot: { kunde: 45, stimm: 15, budget: 20, zeit: 20, grund: 'Bei Werbung zählt, was der Kunde sagt.' },
   musikvideo: { kunde: 40, stimm: 25, budget: 15, zeit: 20, grund: 'Im Musikvideo muss die Stimmung stimmen.' },
-  doku: { kunde: 35, stimm: 20, budget: 30, zeit: 15, grund: 'TV-Shows haben kleine Budgets, aber Zeit.' },
+  doku: { kunde: 35, stimm: 20, budget: 30, zeit: 15, grund: 'TV-Sendungen haben kleine Budgets, aber Zeit.' },
   serie: { kunde: 35, stimm: 20, budget: 15, zeit: 30, grund: 'Serien leben vom engen Zeitplan.' },
   kino: { kunde: 45, stimm: 20, budget: 15, zeit: 20, grund: 'Im Kino zählt das Ergebnis auf der Leinwand.' }
 };
@@ -939,7 +939,7 @@ DS.EVENTS.push({ id: 'ki_dino', art: ['kino'], typ: 'skurril', an: 'licht', tite
     kartoffel: { firma: 'Capital Brot', logo: 'BROT', titel: '„Brot, Brot, Brot“', chef: 'Rapper Capital Brot', chefGeht: 'muss zur Shisha-Bar-Eröffnung',
       brief: 'Deutschrap-Video. Goldketten, ein tiefergelegter Lieferwagen und sehr viel Autotune. Bitte nichts davon essen.',
       tage: [['Brot rappt auf der Bühne', 'Apfelschorle statt Champagner', 'Autotune-Session im Backstage', 'Crowd geht ab', 'Tiefergelegter Lieferwagen im Hof']] },
-    sonnenhof: { firma: 'Show „Bauer sucht Sau“', logo: 'BAUER', titel: '„Bauer sucht Sau“', marketing: 'Moderatorin Frau Kuppel',
+    sonnenhof: { firma: 'Kuppelshow „Bauer sucht Sau“', logo: 'BAUER', titel: '„Bauer sucht Sau“', marketing: 'Moderatorin Frau Kuppel',
       brief: 'Kuppelshow. Bäuerin Hilde sucht keinen Mann, sondern ihre entlaufene Sau Berta. Die Redaktion will trotzdem Romantik.',
       tage: [['Hilde stellt sich vor', 'Morgens im Stall', 'Der Traktor will nicht', 'Mittagessen mit den Kandidaten', 'Suche nach Berta auf der Weide'],
         ['Das erste Date (mit Sau)', 'Stallarbeit im Gegenlicht', 'Opa repariert alles', 'Abendbrot mit Liebesbrief', 'Sonnenuntergang über der Weide']] },
