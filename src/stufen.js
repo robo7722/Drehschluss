@@ -735,20 +735,20 @@ DS.chefwegFuer = function (k) {
 DS.AUSRUESTUNG = [
   { id: 'akkus', stufen: [{ name: 'Akku- und Kartenkoffer', preis: 1500, wirkung: 'Kein Ärger mehr mit leeren Akkus und vollen Karten.' }] },
   { id: 'kaffee', stufen: [{ name: 'Siebträger fürs Set', preis: 2500, wirkung: 'Crew startet mit ♥ +5 in jeden Drehtag.' },
-    { name: 'Eigene Catering-Küche', preis: 12000, wirkung: 'Crew startet mit ♥ +9 in jeden Drehtag.' }] },
+    { name: 'Eigene Catering-Küche', preis: 8000, wirkung: 'Crew startet mit ♥ +9 in jeden Drehtag.' }] },
   { id: 'funk', stufen: [{ name: 'Profi-Funkset', preis: 4000, wirkung: 'Probleme lösen geht 8 % schneller.' },
-    { name: 'Headsets für die ganze Crew', preis: 18000, wirkung: 'Probleme lösen geht 15 % schneller.' }] },
+    { name: 'Headsets für die ganze Crew', preis: 12000, wirkung: 'Probleme lösen geht 15 % schneller.' }] },
   { id: 'led', stufen: [{ name: 'LED-Lichtkoffer', preis: 6000, wirkung: 'Aufbau und Umbau 10 % schneller.' },
-    { name: 'LED-Lichtwand', preis: 25000, wirkung: 'Aufbau und Umbau 18 % schneller.' }] },
+    { name: 'LED-Lichtwand', preis: 16000, wirkung: 'Aufbau und Umbau 18 % schneller.' }] },
   { id: 'website', stufen: [{ name: 'Showreel und Website', preis: 8000, wirkung: '+8 % Honorar bei jedem Auftrag.' },
-    { name: 'Werbekampagne', preis: 30000, wirkung: '+15 % Honorar bei jedem Auftrag.' }] },
+    { name: 'Werbekampagne', preis: 20000, wirkung: '+15 % Honorar bei jedem Auftrag.' }] },
   { id: 'sprinter', stufen: [{ name: 'Eigener Film-Sprinter', preis: 12000, wirkung: 'Umbau weitere 5 % schneller, kein Abschleppen.' },
-    { name: 'Technik-LKW', preis: 35000, wirkung: 'Umbau weitere 10 % schneller, kein Abschleppen.' }] },
+    { name: 'Technik-LKW', preis: 23000, wirkung: 'Umbau weitere 10 % schneller, kein Abschleppen.' }] },
   { id: 'agentur', stufen: [{ name: 'Vertrag mit Crew-Agentur', preis: 16000, wirkung: 'Alle Gagen 8 % günstiger.' },
-    { name: 'Exklusivvertrag mit der Agentur', preis: 45000, wirkung: 'Alle Gagen 15 % günstiger.' }] },
+    { name: 'Exklusivvertrag mit der Agentur', preis: 29000, wirkung: 'Alle Gagen 15 % günstiger.' }] },
   { id: 'drohne', stufen: [{ name: 'Eigene Kameradrohne', preis: 22000, wirkung: 'Außenszenen: 50 % Chance auf eine Klappe mehr.' }] },
   { id: 'buero', stufen: [{ name: 'Eigenes Produktionsbüro', preis: 35000, wirkung: '+2 Ruf nach jedem Auftrag.' },
-    { name: 'Eigene Studiohalle', preis: 100000, wirkung: '+4 Ruf nach jedem Auftrag.' }] }
+    { name: 'Eigene Studiohalle', preis: 70000, wirkung: '+4 Ruf nach jedem Auftrag.' }] }
 ];
 // Ausbaustufe eines Teils (0 = nicht gekauft); alte Spielstaende speicherten true = Stufe 1
 DS.aus = function (id) { var v = DS.save && DS.save.ausruestung && DS.save.ausruestung[id]; return v === true ? 1 : (v | 0); };
@@ -1633,12 +1633,12 @@ DS.EVENTS = DS.EVENTS.concat([
     ignor: { zeit: 45, stimm: -4, info: 'Alle warten. {name} kommt mit Sonnenbrille.' } }
 ]);
 
-// ---------- Laufende Firmenkosten pro Auftrag: Miete (je Stufe), Versicherung (3 % vom Honorar), Wartung (3 % vom Ausruestungswert) ----------
+// ---------- Laufende Firmenkosten pro Auftrag: Miete (je Stufe), Versicherung (2 % vom Honorar), Wartung (2 % vom Ausruestungswert) ----------
 DS.MIETE = [300, 600, 1000, 2500, 3500, 6000];
 DS.ausWertGesamt = function () { return DS.AUSRUESTUNG.reduce(function (s, a) { for (var i = 0; i < DS.aus(a.id); i++) s += a.stufen[i].preis; return s; }, 0); };
 DS.firmenkosten = function (k) {
   if (DS.save && DS.save.schnell) return { miete: 0, versicherung: 0, wartung: 0, summe: 0 }; // Schnellspiel: nur der Dreh zaehlt
-  var miete = DS.MIETE[DS.kundeStufe(k)] || 0, vers = Math.round(DS.honorar(k) * 0.03 / 10) * 10, wart = Math.round(DS.ausWertGesamt() * 0.03 / 10) * 10;
+  var miete = DS.MIETE[DS.kundeStufe(k)] || 0, vers = Math.round(DS.honorar(k) * 0.02 / 10) * 10, wart = Math.round(DS.ausWertGesamt() * 0.02 / 10) * 10; // 0.17.12: 3 % -> 2 %, Budget-Wertung bei Serie/Kino brach sonst ein
   return { miete: miete, versicherung: vers, wartung: wart, summe: miete + vers + wart };
 };
 

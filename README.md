@@ -35,6 +35,11 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.17.12
+- Economy: Zweite Ausbaustufen etwa 35 % günstiger (Catering 8.000, Headsets 12.000, LED-Wand 16.000, Werbekampagne 20.000, Technik-LKW 23.000, Agentur-Vertrag 29.000, Studiohalle 70.000 €).
+- Firmenkosten gesenkt: Versicherung und Wartung je 2 % statt 3 %.
+- Test-Bot bewertet Zeit-Ersparnis mit.
+
 ## Neu in 0.17.11
 - Eine Antwort, eine Wirkung: Ereignis-Antworten wirken nur noch entweder auf den ♛ Kunden oder auf die ★ Qualität der Szene, nie auf beides. 197 Antworten mit beiden Folgen sind zu einem Kundenwert zusammengefasst (★1 = ♛3); wo das 0 ergab, bleibt ♛+1 oder ♛-1 in Richtung der Kundenreaktion.
 - Folgen zeigen keine Verrechnung mehr, nur „♛+3“ oder „Szene ★-1“.
