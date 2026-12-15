@@ -16,7 +16,7 @@
   - `titel.mp3` – Titelmusik (Chiptune, fröhlich)
   - `planung.mp3` – ruhige Musik für die Planung am Vorabend
   - `dreh.mp3` – flottere Musik für den Drehtag
-  Alle drei rein instrumental (per Spracherkennung geprüft), lautstärke-normalisiert, mit kurzem Ein- und Ausblenden für die Schleife.
+  Alle drei rein instrumental (per Spracherkennung geprüft), lautstärke-normalisiert. Die Schleife springt im Takt zurück (Punkte in `DS.MUSIK_SCHLEIFE`, `src/audio.js`).
 - **Soundeffekte** (`assets/ton/`): Klick, Sprechblase, Erfolg, Misserfolg, Fanfare, Kasse, Wisch, Warnung, Stern – erzeugt mit **ElevenLabs Sound Effects** (eleven_text_to_sound_v2), gekürzt und normalisiert.
 - Nutzung laut ElevenLabs-Bedingungen des zahlenden Kontos. Die Filmklappe und alle Ersatzklänge (wenn die Dateien fehlen, z. B. beim Öffnen per Doppelklick ohne Einzeldatei-Build) entstehen weiter live per WebAudio (`src/audio.js`).
 

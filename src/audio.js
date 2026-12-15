@@ -6,6 +6,14 @@ var DS = window.DS || (window.DS = {});
 DS.KLANG_DATEIEN = ['klick', 'pop', 'gut', 'schlecht', 'ende', 'geld', 'wisch', 'warnung', 'stern', 'klappe'];
 DS.KLANG_LAUT = { klick: 0.5, pop: 0.55, gut: 0.6, schlecht: 0.6, ende: 0.7, geld: 0.55, wisch: 0.35, warnung: 0.5, stern: 0.5, klappe: 1.0 };
 DS.MUSIK_LAUT = { titel: 0.45, planung: 0.32, dreh: 0.3 };
+// Schleifen im Takt: Lied laeuft von vorn (mit Intro), springt bei Schlag 'bis' auf Schlag 'von' zurueck.
+// Beide Stellen sind Taktanfaenge mit gleicher Begleitung; Schlag 0 = Dateianfang. 'pegel' = dB, um die das
+// Liedende leiser ist als die Einstiegsstelle (wird vor der Naht weich angeglichen).
+DS.MUSIK_SCHLEIFE = {
+  titel: { bpm: 118, von: 64, bis: 192, pegel: 0.6 },
+  planung: { bpm: 100, von: 80, bis: 184, pegel: 1.0 },
+  dreh: { bpm: 128, von: 80, bis: 304, pegel: 0.5 }
+};
 DS.KLANG_ENDUNG = { klappe: 'wav' }; // Klappe verlustfrei: exakt der Klang der ersten Version, nur lauter
 DS.EINGEBETTET = DS.EINGEBETTET || null; // im Einzeldatei-Build: { 'ton/klick': 'data:...' }
 DS.puffer = {};
@@ -109,8 +117,8 @@ DS.sfxSynth = function (a, g, art) {
 };
 
 // ---------- Musik ----------
-// Normalfall: WebAudio. Die Stuecke sind als nahtlose Loops geschnitten (Ende fliesst in den Anfang)
-// und laufen ohne jede Luecke im Kreis. Fallback ohne fetch (Doppelklick auf index.html): HTML-Audio.
+// Normalfall: WebAudio. Die Stuecke sind ganze Lieder; die Schleife (DS.MUSIK_SCHLEIFE) springt auf einem
+// Taktanfang zurueck, die Naht wird beim Laden in den Puffer gerechnet (DS.musikNaht). Fallback ohne fetch (Doppelklick auf index.html): HTML-Audio.
 DS.musikSpieler = {};     // Fallback HTML-Audio
 DS.musikKnoten = {};      // WebAudio: name -> { src, gain }
 DS.musikPuffer = {};      // dekodierte Stuecke
@@ -123,6 +131,25 @@ DS.musikMaster = function () {
   var a = DS.audioKontext();
   if (!DS.musikBus) { DS.musikBus = a.createGain(); DS.musikBus.gain.value = 1; DS.musikBus.connect(a.destination); }
   return DS.musikBus;
+};
+
+// Schleifenpunkte in Sekunden
+DS.musikPunkte = function (name) {
+  var m = DS.MUSIK_SCHLEIFE[name]; if (!m) return null;
+  return { von: m.von * 60 / m.bpm, bis: m.bis * 60 / m.bpm };
+};
+// Naht: direkt vor dem Taktanfang 60 ms weich in das ueberblenden, was vor der Einstiegsstelle klingt.
+// So bleibt der Schlag selbst unangetastet und Ausklang + Harmonie laufen durch.
+DS.musikNaht = function (buf, name) {
+  var p = DS.musikPunkte(name), sr = buf.sampleRate, vor = Math.round(0.008 * sr), blende = Math.round(0.06 * sr), rampe = Math.round(8 * sr);
+  if (!p || Math.round(p.bis * sr) > buf.length) return { von: 0, bis: buf.duration };
+  var s = Math.round(p.von * sr) - vor, e = s + Math.round((p.bis - p.von) * sr), plus = Math.pow(10, DS.MUSIK_SCHLEIFE[name].pegel / 20) - 1;
+  for (var c = 0; c < buf.numberOfChannels; c++) {
+    var d = buf.getChannelData(c), i, w;
+    for (i = 0; i < rampe; i++) d[e - rampe + i] *= 1 + plus * i / rampe;
+    for (i = 0; i < blende; i++) { w = (i + 1) / blende * Math.PI / 2; d[e - blende + i] = d[e - blende + i] * Math.cos(w) + d[s - blende + i] * Math.sin(w); }
+  }
+  return { von: s / sr, bis: e / sr };
 };
 
 DS.musik = function (name) {
@@ -144,12 +171,12 @@ DS.musikAktualisieren = function () {
         DS.musikLaedt[ziel] = true;
         fetch(DS.quelle('musik/' + ziel)).then(function (r) { return r.arrayBuffer(); })
           .then(function (b) { return new Promise(function (ok, nein) { a.decodeAudioData(b, ok, nein); }); })
-          .then(function (buf) { DS.musikPuffer[ziel] = buf; DS.musikLaedt[ziel] = false; DS.musikAktualisieren(); })
+          .then(function (buf) { buf.schleife = DS.musikNaht(buf, ziel); DS.musikPuffer[ziel] = buf; DS.musikLaedt[ziel] = false; DS.musikAktualisieren(); })
           .catch(function () { DS.musikLaedt[ziel] = false; });
       }
     } else {
       var src = a.createBufferSource(), g = a.createGain();
-      src.buffer = DS.musikPuffer[ziel]; src.loop = true; src.loopStart = 0; src.loopEnd = src.buffer.duration;
+      src.buffer = DS.musikPuffer[ziel]; src.loop = true; src.loopStart = src.buffer.schleife.von; src.loopEnd = src.buffer.schleife.bis;
       g.gain.setValueAtTime(0, jetzt); g.gain.linearRampToValueAtTime(DS.MUSIK_LAUT[ziel] || 0.35, jetzt + 1.2);
       src.connect(g); g.connect(DS.musikMaster()); src.start(jetzt);
       DS.musikKnoten[ziel] = { src: src, gain: g };
@@ -182,6 +209,8 @@ DS.musikDucken = function () {
 DS.musikHtml = function (ziel) {
   if (ziel && !DS.musikSpieler[ziel]) {
     var el = new Audio(DS.quelle('musik/' + ziel)); el.loop = true; el.volume = 0; el.preload = 'auto';
+    var p = DS.musikPunkte(ziel);
+    if (p) el.addEventListener('timeupdate', function () { if (el.currentTime >= p.bis) el.currentTime -= p.bis - p.von; });
     DS.musikSpieler[ziel] = el;
   }
   for (var n in DS.musikSpieler) {

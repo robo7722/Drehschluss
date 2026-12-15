@@ -35,6 +35,9 @@ App-Version 2: Vibration beim Klappenschlag (Brücke `DrehApp`). Installierte Ve
 - Die App selbst prüft beim Start `version.json` → `apk`. Ist dort eine höhere Zahl als die eigene, bietet sie den Download der neuen APK an. Die Zahl steht in `android/apk-version.txt` und wird nur erhöht, wenn sich die App-Hülle ändert.
 - Bauen: `ANDROID_HOME=… ./tools/apk.sh` (braucht build-tools 34, platform 34, Java und den Signaturschlüssel `~/.drehschluss.keystore`, der nicht im Repository liegt). Alle Updates müssen mit demselben Schlüssel signiert sein.
 
+## Neu in 0.17.16
+- Musik loopt jetzt im Takt: Titel, Planung und Drehtag laufen von vorn und springen dann auf einem Taktanfang an eine musikalisch passende Stelle zurück (vorher endete die Schleife mitten im Schlag). Punkte je Lied in `DS.MUSIK_SCHLEIFE`, Prüfung: `node tools/musikcheck.js`.
+
 ## Neu in 0.17.15
 - Stufenaufstieg zeigt keinen Drehort mehr (jede Stufe hat mehrere Drehorte).
 
@@ -532,6 +535,7 @@ Mehr echte Entscheidungen: Geld, Stars und Fehler haben jetzt spürbare Folgen.
 - `node tools/setcheck.js` prüft alle Sets auf logische Einrichtung (Regeln stehen oben in der Datei); `FREI=1` zeigt freie Kacheln
 - `node tools/textcheck.js` misst jeden Spieltext mit der Pixelschrift gegen seinen Platz (Überlauf, Zeilenzahl)
 - `node tools/alle_screens.js <ordner>` fotografiert jeden Bildschirm, alle Ereignisse und Ergebnisse zur Sichtprüfung
+- `node tools/musikcheck.js <ordner>` prüft die Musik-Schleifen (Takt, Pegel, Knackser) und legt Hörproben der Nähte ab
 - `node tools/speichertest.js <ordner>` prüft Speichern und Fortsetzen mitten im Drehtag
 
 ## Web-App und Updates (ab 0.3.0)
